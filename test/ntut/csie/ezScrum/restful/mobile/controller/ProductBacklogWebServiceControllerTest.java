@@ -5,20 +5,7 @@ import static org.junit.Assert.assertEquals;
 import java.io.ByteArrayInputStream;
 import java.nio.charset.StandardCharsets;
 import java.util.ArrayList;
-
-import ntut.csie.ezScrum.dao.StoryDAO;
-import ntut.csie.ezScrum.dao.TagDAO;
-import ntut.csie.ezScrum.issue.sql.service.core.Configuration;
-import ntut.csie.ezScrum.refactoring.manager.ProjectManager;
-import ntut.csie.ezScrum.test.CreateData.CreateProductBacklog;
-import ntut.csie.ezScrum.test.CreateData.CreateProject;
-import ntut.csie.ezScrum.test.CreateData.InitialSQL;
-import ntut.csie.ezScrum.web.dataObject.HistoryObject;
-import ntut.csie.ezScrum.web.dataObject.ProjectObject;
-import ntut.csie.ezScrum.web.dataObject.StoryObject;
-import ntut.csie.ezScrum.web.dataObject.TagObject;
-import ntut.csie.ezScrum.web.databaseEnum.IssueTypeEnum;
-import ntut.csie.ezScrum.web.helper.ProductBacklogHelper;
+import java.util.List;
 
 import org.apache.commons.codec.binary.Base64;
 import org.apache.http.HttpResponse;
@@ -37,6 +24,20 @@ import org.junit.Test;
 
 import com.sun.jersey.api.container.httpserver.HttpServerFactory;
 import com.sun.net.httpserver.HttpServer;
+
+import ntut.csie.ezScrum.dao.StoryDAO;
+import ntut.csie.ezScrum.dao.TagDAO;
+import ntut.csie.ezScrum.issue.sql.service.core.Configuration;
+import ntut.csie.ezScrum.refactoring.manager.ProjectManager;
+import ntut.csie.ezScrum.test.CreateData.CreateProductBacklog;
+import ntut.csie.ezScrum.test.CreateData.CreateProject;
+import ntut.csie.ezScrum.test.CreateData.InitialSQL;
+import ntut.csie.ezScrum.web.dataObject.HistoryObject;
+import ntut.csie.ezScrum.web.dataObject.ProjectObject;
+import ntut.csie.ezScrum.web.dataObject.StoryObject;
+import ntut.csie.ezScrum.web.dataObject.TagObject;
+import ntut.csie.ezScrum.web.databaseEnum.IssueTypeEnum;
+import ntut.csie.ezScrum.web.helper.ProductBacklogHelper;
 
 public class ProductBacklogWebServiceControllerTest {
 	private static String SERVER_URL = "http://127.0.0.1:8080/ezScrum/web-service";
@@ -181,7 +182,7 @@ public class ProductBacklogWebServiceControllerTest {
 		
 		// assert result
 		ProductBacklogHelper productBacklogHelper = new ProductBacklogHelper(mProject);
-		ArrayList<StoryObject> stories = productBacklogHelper.getStories();
+		List<StoryObject> stories = productBacklogHelper.getStories();
 		assertEquals(4, stories.size());
 		
 		JSONObject responseJson = new JSONObject(response);

@@ -9,19 +9,19 @@ import java.util.List;
 import javax.servlet.http.HttpServletRequest;
 import javax.servlet.http.HttpServletResponse;
 
-import ntut.csie.ezScrum.web.dataObject.AttachFileObject;
-import ntut.csie.ezScrum.web.dataObject.ProjectObject;
-import ntut.csie.ezScrum.web.dataObject.StoryObject;
-import ntut.csie.ezScrum.web.logic.SprintBacklogLogic;
-import ntut.csie.ezScrum.web.support.SessionManager;
-import ntut.csie.ezScrum.web.support.Translation;
-
 import org.apache.struts.action.Action;
 import org.apache.struts.action.ActionForm;
 import org.apache.struts.action.ActionForward;
 import org.apache.struts.action.ActionMapping;
 
 import com.google.gson.Gson;
+
+import ntut.csie.ezScrum.web.dataObject.AttachFileObject;
+import ntut.csie.ezScrum.web.dataObject.ProjectObject;
+import ntut.csie.ezScrum.web.dataObject.StoryObject;
+import ntut.csie.ezScrum.web.logic.SprintBacklogLogic;
+import ntut.csie.ezScrum.web.support.SessionManager;
+import ntut.csie.ezScrum.web.support.Translation;
 
 public class AjaxGetTaskBoardStoryTaskListByGuest extends Action {
 	public ActionForward execute(ActionMapping mapping, ActionForm form,
@@ -134,9 +134,8 @@ public class AjaxGetTaskBoardStoryTaskListByGuest extends Action {
 	}
 
 	// 嚙諄抬蕭嚙緻IIssue嚙踝蕭AttachFile嚙踝蕭Path
-	private ArrayList<TaskBoard_AttachFile> getAttachFilePath(StoryObject story, ArrayList<AttachFileObject> attachFiles) {
-
-		ArrayList<TaskBoard_AttachFile> array = new ArrayList<TaskBoard_AttachFile>();
+	private List<TaskBoard_AttachFile> getAttachFilePath(StoryObject story, List<AttachFileObject> attachFiles) {
+		List<TaskBoard_AttachFile> array = new ArrayList<>();
 		for (AttachFileObject attachFile : attachFiles) {
 			ProjectObject project = ProjectObject.get(story.getProjectId());
 			String projectName = project.getName();
@@ -149,7 +148,7 @@ public class AjaxGetTaskBoardStoryTaskListByGuest extends Action {
 
 	private String HandleSpecialChar(String str) {
 		if (str.contains("\n")) {
-			str = str.replaceAll("\n", "<br/>");
+			str = str.replace("\n", "<br/>");
 		}
 
 		return str;

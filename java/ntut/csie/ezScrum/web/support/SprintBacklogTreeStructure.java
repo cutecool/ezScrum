@@ -4,6 +4,7 @@ import java.util.ArrayList;
 import java.util.Date;
 import java.util.HashMap;
 import java.util.List;
+import java.util.Map;
 
 import ntut.csie.ezScrum.iteration.core.ScrumEnum;
 import ntut.csie.ezScrum.web.dataObject.StoryObject;
@@ -25,8 +26,8 @@ public class SprintBacklogTreeStructure {
 		String SprintID = "";
 		String ReleaseID = "";
 		
-		private ArrayList<Date> dateList = null;
-		private HashMap<String, String> dateToHourMap = new HashMap<String, String>();
+		private Map<String, String> dateToHourMap = new HashMap<>();
+		private List<Date> dateList = null;
 		
 		// Ext-JS attribute
 		boolean leaf = false;
@@ -41,8 +42,7 @@ public class SprintBacklogTreeStructure {
 		// initial empty function
 	}
 
-	public SprintBacklogTreeStructure(StoryObject story,
-			ArrayList<TaskObject> tasks, ArrayList<Date> dates) {
+	public SprintBacklogTreeStructure(StoryObject story, List<TaskObject> tasks, List<Date> dates) {
 		Type = ScrumEnum.STORY_ISSUE_TYPE;
 		ID = Long.toString(story.getId());
 		Name = HandleSpecialChar(story.getName());
@@ -68,7 +68,7 @@ public class SprintBacklogTreeStructure {
 		TranslateTaskSturct(tasks);
 	}
 
-	public SprintBacklogTreeStructure(TaskObject task, ArrayList<Date> dates) {
+	public SprintBacklogTreeStructure(TaskObject task, List<Date> dates) {
 		Type = ScrumEnum.TASK_ISSUE_TYPE;
 		ID = String.valueOf(task.getId());
 		Name = task.getName();
@@ -116,20 +116,19 @@ public class SprintBacklogTreeStructure {
 	}
 
 	// 將 Task 也轉換成 SprintBacklogTreeStructure 結構
-	private void TranslateTaskSturct(ArrayList<TaskObject> tasks) {
-		if ((tasks != null) && (tasks.size() > 0)) {
+	private void TranslateTaskSturct(List<TaskObject> tasks) {
+		if ((tasks != null) && (!tasks.isEmpty())) {
 			for (TaskObject task : tasks) {
-				SprintBacklogTreeStructure taskStructure = new SprintBacklogTreeStructure(
-						task, dateList);
+				SprintBacklogTreeStructure taskStructure = new SprintBacklogTreeStructure(task, dateList);
 				taskStructure.SetRemainsByDate(task);
 				children.add(taskStructure);
 				taskStructure = null; // release
 			}
 		} else {
-			children = new ArrayList<SprintBacklogTreeStructure>();
+			children = new ArrayList<>();
 		}
 		// 主要是判斷前端網頁樹狀結構中空story預設要設為展開(因為 ext 預設是不展開)
-		if (children == null || children.size() == 0) {
+		if (children == null || children.isEmpty()) {
 			expanded = true;
 		}
 	}
@@ -146,7 +145,7 @@ public class SprintBacklogTreeStructure {
 		return children;
 	}
 
-	public HashMap<String, String> GetDatetoRemainMap() {
+	public Map<String, String> GetDatetoRemainMap() {
 		return dateToHourMap;
 	}
 }

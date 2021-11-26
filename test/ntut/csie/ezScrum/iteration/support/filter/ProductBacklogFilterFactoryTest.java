@@ -4,7 +4,11 @@ import static org.junit.Assert.assertEquals;
 import static org.junit.Assert.assertNotNull;
 import static org.junit.Assert.assertTrue;
 
-import java.util.ArrayList;
+import java.util.List;
+
+import org.junit.After;
+import org.junit.Before;
+import org.junit.Test;
 
 import ntut.csie.ezScrum.issue.sql.service.core.Configuration;
 import ntut.csie.ezScrum.issue.sql.service.tool.internal.MySQLControl;
@@ -12,10 +16,6 @@ import ntut.csie.ezScrum.refactoring.manager.ProjectManager;
 import ntut.csie.ezScrum.test.CreateData.CreateProject;
 import ntut.csie.ezScrum.test.CreateData.InitialSQL;
 import ntut.csie.ezScrum.web.dataObject.StoryObject;
-
-import org.junit.After;
-import org.junit.Before;
-import org.junit.Test;
 
 public class ProductBacklogFilterFactoryTest {
 	private MySQLControl mControl = null;
@@ -63,7 +63,7 @@ public class ProductBacklogFilterFactoryTest {
 	@Test
 	public void testgetPBFilterFilter_BACKLOG() {
 		AProductBacklogFilter filter = ProductBacklogFilterFactory.getInstance().getPBFilterFilter("BACKLOG", mData.getStorirs());
-		ArrayList<StoryObject> filterStories = filter.getStories();
+		List<StoryObject> filterStories = filter.getStories();
 
 		// 藉由驗證是否被此 Factory 建構出的物件給過濾 Story 
 		// 來判斷採用的過濾方法的物件是否為預期的
@@ -79,7 +79,7 @@ public class ProductBacklogFilterFactoryTest {
 	@Test
 	public void testgetPBFilterFilter_DETAIL() {
 		AProductBacklogFilter filter = ProductBacklogFilterFactory.getInstance().getPBFilterFilter("DETAIL", mData.getStorirs());
-		ArrayList<StoryObject> filterStories = filter.getStories();
+		List<StoryObject> filterStories = filter.getStories();
 
 		// 藉由驗證是否被此 Factory 建構出的物件給過濾 Story 
 		// 來判斷採用的過濾方法的物件是否為預期的
@@ -96,7 +96,7 @@ public class ProductBacklogFilterFactoryTest {
 	@Test
 	public void testgetPBFilterFilter_DONE() {
 		AProductBacklogFilter filter = ProductBacklogFilterFactory.getInstance().getPBFilterFilter("DONE", mData.getStorirs());
-		ArrayList<StoryObject> filterStories = filter.getStories();
+		List<StoryObject> filterStories = filter.getStories();
 
 		// 藉由驗證是否被此 Factory 建構出的物件給過濾 Story 
 		// 來判斷採用的過濾方法的物件是否為預期的
@@ -113,7 +113,7 @@ public class ProductBacklogFilterFactoryTest {
 	@Test
 	public void testgetPBFilterFilter_NULL_1() {
 		AProductBacklogFilter filter = ProductBacklogFilterFactory.getInstance().getPBFilterFilter("", mData.getStorirs());
-		ArrayList<StoryObject> filterStories = filter.getStories();
+		List<StoryObject> filterStories = filter.getStories();
 
 		// 藉由驗證是否被此 Factory 建構出的物件給過濾 Story 
 		// 來判斷採用的過濾方法的物件是否為預期的
@@ -125,7 +125,7 @@ public class ProductBacklogFilterFactoryTest {
 	@Test
 	public void testgetPBFilterFilter_NULL_2() {
 		AProductBacklogFilter filter = ProductBacklogFilterFactory.getInstance().getPBFilterFilter(null, mData.getStorirs());
-		ArrayList<StoryObject> filterStories = filter.getStories();
+		List<StoryObject> filterStories = filter.getStories();
 
 		// 藉由驗證是否被此 Factory 建構出的物件給過濾 Story 
 		// 來判斷採用的過濾方法的物件是否為預期的

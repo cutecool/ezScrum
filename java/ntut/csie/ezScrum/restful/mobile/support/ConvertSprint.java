@@ -1,14 +1,15 @@
 package ntut.csie.ezScrum.restful.mobile.support;
 
 import java.util.ArrayList;
-
-import ntut.csie.ezScrum.restful.mobile.util.SprintUtil;
-import ntut.csie.ezScrum.web.dataObject.SprintObject;
-import ntut.csie.ezScrum.web.dataObject.StoryObject;
+import java.util.List;
 
 import org.codehaus.jettison.json.JSONArray;
 import org.codehaus.jettison.json.JSONException;
 import org.codehaus.jettison.json.JSONObject;
+
+import ntut.csie.ezScrum.restful.mobile.util.SprintUtil;
+import ntut.csie.ezScrum.web.dataObject.SprintObject;
+import ntut.csie.ezScrum.web.dataObject.StoryObject;
 
 public class ConvertSprint {
 
@@ -67,8 +68,7 @@ public class ConvertSprint {
 	}
 
 	// 將 sprint list 轉成 json 字串
-	public static String convertSprintsToJsonString(
-			ArrayList<SprintObject> sprints) throws JSONException {
+	public static String convertSprintsToJsonString(List<SprintObject> sprints) throws JSONException {
 		JSONArray jsonSprints = new JSONArray();
 		for (SprintObject sprint : sprints) {
 			JSONObject jsonSprint = new JSONObject();

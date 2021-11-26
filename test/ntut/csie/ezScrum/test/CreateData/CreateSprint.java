@@ -4,6 +4,7 @@ import java.text.SimpleDateFormat;
 import java.util.ArrayList;
 import java.util.Calendar;
 import java.util.Date;
+import java.util.List;
 
 import ntut.csie.ezScrum.web.dataObject.ProjectObject;
 import ntut.csie.ezScrum.web.dataObject.SprintObject;
@@ -13,7 +14,7 @@ public class CreateSprint {
 	private CreateProject mCP = null;
 	private ArrayList<Long> mSprintsId;
 	private ArrayList<SprintObject> mSprints;
-	private ArrayList<ProjectObject> mProjects;
+	private List<ProjectObject> mProjects;
 
 	public String TEST_SPRINT_GOAL = "TEST_SPRINTGOAL_";		    // Sprint Goal
 	public String TEST_SPRINT_DAILY_INFO = "TEST_SPRINTDAILYINFO_";	// Sprint Notes

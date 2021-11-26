@@ -5,6 +5,14 @@ import static org.junit.Assert.assertNotNull;
 import static org.junit.Assert.assertTrue;
 
 import java.util.ArrayList;
+import java.util.List;
+
+import org.codehaus.jettison.json.JSONArray;
+import org.codehaus.jettison.json.JSONException;
+import org.codehaus.jettison.json.JSONObject;
+import org.junit.After;
+import org.junit.Before;
+import org.junit.Test;
 
 import ntut.csie.ezScrum.issue.sql.service.core.Configuration;
 import ntut.csie.ezScrum.refactoring.manager.ProjectManager;
@@ -18,13 +26,6 @@ import ntut.csie.ezScrum.web.dataObject.AccountObject;
 import ntut.csie.ezScrum.web.dataObject.ProjectObject;
 import ntut.csie.ezScrum.web.dataObject.StoryObject;
 import ntut.csie.ezScrum.web.dataObject.TaskObject;
-
-import org.codehaus.jettison.json.JSONArray;
-import org.codehaus.jettison.json.JSONException;
-import org.codehaus.jettison.json.JSONObject;
-import org.junit.After;
-import org.junit.Before;
-import org.junit.Test;
 
 public class SprintBacklogHelperTest {
 	private SprintBacklogHelper mSprintBacklogHelper;
@@ -221,7 +222,7 @@ public class SprintBacklogHelperTest {
 		// get story
 		StoryObject story = StoryObject.get(storyId);
 		// check story tasks status before test
-		ArrayList<TaskObject> tasks = story.getTasks();
+		List<TaskObject> tasks = story.getTasks();
 		assertEquals(3, tasks.size());
 		assertEquals(1, tasks.get(0).getId());
 		assertEquals(2, tasks.get(1).getId());
@@ -237,7 +238,7 @@ public class SprintBacklogHelperTest {
 		// get story again
 		story.reload();
 		// check story tasks status after add new existing task
-		ArrayList<TaskObject> newTasks = story.getTasks();
+		List<TaskObject> newTasks = story.getTasks();
 		assertEquals(4, newTasks.size());
 		assertEquals(1, newTasks.get(0).getId());
 		assertEquals(2, newTasks.get(1).getId());
@@ -252,7 +253,7 @@ public class SprintBacklogHelperTest {
 		// get story
 		StoryObject story = StoryObject.get(storyId);
 		// check story tasks status before test
-		ArrayList<TaskObject> tasks = story.getTasks();
+		List<TaskObject> tasks = story.getTasks();
 		assertEquals(3, tasks.size());
 		assertEquals(1, tasks.get(0).getId());
 		assertEquals(2, tasks.get(1).getId());
@@ -272,7 +273,7 @@ public class SprintBacklogHelperTest {
 		// get story again
 		story.reload();
 		// check story tasks status after add new existing task
-		ArrayList<TaskObject> newTasks = story.getTasks();
+		List<TaskObject> newTasks = story.getTasks();
 		assertEquals(5, newTasks.size());
 		assertEquals(1, newTasks.get(0).getId());
 		assertEquals(2, newTasks.get(1).getId());
@@ -310,7 +311,7 @@ public class SprintBacklogHelperTest {
 			storiesId.add(story.getId());
 		}
 
-		ArrayList<StoryObject> existingStories = mSprintBacklogHelper
+		List<StoryObject> existingStories = mSprintBacklogHelper
 				.getExistingStories();
 		assertEquals(3, existingStories.size());
 		assertEquals(storiesId.get(0), existingStories.get(0).getId());

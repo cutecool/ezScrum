@@ -1,6 +1,7 @@
 package ntut.csie.ezScrum.web.helper;
 
 import java.util.ArrayList;
+import java.util.List;
 
 import ntut.csie.ezScrum.web.dataInfo.UnplannedInfo;
 import ntut.csie.ezScrum.web.dataObject.AccountObject;
@@ -50,7 +51,7 @@ public class UnplannedItemHelper {
 		mUnplannedMapper.deleteUnplanned(unplannedId);
 	}
 	
-	public ArrayList<UnplannedObject> getUnplannedsInSprint(long sprintId) {
+	public List<UnplannedObject> getUnplannedsInSprint(long sprintId) {
 		SprintObject sprint = SprintObject.get(sprintId);
 		ArrayList<UnplannedObject> unplanneds = new ArrayList<>();
 		if (sprint != null) {
@@ -59,7 +60,7 @@ public class UnplannedItemHelper {
 		return unplanneds;
 	}
 	
-	public ArrayList<UnplannedObject> getAllUnplanneds() {
+	public List<UnplannedObject> getAllUnplanneds() {
 		return mProject.getUnplanneds();
 	}
 
@@ -68,7 +69,7 @@ public class UnplannedItemHelper {
 	 */
 	
 	public StringBuilder getListXML(String selectedSprint) {
-		ArrayList<UnplannedObject> unplanneds = null;
+		List<UnplannedObject> unplanneds = null;
 		/**
 		 * 如果沒有指定 sprint 的 id，則以目前的 sprint 為準
 		 * 如果也沒有的話，則以最後一個 sprint 為準
@@ -85,7 +86,7 @@ public class UnplannedItemHelper {
 			SprintObject sprint = sprintPlanHelper.getCurrentSprint();
 			// The project has no any sprint
 			if (sprint == null) {
-				unplanneds = new ArrayList<UnplannedObject>();
+				unplanneds = new ArrayList<>();
 				selectedSprint = "-1";
 			} else {
 				unplanneds = getUnplannedsInSprint(sprint.getId());
@@ -132,8 +133,8 @@ public class UnplannedItemHelper {
 		return handlerId;
 	}
 	
-	private ArrayList<Long> getPartnersId(String partnersUsername) {
-		ArrayList<Long> partnersId = new ArrayList<Long>();
+	private List<Long> getPartnersId(String partnersUsername) {
+		List<Long> partnersId = new ArrayList<>();
 		for (String partnerUsername : partnersUsername.split(";")) {
 			AccountObject partner = AccountObject.get(partnerUsername);
 			if (partner != null) {

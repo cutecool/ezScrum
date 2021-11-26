@@ -1,30 +1,31 @@
 package ntut.csie.ezScrum.iteration.support.filter;
 
 import java.util.ArrayList;
+import java.util.List;
 
 import ntut.csie.ezScrum.web.dataObject.StoryObject;
 import ntut.csie.ezScrum.web.dataObject.TaskObject;
 
 public class TaskHandlerFilter extends AProductBacklogFilter {
-	public TaskHandlerFilter(ArrayList<TaskObject> tasks, String info) {
+	public TaskHandlerFilter(List<TaskObject> tasks, String info) {
 		super(tasks, info);
 	}
 
 	@Override
-	protected ArrayList<StoryObject> FilterStories() {
+	protected List<StoryObject> FilterStories() {
 		return mStories;
 	}
 
 	@Override
-	protected ArrayList<TaskObject> FilterTasks() {
-		ArrayList<TaskObject> Tasks = mTasks;
+	protected List<TaskObject> FilterTasks() {
+		List<TaskObject> tasks = mTasks;
 
-		ArrayList<TaskObject> filteredTasks = new ArrayList<TaskObject>();
+		List<TaskObject> filteredTasks = new ArrayList<>();
 
 		if (mCompareInfo.equals("ALL")) {
-			filteredTasks.addAll(Tasks);
+			filteredTasks.addAll(tasks);
 		} else {
-			for (TaskObject task : Tasks) {
+			for (TaskObject task : tasks) {
 				// task handler contains info
 				if ((task.getHandler() != null) && (task.getHandler().getUsername().equals(mCompareInfo))) {
 					filteredTasks.add(task);

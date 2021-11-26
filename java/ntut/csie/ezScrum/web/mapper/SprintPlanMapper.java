@@ -1,7 +1,7 @@
 package ntut.csie.ezScrum.web.mapper;
 
-import java.util.ArrayList;
 import java.util.Date;
+import java.util.List;
 
 import ntut.csie.ezScrum.web.dataInfo.SprintInfo;
 import ntut.csie.ezScrum.web.dataObject.ProjectObject;
@@ -49,7 +49,7 @@ public class SprintPlanMapper {
 	 * Get Sprints in Project
 	 * @return ArrayList<SprintObject>
 	 */
-	public ArrayList<SprintObject> getSprints() {
+	public List<SprintObject> getSprints() {
 		return mProject.getSprints();
 	}
 	
@@ -58,9 +58,9 @@ public class SprintPlanMapper {
 	 * @param sprintId
 	 * @return ArrayList<StoryObject>
 	 */
-	public ArrayList<StoryObject> getStoriesBySprintId(long sprintId) {
+	public List<StoryObject> getStoriesBySprintId(long sprintId) {
 		SprintObject sprint = SprintObject.get(sprintId);
-		ArrayList<StoryObject> storie = sprint.getStories();
+		List<StoryObject> storie = sprint.getStories();
 		return storie;
 	}
 	

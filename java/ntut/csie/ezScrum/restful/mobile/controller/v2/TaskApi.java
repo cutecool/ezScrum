@@ -1,11 +1,14 @@
 package ntut.csie.ezScrum.restful.mobile.controller.v2;
 
 import java.util.ArrayList;
+import java.util.List;
 
 import javax.ws.rs.Path;
 import javax.ws.rs.core.MultivaluedMap;
 import javax.ws.rs.core.Response;
 import javax.ws.rs.core.UriInfo;
+
+import org.codehaus.jettison.json.JSONObject;
 
 import ntut.csie.ezScrum.restful.mobile.support.ConvertSprintBacklog;
 import ntut.csie.ezScrum.web.dataObject.AccountObject;
@@ -13,8 +16,6 @@ import ntut.csie.ezScrum.web.dataObject.ProjectObject;
 import ntut.csie.ezScrum.web.dataObject.StoryObject;
 import ntut.csie.ezScrum.web.dataObject.TaskObject;
 import ntut.csie.ezScrum.web.databaseEnum.TaskEnum;
-
-import org.codehaus.jettison.json.JSONObject;
 
 @Path("/tasks")
 public class TaskApi extends BaseAuthApi {
@@ -34,8 +35,8 @@ public class TaskApi extends BaseAuthApi {
 		MultivaluedMap<String, String> queries = uriInfo.getQueryParameters();
 		String projectName = queries.get("project_name").get(0);
 		ProjectObject project = ProjectObject.get(projectName);
-		ArrayList<StoryObject> storie = project.getStories();
-		ArrayList<TaskObject> tasks = new ArrayList<TaskObject>();
+		List<StoryObject> storie = project.getStories();
+		List<TaskObject> tasks = new ArrayList<>();
 		
 		for (StoryObject story : storie) {
 			tasks.addAll(story.getTasks());

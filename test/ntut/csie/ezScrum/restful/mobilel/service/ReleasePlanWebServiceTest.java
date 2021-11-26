@@ -3,8 +3,14 @@ package ntut.csie.ezScrum.restful.mobilel.service;
 import static org.junit.Assert.assertEquals;
 
 import java.sql.SQLException;
-import java.util.ArrayList;
 import java.util.List;
+
+import org.codehaus.jettison.json.JSONArray;
+import org.codehaus.jettison.json.JSONException;
+import org.codehaus.jettison.json.JSONObject;
+import org.junit.After;
+import org.junit.Before;
+import org.junit.Test;
 
 import ntut.csie.ezScrum.issue.sql.service.core.Configuration;
 import ntut.csie.ezScrum.refactoring.manager.ProjectManager;
@@ -21,13 +27,6 @@ import ntut.csie.ezScrum.web.databaseEnum.SprintEnum;
 import ntut.csie.ezScrum.web.helper.ReleasePlanHelper;
 import ntut.csie.jcis.account.core.LogonException;
 
-import org.codehaus.jettison.json.JSONArray;
-import org.codehaus.jettison.json.JSONException;
-import org.codehaus.jettison.json.JSONObject;
-import org.junit.After;
-import org.junit.Before;
-import org.junit.Test;
-
 public class ReleasePlanWebServiceTest {
 	private int mProjectCount = 1;
 	private int mReleaseCount = 3;
@@ -40,7 +39,7 @@ public class ReleasePlanWebServiceTest {
 	private Configuration mConfig;
 
 	@Before
-	public void setUp() throws Exception {
+	public void setUp() {
 		mConfig = new Configuration();
 		mConfig.setTestMode(true);
 		mConfig.save();
@@ -102,7 +101,7 @@ public class ReleasePlanWebServiceTest {
 			assertEquals(releasePlanDescs.get(i).getName(), releaseJson.get(ReleaseEnum.NAME));
 			assertEquals(releasePlanDescs.get(i).getDescription(), releaseJson.get(ReleaseEnum.DESCRIPTION));
 			JSONArray sprintJsonArray = new JSONArray(releaseJson.get("sprints").toString());
-			ArrayList<SprintObject> sprints = releasePlanDescs.get(i).getSprints();
+			List<SprintObject> sprints = releasePlanDescs.get(i).getSprints();
 			// assert ReleasePlan中的SprintPlan
 			for(int j = 0; j < sprintJsonArray.length(); j++) {
 				JSONObject sprintJson = (JSONObject) sprintJsonArray.get(j);
@@ -126,11 +125,11 @@ public class ReleasePlanWebServiceTest {
 		mReleasePlanWebService = new ReleasePlanWebService(username, userpwd, projectID);
 
 		// create sprint
-		CreateSprint CS = new CreateSprint(mSprintCount, mCP);
-		CS.exe();
+		CreateSprint cs = new CreateSprint(mSprintCount, mCP);
+		cs.exe();
 
 		// 從ReleasePlanHelper拿出release做assert
-		ArrayList<ReleaseObject> releases = mReleasePlanHelper.getReleases();
+		List<ReleaseObject> releases = mReleasePlanHelper.getReleases();
 		
 		for(int i = 0; i < mReleaseCount ; i++){
 			JSONObject releaseJson = new JSONObject(mReleasePlanWebService.getReleasePlan(releases.get(i).getId()));

@@ -1,9 +1,12 @@
 package ntut.csie.ezScrum.iteration.support.filter;
 
 import static org.junit.Assert.assertEquals;
-import static org.junit.Assert.assertNull;
 
-import java.util.ArrayList;
+import java.util.List;
+
+import org.junit.After;
+import org.junit.Before;
+import org.junit.Test;
 
 import ntut.csie.ezScrum.issue.sql.service.core.Configuration;
 import ntut.csie.ezScrum.issue.sql.service.tool.internal.MySQLControl;
@@ -11,10 +14,6 @@ import ntut.csie.ezScrum.refactoring.manager.ProjectManager;
 import ntut.csie.ezScrum.test.CreateData.CreateProject;
 import ntut.csie.ezScrum.test.CreateData.InitialSQL;
 import ntut.csie.ezScrum.web.dataObject.TaskObject;
-
-import org.junit.After;
-import org.junit.Before;
-import org.junit.Test;
 
 public class TaskHandlerFilterTest {
 	private MySQLControl mControl = null;
@@ -69,7 +68,7 @@ public class TaskHandlerFilterTest {
 	@Test
 	public void testFilterTasks_1() {
 		AProductBacklogFilter filter = new TaskHandlerFilter(mData.getTasksByInfo(), mCompareInfo);
-		ArrayList<TaskObject> filterTasks = filter.getTasks();
+		List<TaskObject> filterTasks = filter.getTasks();
 
 		assertEquals(5, filterTasks.size());
 		int id = 4;
@@ -83,7 +82,7 @@ public class TaskHandlerFilterTest {
 	@Test
 	public void testFilterTasks_2() {
 		AProductBacklogFilter filter = new TaskHandlerFilter(mData.getTasksByInfo(), "ALL");
-		ArrayList<TaskObject> filterTasks = filter.getTasks();
+		List<TaskObject> filterTasks = filter.getTasks();
 
 		assertEquals(10, filterTasks.size());
 		// 驗證取出條件為 Handler 內容有 "TaskHandlerTest"

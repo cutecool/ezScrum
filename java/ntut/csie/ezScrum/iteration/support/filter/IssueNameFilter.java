@@ -1,19 +1,20 @@
 package ntut.csie.ezScrum.iteration.support.filter;
 
 import java.util.ArrayList;
+import java.util.List;
 
 import ntut.csie.ezScrum.web.dataObject.StoryObject;
 import ntut.csie.ezScrum.web.dataObject.TaskObject;
 
 public class IssueNameFilter extends AProductBacklogFilter {
-	public <E> IssueNameFilter(ArrayList<E> issues, String info) {
+	public <E> IssueNameFilter(List<E> issues, String info) {
 		super(issues, info);
 	}
 
 	@Override
-	protected ArrayList<StoryObject> FilterStories() {
-		ArrayList<StoryObject> stories = super.getStories();
-		ArrayList<StoryObject> fileredStories = new ArrayList<StoryObject>();
+	protected List<StoryObject> FilterStories() {
+		List<StoryObject> stories = super.getStories();
+		List<StoryObject> fileredStories = new ArrayList<>();
 		for (StoryObject story : stories) {
 			// story name contains info
 			String name = story.getName();
@@ -25,10 +26,10 @@ public class IssueNameFilter extends AProductBacklogFilter {
 	}
 
 	@Override
-	protected ArrayList<TaskObject> FilterTasks() {
-		ArrayList<TaskObject> Tasks = super.getTasks();
+	protected List<TaskObject> FilterTasks() {
+		List<TaskObject> Tasks = super.getTasks();
 
-		ArrayList<TaskObject> filerStories = new ArrayList<TaskObject>();
+		List<TaskObject> filerStories = new ArrayList<>();
 
 		for (TaskObject task : Tasks) {
 			// task name contains info

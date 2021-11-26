@@ -7,6 +7,7 @@ import java.text.SimpleDateFormat;
 import java.util.ArrayList;
 import java.util.Calendar;
 import java.util.Date;
+import java.util.List;
 
 import ntut.csie.ezScrum.issue.sql.service.core.Configuration;
 import ntut.csie.ezScrum.refactoring.manager.ProjectManager;
@@ -228,7 +229,7 @@ public class SprintBacklogLogicTest {
 	@Test
 	public void testGetSprintBacklogDates() {
 		Date startDate = null;
-		ArrayList<SprintBacklogDateColumn> dates = mSprintBacklogLogic
+		List<SprintBacklogDateColumn> dates = mSprintBacklogLogic
 				.getSprintBacklogDates(startDate, 10);
 		assertEquals(0, dates.size());
 		
@@ -342,14 +343,14 @@ public class SprintBacklogLogicTest {
 	public void testIsOutOfSprint() {
 		SprintObject sprint = mCS.getSprints().get(0);
 		assertTrue(!mSprintBacklogLogic.isOutOfSprint());
-		sprint.setDueDate(getDate(new Date(), -1)).save();;
+		sprint.setDueDate(getDate(new Date(), -1)).save();
 		mSprintBacklogLogic = new SprintBacklogLogic(mProject, sprint.getId());
 		assertTrue(mSprintBacklogLogic.isOutOfSprint());
 	}
 
 	@Test
 	public void testGetStoriesSortedByIdInSprint() {
-		ArrayList<StoryObject> stories = mSprintBacklogLogic.getStoriesSortedByIdInSprint();
+		List<StoryObject> stories = mSprintBacklogLogic.getStoriesSortedByIdInSprint();
 		StoryObject story1 = stories.get(0);
 		StoryObject story2 = stories.get(1);
 		StoryObject story3 = stories.get(2);
@@ -367,7 +368,7 @@ public class SprintBacklogLogicTest {
 					.setImportance(i * 2 + 5).save();
 		}
 
-		ArrayList<StoryObject> stories = mSprintBacklogLogic.getStoriesSortedByImpInSprint();
+		List<StoryObject> stories = mSprintBacklogLogic.getStoriesSortedByImpInSprint();
 		for (int i = 0; i < stories.size() - 1; i++) {
 			int importance1 = stories.get(i).getImportance();
 			int importance2 = stories.get(i + 1).getImportance();
@@ -391,7 +392,7 @@ public class SprintBacklogLogicTest {
 		assertEquals(2, mASTS.getStories().get(4).getSprintId());
 		assertEquals(6, mASTS.getStories().get(5).getId());
 		assertEquals(2, mASTS.getStories().get(5).getSprintId());
-		ArrayList<Long> storiesId = new ArrayList<Long>();
+		List<Long> storiesId = new ArrayList<>();
 		storiesId.add(1l);
 		storiesId.add(2l);
 		storiesId.add(3l);
@@ -410,7 +411,7 @@ public class SprintBacklogLogicTest {
 		assertEquals(2, StoryObject.get(mASTS.getStories().get(4).getId()).getSprintId());
 		assertEquals(6, StoryObject.get(mASTS.getStories().get(5).getId()).getId());
 		assertEquals(2, StoryObject.get(mASTS.getStories().get(5).getId()).getSprintId());
-		ArrayList<Long> storiesId2 = new ArrayList<Long>();
+		List<Long> storiesId2 = new ArrayList<>();
 		storiesId2.add(4l);
 		storiesId2.add(5l);
 		storiesId2.add(6l);

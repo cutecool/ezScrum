@@ -3,7 +3,7 @@ package ntut.csie.ezScrum.test.CreateData;
 import java.util.ArrayList;
 import java.util.Calendar;
 import java.util.Date;
-import ntut.csie.ezScrum.dao.ProjectDAO;
+import ntut.csie.ezScrum.dao.ProjectDao;
 import ntut.csie.ezScrum.web.dataObject.TaskObject;
 import ntut.csie.jcis.resource.core.IProject;
 import org.apache.commons.logging.Log;
@@ -126,7 +126,7 @@ public class CreateTask {
 
 	private TaskObject addTask(IProject p, String name, int estimate, long handlerId,
 			ArrayList<Long> partners, String notes, long storyId, Date date) {
-		long projectId = ProjectDAO.getInstance().get(p.getName()).getId();
+		long projectId = ProjectDao.getInstance().get(p.getName()).getId();
 		TaskObject task = new TaskObject(projectId);
 		task.setName(name).setNotes(notes).setEstimate(estimate)
 				.setHandlerId(handlerId).setStoryId(storyId)

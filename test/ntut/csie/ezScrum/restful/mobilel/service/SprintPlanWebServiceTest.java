@@ -2,7 +2,14 @@ package ntut.csie.ezScrum.restful.mobilel.service;
 
 import static org.junit.Assert.assertEquals;
 
-import java.util.ArrayList;
+import java.util.List;
+
+import org.codehaus.jettison.json.JSONArray;
+import org.codehaus.jettison.json.JSONException;
+import org.codehaus.jettison.json.JSONObject;
+import org.junit.After;
+import org.junit.Before;
+import org.junit.Test;
 
 import ntut.csie.ezScrum.issue.sql.service.core.Configuration;
 import ntut.csie.ezScrum.pic.internal.UserSession;
@@ -22,13 +29,6 @@ import ntut.csie.ezScrum.web.dataObject.StoryObject;
 import ntut.csie.ezScrum.web.databaseEnum.StoryEnum;
 import ntut.csie.ezScrum.web.helper.SprintPlanHelper;
 import ntut.csie.jcis.account.core.LogonException;
-
-import org.codehaus.jettison.json.JSONArray;
-import org.codehaus.jettison.json.JSONException;
-import org.codehaus.jettison.json.JSONObject;
-import org.junit.After;
-import org.junit.Before;
-import org.junit.Test;
 
 public class SprintPlanWebServiceTest {
 	private int mProjectCount = 1;
@@ -105,7 +105,7 @@ public class SprintPlanWebServiceTest {
 
 		sprintPlanWebService = new SprintPlanWebService(account, projectName);
 
-		ArrayList<SprintObject> sprints = mSprintPlanHelper.getAllSprints();
+		List<SprintObject> sprints = mSprintPlanHelper.getAllSprints();
 		JSONArray sprintJSONArray = new JSONArray(sprintPlanWebService.getAllSprints()); // 從WebService取得Json
 
 		for (int i = 0; i < mSprintCount; i++) {

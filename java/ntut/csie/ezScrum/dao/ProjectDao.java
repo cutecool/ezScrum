@@ -3,6 +3,7 @@ package ntut.csie.ezScrum.dao;
 import java.sql.ResultSet;
 import java.sql.SQLException;
 import java.util.ArrayList;
+import java.util.List;
 
 import ntut.csie.ezScrum.issue.sql.service.core.IQueryValueSet;
 import ntut.csie.ezScrum.issue.sql.service.internal.MySQLQuerySet;
@@ -12,13 +13,13 @@ import ntut.csie.ezScrum.web.databaseEnum.ProjectEnum;
 import ntut.csie.ezScrum.web.databaseEnum.RoleEnum;
 import ntut.csie.ezScrum.web.databaseEnum.ScrumRoleEnum;
 
-public class ProjectDAO extends AbstractDAO<ProjectObject, ProjectObject> {
+public class ProjectDao extends AbstractDAO<ProjectObject, ProjectObject> {
 
-	private static ProjectDAO sInstance = null;
+	private static ProjectDao sInstance = null;
 
-	public static ProjectDAO getInstance() {
+	public static ProjectDao getInstance() {
 		if (sInstance == null) {
-			sInstance = new ProjectDAO();
+			sInstance = new ProjectDao();
 		}
 		return sInstance;
 	}
@@ -203,14 +204,14 @@ public class ProjectDAO extends AbstractDAO<ProjectObject, ProjectObject> {
 		return project;
 	}
 
-	public ArrayList<ProjectObject> getAllProjects() {
+	public List<ProjectObject> getAllProjects() {
 		IQueryValueSet valueSet = new MySQLQuerySet();
 		valueSet.addTableName(ProjectEnum.TABLE_NAME);
 		String query = valueSet.getSelectQuery();
 
 		ResultSet result = mControl.executeQuery(query);
 
-		ArrayList<ProjectObject> projects = new ArrayList<ProjectObject>();
+		List<ProjectObject> projects = new ArrayList<>();
 		try {
 			while (result.next()) {
 				projects.add(convertProject(result));
@@ -227,7 +228,7 @@ public class ProjectDAO extends AbstractDAO<ProjectObject, ProjectObject> {
 		ProjectObject project = new ProjectObject(result.getLong(ProjectEnum.ID),
 		        result.getString(ProjectEnum.NAME));
 		project
-		        .setDisplayName(result.getString(ProjectEnum.DISPLAY_NAME))
+		        .setDisplayName(result.getString(ProjectEnum.NAME))
 		        .setComment(result.getString(ProjectEnum.COMMENT))
 		        .setManager(result.getString(ProjectEnum.PRODUCT_OWNER))
 		        .setAttachFileSize(result.getLong(ProjectEnum.ATTATCH_MAX_SIZE))

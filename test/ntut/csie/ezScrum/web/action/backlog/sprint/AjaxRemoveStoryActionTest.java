@@ -2,6 +2,7 @@ package ntut.csie.ezScrum.web.action.backlog.sprint;
 
 import java.io.File;
 import java.util.ArrayList;
+import java.util.List;
 
 import ntut.csie.ezScrum.issue.sql.service.core.Configuration;
 import ntut.csie.ezScrum.refactoring.manager.ProjectManager;
@@ -95,8 +96,8 @@ public class AjaxRemoveStoryActionTest extends MockStrutsTestCase {
 		ProductBacklogLogic productBacklogLogic = new ProductBacklogLogic(project);
 
 		// 取出所有 Story
-		ArrayList<StoryObject> stories = productBacklogLogic.getStories();
-		ArrayList<Long> storyList = new ArrayList<Long>();
+		List<StoryObject> stories = productBacklogLogic.getStories();
+		List<Long> storyList = new ArrayList<>();
 		for (StoryObject story : stories) {
 			storyList.add(story.getId());
 		}

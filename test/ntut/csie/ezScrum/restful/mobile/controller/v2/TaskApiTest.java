@@ -6,24 +6,7 @@ import java.io.ByteArrayInputStream;
 import java.io.IOException;
 import java.nio.charset.StandardCharsets;
 import java.util.ArrayList;
-
-import ntut.csie.ezScrum.dao.TaskDAO;
-import ntut.csie.ezScrum.issue.sql.service.core.Configuration;
-import ntut.csie.ezScrum.refactoring.manager.ProjectManager;
-import ntut.csie.ezScrum.restful.mobile.util.SprintBacklogUtil;
-import ntut.csie.ezScrum.test.CreateData.AddStoryToSprint;
-import ntut.csie.ezScrum.test.CreateData.AddTaskToStory;
-import ntut.csie.ezScrum.test.CreateData.CreateAccount;
-import ntut.csie.ezScrum.test.CreateData.CreateProductBacklog;
-import ntut.csie.ezScrum.test.CreateData.CreateProject;
-import ntut.csie.ezScrum.test.CreateData.CreateSprint;
-import ntut.csie.ezScrum.test.CreateData.InitialSQL;
-import ntut.csie.ezScrum.web.dataObject.ProjectObject;
-import ntut.csie.ezScrum.web.dataObject.StoryObject;
-import ntut.csie.ezScrum.web.dataObject.TaskObject;
-import ntut.csie.ezScrum.web.dataObject.TokenObject;
-import ntut.csie.ezScrum.web.databaseEnum.TaskEnum;
-import ntut.csie.ezScrum.web.mapper.ProductBacklogMapper;
+import java.util.List;
 
 import org.apache.http.HttpResponse;
 import org.apache.http.ParseException;
@@ -44,6 +27,24 @@ import org.junit.Test;
 
 import com.sun.jersey.api.container.httpserver.HttpServerFactory;
 import com.sun.net.httpserver.HttpServer;
+
+import ntut.csie.ezScrum.dao.TaskDAO;
+import ntut.csie.ezScrum.issue.sql.service.core.Configuration;
+import ntut.csie.ezScrum.refactoring.manager.ProjectManager;
+import ntut.csie.ezScrum.restful.mobile.util.SprintBacklogUtil;
+import ntut.csie.ezScrum.test.CreateData.AddStoryToSprint;
+import ntut.csie.ezScrum.test.CreateData.AddTaskToStory;
+import ntut.csie.ezScrum.test.CreateData.CreateAccount;
+import ntut.csie.ezScrum.test.CreateData.CreateProductBacklog;
+import ntut.csie.ezScrum.test.CreateData.CreateProject;
+import ntut.csie.ezScrum.test.CreateData.CreateSprint;
+import ntut.csie.ezScrum.test.CreateData.InitialSQL;
+import ntut.csie.ezScrum.web.dataObject.ProjectObject;
+import ntut.csie.ezScrum.web.dataObject.StoryObject;
+import ntut.csie.ezScrum.web.dataObject.TaskObject;
+import ntut.csie.ezScrum.web.dataObject.TokenObject;
+import ntut.csie.ezScrum.web.databaseEnum.TaskEnum;
+import ntut.csie.ezScrum.web.mapper.ProductBacklogMapper;
 
 public class TaskApiTest extends TestableApi {
 	private static String SERVER_URL = "http://127.0.0.1:8080/ezScrum/api";
@@ -137,11 +138,11 @@ public class TaskApiTest extends TestableApi {
 	}
 	
 	@Test
-	public void testPost() throws JSONException, ParseException, ClientProtocolException, IOException {
+	public void testPost() throws JSONException, IOException {
 		// Assert all tasks size
 		ProductBacklogMapper productBacklogMapper = new ProductBacklogMapper(mProject);
-		ArrayList<StoryObject> stories = productBacklogMapper.getStories();
-		ArrayList<TaskObject> tasks = new ArrayList<TaskObject>();
+		List<StoryObject> stories = productBacklogMapper.getStories();
+		List<TaskObject> tasks = new ArrayList<>();
 		
 		for (StoryObject story : stories) {
 			tasks.addAll(story.getTasks());
@@ -175,7 +176,7 @@ public class TaskApiTest extends TestableApi {
 		String result = EntityUtils.toString(mClient.execute(httpPost).getEntity());
 		System.out.println(result);
 		
-		tasks = new ArrayList<TaskObject>();
+		tasks = new ArrayList<>();
 
 		for (StoryObject story : stories) {
 			tasks.addAll(story.getTasks());
@@ -186,7 +187,7 @@ public class TaskApiTest extends TestableApi {
 	}
 	
 	@Test
-	public void testGet() throws ParseException, IOException {
+	public void testGet() throws IOException {
 		TaskObject task = mATTS.getTasks().get(0);
 
 		HttpGet httpGet = new HttpGet(API_URL + "/" + task.getId());
@@ -198,13 +199,13 @@ public class TaskApiTest extends TestableApi {
 	}
 
 	@Test
-	public void testGetList() throws ClientProtocolException, IOException, JSONException {
+	public void testGetList() throws IOException, JSONException {
 		HttpGet httpGet = new HttpGet(API_URL + "?project_name=" + mProject.getName());
 		setHeaders(httpGet, mAccountId, mPlatformType);
 		HttpResponse httpResponse = mClient.execute(httpGet);
 		String response = EntityUtils.toString(httpResponse.getEntity(), StandardCharsets.UTF_8);
 
-		ArrayList<TaskObject> tasks = mATTS.getTasks();
+		List<TaskObject> tasks = mATTS.getTasks();
 
 		JSONObject tasksJson = new JSONObject(response);
 		for (int i = 0; i < tasks.size(); i++) {

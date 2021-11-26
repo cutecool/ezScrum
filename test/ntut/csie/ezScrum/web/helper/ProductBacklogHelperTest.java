@@ -10,7 +10,15 @@ import java.io.File;
 import java.io.IOException;
 import java.util.ArrayList;
 import java.util.Date;
+import java.util.List;
 import java.util.Map;
+
+import org.codehaus.jettison.json.JSONArray;
+import org.codehaus.jettison.json.JSONException;
+import org.codehaus.jettison.json.JSONObject;
+import org.junit.After;
+import org.junit.Before;
+import org.junit.Test;
 
 import ntut.csie.ezScrum.issue.sql.service.core.Configuration;
 import ntut.csie.ezScrum.refactoring.manager.ProjectManager;
@@ -35,13 +43,6 @@ import ntut.csie.ezScrum.web.logic.ProductBacklogLogic;
 import ntut.csie.ezScrum.web.logic.SprintBacklogLogic;
 import ntut.csie.ezScrum.web.mapper.ProductBacklogMapper;
 import ntut.csie.ezScrum.web.support.TranslateSpecialChar;
-
-import org.codehaus.jettison.json.JSONArray;
-import org.codehaus.jettison.json.JSONException;
-import org.codehaus.jettison.json.JSONObject;
-import org.junit.After;
-import org.junit.Before;
-import org.junit.Test;
 
 public class ProductBacklogHelperTest {
 	private ProductBacklogHelper mProductBacklogHelper1;
@@ -265,9 +266,9 @@ public class ProductBacklogHelperTest {
 		mProductBacklogHelper2.addStoryTag(story2Id, tag1P2Id);
 
 		// 取得 Story 的 Tag List
-		ArrayList<TagObject> story1Tags = mProductBacklogLogic1.getStories()
+		List<TagObject> story1Tags = mProductBacklogLogic1.getStories()
 				.get(0).getTags();
-		ArrayList<TagObject> story2Tags = mProductBacklogLogic2.getStories()
+		List<TagObject> story2Tags = mProductBacklogLogic2.getStories()
 				.get(0).getTags();
 
 		// 確認Tag
@@ -315,9 +316,9 @@ public class ProductBacklogHelperTest {
 		mProductBacklogHelper1.addStoryTag(story2Id, tag1P2Id);
 
 		// 取得 Story 的 Tag List
-		ArrayList<TagObject> story1Tags = mProductBacklogLogic1.getStories()
+		List<TagObject> story1Tags = mProductBacklogLogic1.getStories()
 				.get(0).getTags();
-		ArrayList<TagObject> story2Tags = mProductBacklogLogic2.getStories()
+		List<TagObject> story2Tags = mProductBacklogLogic2.getStories()
 				.get(0).getTags();
 
 		// 確認 Tag
@@ -435,12 +436,12 @@ public class ProductBacklogHelperTest {
 		assertTrue(mProductBacklogHelper2.isTagExist("Tag"));
 
 		// 確認 Project1 的 Story's Tag 被移除
-		ArrayList<TagObject> story1Tags = mProductBacklogLogic1.getStories()
+		List<TagObject> story1Tags = mProductBacklogLogic1.getStories()
 				.get(0).getTags();
 		assertEquals(0, story1Tags.size());
 
 		// 確認 Project2 的 Story's Tag 不會被變更
-		ArrayList<TagObject> story2Tags = mProductBacklogLogic2.getStories()
+		List<TagObject> story2Tags = mProductBacklogLogic2.getStories()
 				.get(0).getTags();
 		TagObject tag = mProductBacklogHelper2.getTagByName("Tag");
 
@@ -466,8 +467,7 @@ public class ProductBacklogHelperTest {
 				mCPB.getStories().get(0).getId(), "TEST_STORY_NOTE_" + "1",
 				mCPB.getStories().get(0).getNotes(), new Date());
 
-		ArrayList<StoryObject> unclosedStories = mProductBacklogLogic1
-				.getUnclosedStories();
+		List<StoryObject> unclosedStories = mProductBacklogLogic1.getUnclosedStories();
 		assertEquals(9, unclosedStories.size());
 
 		// 從 ID 第二筆開始驗證
@@ -743,7 +743,7 @@ public class ProductBacklogHelperTest {
 		assertEquals(storyInfo.howToDemo, story.getHowToDemo());
 		assertEquals(storyInfo.notes, story.getNotes());
 		// assert issue history
-		ArrayList<HistoryObject> histories = story.getHistories();
+		List<HistoryObject> histories = story.getHistories();
 		assertEquals(7, histories.size());
 	}
 
@@ -757,8 +757,7 @@ public class ProductBacklogHelperTest {
 		}
 
 		// 在刪除前 project1 應要有三筆 story
-		ArrayList<StoryObject> stories = ProjectObject.get(projectId)
-				.getStories();
+		List<StoryObject> stories = ProjectObject.get(projectId).getStories();
 		assertEquals(3, stories.size());
 
 		// 刪除第三筆 story
@@ -785,8 +784,7 @@ public class ProductBacklogHelperTest {
 			story.setSprintId(1).save();
 		}
 
-		Map<Long, ArrayList<StoryObject>> sprintMap = mProductBacklogHelper1
-				.getSprintHashMap();
+		Map<Long, List<StoryObject>> sprintMap = mProductBacklogHelper1.getSprintHashMap();
 		assertEquals(1, sprintMap.get(1L).size());
 		assertEquals(mCPB.getStoryIds().get(0), sprintMap.get(1L).get(0)
 				.getId());

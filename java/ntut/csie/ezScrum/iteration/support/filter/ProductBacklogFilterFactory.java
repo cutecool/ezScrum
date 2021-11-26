@@ -1,6 +1,6 @@
 package ntut.csie.ezScrum.iteration.support.filter;
 
-import java.util.ArrayList;
+import java.util.List;
 
 import ntut.csie.ezScrum.iteration.core.ScrumEnum;
 import ntut.csie.ezScrum.web.dataObject.StoryObject;
@@ -22,7 +22,7 @@ public class ProductBacklogFilterFactory {
 		return factory;		
 	}
 	
-	public AProductBacklogFilter getPBFilterFilter(String type, ArrayList<StoryObject> stories) {
+	public AProductBacklogFilter getPBFilterFilter(String type, List<StoryObject> stories) {
 		if (type == null) {
 			return new NullFilter(stories);
 		}
@@ -37,7 +37,7 @@ public class ProductBacklogFilterFactory {
 		}
 	}
 	
-	public AProductBacklogFilter getStoryFilter_byInfo(String type, ArrayList<StoryObject> stories, String info) {
+	public AProductBacklogFilter getStoryFilter_byInfo(String type, List<StoryObject> stories, String info) {
 		if (type == null) {
 			return new NullFilter(stories);
 		}
@@ -48,7 +48,7 @@ public class ProductBacklogFilterFactory {
 		}
 	}
 	
-	public AProductBacklogFilter getTaskFilter_byInfo(String type, ArrayList<TaskObject> tasks, String info) {
+	public AProductBacklogFilter getTaskFilter_byInfo(String type, List<TaskObject> tasks, String info) {
 		if (type == null) {
 			return new NullFilter(tasks);
 		}

@@ -430,17 +430,13 @@ public class AccountDAO extends AbstractDAO<AccountObject, AccountObject> {
 		valueSet.addTextFieldEqualCondition(AccountEnum.PASSWORD, passwordMd5);
 		valueSet.addEqualCondition(AccountEnum.ENABLE, 1);
 		String query = valueSet.getSelectQuery();
-		ResultSet result = mControl.executeQuery(query);
 		AccountObject account = null;
 
-		try {
-			while (result.next()) {
+		try (ResultSet result = mControl.executeQuery(query)) {
+			while (result.next())
 				account = convertAccount(result);
-			}
 		} catch (SQLException e) {
 			e.printStackTrace();
-		} finally {
-			closeResultSet(result);
 		}
 		return account;
 	}

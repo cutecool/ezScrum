@@ -3,10 +3,10 @@ package ntut.csie.ezScrum.web.control;
 import java.awt.BasicStroke;
 import java.awt.Color;
 import java.io.File;
-import java.util.ArrayList;
 import java.util.Calendar;
 import java.util.Date;
 import java.util.LinkedHashMap;
+import java.util.List;
 import java.util.Map;
 
 import ntut.csie.ezScrum.issue.core.ITSEnum;
@@ -28,15 +28,15 @@ public class TaskBoard {
 
 	private SprintBacklogMapper mSprintBacklogMapper;
 	private SprintBacklogLogic mSprintBacklogLogic;
-	private ArrayList<StoryObject> mStories;
-	private ArrayList<StoryObject> mDroppedStories;
-	private LinkedHashMap<Date, Double> mDateToStoryIdealPoint;
-	private LinkedHashMap<Date, Double> mDateToStoryPoint;
-	private LinkedHashMap<Date, Double> mDateToTaskIdealPoint;
-	private LinkedHashMap<Date, Double> mDateToTaskRealPoint;
+	private List<StoryObject> mStories;
+	private List<StoryObject> mDroppedStories;
+	private Map<Date, Double> mDateToStoryIdealPoint;
+	private Map<Date, Double> mDateToStoryPoint;
+	private Map<Date, Double> mDateToTaskIdealPoint;
+	private Map<Date, Double> mDateToTaskRealPoint;
 	private Date mCurrentDate = new Date();
 	private Date mGeneratedTime = new Date();
-	final private long mOneDay = ScrumEnum.DAY_MILLISECOND;
+	private final long mOneDay = ScrumEnum.DAY_MILLISECOND;
 
 	public TaskBoard(SprintBacklogLogic sprintBacklogLogic, SprintBacklogMapper sprintBacklogMapper) {
 		mSprintBacklogLogic = sprintBacklogLogic;
@@ -45,19 +45,19 @@ public class TaskBoard {
 	}
 
 	// ======================= for unit test ===========================
-	public LinkedHashMap<Date, Double> getStoryRealPointMap() {
+	public Map<Date, Double> getStoryRealPointMap() {
 		return mDateToStoryPoint;
 	}
 
-	public LinkedHashMap<Date, Double> getTaskRealPointMap() {
+	public Map<Date, Double> getTaskRealPointMap() {
 		return mDateToTaskRealPoint;
 	}
 
-	public LinkedHashMap<Date, Double> getStoryIdealPointMap() {
+	public Map<Date, Double> getStoryIdealPointMap() {
 		return mDateToStoryIdealPoint;
 	}
 
-	public LinkedHashMap<Date, Double> getTaskIdealPointMap() {
+	public Map<Date, Double> getTaskIdealPointMap() {
 		return mDateToTaskIdealPoint;
 	}
 
@@ -80,10 +80,10 @@ public class TaskBoard {
 			Calendar indexDate = Calendar.getInstance();
 			indexDate.setTime(sprintStartWorkDate);
 
-			mDateToStoryIdealPoint = new LinkedHashMap<Date, Double>();	// Story的理想線
-			mDateToTaskIdealPoint = new LinkedHashMap<Date, Double>();	// Task的理想線
-			mDateToStoryPoint = new LinkedHashMap<Date, Double>();		// Story的真實線
-			mDateToTaskRealPoint = new LinkedHashMap<Date, Double>();	// Task的真實線
+			mDateToStoryIdealPoint = new LinkedHashMap<>();	// Story的理想線
+			mDateToTaskIdealPoint = new LinkedHashMap<>();	// Task的理想線
+			mDateToStoryPoint = new LinkedHashMap<>();		// Story的真實線
+			mDateToTaskRealPoint = new LinkedHashMap<>();	// Task的真實線
 			
 			double[] initPoint = getPointByDate(sprintStartWorkDate);	// 第一天Story與Task的點數
 			int dayOfSprint = mSprintBacklogLogic.getSprintWorkDays();	// 扣除假日後，Sprint的總天數W
@@ -178,7 +178,7 @@ public class TaskBoard {
 				 * 計算Task點數
 				 ***************/
 				// 取得這個Story底下的Task點數
-				ArrayList<TaskObject> tasks = story.getTasks();
+				List<TaskObject> tasks = story.getTasks();
 				for (TaskObject task : tasks) {
 					if(task.getStatus(dueDate) == TaskObject.STATUS_DONE) {
 						continue;
@@ -207,7 +207,7 @@ public class TaskBoard {
 				 * 計算Task點數
 				 ***************/
 				// 取得這個Story底下的Task點數
-				ArrayList<TaskObject> tasks = story.getTasks();
+				List<TaskObject> tasks = story.getTasks();
 				for (TaskObject task : tasks) {
 					// 已經closed的task就不用算他的點數啦
 					if (task.getStatus(dueDate) == TaskObject.STATUS_DONE) {
@@ -258,11 +258,11 @@ public class TaskBoard {
 		return (getPointByDate(mSprintBacklogMapper.getSprintStartDate())[1]) + " / -";
 	}
 
-	public ArrayList<StoryObject> getStories() {
+	public List<StoryObject> getStories() {
 		return mStories;
 	}
 
-	public void setStories(ArrayList<StoryObject> stories) {
+	public void setStories(List<StoryObject> stories) {
 		mStories = stories;
 	}
 
@@ -276,11 +276,9 @@ public class TaskBoard {
 		// 繪圖
 		drawGraph(ScrumEnum.STORY_ISSUE_TYPE, chartPath, "Story Points");
 
-		String link = "./Workspace/" + project.getName() + "/"
+		return "./Workspace/" + project.getName() + "/"
 		        + IProject.METADATA + "/" + NAME + "/Sprint"
 		        + getSprintId() + "/" + STORY_CHART_FILE;
-
-		return link;
 	}
 
 	public String getTaskChartLink() {
@@ -293,11 +291,9 @@ public class TaskBoard {
 		// 繪圖
 		drawGraph(ScrumEnum.TASK_ISSUE_TYPE, chartPath, "Remaining Hours");
 
-		String link = "./Workspace/" + project.getName() + "/"
+		return "./Workspace/" + project.getName() + "/"
 		        + IProject.METADATA + "/" + NAME + "/Sprint"
 		        + getSprintId() + "/" + TASK_CHART_FILE;
-
-		return link;
 	}
 
 	private synchronized void drawGraph(String type, String chartPath, String Y_axis_value) {
@@ -309,7 +305,7 @@ public class TaskBoard {
 
 		chartUtil.setChartType(ChartUtil.LINECHART);
 
-		// TODO:要新增的data set
+		// 要新增的data set
 		if (type.equals(ScrumEnum.TASK_ISSUE_TYPE)) {
 			chartUtil.addDataSet("current", mDateToTaskRealPoint);
 			chartUtil.addDataSet("ideal", mDateToTaskIdealPoint);
@@ -334,7 +330,7 @@ public class TaskBoard {
 	}
 
 	public Map<Integer, String> getResolutionMap() {
-		LinkedHashMap<Integer, String> map = new LinkedHashMap<Integer, String>();
+		Map<Integer, String> map = new LinkedHashMap<>();
 		map.put(ITSEnum.FIXED_RESOLUTION, ITSEnum.S_FIXED_RESOLUTION);
 		map.put(ITSEnum.UNABLE_TO_REPRODUCE_RESOLUTION, ITSEnum.S_UNABLE_TO_REPRODUCE_RESOLUTION);
 		map.put(ITSEnum.NOT_FIXABLE_RESOLUTION, ITSEnum.S_NOT_FIXABLE_RESOLUTION);

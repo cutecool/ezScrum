@@ -1,7 +1,9 @@
 package ntut.csie.ezScrum.restful.mobile.service;
 
 import java.sql.SQLException;
-import java.util.ArrayList;
+import java.util.List;
+
+import org.codehaus.jettison.json.JSONException;
 
 import ntut.csie.ezScrum.restful.mobile.support.ConvertSprint;
 import ntut.csie.ezScrum.restful.mobile.support.ConvertSprintBacklog;
@@ -11,8 +13,6 @@ import ntut.csie.ezScrum.web.dataObject.ProjectObject;
 import ntut.csie.ezScrum.web.dataObject.SprintObject;
 import ntut.csie.ezScrum.web.helper.SprintPlanHelper;
 import ntut.csie.jcis.account.core.LogonException;
-
-import org.codehaus.jettison.json.JSONException;
 
 public class SprintPlanWebService extends ProjectWebService {
 	ProjectObject mProject;
@@ -52,7 +52,7 @@ public class SprintPlanWebService extends ProjectWebService {
 	 * 取得 Project 內所有 Sprint 以及當前 Sprint ID
 	 **/
 	public String getAllSprints() throws JSONException{
-		ArrayList<SprintObject> sprintList = mSprintPlanHelper.getAllSprints();
+		List<SprintObject> sprintList = mSprintPlanHelper.getAllSprints();
 		return ConvertSprint.convertSprintsToJsonString(sprintList);
 	}
 

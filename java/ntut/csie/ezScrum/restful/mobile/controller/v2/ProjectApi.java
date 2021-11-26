@@ -1,6 +1,7 @@
 package ntut.csie.ezScrum.restful.mobile.controller.v2;
 
 import java.util.ArrayList;
+import java.util.List;
 import java.util.Set;
 
 import javax.ws.rs.Path;
@@ -28,7 +29,7 @@ public class ProjectApi extends BaseAuthApi {
 
 	@Override
 	protected Response getList(UriInfo uriInfo) throws Exception {
-		ArrayList<ProjectObject> projects = new ArrayList<ProjectObject>();
+		List<ProjectObject> projects = new ArrayList<ProjectObject>();
 		// get user attend project's name
 		AccountObject user = getUser();
 		if (user.isAdmin()) {

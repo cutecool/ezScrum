@@ -4,6 +4,14 @@ import static org.junit.Assert.assertEquals;
 import static org.junit.Assert.assertTrue;
 
 import java.util.ArrayList;
+import java.util.List;
+
+import org.codehaus.jettison.json.JSONArray;
+import org.codehaus.jettison.json.JSONException;
+import org.codehaus.jettison.json.JSONObject;
+import org.junit.After;
+import org.junit.Before;
+import org.junit.Test;
 
 import ntut.csie.ezScrum.dao.HistoryDAO;
 import ntut.csie.ezScrum.issue.sql.service.core.Configuration;
@@ -20,13 +28,6 @@ import ntut.csie.ezScrum.web.dataObject.TagObject;
 import ntut.csie.ezScrum.web.databaseEnum.IssueTypeEnum;
 import ntut.csie.ezScrum.web.helper.ProductBacklogHelper;
 import ntut.csie.jcis.account.core.LogonException;
-
-import org.codehaus.jettison.json.JSONArray;
-import org.codehaus.jettison.json.JSONException;
-import org.codehaus.jettison.json.JSONObject;
-import org.junit.After;
-import org.junit.Before;
-import org.junit.Test;
 
 public class ProductBacklogWebServiceTest {
 	private int mProjectCount = 1;
@@ -111,7 +112,7 @@ public class ProductBacklogWebServiceTest {
 		service.createStory(storyJson.toString());
 	
 		// call local method
-		ArrayList<StoryObject> stories = mProductBacklogHelper.getStories();
+		List<StoryObject> stories = mProductBacklogHelper.getStories();
 		assertTrue(stories.size() == mStoryCount + 1);
 	}
 
@@ -170,7 +171,7 @@ public class ProductBacklogWebServiceTest {
 		// get JSON 
 		String response = service.getRESTFulResponseString();
 		// call local method
-		ArrayList<StoryObject> stories = mProductBacklogHelper.getStories();
+		List<StoryObject> stories = mProductBacklogHelper.getStories();
 		// JSON to JSONObject 
 		JSONObject storiesJson = new JSONObject(response);
 
@@ -261,13 +262,13 @@ public class ProductBacklogWebServiceTest {
 		// call RESTFUL method
 		service.deleteStory(mCPB.getStoryIds().get(0));
 		// get all story
-		ArrayList<StoryObject> stories = mProductBacklogHelper.getStories();
+		List<StoryObject> stories = mProductBacklogHelper.getStories();
 		// assert
 		assertTrue(stories.size() == mStoryCount - 1);
 		
 		// get History
 		HistoryDAO historyDAO = HistoryDAO.getInstance();
-		ArrayList<HistoryObject> histories = new ArrayList<HistoryObject>();
+		List<HistoryObject> histories = new ArrayList<>();
 		histories = historyDAO.getHistoriesByIssue(mCPB.getStoryIds().get(0), IssueTypeEnum.TYPE_STORY);
 
 		// assert
@@ -292,7 +293,7 @@ public class ProductBacklogWebServiceTest {
 		String response = service.getRESTFulResponseString();
 		// call local method
 		mProductBacklogHelper = new ProductBacklogHelper(mProject);
-		ArrayList<TagObject> tags = mProductBacklogHelper.getTagList();
+		List<TagObject> tags = mProductBacklogHelper.getTagList();
 		// JSON to JSONArray 
 		JSONObject responseJson = new JSONObject(response);
 		JSONArray tagsJson = responseJson.getJSONArray("tags");
@@ -323,7 +324,7 @@ public class ProductBacklogWebServiceTest {
 			String response = service.getRESTFulResponseString();
 			// call local method
 			mProductBacklogHelper = new ProductBacklogHelper(mProject);
-			ArrayList<HistoryObject> histories = mProductBacklogHelper.getStory(mCPB.getStoryIds().get(i)).getHistories();
+			List<HistoryObject> histories = mProductBacklogHelper.getStory(mCPB.getStoryIds().get(i)).getHistories();
 
 			// JSON to JSONObject
 			JSONObject historyJson = new JSONObject(response);

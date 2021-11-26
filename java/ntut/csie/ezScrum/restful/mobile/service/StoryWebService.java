@@ -1,7 +1,11 @@
 package ntut.csie.ezScrum.restful.mobile.service;
 
 import java.sql.SQLException;
-import java.util.ArrayList;
+import java.util.List;
+
+import org.codehaus.jettison.json.JSONException;
+
+import com.google.gson.Gson;
 
 import ntut.csie.ezScrum.restful.mobile.support.ConvertProductBacklog;
 import ntut.csie.ezScrum.web.dataInfo.StoryInfo;
@@ -12,10 +16,6 @@ import ntut.csie.ezScrum.web.dataObject.TaskObject;
 import ntut.csie.ezScrum.web.helper.ProductBacklogHelper;
 import ntut.csie.ezScrum.web.helper.SprintBacklogHelper;
 import ntut.csie.jcis.account.core.LogonException;
-
-import org.codehaus.jettison.json.JSONException;
-
-import com.google.gson.Gson;
 
 public class StoryWebService extends ProjectWebService {
 	private ConvertProductBacklog mConvertProductBacklog;
@@ -79,8 +79,7 @@ public class StoryWebService extends ProjectWebService {
 	 * @return tasks string
 	 */
 	public String getTasksInStory(long storyId) {
-		ArrayList<TaskObject> tasks = mSprintBacklogHelper
-				.getTasksByStoryId(storyId);
+		List<TaskObject> tasks = mSprintBacklogHelper.getTasksByStoryId(storyId);
 		return mConvertProductBacklog.getTasks(tasks);
 	}
 

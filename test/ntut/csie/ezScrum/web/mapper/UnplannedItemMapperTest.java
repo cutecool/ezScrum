@@ -3,6 +3,11 @@ package ntut.csie.ezScrum.web.mapper;
 import static org.junit.Assert.assertEquals;
 
 import java.util.ArrayList;
+import java.util.List;
+
+import org.junit.After;
+import org.junit.Before;
+import org.junit.Test;
 
 import ntut.csie.ezScrum.issue.sql.service.core.Configuration;
 import ntut.csie.ezScrum.refactoring.manager.ProjectManager;
@@ -14,10 +19,6 @@ import ntut.csie.ezScrum.web.dataInfo.UnplannedInfo;
 import ntut.csie.ezScrum.web.dataObject.HistoryObject;
 import ntut.csie.ezScrum.web.dataObject.ProjectObject;
 import ntut.csie.ezScrum.web.dataObject.UnplannedObject;
-
-import org.junit.After;
-import org.junit.Before;
-import org.junit.Test;
 
 public class UnplannedItemMapperTest {
 	private CreateProject mCP;
@@ -106,8 +107,8 @@ public class UnplannedItemMapperTest {
 		mCUI = new CreateUnplannedItem(3, mCP, mCS);
 		mCUI.exe();
 		
-		ArrayList<UnplannedObject> expectUnplanneds = mCUI.getUnplanneds();
-		ArrayList<UnplannedObject> actualUnplanneds = mUnplannedMapper.getUnplannedsInSprint(sSprintId);
+		List<UnplannedObject> expectUnplanneds = mCUI.getUnplanneds();
+		List<UnplannedObject> actualUnplanneds = mUnplannedMapper.getUnplannedsInSprint(sSprintId);
 		assertEquals(expectUnplanneds.size(), actualUnplanneds.size());
 		for (int i = 0; i < 3; i++) {
 			UnplannedObject actualUnplanned = actualUnplanneds.get(i);
@@ -129,8 +130,8 @@ public class UnplannedItemMapperTest {
 		mCUI = new CreateUnplannedItem(3, mCP, mCS);
 		mCUI.exe();
 		
-		ArrayList<UnplannedObject> expectUnplanneds = mCUI.getUnplanneds();
-		ArrayList<UnplannedObject> actualUnplanneds = mUnplannedMapper.getAllUnplanneds();
+		List<UnplannedObject> expectUnplanneds = mCUI.getUnplanneds();
+		List<UnplannedObject> actualUnplanneds = mUnplannedMapper.getAllUnplanneds();
 		assertEquals(expectUnplanneds.size(), actualUnplanneds.size());
 	}
 	

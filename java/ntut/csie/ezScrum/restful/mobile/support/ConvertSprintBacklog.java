@@ -7,6 +7,12 @@ import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 
+import org.codehaus.jettison.json.JSONArray;
+import org.codehaus.jettison.json.JSONException;
+import org.codehaus.jettison.json.JSONObject;
+
+import com.google.gson.Gson;
+
 import ntut.csie.ezScrum.restful.mobile.util.SprintBacklogUtil;
 import ntut.csie.ezScrum.restful.mobile.util.SprintPlanUtil;
 import ntut.csie.ezScrum.web.dataObject.AccountObject;
@@ -18,17 +24,8 @@ import ntut.csie.ezScrum.web.dataObject.StoryObject;
 import ntut.csie.ezScrum.web.dataObject.TaskObject;
 import ntut.csie.ezScrum.web.support.Translation;
 
-import org.codehaus.jettison.json.JSONArray;
-import org.codehaus.jettison.json.JSONException;
-import org.codehaus.jettison.json.JSONObject;
-
-import com.google.gson.Gson;
-
 public class ConvertSprintBacklog {
 	
-	public ConvertSprintBacklog() {
-	}
-
 	public static String getSprintJSONString(SprintObject sprint) throws JSONException {
 		JSONObject sprintJson = new JSONObject();
 		sprintJson.put(SprintPlanUtil.TAG_ID, sprint.getId());
@@ -51,7 +48,7 @@ public class ConvertSprintBacklog {
 		return sprintJson.toString();
 	}
 
-	public static String getSprintsJSONString(ArrayList<SprintObject> sprints, long currentSprintId) throws JSONException {
+	public static String getSprintsJSONString(List<SprintObject> sprints, long currentSprintId) throws JSONException {
 		JSONObject sprintsJson = new JSONObject();
 		JSONArray sprintsJsonArray = new JSONArray();
 		sprintsJson.put(SprintPlanUtil.TAG_CURRENT_SPRINT_ID, currentSprintId);
@@ -73,7 +70,7 @@ public class ConvertSprintBacklog {
 		return sprintsJson.toString();
 	}
 
-	public static String getStoriesIdJsonStringInSprint(ArrayList<StoryObject> stories) throws JSONException {
+	public static String getStoriesIdJsonStringInSprint(List<StoryObject> stories) throws JSONException {
 		JSONObject storiesIdJsonString = new JSONObject();
 		JSONArray storyArray = new JSONArray();
 		for (StoryObject story : stories) {
@@ -95,7 +92,7 @@ public class ConvertSprintBacklog {
 	 * @return
 	 * @throws JSONException
 	 */
-	public static String getTasksIdJsonStringInStory(long storyId, ArrayList<TaskObject> tasks) throws JSONException {
+	public static String getTasksIdJsonStringInStory(long storyId, List<TaskObject> tasks) throws JSONException {
 		JSONObject story = new JSONObject();
 		JSONObject storyProperties = new JSONObject();
 		JSONArray tasksId = new JSONArray();
@@ -117,7 +114,7 @@ public class ConvertSprintBacklog {
 	 * @return
 	 * @throws JSONException
 	 */
-	public static String getTaskHistoriesJsonString(ArrayList<HistoryObject> taskHistories) throws JSONException {
+	public static String getTaskHistoriesJsonString(List<HistoryObject> taskHistories) throws JSONException {
 		JSONObject taskHistoryJson = new JSONObject();
 		JSONArray historyJsonArray = new JSONArray();
 		for (int i = 0; i < taskHistories.size(); i++) {
@@ -144,9 +141,7 @@ public class ConvertSprintBacklog {
 	private static String parseDate(long date) {
 		SimpleDateFormat sdf = new SimpleDateFormat("yyyy/MM/dd-hh:mm:ss");
 		Date d = new Date(date);
-
-		String modifiedDate = sdf.format(d);
-		return modifiedDate;
+		return sdf.format(d);
 	}
 
 	/**
@@ -184,7 +179,7 @@ public class ConvertSprintBacklog {
 	 * @return
 	 * @throws JSONException
 	 */
-	public static String getTasksJsonString(ArrayList<TaskObject> tasks) throws JSONException {
+	public static String getTasksJsonString(List<TaskObject> tasks) throws JSONException {
 		JSONObject tasksJsonString = new JSONObject();
 		JSONArray taskArray = new JSONArray();
 		if (tasks == null)
@@ -229,11 +224,11 @@ public class ConvertSprintBacklog {
 	}
 	
 	public String getTaskboardJsonString(SprintObject sprint) {
-		ArrayList<TaskBoard_Story> taskboardStories = new ArrayList<TaskBoard_Story>();
-		ArrayList<StoryObject> stories = null;
+		List<TaskBoard_Story> taskboardStories = new ArrayList<>();
+		List<StoryObject> stories = null;
 		if (sprint != null) {
 			stories = sprint.getStories();
-			Map<Long, ArrayList<TaskObject>> taskMap = getStoryToTasksMap(stories);
+			Map<Long, List<TaskObject>> taskMap = getStoryToTasksMap(stories);
 			for (StoryObject story : stories) {
 				taskboardStories.add(createTaskBoardStory(story,
 						taskMap.get(story.getId())));
@@ -242,7 +237,7 @@ public class ConvertSprintBacklog {
 
 		Gson gson = new Gson();
 
-		HashMap<String, Object> jsonMap = new HashMap<String, Object>();
+		Map<String, Object> jsonMap = new HashMap<>();
 		jsonMap.put("success", "true");
 		jsonMap.put("Total", stories.size());
 		jsonMap.put("Stories", taskboardStories);
@@ -250,8 +245,8 @@ public class ConvertSprintBacklog {
 		return gson.toJson(jsonMap);
 	}
 	
-	private static HashMap<Long, ArrayList<TaskObject>> getStoryToTasksMap(ArrayList<StoryObject> stories) {
-		HashMap<Long, ArrayList<TaskObject>> storyToTasks = new HashMap<Long, ArrayList<TaskObject>>();
+	private static Map<Long, List<TaskObject>> getStoryToTasksMap(List<StoryObject> stories) {
+		Map<Long, List<TaskObject>> storyToTasks = new HashMap<>();
 		for (StoryObject story : stories) {
 			storyToTasks.put(story.getId(), story.getTasks());
 		}
@@ -259,7 +254,7 @@ public class ConvertSprintBacklog {
 	}
 	
 	// 將 tasks 塞到 story 裡方便用 GSON 轉成 JSON string
-	private TaskBoard_Story createTaskBoardStory(StoryObject story, ArrayList<TaskObject> tasks) {
+	private TaskBoard_Story createTaskBoardStory(StoryObject story, List<TaskObject> tasks) {
 		TaskBoard_Story TB_Story = new TaskBoard_Story(story);
 		if (tasks != null) {
 			for (TaskObject task : tasks) {
@@ -308,7 +303,7 @@ public class ConvertSprintBacklog {
 			else
 				Attach = "false";
 
-			Tasks = new ArrayList<TaskBoard_Task>();
+			Tasks = new ArrayList<>();
 		}
 	}
 
@@ -366,10 +361,9 @@ public class ConvertSprintBacklog {
 	}
 
 	// 將 attach file 的資訊組成有效的連結
-	private ArrayList<TaskBoard_AttachFile> getAttachFilePath(StoryObject story,
-			ArrayList<AttachFileObject> list) {
+	private List<TaskBoard_AttachFile> getAttachFilePath(StoryObject story, List<AttachFileObject> list) {
 
-		ArrayList<TaskBoard_AttachFile> array = new ArrayList<TaskBoard_AttachFile>();
+		List<TaskBoard_AttachFile> array = new ArrayList<>();
 		for (AttachFileObject file : list) {
 			array.add(new TaskBoard_AttachFile(file.getId(), file.getName(),
 					"fileDownload.do?projectName=" + ProjectObject.get(story.getProjectId()).getName()
@@ -379,10 +373,9 @@ public class ConvertSprintBacklog {
 		return array;
 	}
 	
-	private ArrayList<TaskBoard_AttachFile> getAttachFilePath(TaskObject task,
-			ArrayList<AttachFileObject> list) {
+	private List<TaskBoard_AttachFile> getAttachFilePath(TaskObject task, List<AttachFileObject> list) {
 
-		ArrayList<TaskBoard_AttachFile> array = new ArrayList<TaskBoard_AttachFile>();
+		List<TaskBoard_AttachFile> array = new ArrayList<>();
 		for (AttachFileObject file : list) {
 			ProjectObject project = ProjectObject.get(task.getProjectId());
 			String projectName = project.getName();

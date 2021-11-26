@@ -3,8 +3,8 @@ package ntut.csie.ezScrum.web.action.retrospective;
 import java.io.File;
 import java.io.IOException;
 import java.text.SimpleDateFormat;
-import java.util.ArrayList;
 import java.util.Date;
+import java.util.List;
 
 import ntut.csie.ezScrum.issue.sql.service.core.Configuration;
 import ntut.csie.ezScrum.refactoring.manager.ProjectManager;
@@ -129,7 +129,7 @@ public class GetAddNewRetrospectiveInfoActionTest extends MockStrutsTestCase {
 		
 		// Get Sprints
 		SprintPlanHelper sprintPlanHelper = new SprintPlanHelper(project);
-		ArrayList<SprintObject> sprints = sprintPlanHelper.getSprints();
+		List<SprintObject> sprints = sprintPlanHelper.getSprints();
 		
 		Date today = new Date();
 		TranslateSpecialChar translateSpecialChar = new TranslateSpecialChar();

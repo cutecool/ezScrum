@@ -4,6 +4,10 @@ import java.util.ArrayList;
 import java.util.Date;
 import java.util.List;
 
+import org.codehaus.jettison.json.JSONArray;
+
+import com.google.gson.Gson;
+
 import ntut.csie.ezScrum.web.dataInfo.TaskInfo;
 import ntut.csie.ezScrum.web.dataObject.AccountObject;
 import ntut.csie.ezScrum.web.dataObject.ProjectObject;
@@ -17,10 +21,6 @@ import ntut.csie.ezScrum.web.mapper.SprintBacklogMapper;
 import ntut.csie.ezScrum.web.support.SprintBacklogTreeStructure;
 import ntut.csie.ezScrum.web.support.TranslateSpecialChar;
 import ntut.csie.ezScrum.web.support.Translation;
-
-import org.codehaus.jettison.json.JSONArray;
-
-import com.google.gson.Gson;
 
 public class SprintBacklogHelper {
 	private ProjectObject mProject;
@@ -47,11 +47,11 @@ public class SprintBacklogHelper {
 		return mSprintBacklogMapper.getStory(storyId);
 	}
 
-	public ArrayList<StoryObject> getStoriesSortedByIdInSprint() {
+	public List<StoryObject> getStoriesSortedByIdInSprint() {
 		return mSprintBacklogLogic.getStoriesSortedByIdInSprint();
 	}
 
-	public ArrayList<StoryObject> getStoriesSortedByImpInSprint() {
+	public List<StoryObject> getStoriesSortedByImpInSprint() {
 		return mSprintBacklogLogic.getStoriesSortedByImpInSprint();
 	}
 
@@ -73,12 +73,9 @@ public class SprintBacklogHelper {
 	 * 
 	 * @return IStory list
 	 */
-	public ArrayList<StoryObject> getExistingStories() {
-		ArrayList<StoryObject> stories = null;
-		ProductBacklogLogic productBacklogLogic = new ProductBacklogLogic(
-				mProject);
-		stories = productBacklogLogic.getExistingStories();
-		return stories;
+	public List<StoryObject> getExistingStories() {
+		ProductBacklogLogic productBacklogLogic = new ProductBacklogLogic(mProject);
+		return productBacklogLogic.getExistingStories();
 	}
 
 	/**
@@ -107,11 +104,11 @@ public class SprintBacklogHelper {
 		return mSprintBacklogMapper.getTask(taskId);
 	}
 
-	public ArrayList<TaskObject> getTasksByStoryId(long storyId) {
+	public List<TaskObject> getTasksByStoryId(long storyId) {
 		return mSprintBacklogMapper.getTasksByStoryId(storyId);
 	}
 
-	public ArrayList<TaskObject> getTasksWithNoParent(long projectId) {
+	public List<TaskObject> getTasksWithNoParent(long projectId) {
 		return mSprintBacklogMapper.getTasksWithNoParent(projectId);
 	}
 
@@ -191,14 +188,14 @@ public class SprintBacklogHelper {
 	 */
 
 	public String getSprintBacklogListInfoText() {
-		ArrayList<SprintBacklogTreeStructure> SBtree = new ArrayList<SprintBacklogTreeStructure>();
+		List<SprintBacklogTreeStructure> SBtree = new ArrayList<>();
 		if (mSprintBacklogMapper != null) {
 			long sprintId = mSprintBacklogMapper.getSprintId();
 			// 取得工作天數
 			int availableDays = mSprintBacklogLogic.getSprintAvailableDays(sprintId);
 
 			if (mSprintBacklogMapper.getSprintId() > 0) {
-				ArrayList<StoryObject> stories = getStoriesSortedByImpInSprint();
+				List<StoryObject> stories = getStoriesSortedByImpInSprint();
 				// 取得 Sprint 日期的 Column
 				if (mSprintBacklogLogic.getCurrentDateColumns() == null)
 					mSprintBacklogLogic.getSprintBacklogDates(mSprintBacklogMapper.getSprintStartDate(), availableDays);
@@ -225,7 +222,7 @@ public class SprintBacklogHelper {
 	public String getShowSprintBacklogText() {
 		String result;
 		// 建立 this Sprint Store 的資料
-		ArrayList<StoryObject> stories = null;
+		List<StoryObject> stories = null;
 		long currentSprintId = 0;
 		long releaseId = 0;
 		double totalStoryPoints = 0.0d;
@@ -252,7 +249,7 @@ public class SprintBacklogHelper {
 					currentSprintId, totalStoryPoints, limitedPoint,
 					totalTaskPoints, releaseId, sprintGoal);
 		} else {
-			stories = new ArrayList<StoryObject>();
+			stories = new ArrayList<>();
 			result = Translation.translateSprintBacklogToJson(stories,
 					currentSprintId, totalStoryPoints, limitedPoint,
 					totalTaskPoints, releaseId, sprintGoal);
@@ -290,8 +287,7 @@ public class SprintBacklogHelper {
 	/**
 	 * path: AjaxShowStoryfromSprint.do class: AjaxShowStoryFromSprintAction
 	 */
-	public StringBuilder getStoriesInSprintResponseText(
-			ArrayList<StoryObject> stories) {
+	public StringBuilder getStoriesInSprintResponseText(List<StoryObject> stories) {
 		StringBuilder sb = new StringBuilder();
 		TranslateSpecialChar tsc = new TranslateSpecialChar();
 		sb.append("<ExistingStories>");

@@ -59,7 +59,7 @@ public class ShowTaskBoardAction extends Action {
 
 		SprintPlanHelper sprintPlanHelper = new SprintPlanHelper(project);
 
-		ArrayList<SprintObject> sprints = sprintPlanHelper.getSprints();
+		List<SprintObject> sprints = sprintPlanHelper.getSprints();
 
 		SprintBacklogLogic sprintBacklogLogic = new SprintBacklogLogic(project,
 				-1);
@@ -101,7 +101,7 @@ public class ShowTaskBoardAction extends Action {
 			request.setAttribute("TaskBoard", board);
 			request.setAttribute("SprintID", board.getSprintId());
 		} else {
-			List<String> ActorList = new ArrayList<String>();
+			List<String> ActorList = new ArrayList<>();
 			request.setAttribute("ActorList", ActorList);
 			request.setAttribute("SprintPlans", sprints);
 			TaskBoard board = null;
@@ -113,13 +113,13 @@ public class ShowTaskBoardAction extends Action {
 
 	private TaskBoard filterUser(String username, TaskBoard board) {
 		List<StoryObject> oldStories = board.getStories();
-		ArrayList<StoryObject> newStories = new ArrayList<StoryObject>();
+		ArrayList<StoryObject> newStories = new ArrayList<>();
 		ArrayList<TaskObject> newTasks = null;
 
 		for (StoryObject story : oldStories) {
-			ArrayList<TaskObject> oldTasks = story.getTasks();
+			List<TaskObject> oldTasks = story.getTasks();
 			if (!oldTasks.isEmpty()) {
-				newTasks = new ArrayList<TaskObject>();
+				newTasks = new ArrayList<>();
 				for (TaskObject task : oldTasks) {
 					if (task.getHandler() != null) {
 						if (checkParent(username, task.getPartnersUsername(),

@@ -162,15 +162,15 @@ public class ShowTaskBoardActionTest extends MockStrutsTestCase {
 
 		// 測試其餘 request
 		SprintPlanHelper sprintPlanHelper = new SprintPlanHelper(project);
-		ArrayList<SprintObject> expectedSprints = sprintPlanHelper.getSprints();
-		ArrayList<SprintObject> actualSprints = (ArrayList<SprintObject>) getMockRequest()
+		List<SprintObject> expectedSprints = sprintPlanHelper.getSprints();
+		List<SprintObject> actualSprints = (ArrayList<SprintObject>) getMockRequest()
 				.getAttribute("SprintPlans");
 		for (int i = 0; i < expectedSprints.size(); i++) {
 			assertEquals(expectedSprints.get(i).getId(), actualSprints.get(i)
 					.getId());
 		}
 
-		List<String> ExpectedActorList = new LinkedList<String>();
+		List<String> ExpectedActorList = new LinkedList<>();
 		List<String> ActualActorList = (List<String>) getMockRequest()
 				.getAttribute("ActorList");
 		ExpectedActorList.add("ALL");
@@ -308,8 +308,8 @@ public class ShowTaskBoardActionTest extends MockStrutsTestCase {
 
 		// 測試其餘 request
 		SprintPlanHelper sprintPlanHelper = new SprintPlanHelper(project);
-		ArrayList<SprintObject> expectedSprints = sprintPlanHelper.getSprints();
-		ArrayList<SprintObject> actualSprints = (ArrayList<SprintObject>) getMockRequest()
+		List<SprintObject> expectedSprints = sprintPlanHelper.getSprints();
+		List<SprintObject> actualSprints = (ArrayList<SprintObject>) getMockRequest()
 				.getAttribute("SprintPlans");
 		for (int i = 0; i < expectedSprints.size(); i++) {
 			assertEquals(expectedSprints.get(i).getId(), actualSprints.get(i)

@@ -93,7 +93,7 @@ public class AccountHelper {
 		
 		// UnAssign Roles
 		ProjectLogic projectLogic = new ProjectLogic();
-		ArrayList<ProjectObject> projects = projectLogic.getProjects();
+		List<ProjectObject> projects = projectLogic.getProjects();
 		for (ProjectObject project : projects) {
 			String resource = project.getName();
 			// 如果project沒有被assigned權限，則代表為unassigned的project

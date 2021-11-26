@@ -1,8 +1,8 @@
 package ntut.csie.ezScrum.web.logic;
 
-import java.util.ArrayList;
 import java.util.Collections;
 import java.util.Comparator;
+import java.util.List;
 
 import ntut.csie.ezScrum.web.dataObject.ProjectObject;
 import ntut.csie.ezScrum.web.dataObject.SprintObject;
@@ -19,19 +19,17 @@ public class SprintPlanLogic {
 	/**
 	 * @return sprint array, sort descent by ID
 	 */
-	public ArrayList<SprintObject> getSprintsSortedById() {
-		ArrayList<SprintObject> sprints = mSprintPlanMapper.getSprints();
-		sprints = sortedById(sprints);
-		return sprints;
+	public List<SprintObject> getSprintsSortedById() {
+		List<SprintObject> sprints = mSprintPlanMapper.getSprints();
+		return sortedById(sprints);
 	}
 	
 	/**
 	 * @return sprint list, sort by StartDate
 	 */
-	public ArrayList<SprintObject> getSprintsSortedByStartDate() {
-		ArrayList<SprintObject> sprints = mSprintPlanMapper.getSprints();
-		sprints = sortedByStartDate(sprints);
-		return sprints;
+	public List<SprintObject> getSprintsSortedByStartDate() {
+		List<SprintObject> sprints = mSprintPlanMapper.getSprints();
+		return sortedByStartDate(sprints);
 	}
 	
 	/**
@@ -39,7 +37,7 @@ public class SprintPlanLogic {
 	 * @param sprints
 	 * @return ArrayList<SprintObject>
 	 */
-	private ArrayList<SprintObject> sortedByStartDate(ArrayList<SprintObject> sprints) {
+	private List<SprintObject> sortedByStartDate(List<SprintObject> sprints) {
 		Collections.sort(sprints, new Comparator<SprintObject>() {
 			@Override
 			public int compare(SprintObject o1, SprintObject o2) {
@@ -54,7 +52,7 @@ public class SprintPlanLogic {
 	 * @param sprints
 	 * @return ArrayList<SprintObject>
 	 */
-	private ArrayList<SprintObject> sortedById(ArrayList<SprintObject> sprints) {
+	private List<SprintObject> sortedById(List<SprintObject> sprints) {
 		Collections.sort(sprints, new Comparator<SprintObject>() {
 			@Override
 			public int compare(SprintObject o1, SprintObject o2) {

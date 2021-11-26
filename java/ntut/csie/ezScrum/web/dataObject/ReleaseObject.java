@@ -2,18 +2,19 @@ package ntut.csie.ezScrum.web.dataObject;
 
 import java.util.ArrayList;
 import java.util.Date;
-
-import ntut.csie.ezScrum.dao.ReleaseDAO;
-import ntut.csie.ezScrum.web.databaseEnum.ReleaseEnum;
-import ntut.csie.jcis.core.util.DateUtil;
+import java.util.List;
 
 import org.apache.commons.lang.time.DateUtils;
 import org.codehaus.jettison.json.JSONArray;
 import org.codehaus.jettison.json.JSONException;
 import org.codehaus.jettison.json.JSONObject;
 
+import ntut.csie.ezScrum.dao.ReleaseDAO;
+import ntut.csie.ezScrum.web.databaseEnum.ReleaseEnum;
+import ntut.csie.jcis.core.util.DateUtil;
+
 public class ReleaseObject implements IBaseObject {
-	private final static int DEFAULT_VALUE = -1;
+	private static final int DEFAULT_VALUE = -1;
 
 	private long mId = DEFAULT_VALUE;
 	private long mSerialId = DEFAULT_VALUE;
@@ -145,10 +146,10 @@ public class ReleaseObject implements IBaseObject {
 		return isContains;
 	}
 
-	public ArrayList<SprintObject> getSprints() {
-		ArrayList<SprintObject> sprints = new ArrayList<>();
+	public List<SprintObject> getSprints() {
+		List<SprintObject> sprints = new ArrayList<>();
 		ProjectObject project = ProjectObject.get(mProjectId);
-		ArrayList<SprintObject> allSprints = project.getSprints();
+		List<SprintObject> allSprints = project.getSprints();
 		for (SprintObject sprint : allSprints) {
 			if (containsSprint(sprint)) {
 				sprints.add(sprint);
@@ -157,9 +158,9 @@ public class ReleaseObject implements IBaseObject {
 		return sprints;
 	}
 
-	public ArrayList<StoryObject> getStories() {
-		ArrayList<SprintObject> sprints = getSprints();
-		ArrayList<StoryObject> stories = new ArrayList<StoryObject>();
+	public List<StoryObject> getStories() {
+		List<SprintObject> sprints = getSprints();
+		List<StoryObject> stories = new ArrayList<>();
 		for (SprintObject sprint : sprints) {
 			stories.addAll(sprint.getStories());
 		}
@@ -169,7 +170,7 @@ public class ReleaseObject implements IBaseObject {
 	// 取得該日期前已完成的Story數量
 	public double getDoneStoryByDate(Date date) {
 		double count = 0;
-		ArrayList<StoryObject> stories = getStories();
+		List<StoryObject> stories = getStories();
 		for (StoryObject story : stories) {
 			// Story Close 的時間
 			int status = story.getStatus(date);
@@ -181,7 +182,7 @@ public class ReleaseObject implements IBaseObject {
 	}
 
 	public double getDoneStoryAmount() {
-		ArrayList<StoryObject> stories = getStories();
+		List<StoryObject> stories = getStories();
 		double count = 0;
 		for (StoryObject story : stories) {
 			if (story.getStatus() == StoryObject.STATUS_DONE) {

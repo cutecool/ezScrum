@@ -1,7 +1,11 @@
 package ntut.csie.ezScrum.restful.mobile.service;
 
-import java.sql.SQLException;
-import java.util.ArrayList;
+import java.util.List;
+
+import org.codehaus.jettison.json.JSONException;
+import org.codehaus.jettison.json.JSONObject;
+
+import com.google.gson.Gson;
 
 import ntut.csie.ezScrum.web.dataInfo.TaskInfo;
 import ntut.csie.ezScrum.web.dataObject.AccountObject;
@@ -11,11 +15,6 @@ import ntut.csie.ezScrum.web.helper.ProductBacklogHelper;
 import ntut.csie.ezScrum.web.helper.ProjectHelper;
 import ntut.csie.ezScrum.web.helper.SprintBacklogHelper;
 import ntut.csie.jcis.account.core.LogonException;
-
-import org.codehaus.jettison.json.JSONException;
-import org.codehaus.jettison.json.JSONObject;
-
-import com.google.gson.Gson;
 
 public class TaskWebService extends ProjectWebService {
 	private SprintBacklogHelper mSprintBacklogHelper;
@@ -43,10 +42,9 @@ public class TaskWebService extends ProjectWebService {
 	/**
 	 * 取得可以被加到 story 的已存在 task
 	 * @return
-	 * @throws SQLException 
 	 */
-	public String getTasksWithNoParent() throws SQLException {
-		ArrayList<TaskObject> existingTasks = mProductBacklogHelper.getTasksWithNoParent();
+	public String getTasksWithNoParent() {
+		List<TaskObject> existingTasks = mProductBacklogHelper.getTasksWithNoParent();
 		Gson gson = new Gson();
 		return gson.toJson(existingTasks);
 	}

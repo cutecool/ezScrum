@@ -1,21 +1,22 @@
 package ntut.csie.ezScrum.iteration.support.filter;
 
 import java.util.ArrayList;
+import java.util.List;
 
 import ntut.csie.ezScrum.web.dataObject.StoryObject;
 import ntut.csie.ezScrum.web.dataObject.TaskObject;
 
 public class DoneFilter extends AProductBacklogFilter {
 
-	public DoneFilter(ArrayList<StoryObject> issues) {
+	public DoneFilter(List<StoryObject> issues) {
 		super(issues);
 		mStories = FilterStories();
 	}
 
 	@Override
-	protected ArrayList<StoryObject> FilterStories() {
-		ArrayList<StoryObject> stories = mStories;
-		ArrayList<StoryObject> filererStories = new ArrayList<StoryObject>();
+	protected List<StoryObject> FilterStories() {
+		List<StoryObject> stories = mStories;
+		List<StoryObject> filererStories = new ArrayList<>();
 		for (StoryObject story : stories) {
 			// status is closed
 			if (story.getStatus() == StoryObject.STATUS_DONE) {
@@ -26,7 +27,7 @@ public class DoneFilter extends AProductBacklogFilter {
 	}
 
 	@Override
-	protected ArrayList<TaskObject> FilterTasks() {
+	protected List<TaskObject> FilterTasks() {
 		// empty function
 		return null;
 	}

@@ -8,6 +8,13 @@ import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.LinkedHashMap;
 import java.util.List;
+import java.util.Map;
+
+import org.codehaus.jettison.json.JSONArray;
+import org.codehaus.jettison.json.JSONObject;
+
+import com.google.gson.Gson;
+import com.google.gson.internal.LinkedHashTreeMap;
 
 import ntut.csie.ezScrum.issue.core.ITSEnum;
 import ntut.csie.ezScrum.issue.sql.service.core.Configuration;
@@ -29,14 +36,7 @@ import ntut.csie.ezScrum.web.logic.SprintBacklogLogic;
 import ntut.csie.jcis.core.util.FileUtil;
 import ntut.csie.jcis.resource.core.IPath;
 import ntut.csie.jcis.resource.core.IProject;
-
-import org.codehaus.jettison.json.JSONArray;
-import org.codehaus.jettison.json.JSONObject;
-
 import servletunit.struts.MockStrutsTestCase;
-
-import com.google.gson.Gson;
-import com.google.gson.internal.LinkedHashTreeMap;
 
 public class GetTaskBoardStoryTaskListTest extends MockStrutsTestCase {
 	
@@ -313,8 +313,8 @@ public class GetTaskBoardStoryTaskListTest extends MockStrutsTestCase {
 
 		SprintBacklogLogic sprintBacklogLogic = new SprintBacklogLogic(mProject, -1);
 		// 將第一個 story 跟 task 全都拉到 done, 用 TEST_ACCOUNT_ID_1 checkout task
-		ArrayList<TaskObject> tasks = ATTS.getTasks();
-		ArrayList<StoryObject> stories = ASTS.getStories();
+		List<TaskObject> tasks = ATTS.getTasks();
+		List<StoryObject> stories = ASTS.getStories();
 		sprintBacklogLogic.checkOutTask(tasks.get(0).getId(), tasks.get(0).getName(), CA.getAccount_ID(1), "", tasks.get(0).getNotes(), "");
 		Thread.sleep(1000);
 		sprintBacklogLogic.closeTask(tasks.get(0).getId(), tasks.get(0).getName(), tasks.get(0).getNotes(), 0, "");
@@ -339,12 +339,12 @@ public class GetTaskBoardStoryTaskListTest extends MockStrutsTestCase {
 		verifyNoActionMessages();
 		
 		String result = response.getWriterBuffer().toString();
-		HashMap<String, Object> resultMap = mGson.fromJson(result, HashMap.class);
-		ArrayList<LinkedHashTreeMap<String, Object>> storyList = (ArrayList<LinkedHashTreeMap<String, Object>>) resultMap.get("Stories");
-		ArrayList<LinkedHashTreeMap<String, Object>> taskList;
+		Map<String, Object> resultMap = mGson.fromJson(result, HashMap.class);
+		List<Map<String, Object>> storyList = (List<Map<String, Object>>) resultMap.get("Stories");
+		List<Map<String, Object>> taskList;
 		Number total = (Number) resultMap.get("Total");
-		ArrayList<StoryObject> expectedStories = ASTS.getStories();
-		ArrayList<TaskObject> expectedTasks = ATTS.getTasks();
+		List<StoryObject> expectedStories = ASTS.getStories();
+		List<TaskObject> expectedTasks = ATTS.getTasks();
 
 		/**
 		 * 一個 Story and task 被 TEST_ACCOUNT_ID_1 拉到 Done
@@ -359,7 +359,7 @@ public class GetTaskBoardStoryTaskListTest extends MockStrutsTestCase {
 			TaskObject task;
 			story = expectedStories.get(i * 2);
 			task = expectedTasks.get(i * 2);
-			taskList = (ArrayList<LinkedHashTreeMap<String, Object>>) storyList.get(i).get("Tasks");
+			taskList = (List<Map<String, Object>>) storyList.get(i).get("Tasks");
 			assertEquals(String.valueOf(story.getId()), storyList.get(i).get("Id"));
 			assertEquals(story.getName(), storyList.get(i).get("Name"));
 			assertEquals(String.valueOf(story.getValue()), storyList.get(i).get("Value"));

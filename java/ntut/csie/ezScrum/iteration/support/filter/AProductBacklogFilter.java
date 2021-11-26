@@ -1,22 +1,23 @@
 package ntut.csie.ezScrum.iteration.support.filter;
 
 import java.util.ArrayList;
+import java.util.List;
 
 import ntut.csie.ezScrum.web.dataObject.StoryObject;
 import ntut.csie.ezScrum.web.dataObject.TaskObject;
 
 public abstract class AProductBacklogFilter {
-	protected ArrayList<StoryObject> mStories = new ArrayList<StoryObject>();
-	protected ArrayList<TaskObject> mTasks = new ArrayList<TaskObject>();
+	protected List<StoryObject> mStories = new ArrayList<>();
+	protected List<TaskObject> mTasks = new ArrayList<>();
 	protected String mCompareInfo = null;
 	
-	protected abstract ArrayList<StoryObject> FilterStories();		// 過濾 Stories 的方法
-	protected abstract ArrayList<TaskObject> FilterTasks();			// 過濾 Tasks 的方法
+	protected abstract List<StoryObject> FilterStories();		// 過濾 Stories 的方法
+	protected abstract List<TaskObject> FilterTasks();			// 過濾 Tasks 的方法
 	
-	public ArrayList<StoryObject> getStories() { return mStories; }
-	public ArrayList<TaskObject> getTasks() { return mTasks; }
+	public List<StoryObject> getStories() { return mStories; }
+	public List<TaskObject> getTasks() { return mTasks; }
 	
-	public <E> AProductBacklogFilter(ArrayList<E> issues){
+	public <E> AProductBacklogFilter(List<E> issues){
 		for(Object object : issues){
 			if (object instanceof StoryObject) {
 				StoryObject story = (StoryObject) object;
@@ -28,7 +29,7 @@ public abstract class AProductBacklogFilter {
 		}
 	}
 	
-	public <E> AProductBacklogFilter(ArrayList<E> issues, String compareinfo) {
+	public <E> AProductBacklogFilter(List<E> issues, String compareinfo) {
 		mCompareInfo = compareinfo;
 		
 		for(Object object : issues){

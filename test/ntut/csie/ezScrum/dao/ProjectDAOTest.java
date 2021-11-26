@@ -9,6 +9,7 @@ import static org.junit.Assert.assertTrue;
 import java.sql.ResultSet;
 import java.sql.SQLException;
 import java.util.ArrayList;
+import java.util.List;
 
 import ntut.csie.ezScrum.issue.sql.service.core.Configuration;
 import ntut.csie.ezScrum.issue.sql.service.core.IQueryValueSet;
@@ -69,7 +70,7 @@ public class ProjectDAOTest {
 			        .setComment("TEST_COMMON_" + i + 1)
 			        .setManager("TEST_MANAGER")
 			        .setAttachFileSize(2);
-			long projectId = ProjectDAO.getInstance().create(project);
+			long projectId = ProjectDao.getInstance().create(project);
 			assertNotSame(-1, projectId);
 		}
 
@@ -112,10 +113,10 @@ public class ProjectDAOTest {
 		        .setComment("TEST_COMMON_1")
 		        .setManager("TEST_MANAGER")
 		        .setAttachFileSize(2);
-		long projectId = ProjectDAO.getInstance().create(project);
+		long projectId = ProjectDao.getInstance().create(project);
 		assertNotSame(-1, projectId);
 
-		project = ProjectDAO.getInstance().get(projectId);
+		project = ProjectDao.getInstance().get(projectId);
 		// 從 DB 裡取出 project 的 Scrum role 資料
 		MySQLQuerySet valueSet = new MySQLQuerySet();
 		valueSet.addTableName(ScrumRoleEnum.TABLE_NAME);
@@ -198,13 +199,13 @@ public class ProjectDAOTest {
 		        .setComment("TEST_COMMON_1")
 		        .setManager("TEST_MANAGER")
 		        .setAttachFileSize(2);
-		long projectId = ProjectDAO.getInstance().create(project);
+		long projectId = ProjectDao.getInstance().create(project);
 		assertNotSame(-1, projectId);
 
 		// 從 DB 裡取出 project 的 Scrum role 資料
 		ArrayList<ScrumRole> scrumRoles = new ArrayList<ScrumRole>();
 		for (RoleEnum role : RoleEnum.values()) {
-			scrumRoles.add(ProjectDAO.getInstance().getScrumRole(projectId, "TEST_PROJECT_1", role));
+			scrumRoles.add(ProjectDao.getInstance().getScrumRole(projectId, "TEST_PROJECT_1", role));
 		}
 
 		assertEquals(5, scrumRoles.size());
@@ -269,13 +270,13 @@ public class ProjectDAOTest {
 		        .setComment("TEST_COMMON_1")
 		        .setManager("TEST_MANAGER")
 		        .setAttachFileSize(2);
-		long projectId = ProjectDAO.getInstance().create(project);
+		long projectId = ProjectDao.getInstance().create(project);
 		assertNotSame(-1, projectId);
 
 		// 從 DB 裡取出 project 的 Scrum role 資料
 		ArrayList<ScrumRole> scrumRoles = new ArrayList<ScrumRole>();
 		for (RoleEnum role : RoleEnum.values()) {
-			scrumRoles.add(ProjectDAO.getInstance().getScrumRole(projectId, "TEST_PROJECT_1", role));
+			scrumRoles.add(ProjectDao.getInstance().getScrumRole(projectId, "TEST_PROJECT_1", role));
 		}
 
 		assertEquals(5, scrumRoles.size());
@@ -300,7 +301,7 @@ public class ProjectDAOTest {
 		scrumRoles.get(0).setAccessUnplannedItem(false);
 		scrumRoles.get(0).setEditProject(false);
 		scrumRoles.get(0).setReadReport(false);
-		ProjectDAO.getInstance().updateScrumRole(projectId, RoleEnum.ProductOwner, scrumRoles.get(0));
+		ProjectDao.getInstance().updateScrumRole(projectId, RoleEnum.ProductOwner, scrumRoles.get(0));
 		
 		// assert update data
 		assertFalse(scrumRoles.get(0).getAccessProductBacklog());
@@ -324,14 +325,14 @@ public class ProjectDAOTest {
 			        .setComment("TEST_COMMON_" + i + 1)
 			        .setManager("TEST_MANAGER")
 			        .setAttachFileSize(2);
-			long projectId = ProjectDAO.getInstance().create(project);
+			long projectId = ProjectDao.getInstance().create(project);
 			assertNotSame(-1, projectId);
 		}
 
 		// get project
 		ArrayList<ProjectObject> projects = new ArrayList<ProjectObject>();
 		for (int i = 0; i < 3; i++) {
-			projects.add(ProjectDAO.getInstance().get(i + 1));
+			projects.add(ProjectDao.getInstance().get(i + 1));
 		}
 		assertEquals(3, projects.size());
 
@@ -356,19 +357,19 @@ public class ProjectDAOTest {
 		        .setComment("TEST_COMMON_1")
 		        .setManager("TEST_MANAGER")
 		        .setAttachFileSize(2);
-		long projectId = ProjectDAO.getInstance().create(project);
+		long projectId = ProjectDao.getInstance().create(project);
 		assertNotSame(-1, projectId);
 
-		project = ProjectDAO.getInstance().get(projectId);
+		project = ProjectDao.getInstance().get(projectId);
 		project
 		        .setDisplayName("含淚寫測試")
 		        .setComment("崩潰底霸格")
 		        .setManager("QAQ")
 		        .setAttachFileSize(3);
-		boolean result = ProjectDAO.getInstance().update(project);
+		boolean result = ProjectDao.getInstance().update(project);
 		assertEquals(true, result);
 
-		ProjectObject theProject = ProjectDAO.getInstance().get(projectId);
+		ProjectObject theProject = ProjectDao.getInstance().get(projectId);
 		assertEquals(theProject.getId(), project.getId());
 		assertEquals(theProject.getName(), project.getName());
 		assertEquals(theProject.getDisplayName(), project.getDisplayName());
@@ -389,19 +390,19 @@ public class ProjectDAOTest {
 			        .setComment("TEST_COMMON_" + i + 1)
 			        .setManager("TEST_MANAGER")
 			        .setAttachFileSize(2);
-			long projectId = ProjectDAO.getInstance().create(project);
+			long projectId = ProjectDao.getInstance().create(project);
 			assertNotSame(-1, projectId);
 		}
 
 		// get project
 		ArrayList<ProjectObject> projects = new ArrayList<ProjectObject>();
 		for (int i = 0; i < 3; i++) {
-			projects.add(ProjectDAO.getInstance().get(i + 1));
+			projects.add(ProjectDao.getInstance().get(i + 1));
 		}
 		assertEquals(3, projects.size());
 
 		// delete project #2
-		boolean success = ProjectDAO.getInstance().delete(projects.get(1).getId());
+		boolean success = ProjectDao.getInstance().delete(projects.get(1).getId());
 		assertEquals(true, success);
 
 		// reload projects
@@ -433,12 +434,12 @@ public class ProjectDAOTest {
 			        .setComment("TEST_COMMON_" + (i + 1))
 			        .setManager("TEST_MANAGER")
 			        .setAttachFileSize(2);
-			long projectId = ProjectDAO.getInstance().create(project);
+			long projectId = ProjectDao.getInstance().create(project);
 			assertNotSame(-1, projectId);
 		}
 
 		// get project by name
-		ProjectObject theProject = ProjectDAO.getInstance().get("TEST_PROJECT_1");
+		ProjectObject theProject = ProjectDao.getInstance().get("TEST_PROJECT_1");
 
 		assertEquals(1, theProject.getId());
 		assertEquals("TEST_DISPLATNAME_1", theProject.getDisplayName());
@@ -455,11 +456,11 @@ public class ProjectDAOTest {
 			        .setComment("TEST_COMMON_" + i + 1)
 			        .setManager("TEST_MANAGER")
 			        .setAttachFileSize(2);
-			long projectId = ProjectDAO.getInstance().create(project);
+			long projectId = ProjectDao.getInstance().create(project);
 			assertNotSame(-1, projectId);
 		}
 
-		ArrayList<ProjectObject> projects = ProjectDAO.getInstance().getAllProjects();
+		List<ProjectObject> projects = ProjectDao.getInstance().getAllProjects();
 
 		assertEquals(3, projects.size());
 	}

@@ -1,9 +1,14 @@
 package ntut.csie.ezScrum.web.action.plan;
 
-import java.util.ArrayList;
+import java.util.List;
 
 import javax.servlet.http.HttpServletRequest;
 import javax.servlet.http.HttpServletResponse;
+
+import org.apache.commons.logging.Log;
+import org.apache.commons.logging.LogFactory;
+import org.apache.struts.action.ActionForm;
+import org.apache.struts.action.ActionMapping;
 
 import ntut.csie.ezScrum.web.action.PermissionAction;
 import ntut.csie.ezScrum.web.dataObject.ProjectObject;
@@ -11,13 +16,8 @@ import ntut.csie.ezScrum.web.dataObject.SprintObject;
 import ntut.csie.ezScrum.web.helper.SprintPlanHelper;
 import ntut.csie.ezScrum.web.support.SessionManager;
 
-import org.apache.commons.logging.Log;
-import org.apache.commons.logging.LogFactory;
-import org.apache.struts.action.ActionForm;
-import org.apache.struts.action.ActionMapping;
-
 public class ShowEditSprintInfoAction extends PermissionAction {
-	private static Log log = LogFactory.getLog(ShowEditSprintInfoAction.class);
+	private static Log logger = LogFactory.getLog(ShowEditSprintInfoAction.class);
 
 	@Override
 	public boolean isValidAction() {
@@ -33,6 +33,7 @@ public class ShowEditSprintInfoAction extends PermissionAction {
 	@Override
 	public StringBuilder getResponse(ActionMapping mapping, ActionForm form,
 			HttpServletRequest request, HttpServletResponse response) {
+		logger.debug("Show Edit SprintInfo Action");
 		
 		// get session info
 		ProjectObject project = SessionManager.getProjectObject(request);
@@ -44,8 +45,7 @@ public class ShowEditSprintInfoAction extends PermissionAction {
 		*	變數宣告區
 		-------------------------------------------------------------*/
 		SprintPlanHelper sprintPlanHelper = new SprintPlanHelper(project);
-		ArrayList<SprintObject> sprints = null;
-		sprints = sprintPlanHelper.getSprints();
+		List<SprintObject> sprints = sprintPlanHelper.getSprints();
 		
 		/*-----------------------------------------------------------
 		 *	將Sprint 封裝成 XML回傳至前端

@@ -4,9 +4,15 @@ import static org.junit.Assert.assertEquals;
 import static org.junit.Assert.assertNull;
 
 import java.text.SimpleDateFormat;
-import java.util.ArrayList;
 import java.util.Calendar;
 import java.util.Date;
+import java.util.List;
+
+import org.apache.commons.logging.Log;
+import org.apache.commons.logging.LogFactory;
+import org.junit.After;
+import org.junit.Before;
+import org.junit.Test;
 
 import ntut.csie.ezScrum.issue.sql.service.core.Configuration;
 import ntut.csie.ezScrum.refactoring.manager.ProjectManager;
@@ -17,12 +23,6 @@ import ntut.csie.ezScrum.test.CreateData.InitialSQL;
 import ntut.csie.ezScrum.web.dataInfo.SprintInfo;
 import ntut.csie.ezScrum.web.dataObject.ProjectObject;
 import ntut.csie.ezScrum.web.dataObject.SprintObject;
-
-import org.apache.commons.logging.Log;
-import org.apache.commons.logging.LogFactory;
-import org.junit.After;
-import org.junit.Before;
-import org.junit.Test;
 
 public class SprintPlanMapperTest {
 	private static Log mlog = LogFactory.getLog(SprintPlanMapperTest.class);
@@ -156,7 +156,7 @@ public class SprintPlanMapperTest {
 		createSprint();
 
 		// get Sprints
-		ArrayList<SprintObject> sprints = mSprintPlanMapper.getSprints();
+		List<SprintObject> sprints = mSprintPlanMapper.getSprints();
 
 		// assert
 		assertEquals(3, sprints.size());

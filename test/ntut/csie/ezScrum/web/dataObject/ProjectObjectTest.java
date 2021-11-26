@@ -3,29 +3,28 @@ package ntut.csie.ezScrum.web.dataObject;
 import static org.junit.Assert.assertEquals;
 import static org.junit.Assert.assertFalse;
 import static org.junit.Assert.assertNotSame;
-import static org.junit.Assert.assertTrue;
 import static org.junit.Assert.assertNull;
+import static org.junit.Assert.assertTrue;
 
 import java.text.SimpleDateFormat;
-import java.util.ArrayList;
 import java.util.Calendar;
 import java.util.Date;
 import java.util.List;
+
+import org.junit.After;
+import org.junit.Before;
+import org.junit.Test;
 
 import ntut.csie.ezScrum.issue.sql.service.core.Configuration;
 import ntut.csie.ezScrum.refactoring.manager.ProjectManager;
 import ntut.csie.ezScrum.test.CreateData.InitialSQL;
 import ntut.csie.ezScrum.web.databaseEnum.RoleEnum;
 
-import org.junit.After;
-import org.junit.Before;
-import org.junit.Test;
-
 public class ProjectObjectTest {
 	private Configuration mConfig;
 
 	@Before
-	public void setUp() throws Exception {
+	public void setUp() {
 		mConfig = new Configuration();
 		mConfig.setTestMode(true);
 		mConfig.save();
@@ -35,7 +34,7 @@ public class ProjectObjectTest {
 	}
 
 	@After
-	public void tearDown() throws Exception {
+	public void tearDown() {
 		InitialSQL ini = new InitialSQL(mConfig);
 		ini.exe();
 
@@ -121,7 +120,7 @@ public class ProjectObjectTest {
 		project.setComment(updateComment).save();
 		project.reload();
 
-		ArrayList<ProjectObject> projects = ProjectObject.getAllProjects();
+		List<ProjectObject> projects = ProjectObject.getAllProjects();
 
 		assertEquals(1, projects.size());
 	}
@@ -168,7 +167,7 @@ public class ProjectObjectTest {
 	}
 
 	@Test
-	public void testGetProjectMemberList() throws Exception {
+	public void testGetProjectMemberList() {
 		/**
 		 * set up a project and a user
 		 */
@@ -413,7 +412,7 @@ public class ProjectObjectTest {
 		        .setDueDate("2015/08/24")
 		        .save();
 		
-		ArrayList<ReleaseObject> releases = project.getReleases();
+		List<ReleaseObject> releases = project.getReleases();
 		// assert
 		assertEquals(3, releases.size());
 		// release 1

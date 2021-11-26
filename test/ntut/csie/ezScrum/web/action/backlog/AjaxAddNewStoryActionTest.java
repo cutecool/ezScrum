@@ -1,7 +1,7 @@
 package ntut.csie.ezScrum.web.action.backlog;
 
 import java.io.File;
-import java.util.ArrayList;
+import java.util.List;
 
 import org.junit.After;
 import org.junit.Before;
@@ -104,7 +104,7 @@ public class AjaxAddNewStoryActionTest extends MockStrutsTestCase {
 		/*-----------------------------------------------------------
 		*	驗證Story是否有被加入Sprint 1
 		-------------------------------------------------------------*/
-		ArrayList<StoryObject> stories = (new ProductBacklogLogic(project)).getStories();
+		List<StoryObject> stories = (new ProductBacklogLogic(project)).getStories();
 		assertEquals(1, stories.size());
 		StoryObject story = stories.get(0);
 		assertEquals(1, story.getSprintId());

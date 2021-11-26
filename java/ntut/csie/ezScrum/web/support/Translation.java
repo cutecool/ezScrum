@@ -4,8 +4,12 @@ import java.text.DateFormat;
 import java.text.SimpleDateFormat;
 import java.util.ArrayList;
 import java.util.Date;
-import java.util.LinkedHashMap;
 import java.util.List;
+import java.util.Map;
+
+import org.codehaus.jettison.json.JSONArray;
+import org.codehaus.jettison.json.JSONException;
+import org.codehaus.jettison.json.JSONObject;
 
 import ntut.csie.ezScrum.issue.core.IIssue;
 import ntut.csie.ezScrum.iteration.core.ScrumEnum;
@@ -14,10 +18,6 @@ import ntut.csie.ezScrum.web.dataObject.ProjectObject;
 import ntut.csie.ezScrum.web.dataObject.StoryObject;
 import ntut.csie.ezScrum.web.dataObject.TagObject;
 import ntut.csie.ezScrum.web.dataObject.TaskObject;
-
-import org.codehaus.jettison.json.JSONArray;
-import org.codehaus.jettison.json.JSONException;
-import org.codehaus.jettison.json.JSONObject;
 
 public class Translation {
 
@@ -71,7 +71,7 @@ public class Translation {
 	}
 
 	// for ShowProductBacklogAction
-	public static String translateStoriesToJson(ArrayList<StoryObject> stories) {
+	public static String translateStoriesToJson(List<StoryObject> stories) {
 		TranslateSpecialChar translateChar = new TranslateSpecialChar();
 
 		JSONObject responseText = new JSONObject();
@@ -101,12 +101,12 @@ public class Translation {
 				}
 				jsonStory.put("FilterType", getFilterType(stories.get(i)));
 
-				if (stories.get(i).getAttachFiles().size() == 0)
+				if (stories.get(i).getAttachFiles().isEmpty())
 					jsonStory.put("Attach", false);
 				else
 					jsonStory.put("Attach", true);
 
-				ArrayList<AttachFileObject> attachFiles = stories.get(i).getAttachFiles();
+				List<AttachFileObject> attachFiles = stories.get(i).getAttachFiles();
 				JSONArray jsonAttachFiles = new JSONArray();
 				for (AttachFileObject attachFile : attachFiles) {
 					JSONObject jsonAttachFile = new JSONObject();
@@ -315,7 +315,7 @@ public class Translation {
 
 	// for ShowSprintBacklogAction
 	public static String translateSprintBacklogToJson(
-			ArrayList<StoryObject> stories, long currentSprintId,
+			List<StoryObject> stories, long currentSprintId,
 			double currentPoint, double limitedPoint, double taskPoint,
 			long releaseId, String sprintGoal) {
 
@@ -371,7 +371,7 @@ public class Translation {
 					jsonStory.put("Attach", true);
 				}
 
-				ArrayList<AttachFileObject> files = story.getAttachFiles();
+				List<AttachFileObject> files = story.getAttachFiles();
 				JSONArray jsonFiles = new JSONArray();
 				for (AttachFileObject file : files) {
 					JSONObject jsonFile = new JSONObject();
@@ -401,8 +401,7 @@ public class Translation {
 	}
 
 	// 將 BundownChart Data 轉換成 Json 格式
-	public static String translateBurndownChartDataToJson(
-			LinkedHashMap<Date, Double> ideal, LinkedHashMap<Date, Double> real) {
+	public static String translateBurndownChartDataToJson(Map<Date, Double> ideal, Map<Date, Double> real) {
 		JSONObject responseText = new JSONObject();
 		try {
 			responseText.put("success", true);

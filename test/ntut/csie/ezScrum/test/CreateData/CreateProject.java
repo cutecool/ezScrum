@@ -56,7 +56,7 @@ public class CreateProject {
 	}
 	
 	// ezScrum v1.8
-	public ArrayList<ProjectObject> getAllProjects() {
+	public List<ProjectObject> getAllProjects() {
 		return mProjectMapper.getAllProjects();
 	}
 

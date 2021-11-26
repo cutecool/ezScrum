@@ -1,7 +1,6 @@
 package ntut.csie.ezScrum.restful.mobile.controller;
 
 import java.io.IOException;
-import java.sql.SQLException;
 
 import javax.ws.rs.Consumes;
 import javax.ws.rs.DELETE;
@@ -13,11 +12,11 @@ import javax.ws.rs.Produces;
 import javax.ws.rs.QueryParam;
 import javax.ws.rs.core.MediaType;
 
+import org.codehaus.jettison.json.JSONException;
+
 import ntut.csie.ezScrum.restful.mobile.service.TaskWebService;
 import ntut.csie.ezScrum.restful.mobile.support.InformationDecoder;
 import ntut.csie.jcis.account.core.LogonException;
-
-import org.codehaus.jettison.json.JSONException;
 
 @Path("{projectName}/task/")
 public class TaskWebServiceController {
@@ -89,12 +88,6 @@ public class TaskWebServiceController {
 			e.printStackTrace();
 		} catch (IOException e) {
 			existedTaskListJson += "IOException";
-			System.out.println("class: TaskWebServiceController, "
-					+ "method: getTaskInStory, " + "api:InformationDecoder, "
-					+ "exception: " + e.toString());
-			e.printStackTrace();
-		} catch (SQLException e) {
-			existedTaskListJson += "SQLException";
 			System.out.println("class: TaskWebServiceController, "
 					+ "method: getTaskInStory, " + "api:InformationDecoder, "
 					+ "exception: " + e.toString());

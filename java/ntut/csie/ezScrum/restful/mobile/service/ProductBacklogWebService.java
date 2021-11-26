@@ -1,7 +1,9 @@
 package ntut.csie.ezScrum.restful.mobile.service;
 
 import java.sql.SQLException;
-import java.util.ArrayList;
+import java.util.List;
+
+import org.codehaus.jettison.json.JSONException;
 
 import ntut.csie.ezScrum.restful.mobile.support.ConvertProductBacklog;
 import ntut.csie.ezScrum.web.dataInfo.StoryInfo;
@@ -11,8 +13,6 @@ import ntut.csie.ezScrum.web.dataObject.StoryObject;
 import ntut.csie.ezScrum.web.dataObject.TagObject;
 import ntut.csie.ezScrum.web.helper.ProductBacklogHelper;
 import ntut.csie.jcis.account.core.LogonException;
-
-import org.codehaus.jettison.json.JSONException;
 
 public class ProductBacklogWebService extends ProjectWebService {
 	private ConvertProductBacklog mConvertProductBacklog = new ConvertProductBacklog();
@@ -56,7 +56,7 @@ public class ProductBacklogWebService extends ProjectWebService {
 	}
 	
 	public void getStories() {
-		ArrayList<StoryObject> stories = mProductBacklogHelper.getStories();
+		List<StoryObject> stories = mProductBacklogHelper.getStories();
 		mResponse = mConvertProductBacklog.readStoryList(stories);
 	}
 
@@ -65,7 +65,7 @@ public class ProductBacklogWebService extends ProjectWebService {
 	 * @param filterType
 	 */
 	public void getStoriesByFilter(String filterType) {
-		ArrayList<StoryObject> stories = mProductBacklogHelper.getStoriesByFilterType(filterType);
+		List<StoryObject> stories = mProductBacklogHelper.getStoriesByFilterType(filterType);
 		mResponse = mConvertProductBacklog.readStoryList(stories);
 	}
 
@@ -102,7 +102,7 @@ public class ProductBacklogWebService extends ProjectWebService {
 	 */
 	public void getStoryHistory(long storyId) {
 		StoryObject story = mProductBacklogHelper.getStory(storyId);
-		if (story.getHistories().size() > 0) {
+		if (!story.getHistories().isEmpty()) {
 			mResponse = mConvertProductBacklog.getStoryHistory(story.getHistories());
 		}
 	}
@@ -111,7 +111,7 @@ public class ProductBacklogWebService extends ProjectWebService {
 	 * 取得所有的 tag
 	 */
 	public void getAllTags() {
-		ArrayList<TagObject> tags = mProductBacklogHelper.getTagList();
+		List<TagObject> tags = mProductBacklogHelper.getTagList();
 		mResponse = mConvertProductBacklog.getTagList(tags);
 	}
 }

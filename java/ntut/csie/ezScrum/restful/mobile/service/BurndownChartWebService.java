@@ -26,8 +26,7 @@ public class BurndownChartWebService extends ProjectWebService {
 			throws JSONException {
 		
 		ConvertBurndownChart convertBurndownChart = new ConvertBurndownChart();
-		convertBurndownChart.convertStoryPoint(mTaskBoard
-				.getStoryRealPointMap());
+		convertBurndownChart.convertStoryPoint(mTaskBoard.getStoryRealPointMap());
 		return convertBurndownChart.getStoryBurndownChartJSONString();
 	}
 

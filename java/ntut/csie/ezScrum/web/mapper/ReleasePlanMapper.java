@@ -1,6 +1,6 @@
 package ntut.csie.ezScrum.web.mapper;
 
-import java.util.ArrayList;
+import java.util.List;
 
 import ntut.csie.ezScrum.web.dataInfo.ReleaseInfo;
 import ntut.csie.ezScrum.web.dataObject.ProjectObject;
@@ -27,7 +27,7 @@ public class ReleasePlanMapper {
 		return ReleaseObject.get(releaseId);
 	}
 		
-	public ArrayList<ReleaseObject> getReleases() {
+	public List<ReleaseObject> getReleases() {
 		return mProject.getReleases();
 	}	
 	

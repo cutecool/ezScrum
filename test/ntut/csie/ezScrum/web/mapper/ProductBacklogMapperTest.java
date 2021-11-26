@@ -8,8 +8,13 @@ import static org.junit.Assert.assertNull;
 import static org.junit.Assert.assertTrue;
 
 import java.sql.SQLException;
-import java.util.ArrayList;
 import java.util.Date;
+import java.util.List;
+
+import org.junit.After;
+import org.junit.Assert;
+import org.junit.Before;
+import org.junit.Test;
 
 import ntut.csie.ezScrum.dao.StoryDAO;
 import ntut.csie.ezScrum.dao.TagDAO;
@@ -31,11 +36,6 @@ import ntut.csie.ezScrum.web.dataObject.TagObject;
 import ntut.csie.ezScrum.web.dataObject.TaskObject;
 import ntut.csie.ezScrum.web.databaseEnum.IssueTypeEnum;
 //import ntut.csie.jcis.resource.core.IProject;
-
-import org.junit.After;
-import org.junit.Assert;
-import org.junit.Before;
-import org.junit.Test;
 
 public class ProductBacklogMapperTest {
 	private CreateProject mCP;
@@ -129,7 +129,7 @@ public class ProductBacklogMapperTest {
 			story.save();
 		}
 		
-		ArrayList<StoryObject> unclosedStories = mProductBacklogMapper.getUnclosedStories();
+		List<StoryObject> unclosedStories = mProductBacklogMapper.getUnclosedStories();
 		
 		assertEquals(7, unclosedStories.size());
 	}
@@ -166,7 +166,7 @@ public class ProductBacklogMapperTest {
 		mASTS.exe();
 		
 		// test getStoriesByRelease
-		ArrayList<StoryObject> storie = mProductBacklogMapper.getStoriesByRelease(mCR.getReleases().get(0).getId());
+		List<StoryObject> storie = mProductBacklogMapper.getStoriesByRelease(mCR.getReleases().get(0).getId());
 		// assert
 		assertEquals(storyCount, storie.size());
 	}
@@ -408,7 +408,7 @@ public class ProductBacklogMapperTest {
 		}
 		
 		// getTags
-		ArrayList<TagObject> tags = mProductBacklogMapper.getTags();
+		List<TagObject> tags = mProductBacklogMapper.getTags();
 		// assert
 		assertEquals(3, tags.size());
 		

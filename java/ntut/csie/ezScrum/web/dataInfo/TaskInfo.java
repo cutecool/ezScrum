@@ -1,6 +1,7 @@
 package ntut.csie.ezScrum.web.dataInfo;
 
 import java.util.ArrayList;
+import java.util.List;
 
 import ntut.csie.ezScrum.web.dataObject.TaskObject;
 
@@ -9,5 +10,5 @@ public class TaskInfo {
 	public long serialId, handlerId = -1, storyId, specificTime = 0;
 	public String name, notes;
 	public int estimate, remains, actual, status = TaskObject.STATUS_UNCHECK;
-	public ArrayList<Long> partnersId = new ArrayList<Long>();
+	public List<Long> partnersId = new ArrayList<>();
 }

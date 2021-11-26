@@ -40,7 +40,7 @@ public class ProductBacklogHelper {
 	 * @return StringBuilder
 	 */
 	public StringBuilder getShowProductBacklogResponseText(String filterType) {
-		ArrayList<StoryObject> stories = mProductBacklogLogic.getStoriesByFilterType(filterType);
+		List<StoryObject> stories = mProductBacklogLogic.getStoriesByFilterType(filterType);
 		StringBuilder result = new StringBuilder("");
 		result.append(Translation.translateStoriesToJson(stories));
 		return result;
@@ -58,20 +58,19 @@ public class ProductBacklogHelper {
 	}
 
 	// 秀出此 release 加入的 stories，以及此 release 的 sprint 包含的 stories
-	public ArrayList<StoryObject> getStoriesByRelease(ReleaseObject desc) {
-		ArrayList<StoryObject> stories = mProductBacklogLogic.getStoriesByRelease(desc);
-		return stories;
+	public List<StoryObject> getStoriesByRelease(ReleaseObject desc) {
+		return mProductBacklogLogic.getStoriesByRelease(desc);
 	}
 	
-	public ArrayList<StoryObject> getAddableStories() {
+	public List<StoryObject> getAddableStories() {
 		return mProductBacklogLogic.getAddableStories();
 	}
 	
-	public ArrayList<StoryObject> getStoriesByFilterType(String filterType) {
+	public List<StoryObject> getStoriesByFilterType(String filterType) {
 		return mProductBacklogLogic.getStoriesByFilterType(filterType);
 	}
 	
-	public ArrayList<StoryObject> getStories() {
+	public List<StoryObject> getStories() {
 		return mProductBacklogLogic.getStories();
 	}
 
@@ -114,7 +113,7 @@ public class ProductBacklogHelper {
 	public StringBuilder getTagListResponseText() {
 		StringBuilder sb = new StringBuilder();
 		try {
-			ArrayList<TagObject> tags = getTagList();
+			List<TagObject> tags = getTagList();
 
 			sb.append("<TagList><Result>success</Result>");
 			for (int i = 0; i < tags.size(); i++) {
@@ -229,19 +228,19 @@ public class ProductBacklogHelper {
 	}
 
 	// 透過 map 得到所有 sprint 的 stories
-	public Map<Long, ArrayList<StoryObject>> getSprintHashMap() {
-		ArrayList<StoryObject> stories;
-		Map<Long, ArrayList<StoryObject>> map = new HashMap<Long, ArrayList<StoryObject>>();
+	public Map<Long, List<StoryObject>> getSprintHashMap() {
+		List<StoryObject> stories;
+		Map<Long, List<StoryObject>> map = new HashMap<>();
 		try {
 			stories = mProductBacklogLogic.getStories();
 			for (StoryObject story : stories) {
 				long iteration = story.getSprintId();
 				if (map.get(iteration) == null) {
-					ArrayList<StoryObject> list = new ArrayList<StoryObject>();
+					List<StoryObject> list = new ArrayList<>();
 					list.add(story);
 					map.put(iteration, list);
 				} else {
-					ArrayList<StoryObject> list = map.get(iteration);
+					List<StoryObject> list = map.get(iteration);
 					list.add(story);
 				}
 			}
@@ -252,10 +251,8 @@ public class ProductBacklogHelper {
 		return null;
 	}
 	
-	public ArrayList<TaskObject> getTasksWithNoParent() {
-		ArrayList<TaskObject> tasks = new ArrayList<TaskObject>();
-		tasks = mProject.getTasksWithNoParent();
-		return tasks;
+	public List<TaskObject> getTasksWithNoParent() {
+		return mProject.getTasksWithNoParent();
 	}
 
 	/**
@@ -266,9 +263,9 @@ public class ProductBacklogHelper {
 	private void removeTask(long storyId) {
 		StoryObject story = mProductBacklogMapper.getStory(storyId);
 		// 取得story的的task列表
-		ArrayList<TaskObject> tasks = story.getTasks();
+		List<TaskObject> tasks = story.getTasks();
 		// drop Tasks
-		if (tasks.size() > 0) {
+		if (!tasks.isEmpty()) {
 			for (TaskObject task : tasks)
 				mProductBacklogMapper.removeTask(task.getId(), storyId);
 		}
@@ -289,7 +286,7 @@ public class ProductBacklogHelper {
 	 * 
 	 * @return ArrayList
 	 */
-	public ArrayList<TagObject> getTagList() {
+	public List<TagObject> getTagList() {
 		return mProductBacklogMapper.getTags();
 	}
 
@@ -352,7 +349,7 @@ public class ProductBacklogHelper {
 	}
 
 	public void moveStory(long storyId, long targetSprintId) {
-		ArrayList<Long> stories = new ArrayList<Long>();
+		List<Long> stories = new ArrayList<>();
 		stories.add(new Long(storyId));
 		// 將此Story加入其他Sprint
 		mProductBacklogLogic.addStoriesToSprint(stories, targetSprintId);

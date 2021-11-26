@@ -6,9 +6,13 @@ import static org.junit.Assert.assertTrue;
 
 import java.sql.ResultSet;
 import java.sql.SQLException;
-import java.util.ArrayList;
+import java.util.List;
 
-import ntut.csie.ezScrum.dao.ProjectDAO;
+import org.junit.After;
+import org.junit.Before;
+import org.junit.Test;
+
+import ntut.csie.ezScrum.dao.ProjectDao;
 import ntut.csie.ezScrum.dao.SerialNumberDAO;
 import ntut.csie.ezScrum.issue.sql.service.core.Configuration;
 import ntut.csie.ezScrum.issue.sql.service.core.IQueryValueSet;
@@ -22,10 +26,6 @@ import ntut.csie.ezScrum.web.dataObject.ProjectObject;
 import ntut.csie.ezScrum.web.dataObject.SerialNumberObject;
 import ntut.csie.ezScrum.web.databaseEnum.ProjectEnum;
 import ntut.csie.ezScrum.web.databaseEnum.RoleEnum;
-
-import org.junit.After;
-import org.junit.Before;
-import org.junit.Test;
 
 public class ProjectMapperTest{
 	private long mProjectId = 0;
@@ -90,7 +90,7 @@ public class ProjectMapperTest{
 		String query = valueSet.getSelectQuery();
 		ResultSet resultSet = mControl.executeQuery(query);
 		if (resultSet.next()) {
-			ProjectObject project= ProjectDAO.getInstance().convertProject(resultSet);
+			ProjectObject project= ProjectDao.getInstance().convertProject(resultSet);
 			assertEquals(projectInfo.name, project.getName());
 			assertEquals(projectInfo.displayName, project.getDisplayName());
 			assertEquals(projectInfo.common, project.getComment());
@@ -118,7 +118,7 @@ public class ProjectMapperTest{
 		String query = valueSet.getSelectQuery();
 		ResultSet resultSet = mControl.executeQuery(query);
 		if (resultSet.next()) {
-			ProjectObject project = ProjectDAO.getInstance().convertProject(resultSet);
+			ProjectObject project = ProjectDao.getInstance().convertProject(resultSet);
 			assertEquals(newProjectInfo.displayName, project.getDisplayName());
 			assertEquals(newProjectInfo.common, project.getComment());
 			assertEquals(newProjectInfo.manager, project.getManager());
@@ -162,7 +162,7 @@ public class ProjectMapperTest{
 		assertTrue(createAcountResult);
 		
 		// get project scrum workers username
-		ArrayList<String> usernames = mProjectMapper.getProjectWorkersUsername(mProjectId);
+		List<String> usernames = mProjectMapper.getProjectWorkersUsername(mProjectId);
 		assertEquals(0, usernames.size());
 	}
 	
@@ -188,7 +188,7 @@ public class ProjectMapperTest{
 		assertTrue(createAcountResult);
 		
 		// get project scrum workers username
-		ArrayList<String> usernames = mProjectMapper.getProjectWorkersUsername(mProjectId);
+		List<String> usernames = mProjectMapper.getProjectWorkersUsername(mProjectId);
 		assertEquals(1, usernames.size());
 		assertEquals(accountName, usernames.get(0));
 	}
@@ -215,7 +215,7 @@ public class ProjectMapperTest{
 		assertTrue(createAcountResult);
 		
 		// get project scrum workers username
-		ArrayList<String> usernames = mProjectMapper.getProjectWorkersUsername(mProjectId);
+		List<String> usernames = mProjectMapper.getProjectWorkersUsername(mProjectId);
 		assertEquals(1, usernames.size());
 		assertEquals(accountName, usernames.get(0));
 	}

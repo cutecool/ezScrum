@@ -149,7 +149,7 @@ public class AjaxAddNewTagActionTest extends MockStrutsTestCase {
 			response.reset();
 		}
 		
-		ArrayList<TagObject> tags = (new ProductBacklogHelper(project)).getTagList();
+		List<TagObject> tags = (new ProductBacklogHelper(project)).getTagList();
 		
 		assertEquals(tags.size(), tagList.size());
 		for(int i = 0; i < tags.size(); i++){

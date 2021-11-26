@@ -6,6 +6,11 @@ import static org.junit.Assert.assertNull;
 import static org.junit.Assert.assertTrue;
 
 import java.util.ArrayList;
+import java.util.List;
+
+import org.junit.After;
+import org.junit.Before;
+import org.junit.Test;
 
 import ntut.csie.ezScrum.dao.AttachFileDAO;
 import ntut.csie.ezScrum.dao.StoryDAO;
@@ -16,10 +21,6 @@ import ntut.csie.ezScrum.test.CreateData.CreateProject;
 import ntut.csie.ezScrum.test.CreateData.InitialSQL;
 import ntut.csie.ezScrum.web.databaseEnum.IssueTypeEnum;
 
-import org.junit.After;
-import org.junit.Before;
-import org.junit.Test;
-
 /**
  * 
  * @author samhuang 2015/03/12
@@ -28,7 +29,7 @@ import org.junit.Test;
 public class StoryObjectTest {
 	private Configuration mConfig = null;
 	private CreateProject mCP = null;
-	private final static int mPROJECT_COUNT = 1;
+	private static final int mPROJECT_COUNT = 1;
 	private long mProjectId = -1;
 
 	@Before
@@ -120,7 +121,7 @@ public class StoryObjectTest {
 		assertEquals(StoryObject.STATUS_UNCHECK, story.getStatus());
 		assertEquals(2, story.getSprintId());
 
-		ArrayList<HistoryObject> histories = story.getHistories();
+		List<HistoryObject> histories = story.getHistories();
 		assertEquals(11, histories.size());
 
 		HistoryObject history = histories.get(0);
@@ -191,7 +192,7 @@ public class StoryObjectTest {
 				.setStoryId(story.getId());
 		task2.save();
 
-		ArrayList<TaskObject> tasks = story.getTasks();
+		List<TaskObject> tasks = story.getTasks();
 		assertEquals(2, story.getTasks().size());
 
 		TaskObject task = tasks.get(0);
@@ -272,7 +273,7 @@ public class StoryObjectTest {
 		}
 		
 		// getTags
-		ArrayList<TagObject> tags = story.getTags();
+		List<TagObject> tags = story.getTags();
 		
 		// assert
 		assertEquals(3, tags.size());
@@ -302,7 +303,7 @@ public class StoryObjectTest {
 		story.save();
 		
 		// getTags
-		ArrayList<TagObject> tags = story.getTags();
+		List<TagObject> tags = story.getTags();
 		// assert
 		assertEquals(3, tags.size());
 		for (int i = 0; i < 3; i++) {
@@ -317,8 +318,8 @@ public class StoryObjectTest {
 		// create story
 		StoryObject story = createStory();
 		// List
-		ArrayList<Long> tagIds1 = new ArrayList<Long>();
-		ArrayList<Long> tagIds2 = new ArrayList<Long>();
+		List<Long> tagIds1 = new ArrayList<>();
+		List<Long> tagIds2 = new ArrayList<>();
 		// create 3 tags
 		TagObject tag1 = new TagObject(storyTagName + 1, mProjectId);
 		tag1.save();
@@ -339,7 +340,7 @@ public class StoryObjectTest {
 		story.setTags(tagIds1);
 		story.save();
 		// getTags
-		ArrayList<TagObject> tags = story.getTags();
+		List<TagObject> tags = story.getTags();
 		// assert
 		assertEquals(2, tags.size());
 		assertEquals(storyTagName + 1, tags.get(0).getName());

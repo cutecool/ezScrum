@@ -5,6 +5,7 @@ import static org.junit.Assert.assertEquals;
 import java.io.ByteArrayInputStream;
 import java.io.IOException;
 import java.util.ArrayList;
+import java.util.List;
 
 import ntut.csie.ezScrum.issue.sql.service.core.Configuration;
 import ntut.csie.ezScrum.refactoring.manager.ProjectManager;
@@ -122,7 +123,7 @@ public class ProjectApiTest extends TestableApi {
 		mCP.exeCreate();
 		
 		// get data
-		ArrayList<ProjectObject> projects = mCP.getAllProjects();
+		List<ProjectObject> projects = mCP.getAllProjects();
 		HttpGet httpGet = new HttpGet(API_URL + "/");
 		setHeaders(httpGet, mAccountId, mPlatformType);
 		HttpResponse httpResponse = mClient.execute(httpGet);
@@ -165,7 +166,7 @@ public class ProjectApiTest extends TestableApi {
 		JSONObject response = new JSONObject(result);
 		
 		// check one project in database
-		ArrayList<ProjectObject> projects = ProjectObject.getAllProjects();
+		List<ProjectObject> projects = ProjectObject.getAllProjects();
 		assertEquals(1, projects.size());
 		// assert response JSON string
 		assertEquals(200, httpResponse.getStatusLine().getStatusCode());
@@ -210,7 +211,7 @@ public class ProjectApiTest extends TestableApi {
 		mCP = new CreateProject(1);
 		mCP.exeCreateForDb();
 		
-		ArrayList<ProjectObject> projects = ProjectObject.getAllProjects();
+		List<ProjectObject> projects = ProjectObject.getAllProjects();
 		assertEquals(1, projects.size());
 		long projectId = mCP.getAllProjects().get(0).getId();
 		

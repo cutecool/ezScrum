@@ -3,6 +3,12 @@ package ntut.csie.ezScrum.web.dataObject;
 import java.util.ArrayList;
 import java.util.Calendar;
 import java.util.Date;
+import java.util.List;
+
+import org.apache.commons.collections.CollectionUtils;
+import org.codehaus.jettison.json.JSONArray;
+import org.codehaus.jettison.json.JSONException;
+import org.codehaus.jettison.json.JSONObject;
 
 import ntut.csie.ezScrum.dao.AttachFileDAO;
 import ntut.csie.ezScrum.dao.HistoryDAO;
@@ -12,16 +18,11 @@ import ntut.csie.ezScrum.dao.TaskDAO;
 import ntut.csie.ezScrum.web.databaseEnum.IssueTypeEnum;
 import ntut.csie.ezScrum.web.databaseEnum.StoryEnum;
 
-import org.apache.commons.collections.CollectionUtils;
-import org.codehaus.jettison.json.JSONArray;
-import org.codehaus.jettison.json.JSONException;
-import org.codehaus.jettison.json.JSONObject;
-
 public class StoryObject implements IBaseObject {
-	public final static int STATUS_UNCHECK = 0;
-	public final static int STATUS_DONE = 1;
-	public final static int NO_PARENT = -1;
-	public final static int DEFAULT_VALUE = -1;
+	public static final int STATUS_UNCHECK = 0;
+	public static final int STATUS_DONE = 1;
+	public static final int NO_PARENT = -1;
+	public static final int DEFAULT_VALUE = -1;
 	
 	private long mId = DEFAULT_VALUE;
 	private long mSerialId = DEFAULT_VALUE;
@@ -40,7 +41,7 @@ public class StoryObject implements IBaseObject {
 	private long mCreateTime = 0;
 	private long mUpdateTime = 0;
 	
-	private ArrayList<Long> mCacheTagsId = new ArrayList<Long>();
+	private List<Long> mCacheTagsId = new ArrayList<>();
 	private boolean mUpdateTags = false;
 	
 	public static StoryObject get(long id) {
@@ -150,7 +151,7 @@ public class StoryObject implements IBaseObject {
 	public int getStatus(Date date) {
 		long lastSecondOfTheDate = getLastMillisecondOfDate(date);
 		int status = STATUS_UNCHECK;
-		ArrayList<HistoryObject> histories = getHistories();
+		List<HistoryObject> histories = getHistories();
 		for (HistoryObject history : histories) {
 			long historyTime = history.getCreateTime();
 			int historyType = history.getHistoryType();
@@ -205,24 +206,24 @@ public class StoryObject implements IBaseObject {
 		return mUpdateTime;
 	}
 	
-	public ArrayList<TaskObject> getTasks() {
+	public List<TaskObject> getTasks() {
 		return TaskDAO.getInstance().getTasksByStoryId(mId);
 	}
 	
-	public ArrayList<HistoryObject> getHistories() {
+	public List<HistoryObject> getHistories() {
 		return HistoryDAO.getInstance().getHistoriesByIssue(mId, IssueTypeEnum.TYPE_STORY);
 	}
 	
-	public ArrayList<AttachFileObject> getAttachFiles() {
+	public List<AttachFileObject> getAttachFiles() {
 		return AttachFileDAO.getInstance().getAttachFilesByStoryId(mId);
 	}
 	
-	public ArrayList<TagObject> getTags() {
+	public List<TagObject> getTags() {
 		return TagDAO.getInstance().getTagsByStoryId(mId);
 	}
 	
-	public ArrayList<Long> getTagsId() {
-		ArrayList<Long> tagsId = new ArrayList<Long>();
+	public List<Long> getTagsId() {
+		ArrayList<Long> tagsId = new ArrayList<>();
 		for (TagObject tag : getTags()) {
 			tagsId.add(tag.getId());
 		}
@@ -230,7 +231,7 @@ public class StoryObject implements IBaseObject {
 	}
 	
 	public double getTotalTaskPoints() {
-		ArrayList<TaskObject> tasks = getTasks();
+		List<TaskObject> tasks = getTasks();
 		double point = 0;
 		for (TaskObject task : tasks) {
 			point += task.getEstimate();
@@ -239,7 +240,7 @@ public class StoryObject implements IBaseObject {
 	}
 	
 	public double getTaskRemainsPoints() {
-		ArrayList<TaskObject> tasks = getTasks();
+		List<TaskObject> tasks = getTasks();
 		double point = 0;
 		for (TaskObject task : tasks) {
 			if (task.getStatus() == TaskObject.STATUS_DONE) {
@@ -251,7 +252,7 @@ public class StoryObject implements IBaseObject {
 	}
 	
 	public void removeTag(long tagId) {
-		if (mCacheTagsId.size() == 0) {
+		if (mCacheTagsId.isEmpty()) {
 			mCacheTagsId = getTagsId();
 		}
 		
@@ -265,7 +266,7 @@ public class StoryObject implements IBaseObject {
 	}
 	
 	public void addTag(long tagId) {
-		if (mCacheTagsId.size() == 0) {
+		if (mCacheTagsId.isEmpty()) {
 			mCacheTagsId = getTagsId();
 		}
 		
@@ -279,7 +280,7 @@ public class StoryObject implements IBaseObject {
 		mUpdateTags = true;
 	}
 	
-	public StoryObject setTags(ArrayList<Long> tagIds) {
+	public StoryObject setTags(List<Long> tagIds) {
 		mCacheTagsId = tagIds;
 		mUpdateTags = true;
 		return this;
@@ -338,7 +339,7 @@ public class StoryObject implements IBaseObject {
 	
 	public boolean containsTask(TaskObject targetTask) {
 		boolean isContainingTask = false;
-		ArrayList<TaskObject> tasks = getTasks();
+		List<TaskObject> tasks = getTasks();
 		for (TaskObject task : tasks) {
 			if (task.getId() == targetTask.getId()) {
 				isContainingTask = true;
@@ -522,7 +523,7 @@ public class StoryObject implements IBaseObject {
 	}
 	
 	private boolean isTagExistingInStory(long tagId) {
-		ArrayList<TagObject> tags = getTags();
+		List<TagObject> tags = getTags();
 		for (TagObject tag : tags) {
 			if (tag.getId() == tagId) {
 				return true;

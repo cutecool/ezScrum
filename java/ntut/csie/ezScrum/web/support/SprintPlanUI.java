@@ -1,15 +1,14 @@
 package ntut.csie.ezScrum.web.support;
 
-import java.util.ArrayList;
 import java.util.LinkedList;
 import java.util.List;
 
 import ntut.csie.ezScrum.web.dataObject.SprintObject;
 
 public class SprintPlanUI {
-	private List<SprintPlanItem> Sprints = new LinkedList<SprintPlanItem>();
+	private List<SprintPlanItem> Sprints = new LinkedList<>();
 
-	public SprintPlanUI(ArrayList<SprintObject> sprints) {
+	public SprintPlanUI(List<SprintObject> sprints) {
 		if (sprints != null) {
 			for (SprintObject sprint : sprints) {
 				Sprints.add(new SprintPlanItem(sprint));

@@ -9,7 +9,7 @@ import static org.junit.Assert.assertTrue;
 
 import java.sql.ResultSet;
 import java.sql.SQLException;
-import java.util.ArrayList;
+import java.util.List;
 
 import org.junit.After;
 import org.junit.Before;
@@ -251,7 +251,7 @@ public class ReleaseObjectTest {
 				.setHowToDemo(storyHowtodemo + 3).save();
 
 		// GetStories
-		ArrayList<StoryObject> stories = mRelease.getStories();
+		List<StoryObject> stories = mRelease.getStories();
 
 		// Assert
 		assertEquals(3, stories.size());

@@ -1,18 +1,10 @@
 package ntut.csie.ezScrum.web.action;
 
 import java.io.IOException;
-import java.util.ArrayList;
 import java.util.List;
 
 import javax.servlet.http.HttpServletRequest;
 import javax.servlet.http.HttpServletResponse;
-
-import ntut.csie.ezScrum.pic.core.IUserSession;
-import ntut.csie.ezScrum.web.dataObject.AccountObject;
-import ntut.csie.ezScrum.web.dataObject.ProjectObject;
-import ntut.csie.ezScrum.web.mapper.AccountMapper;
-import ntut.csie.ezScrum.web.mapper.ProjectMapper;
-import ntut.csie.ezScrum.web.support.SessionManager;
 
 import org.apache.commons.logging.Log;
 import org.apache.commons.logging.LogFactory;
@@ -20,6 +12,12 @@ import org.apache.struts.action.Action;
 import org.apache.struts.action.ActionForm;
 import org.apache.struts.action.ActionForward;
 import org.apache.struts.action.ActionMapping;
+
+import ntut.csie.ezScrum.web.dataObject.AccountObject;
+import ntut.csie.ezScrum.web.dataObject.ProjectObject;
+import ntut.csie.ezScrum.web.mapper.AccountMapper;
+import ntut.csie.ezScrum.web.mapper.ProjectMapper;
+import ntut.csie.ezScrum.web.support.SessionManager;
 
 public class GetRemainingProjectMembersAction extends Action {
 	private static Log log = LogFactory.getLog(GetRemainingProjectMembersAction.class);
@@ -30,11 +28,11 @@ public class GetRemainingProjectMembersAction extends Action {
 
 		// get project member list
 		ProjectObject project = SessionManager.getProjectObject(request);
-		IUserSession userSession = (IUserSession) request.getSession().getAttribute("UserSession");
+		request.getSession().getAttribute("UserSession");
 		
 		// ezScrum v1.8
 		// get total member list
-		ArrayList<AccountObject> accounts = new ProjectMapper().getProjectMembers(project.getId());
+		List<AccountObject> accounts = new ProjectMapper().getProjectMembers(project.getId());
 		List<AccountObject> accountList = (new AccountMapper()).getAccounts();
 		StringBuilder result = new StringBuilder();
 		result.append("<Members>");

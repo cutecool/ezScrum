@@ -4,7 +4,6 @@ import static org.junit.Assert.assertEquals;
 import static org.junit.Assert.assertTrue;
 
 import java.io.IOException;
-import java.util.ArrayList;
 import java.util.Calendar;
 import java.util.Date;
 import java.util.List;
@@ -12,7 +11,6 @@ import java.util.List;
 import org.junit.After;
 import org.junit.Before;
 import org.junit.Test;
-
 
 import ntut.csie.ezScrum.issue.sql.service.core.Configuration;
 import ntut.csie.ezScrum.refactoring.manager.ProjectManager;
@@ -106,9 +104,9 @@ public class TaskBoardTest {
 
 	// TaskBoard getStories 照 Importance 排序測試1
 	@Test
-	public void testGetStrories_SortByImportance1() throws Exception {
+	public void testGetStrories_SortByImportance1() {
 		// Story 建立時即為遞減排序測試
-		ArrayList<StoryObject> stories = mTaskBoard.getStories();
+		List<StoryObject> stories = mTaskBoard.getStories();
 		// 驗證 Story 數量
 		assertEquals(mStoryCount, stories.size());
 		// 驗證 Story 是否依 Importance 排列
@@ -120,7 +118,7 @@ public class TaskBoardTest {
 
 	// TaskBoard getStories 照 Importance 排序測試2
 	@Test
-	public void testGetStrories_SortByImportance2() throws Exception {
+	public void testGetStrories_SortByImportance2() {
 		// Story 建立時即為遞增排序測試
 		List<StoryObject> stories = mTaskBoard.getStories();
 		// 驗證 Story 數量

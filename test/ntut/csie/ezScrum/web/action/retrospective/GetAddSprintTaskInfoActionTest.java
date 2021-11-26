@@ -2,6 +2,7 @@ package ntut.csie.ezScrum.web.action.retrospective;
 
 import java.io.File;
 import java.util.ArrayList;
+import java.util.List;
 
 import ntut.csie.ezScrum.issue.sql.service.core.Configuration;
 import ntut.csie.ezScrum.refactoring.manager.ProjectManager;
@@ -141,8 +142,8 @@ public class GetAddSprintTaskInfoActionTest extends MockStrutsTestCase {
 		verifyNoActionErrors();	
 		
 		// Get Expected String
-		ArrayList<AccountObject> projectWorkers = ProjectMapper.getProjectWorkers(project.getId());
-		ArrayList<String> actors = new ArrayList<>();
+		List<AccountObject> projectWorkers = ProjectMapper.getProjectWorkers(project.getId());
+		List<String> actors = new ArrayList<>();
 		actors.add("");
 		for (AccountObject worker : projectWorkers) {
 			actors.add(worker.getUsername());

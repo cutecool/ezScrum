@@ -44,7 +44,7 @@ public class ExcelHandler {
 		}
 	}
 
-	public void save(ArrayList<StoryObject> stories) {
+	public void save(List<StoryObject> stories) {
 		setTitle();
 		// index 當做Y軸的坐標，i=0已經被title所使用
 		int index = 1;

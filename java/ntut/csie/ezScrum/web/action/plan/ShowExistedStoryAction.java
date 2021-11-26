@@ -1,18 +1,18 @@
 package ntut.csie.ezScrum.web.action.plan;
 
-import java.util.ArrayList;
+import java.util.List;
 
 import javax.servlet.http.HttpServletRequest;
 import javax.servlet.http.HttpServletResponse;
+
+import org.apache.struts.action.ActionForm;
+import org.apache.struts.action.ActionMapping;
 
 import ntut.csie.ezScrum.web.action.PermissionAction;
 import ntut.csie.ezScrum.web.dataObject.ProjectObject;
 import ntut.csie.ezScrum.web.dataObject.StoryObject;
 import ntut.csie.ezScrum.web.helper.SprintBacklogHelper;
 import ntut.csie.ezScrum.web.support.SessionManager;
-
-import org.apache.struts.action.ActionForm;
-import org.apache.struts.action.ActionMapping;
 
 public class ShowExistedStoryAction extends PermissionAction {
 	
@@ -48,7 +48,7 @@ public class ShowExistedStoryAction extends PermissionAction {
 		SprintBacklogHelper sprintBacklogHelper = new SprintBacklogHelper(project, sprintId);
 		
 		// ProductBacklog Helper
-    	ArrayList<StoryObject> stories = null;
+		List<StoryObject> stories = null;
     	
     	boolean NumberError = false;
     	// Select from Sprint Backlog

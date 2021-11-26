@@ -1,9 +1,14 @@
 package ntut.csie.ezScrum.web.action.plan;
 
-import java.util.ArrayList;
+import java.util.List;
 
 import javax.servlet.http.HttpServletRequest;
 import javax.servlet.http.HttpServletResponse;
+
+import org.apache.commons.logging.Log;
+import org.apache.commons.logging.LogFactory;
+import org.apache.struts.action.ActionForm;
+import org.apache.struts.action.ActionMapping;
 
 import ntut.csie.ezScrum.web.action.PermissionAction;
 import ntut.csie.ezScrum.web.dataObject.ProjectObject;
@@ -11,11 +16,6 @@ import ntut.csie.ezScrum.web.dataObject.ReleaseObject;
 import ntut.csie.ezScrum.web.helper.ReleasePlanHelper;
 import ntut.csie.ezScrum.web.helper.SprintPlanHelper;
 import ntut.csie.ezScrum.web.support.SessionManager;
-
-import org.apache.commons.logging.Log;
-import org.apache.commons.logging.LogFactory;
-import org.apache.struts.action.ActionForm;
-import org.apache.struts.action.ActionMapping;
 
 public class ShowReleasePlan2Action extends PermissionAction {
 	private static Log log = LogFactory.getLog(ShowReleasePlan2Action.class);
@@ -42,8 +42,8 @@ public class ShowReleasePlan2Action extends PermissionAction {
 		ReleasePlanHelper releasePlanHelper = new ReleasePlanHelper(project);
 		SprintPlanHelper sprintPlanHelper = new SprintPlanHelper(project);
 		
-		ArrayList<ReleaseObject> releases = releasePlanHelper.getReleases();
-		ArrayList<ReleaseObject> releasesSortedByStartDate = releasePlanHelper.sortStartDate(releases);
+		List<ReleaseObject> releases = releasePlanHelper.getReleases();
+		List<ReleaseObject> releasesSortedByStartDate = releasePlanHelper.sortStartDate(releases);
 	
     	StringBuilder result = new StringBuilder(releasePlanHelper.setJson(releasesSortedByStartDate, sprintPlanHelper));
 		return result;

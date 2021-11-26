@@ -1,6 +1,6 @@
 package ntut.csie.ezScrum.web.mapper;
 
-import java.util.ArrayList;
+import java.util.List;
 
 import ntut.csie.ezScrum.web.dataInfo.UnplannedInfo;
 import ntut.csie.ezScrum.web.dataObject.ProjectObject;
@@ -19,15 +19,13 @@ public class UnplannedItemMapper {
 		return UnplannedObject.get(unplannedId);
 	}
 
-	public ArrayList<UnplannedObject> getUnplannedsInSprint(long sprintId) {
+	public List<UnplannedObject> getUnplannedsInSprint(long sprintId) {
 		SprintObject sprint = SprintObject.get(sprintId);
-		ArrayList<UnplannedObject> unplanneds = sprint.getUnplanneds();
-		return unplanneds;
+		return sprint.getUnplanneds();
 	}
 	
-	public ArrayList<UnplannedObject> getAllUnplanneds() {
-		ArrayList<UnplannedObject> unplanneds = mProject.getUnplanneds();
-		return unplanneds;
+	public List<UnplannedObject> getAllUnplanneds() {
+		return mProject.getUnplanneds();
 	}
 
 	public long addUnplanned(long projectId, long sprintId, UnplannedInfo unplannedInfo) {

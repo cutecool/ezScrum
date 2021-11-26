@@ -4,21 +4,7 @@ import static org.junit.Assert.assertEquals;
 
 import java.io.ByteArrayInputStream;
 import java.nio.charset.StandardCharsets;
-import java.util.ArrayList;
-
-import ntut.csie.ezScrum.issue.sql.service.core.Configuration;
-import ntut.csie.ezScrum.refactoring.manager.ProjectManager;
-import ntut.csie.ezScrum.restful.mobile.support.ConvertSprintBacklog;
-import ntut.csie.ezScrum.restful.mobile.util.SprintUtil;
-import ntut.csie.ezScrum.test.CreateData.AddStoryToSprint;
-import ntut.csie.ezScrum.test.CreateData.CreateProductBacklog;
-import ntut.csie.ezScrum.test.CreateData.CreateProject;
-import ntut.csie.ezScrum.test.CreateData.CreateSprint;
-import ntut.csie.ezScrum.test.CreateData.InitialSQL;
-import ntut.csie.ezScrum.web.dataObject.ProjectObject;
-import ntut.csie.ezScrum.web.dataObject.SprintObject;
-import ntut.csie.ezScrum.web.databaseEnum.SprintEnum;
-import ntut.csie.ezScrum.web.databaseEnum.StoryEnum;
+import java.util.List;
 
 import org.apache.commons.codec.binary.Base64;
 import org.apache.http.HttpResponse;
@@ -38,6 +24,20 @@ import org.junit.Test;
 
 import com.sun.jersey.api.container.httpserver.HttpServerFactory;
 import com.sun.net.httpserver.HttpServer;
+
+import ntut.csie.ezScrum.issue.sql.service.core.Configuration;
+import ntut.csie.ezScrum.refactoring.manager.ProjectManager;
+import ntut.csie.ezScrum.restful.mobile.support.ConvertSprintBacklog;
+import ntut.csie.ezScrum.restful.mobile.util.SprintUtil;
+import ntut.csie.ezScrum.test.CreateData.AddStoryToSprint;
+import ntut.csie.ezScrum.test.CreateData.CreateProductBacklog;
+import ntut.csie.ezScrum.test.CreateData.CreateProject;
+import ntut.csie.ezScrum.test.CreateData.CreateSprint;
+import ntut.csie.ezScrum.test.CreateData.InitialSQL;
+import ntut.csie.ezScrum.web.dataObject.ProjectObject;
+import ntut.csie.ezScrum.web.dataObject.SprintObject;
+import ntut.csie.ezScrum.web.databaseEnum.SprintEnum;
+import ntut.csie.ezScrum.web.databaseEnum.StoryEnum;
 
 public class SprintPlanWebServiceControllerTest {
 	private static String SERVER_URL = "http://127.0.0.1:8080/ezScrum/web-service";
@@ -120,7 +120,7 @@ public class SprintPlanWebServiceControllerTest {
 	@Test
 	public void testCreateSprint() throws Exception {
 		// get existed sprints
-		ArrayList<SprintObject> sprints = mProject.getSprints();
+		List<SprintObject> sprints = mProject.getSprints();
 		// assert
 		assertEquals(mSprintCount, sprints.size());
 		
@@ -167,7 +167,7 @@ public class SprintPlanWebServiceControllerTest {
 	@Test
 	public void testDeleteSprint() throws Exception {
 		// get existed sprints
-		ArrayList<SprintObject> sprints = mProject.getSprints();
+		List<SprintObject> sprints = mProject.getSprints();
 		// assert
 		assertEquals(mSprintCount, sprints.size());
 		
@@ -249,7 +249,7 @@ public class SprintPlanWebServiceControllerTest {
 		JSONArray response = new JSONArray(result);
 
 		// get Sprints
-		ArrayList<SprintObject> sprints = mProject.getSprints();
+		List<SprintObject> sprints = mProject.getSprints();
 
 		// assert
 		assertEquals(sprints.size(), response.length());

@@ -1,7 +1,11 @@
 package ntut.csie.ezScrum.web.action.backlog;
 
 import java.io.File;
-import java.util.ArrayList;
+import java.util.List;
+
+import org.junit.After;
+import org.junit.Before;
+import org.junit.Test;
 
 import ntut.csie.ezScrum.issue.sql.service.core.Configuration;
 import ntut.csie.ezScrum.refactoring.manager.ProjectManager;
@@ -12,11 +16,6 @@ import ntut.csie.ezScrum.test.CreateData.InitialSQL;
 import ntut.csie.ezScrum.web.dataObject.ProjectObject;
 import ntut.csie.ezScrum.web.dataObject.StoryObject;
 import ntut.csie.ezScrum.web.dataObject.TaskObject;
-
-import org.junit.After;
-import org.junit.Before;
-import org.junit.Test;
-
 import servletunit.struts.MockStrutsTestCase;
 
 public class AddExistedTaskActionTest extends MockStrutsTestCase {
@@ -130,7 +129,7 @@ public class AddExistedTaskActionTest extends MockStrutsTestCase {
 		verifyNoActionErrors();
 
 		StoryObject story = StoryObject.get(storyId);
-		ArrayList<TaskObject> tasks = story.getTasks();
+		List<TaskObject> tasks = story.getTasks();
 		assertEquals(mTasksCount, tasks.size());
 		for (TaskObject task : tasks) {
 			assertEquals(story.getId(), task.getStoryId());

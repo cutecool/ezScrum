@@ -102,7 +102,7 @@ public class TaskObject implements IBaseObject {
 	}
 
 	@SuppressWarnings("unchecked")
-	public TaskObject setPartnersId(ArrayList<Long> newPartnersId) {
+	public TaskObject setPartnersId(List<Long> newPartnersId) {
 		List<Long> oldPartnersId = getPartnersId();
 		List<Long> intersectionPartnersId = (List<Long>) CollectionUtils
 				.intersection(oldPartnersId, newPartnersId);

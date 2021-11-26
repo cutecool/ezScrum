@@ -6,6 +6,11 @@ import java.util.ArrayList;
 import java.util.Date;
 import java.util.List;
 
+import org.junit.After;
+import org.junit.Assert;
+import org.junit.Before;
+import org.junit.Test;
+
 import ntut.csie.ezScrum.issue.sql.service.core.Configuration;
 import ntut.csie.ezScrum.refactoring.manager.ProjectManager;
 import ntut.csie.ezScrum.test.CreateData.AddStoryToSprint;
@@ -18,11 +23,6 @@ import ntut.csie.ezScrum.web.dataObject.ProjectObject;
 import ntut.csie.ezScrum.web.dataObject.StoryObject;
 import ntut.csie.ezScrum.web.dataObject.TaskObject;
 import ntut.csie.jcis.core.util.DateUtil;
-
-import org.junit.After;
-import org.junit.Assert;
-import org.junit.Before;
-import org.junit.Test;
 
 public class SprintBacklogMapperTest {
 	private SprintBacklogMapper mSprintBacklogMapper;
@@ -109,7 +109,7 @@ public class SprintBacklogMapperTest {
 
 	@Test
 	public void testGetAllTasks() {
-		ArrayList<TaskObject> tasks = mSprintBacklogMapper.getTasksInSprint();
+		List<TaskObject> tasks = mSprintBacklogMapper.getTasksInSprint();
 		assertEquals(9, tasks.size());
 		// check project id
 		for (TaskObject task : tasks) {
@@ -137,16 +137,14 @@ public class SprintBacklogMapperTest {
 		project.setComment("testComment").setDisplayName("testDisplayName")
 		.setManager("testManager").setAttachFileSize(2).save();
 		SprintBacklogMapper sprintBacklogMapper = new SprintBacklogMapper(project);
-		ArrayList<StoryObject> stories = sprintBacklogMapper
-				.getStoriesInSprint();
+		List<StoryObject> stories = sprintBacklogMapper.getStoriesInSprint();
 		assertEquals(0, stories.size());
 	}
 
 	@Test
 	public void testGetStoriesInSprint() {
 		long projectId = mCP.getAllProjects().get(0).getId();
-		ArrayList<StoryObject> stories = mSprintBacklogMapper
-				.getStoriesInSprint();
+		List<StoryObject> stories = mSprintBacklogMapper.getStoriesInSprint();
 		assertEquals(3, stories.size());
 		// check project id
 		assertEquals(projectId, stories.get(0).getProjectId());
@@ -161,16 +159,14 @@ public class SprintBacklogMapperTest {
 	@Test
 	public void testGetTasksByStoryId_WithNotExistStory() {
 		long notExistStoryId = -1;
-		ArrayList<TaskObject> tasks = mSprintBacklogMapper
-				.getTasksByStoryId(notExistStoryId);
+		List<TaskObject> tasks = mSprintBacklogMapper.getTasksByStoryId(notExistStoryId);
 		assertEquals(0, tasks.size());
 	}
 
 	@Test
 	public void testGetTasksByStoryId_WithStory1() {
 		long story1Id = 1;
-		ArrayList<TaskObject> tasks = mSprintBacklogMapper
-				.getTasksByStoryId(story1Id);
+		List<TaskObject> tasks = mSprintBacklogMapper.getTasksByStoryId(story1Id);
 		assertEquals(3, tasks.size());
 		// check project id
 		assertEquals(1, tasks.get(0).getProjectId());
@@ -189,8 +185,7 @@ public class SprintBacklogMapperTest {
 	@Test
 	public void testGetTasksByStoryId_WithStory2() {
 		long story2Id = 2;
-		ArrayList<TaskObject> tasks = mSprintBacklogMapper
-				.getTasksByStoryId(story2Id);
+		List<TaskObject> tasks = mSprintBacklogMapper.getTasksByStoryId(story2Id);
 		assertEquals(3, tasks.size());
 		// check project id
 		assertEquals(1, tasks.get(0).getProjectId());
@@ -209,8 +204,7 @@ public class SprintBacklogMapperTest {
 	@Test
 	public void testGetTasksByStoryId_WithStory3() {
 		long story3Id = 3;
-		ArrayList<TaskObject> tasks = mSprintBacklogMapper
-				.getTasksByStoryId(story3Id);
+		List<TaskObject> tasks = mSprintBacklogMapper.getTasksByStoryId(story3Id);
 		assertEquals(3, tasks.size());
 		// check project id
 		assertEquals(1, tasks.get(0).getProjectId());
@@ -229,11 +223,9 @@ public class SprintBacklogMapperTest {
 	@Test
 	public void testGetStoriesWithNoParent() {
 		// check existed stories before test
-		ArrayList<StoryObject> existedStories = mSprintBacklogMapper
-				.getStoriesWithNoParent();
+		List<StoryObject> existedStories = mSprintBacklogMapper.getStoriesWithNoParent();
 		assertEquals(0, existedStories.size());
-		ArrayList<StoryObject> storiesInSprint = mSprintBacklogMapper
-				.getStoriesInSprint();
+		List<StoryObject> storiesInSprint = mSprintBacklogMapper.getStoriesInSprint();
 		assertEquals(1, storiesInSprint.get(0).getSprintId());
 		assertEquals(1, storiesInSprint.get(1).getSprintId());
 		assertEquals(1, storiesInSprint.get(2).getSprintId());
@@ -404,7 +396,7 @@ public class SprintBacklogMapperTest {
 		taskInfo.remains = 3;
 		taskInfo.actual = 6;
 		taskInfo.notes = "NEW_TEST_TASK_NOTES";
-		ArrayList<Long> partnersId = new ArrayList<Long>();
+		List<Long> partnersId = new ArrayList<>();
 		partnersId.add(1L);
 		partnersId.add(2L);
 		taskInfo.partnersId = partnersId;
@@ -455,7 +447,7 @@ public class SprintBacklogMapperTest {
 		StoryObject story = mASTS.getStories().get(0);
 
 		// check story tasks status before test
-		ArrayList<TaskObject> oldTaskIds = story.getTasks();
+		List<TaskObject> oldTaskIds = story.getTasks();
 		assertEquals(3, oldTaskIds.size());
 		assertEquals(1, oldTaskIds.get(0).getId());
 		assertEquals(2, oldTaskIds.get(1).getId());
@@ -470,7 +462,7 @@ public class SprintBacklogMapperTest {
 		assertEquals(10, newTask.getId());
 
 		// add new existing task to story
-		ArrayList<Long> tasksId = new ArrayList<Long>();
+		List<Long> tasksId = new ArrayList<>();
 		tasksId.add(newTask.getId());
 
 		mSprintBacklogMapper.addExistingTasksToStory(tasksId, 1);
@@ -508,7 +500,7 @@ public class SprintBacklogMapperTest {
 		assertEquals(11, newTask2.getId());
 
 		// add new task 1 and new task 2 to story
-		ArrayList<Long> tasksId = new ArrayList<Long>();
+		List<Long> tasksId = new ArrayList<>();
 		tasksId.add(10L);
 		tasksId.add(11L);
 		mSprintBacklogMapper.addExistingTasksToStory(tasksId, story.getId());
@@ -517,7 +509,7 @@ public class SprintBacklogMapperTest {
 		story.reload();
 
 		// check story tasks status after add existing new tasks
-		ArrayList<TaskObject> tasks = story.getTasks();
+		List<TaskObject> tasks = story.getTasks();
 		assertEquals(5, tasks.size());
 		assertEquals(1, tasks.get(0).getId());
 		assertEquals(2, tasks.get(1).getId());
@@ -532,7 +524,7 @@ public class SprintBacklogMapperTest {
 		StoryObject story = mASTS.getStories().get(0);
 
 		// check story tasks status before test
-		ArrayList<TaskObject> oldTaskIds = story.getTasks();
+		List<TaskObject> oldTaskIds = story.getTasks();
 		assertEquals(3, oldTaskIds.size());
 		assertEquals(1, oldTaskIds.get(0).getId());
 		assertEquals(2, oldTaskIds.get(1).getId());
@@ -546,7 +538,7 @@ public class SprintBacklogMapperTest {
 		assertEquals(-1, newTask.getId());
 
 		// add new existing task to story
-		ArrayList<Long> tasksId = new ArrayList<Long>();
+		List<Long> tasksId = new ArrayList<>();
 		tasksId.add(newTask.getId());
 
 		try {
@@ -582,8 +574,7 @@ public class SprintBacklogMapperTest {
 				.setActual(TEST_ACTUAL + 2).save();
 
 		// assert size
-		ArrayList<TaskObject> tasks = mSprintBacklogMapper
-				.getTasksWithNoParent(projectId);
+		List<TaskObject> tasks = mSprintBacklogMapper.getTasksWithNoParent(projectId);
 		assertEquals(2, tasks.size());
 
 		// assert first task
@@ -763,7 +754,7 @@ public class SprintBacklogMapperTest {
 		String CHECKOUT_NAME = "CHECKOUT_NAME";
 		String CHECKOUT_NOTE = "CHECKOUT_NOTE";
 		long CHECKOUT_HANDLER = 1;
-		ArrayList<Long> CHECKOUT_PARTNERS = new ArrayList<Long>();
+		List<Long> CHECKOUT_PARTNERS = new ArrayList<>();
 		CHECKOUT_PARTNERS.add(1L);
 		Date SPECIFIC_DATE = new Date(System.currentTimeMillis());
 
@@ -787,7 +778,7 @@ public class SprintBacklogMapperTest {
 	@Test
 	public void testDeleteTask() {
 		// get all tasks id
-		ArrayList<Long> tasksId = mATTS.getTasksId();
+		List<Long> tasksId = mATTS.getTasksId();
 
 		// delete the tasks
 		for (long taskId : tasksId) {

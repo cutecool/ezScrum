@@ -3,6 +3,11 @@ package ntut.csie.ezScrum.web.helper;
 import static org.junit.Assert.assertEquals;
 
 import java.util.ArrayList;
+import java.util.List;
+
+import org.junit.After;
+import org.junit.Before;
+import org.junit.Test;
 
 import ntut.csie.ezScrum.issue.sql.service.core.Configuration;
 import ntut.csie.ezScrum.refactoring.manager.ProjectManager;
@@ -13,10 +18,6 @@ import ntut.csie.ezScrum.test.CreateData.InitialSQL;
 import ntut.csie.ezScrum.web.dataObject.ProjectObject;
 import ntut.csie.ezScrum.web.dataObject.UnplannedObject;
 import ntut.csie.ezScrum.web.support.TranslateSpecialChar;
-
-import org.junit.After;
-import org.junit.Before;
-import org.junit.Test;
 
 public class UnplannedItemHelperTest {
 
@@ -80,7 +81,7 @@ public class UnplannedItemHelperTest {
 
 	@Test
 	public void testGetListXML_DefaultSelectSprint() {
-		ArrayList<UnplannedObject> unplanneds = null;
+		List<UnplannedObject> unplanneds = null;
 		long sprintId;
 		String selectSprint = "";
 
@@ -104,7 +105,7 @@ public class UnplannedItemHelperTest {
 
 	@Test
 	public void testGetListXML_SelectOneSprint() {
-		ArrayList<UnplannedObject> unplanneds = null;
+		List<UnplannedObject> unplanneds = null;
 		long sprintId;
 		String selectSprint;
 
@@ -154,7 +155,7 @@ public class UnplannedItemHelperTest {
 		assertEquals(expected, actualed);
 	}
 
-	private String genXML(String selectSprint, ArrayList<UnplannedObject> unplanneds) {
+	private String genXML(String selectSprint, List<UnplannedObject> unplanneds) {
 		StringBuilder result = new StringBuilder();
 		result.append("<UnplannedItems><Sprint>")
 		        .append("<Id>").append(selectSprint).append("</Id>")

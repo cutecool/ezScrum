@@ -16,13 +16,6 @@ import ntut.csie.ezScrum.web.logic.SprintBacklogLogic;
 
 public class PerformanceIndexDataMaker {
 	
-//	List<SprintBacklogMapper> sprintBacklogList;
-//	List<ISprintPlanDesc> sprintPlanArray;
-//	
-//	public PerformanceIndexDataMaker(List<ISprintPlanDesc> sprintPlanArray , List<SprintBacklogMapper> sprintBacklogList ){
-//		this.sprintPlanArray = sprintPlanArray; 
-//		this.sprintBacklogList = sprintBacklogList;
-//	}
 	List<SprintBacklogLogic> mSprintBacklogList;
 	List<ISprintPlanDesc> mSprintPlanArray;
 	
@@ -33,12 +26,11 @@ public class PerformanceIndexDataMaker {
 	
 	// earned value
 	public List<Entry<Long, Double>> getEarnedValueTupleList(double baselineCostPerStoryPoint) {
-		List<Map.Entry<Long, Double>> earnedValueTuplelist = new ArrayList<Map.Entry<Long, Double>>();
+		List<Map.Entry<Long, Double>> earnedValueTuplelist = new ArrayList<>();
 		double earnedValue = 0;
 		for (SprintBacklogLogic sprintBacklogLogic : mSprintBacklogList) {  //sprintBacklog不能包含目前的正在執行的sprint
-			// int sprintID = sprintBacklog.getSprintPlanId();
 			long sprintId = sprintBacklogLogic.getSprintBacklogMapper().getSprintId();
-			ArrayList<StoryObject> storyArray = sprintBacklogLogic.getStoriesSortedByIdInSprint();
+			List<StoryObject> storyArray = sprintBacklogLogic.getStoriesSortedByIdInSprint();
 			for (StoryObject story : storyArray) {
 				// completed story
 				if (story.getStatus() == StoryObject.STATUS_DONE) {
@@ -52,7 +44,7 @@ public class PerformanceIndexDataMaker {
 
 	// plan value
 	public List<Entry<Long, Double>> getPlanValueTupleList(double baselineCostPerSprintPoint, double baselineVelocity) {
-		List<Map.Entry<Long, Double>> planValueTuplelist = new ArrayList<Map.Entry<Long, Double>>();
+		List<Map.Entry<Long, Double>> planValueTuplelist = new ArrayList<>();
 		for (int i = 1; i <= mSprintPlanArray.size(); i++) {
 			long sprintID = Long.parseLong((mSprintPlanArray.get(i - 1).getID()));
 			double planValue = i * baselineVelocity * baselineCostPerSprintPoint;
@@ -63,7 +55,7 @@ public class PerformanceIndexDataMaker {
 
 	// total actual cost:單位，money
 	public List<Map.Entry<Long, Double>> getTotalActualCostTupleList() {
-		List<Map.Entry<Long, Double>> actualCostTuplelist = new ArrayList<Map.Entry<Long, Double>>();
+		List<Map.Entry<Long, Double>> actualCostTuplelist = new ArrayList<>();
 		double currentTotalActualCost = 0;
 		for (ISprintPlanDesc sprintPlan : mSprintPlanArray) {
 			long sprintID = Long.parseLong((sprintPlan.getID()));
@@ -75,7 +67,7 @@ public class PerformanceIndexDataMaker {
 	
 	// 沒有累積 的actual cost:單位，money
 	public List<Map.Entry<Long, Double>> getActualCostTupleList() {
-		List<Map.Entry<Long, Double>> actualCostTuplelist = new ArrayList<Map.Entry<Long, Double>>();
+		List<Map.Entry<Long, Double>> actualCostTuplelist = new ArrayList<>();
 		double actualCost = 0;
 		for (ISprintPlanDesc sprintPlan : mSprintPlanArray) {
 			long sprintID = Long.parseLong((sprintPlan.getID()));
@@ -96,7 +88,7 @@ public class PerformanceIndexDataMaker {
 	
 	/** calculate CPI(Cost Performance Index) **/
 	public List<Map.Entry<Long, Double>> getCostPerformanceIndexTupleList(double baselineCostPerStoryPoint) {
-		List<Map.Entry<Long, Double>> costPerformanceIndexTupleList = new ArrayList<Map.Entry<Long, Double>>();
+		List<Map.Entry<Long, Double>> costPerformanceIndexTupleList = new ArrayList<>();
 		List<Map.Entry<Long, Double>> earnedValueTupleList = getEarnedValueTupleList(baselineCostPerStoryPoint);
 		List<Map.Entry<Long, Double>> totalActualCostTupleList = getTotalActualCostTupleList();
 		double tempCPIValue = 0;
@@ -114,7 +106,7 @@ public class PerformanceIndexDataMaker {
 
 	/** calculate SPI(Schedule Performance Index) **/
 	public List<Map.Entry<Long, Double>> getSchedulePerformanceIndexTupleList(double baselineCostPerSprintPoint, double baselineVelocity) {
-		List<Map.Entry<Long, Double>> schedulePerformanceIndexTupleList = new ArrayList<Map.Entry<Long, Double>>();
+		List<Map.Entry<Long, Double>> schedulePerformanceIndexTupleList = new ArrayList<>();
 		List<Map.Entry<Long, Double>> earnedValueTupleList = this.getEarnedValueTupleList(baselineCostPerSprintPoint);
 		List<Map.Entry<Long, Double>> planValueTupleList = this.getPlanValueTupleList(baselineCostPerSprintPoint, baselineVelocity);
 		double tempSPIValue = 0;
@@ -140,7 +132,7 @@ public class PerformanceIndexDataMaker {
 	}
 
 	public Map.Entry<Long, Double> tuple(long sprintId, Double value) {
-		Map<Long, Double> map = new HashMap<Long, Double>();
+		Map<Long, Double> map = new HashMap<>();
 		map.put(sprintId, value);
 		return map.entrySet().iterator().next();
 	}

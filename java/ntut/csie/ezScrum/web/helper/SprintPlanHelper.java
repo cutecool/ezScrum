@@ -1,7 +1,7 @@
 package ntut.csie.ezScrum.web.helper;
 
-import java.util.ArrayList;
 import java.util.Date;
+import java.util.List;
 
 import ntut.csie.ezScrum.web.dataInfo.SprintInfo;
 import ntut.csie.ezScrum.web.dataObject.ProjectObject;
@@ -19,7 +19,7 @@ public class SprintPlanHelper {
 		mSprintPlanLogic = new SprintPlanLogic(project);
 	}
 
-	public ArrayList<SprintObject> getSprints() {
+	public List<SprintObject> getSprints() {
 		return mSprintPlanLogic.getSprintsSortedByStartDate();
 	}
 
@@ -33,8 +33,7 @@ public class SprintPlanHelper {
 
 	// get next demoDate
 	public String getNextDemoDate() {
-		ArrayList<SprintObject> sprints = mSprintPlanLogic
-				.getSprintsSortedById();
+		List<SprintObject> sprints = mSprintPlanLogic.getSprintsSortedById();
 		if (sprints.isEmpty()) {
 			return null;
 		}
@@ -72,13 +71,13 @@ public class SprintPlanHelper {
 	}
 
 	public Date getProjectStartDate() {
-		ArrayList<SprintObject> sprints = getSprints();
+		List<SprintObject> sprints = getSprints();
 		return DateUtil.dayFilter(sprints.get(sprints.size() - 1)
 				.getStartDateString());
 	}
 
 	public Date getProjectEndDate() {
-		ArrayList<SprintObject> sprints = getSprints();
+		List<SprintObject> sprints = getSprints();
 
 		if (!sprints.isEmpty()) {
 			return DateUtil.dayFilter(sprints.get(0).getDemoDateString());
@@ -88,8 +87,7 @@ public class SprintPlanHelper {
 	}
 
 	public SprintObject getSprintByDate(Date date) {
-		ArrayList<SprintObject> sprints = mSprintPlanLogic
-				.getSprintsSortedByStartDate();
+		List<SprintObject> sprints = mSprintPlanLogic.getSprintsSortedByStartDate();
 
 		for (SprintObject sprint : sprints) {
 			if (DateUtil.dayFilter(sprint.getStartDateString()).compareTo(date) <= 0
@@ -105,7 +103,7 @@ public class SprintPlanHelper {
 		mSprintPlanMapper.addSprint(sprintInfo);
 	}
 
-	public ArrayList<SprintObject> getAllSprints() {
+	public List<SprintObject> getAllSprints() {
 		return mSprintPlanMapper.getSprints();
 	}
 

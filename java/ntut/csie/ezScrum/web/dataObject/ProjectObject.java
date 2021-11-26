@@ -4,9 +4,10 @@ import java.util.ArrayList;
 import java.util.Collections;
 import java.util.Comparator;
 import java.util.Date;
+import java.util.List;
 
 import ntut.csie.ezScrum.dao.AccountDAO;
-import ntut.csie.ezScrum.dao.ProjectDAO;
+import ntut.csie.ezScrum.dao.ProjectDao;
 import ntut.csie.ezScrum.dao.ReleaseDAO;
 import ntut.csie.ezScrum.dao.SprintDAO;
 import ntut.csie.ezScrum.dao.StoryDAO;
@@ -28,8 +29,8 @@ import org.codehaus.jettison.json.JSONObject;
  * 
  */
 public class ProjectObject implements IBaseObject {
-	private final static int DEFAULT_VALUE = -1;
-	private final static int DEFAULT_FILE_SIZE = 2;
+	private static final int DEFAULT_VALUE = -1;
+	private static final int DEFAULT_FILE_SIZE = 2;
 	private long mId = DEFAULT_VALUE;
 	private String mName = "";
 	private String mDisplayName = "";
@@ -139,7 +140,7 @@ public class ProjectObject implements IBaseObject {
 	 * @return ProjectObject
 	 */
 	public static ProjectObject get(long id) {
-		return ProjectDAO.getInstance().get(id);
+		return ProjectDao.getInstance().get(id);
 	}
 
 	/**
@@ -149,42 +150,40 @@ public class ProjectObject implements IBaseObject {
 	 * @return ProjectObject
 	 */
 	public static ProjectObject get(String name) {
-		return ProjectDAO.getInstance().get(name);
+		return ProjectDao.getInstance().get(name);
 	}
 
-	public static ArrayList<ProjectObject> getAllProjects() {
-		return ProjectDAO.getInstance().getAllProjects();
+	public static List<ProjectObject> getAllProjects() {
+		return ProjectDao.getInstance().getAllProjects();
 	}
 	
-	public ArrayList<AccountObject> getProjectMembers() {
-		ArrayList<AccountObject> projectMembers = AccountDAO.getInstance().getProjectMembers(mId);
-		return projectMembers;
+	public List<AccountObject> getProjectMembers() {
+		return AccountDAO.getInstance().getProjectMembers(mId);
 	}
 	
-	public ArrayList<AccountObject> getProjectWorkers() {
-		ArrayList<AccountObject> projectWorkers = AccountDAO.getInstance().getProjectWorkers(mId);
-		return projectWorkers;
+	public List<AccountObject> getProjectWorkers() {
+		return AccountDAO.getInstance().getProjectWorkers(mId);
 	}
 	
-	public ArrayList<StoryObject> getStoriesWithNoParent() {
+	public List<StoryObject> getStoriesWithNoParent() {
 		return StoryDAO.getInstance().getStoriesWithNoParent(mId);
 	}
 	
 	// get all stories
-	public ArrayList<StoryObject> getStories() {
+	public List<StoryObject> getStories() {
 		return StoryDAO.getInstance().getStoriesByProjectId(mId);
 	}
 	
 	//get all unplanneds
-	public ArrayList<UnplannedObject> getUnplanneds() {
+	public List<UnplannedObject> getUnplanneds() {
 		return UnplannedDAO.getInstance().getUnplannedsByProjectId(mId);
 	}
 
-	public ArrayList<TaskObject> getTasksWithNoParent() {
+	public List<TaskObject> getTasksWithNoParent() {
 		return TaskDAO.getInstance().getTasksWithNoParent(mId);
 	}
 
-	public ArrayList<SprintObject> getSprints() {
+	public List<SprintObject> getSprints() {
 		return SprintDAO.getInstance().getSprintsByProjectId(mId);
 	}
 	
@@ -228,11 +227,11 @@ public class ProjectObject implements IBaseObject {
 	}
 	
 	public ScrumRole getScrumRole(RoleEnum role) {
-		return ProjectDAO.getInstance().getScrumRole(mId, mName, role);
+		return ProjectDao.getInstance().getScrumRole(mId, mName, role);
 	}
 	
 	public void updateScrumRole(ScrumRole scrumRole) {
-		ProjectDAO.getInstance().updateScrumRole(mId, 
+		ProjectDao.getInstance().updateScrumRole(mId, 
 				RoleEnum.valueOf(scrumRole.getRoleName()), scrumRole);
 	}
 	
@@ -246,11 +245,11 @@ public class ProjectObject implements IBaseObject {
 		return TagDAO.getInstance().getTagInProjectByName(mId, name);
 	}
 	
-	public ArrayList<TagObject> getTags() {
+	public List<TagObject> getTags() {
 		return TagDAO.getInstance().getTagsByProjectId(mId);
 	}
 	
-	public ArrayList<ReleaseObject> getReleases() {
+	public List<ReleaseObject> getReleases() {
 		return ReleaseDAO.getInstance().getReleasesByProjectId(mId);
 	}
 	
@@ -266,14 +265,14 @@ public class ProjectObject implements IBaseObject {
 	@Override
     public void reload() {
 		if (exists()) {
-			ProjectObject project = ProjectDAO.getInstance().get(mId);
+			ProjectObject project = ProjectDao.getInstance().get(mId);
 			resetData(project);
 		}
     }
 
 	@Override
     public boolean delete() {
-		boolean success = ProjectDAO.getInstance().delete(mId);
+		boolean success = ProjectDao.getInstance().delete(mId);
 		if (success) {
 			mId = DEFAULT_VALUE;
 		}
@@ -281,8 +280,8 @@ public class ProjectObject implements IBaseObject {
     }
 	
 	private boolean exists() {
-		ProjectObject projectById = ProjectDAO.getInstance().get(mId);
-		ProjectObject projectByName = ProjectDAO.getInstance().get(mName);
+		ProjectObject projectById = ProjectDao.getInstance().get(mId);
+		ProjectObject projectByName = ProjectDao.getInstance().get(mName);
 		return projectById != null || projectByName != null;
 	}
 	
@@ -298,7 +297,7 @@ public class ProjectObject implements IBaseObject {
 	}
 	
 	private void doCreate() {
-		mId = ProjectDAO.getInstance().create(this);
+		mId = ProjectDao.getInstance().create(this);
 		SerialNumberObject serialNumber = new SerialNumberObject(mId
 				, 0, 0, 0, 0, 0, 0);
 		serialNumber.save();
@@ -307,6 +306,6 @@ public class ProjectObject implements IBaseObject {
 	
 	private void doUpdate() {
 		mUpdateTime = System.currentTimeMillis();
-		ProjectDAO.getInstance().update(this);
+		ProjectDao.getInstance().update(this);
 	}
 }

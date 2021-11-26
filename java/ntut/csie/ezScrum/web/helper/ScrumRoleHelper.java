@@ -1,8 +1,9 @@
 package ntut.csie.ezScrum.web.helper;
 
-import java.util.ArrayList;
 import java.util.LinkedList;
 import java.util.List;
+
+import com.google.gson.Gson;
 
 import ntut.csie.ezScrum.pic.core.ScrumRole;
 import ntut.csie.ezScrum.web.dataObject.ProjectObject;
@@ -11,13 +12,11 @@ import ntut.csie.ezScrum.web.mapper.ProjectMapper;
 import ntut.csie.ezScrum.web.mapper.ScrumRoleMapper;
 import ntut.csie.ezScrum.web.support.AccessPermissionUI;
 
-import com.google.gson.Gson;
-
 public class ScrumRoleHelper {
 
 	public String getResourceList() {
 		ProjectLogic projectLogic = new ProjectLogic();
-		ArrayList<ProjectObject> projects = projectLogic.getProjects();
+		List<ProjectObject> projects = projectLogic.getProjects();
 
 		List<ProjectNameUI> pnui_list = new LinkedList<ProjectNameUI>();
 		for (ProjectObject project : projects) {

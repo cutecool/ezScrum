@@ -1,22 +1,20 @@
 package ntut.csie.ezScrum.web.action.backlog;
 
-import java.util.ArrayList;
+import java.util.List;
 
 import javax.servlet.http.HttpServletRequest;
 import javax.servlet.http.HttpServletResponse;
-
-import ntut.csie.ezScrum.pic.core.IUserSession;
-import ntut.csie.ezScrum.web.action.PermissionAction;
-import ntut.csie.ezScrum.web.dataObject.AccountObject;
-import ntut.csie.ezScrum.web.dataObject.ProjectObject;
-import ntut.csie.ezScrum.web.dataObject.TaskObject;
-import ntut.csie.ezScrum.web.support.SessionManager;
-import ntut.csie.ezScrum.web.support.TranslateSpecialChar;
 
 import org.apache.commons.logging.Log;
 import org.apache.commons.logging.LogFactory;
 import org.apache.struts.action.ActionForm;
 import org.apache.struts.action.ActionMapping;
+
+import ntut.csie.ezScrum.web.action.PermissionAction;
+import ntut.csie.ezScrum.web.dataObject.ProjectObject;
+import ntut.csie.ezScrum.web.dataObject.TaskObject;
+import ntut.csie.ezScrum.web.support.SessionManager;
+import ntut.csie.ezScrum.web.support.TranslateSpecialChar;
 
 public class ShowAddExistedTaskAction extends PermissionAction {
 	private static Log log = LogFactory.getLog(ShowAddExistedTaskAction.class);
@@ -39,12 +37,10 @@ public class ShowAddExistedTaskAction extends PermissionAction {
 		
 		// get session info
 		ProjectObject project = SessionManager.getProjectObject(request);
-		IUserSession session = (IUserSession) request.getSession().getAttribute("UserSession");
+		request.getSession().getAttribute("UserSession");
 		
 		// get parameter info
-		ArrayList<TaskObject> existingTasks = null;
-		
-		existingTasks = project.getTasksWithNoParent();
+		List<TaskObject> existingTasks = project.getTasksWithNoParent();
 		
 		// 封裝 Task 成 XML
     	StringBuilder sb = new StringBuilder();

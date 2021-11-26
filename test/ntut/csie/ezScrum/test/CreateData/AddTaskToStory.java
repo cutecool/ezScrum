@@ -1,6 +1,8 @@
 package ntut.csie.ezScrum.test.CreateData;
 
 import java.util.ArrayList;
+import java.util.List;
+
 import ntut.csie.ezScrum.web.dataObject.TaskObject;
 
 public class AddTaskToStory {
@@ -10,8 +12,8 @@ public class AddTaskToStory {
 	private int mSprintCount = 1;
 	private int mEstValue = 1;
 	private CreateProject mCP;
-	private ArrayList<Long> mTasksId = new ArrayList<Long>();
-	private ArrayList<TaskObject> mTasks = new ArrayList<TaskObject>();
+	private List<Long> mTasksId = new ArrayList<>();
+	private List<TaskObject> mTasks = new ArrayList<>();
 
 	public AddTaskToStory(int count, int EstValue, AddStoryToSprint ASTS,
 			CreateProject CP) {
@@ -41,11 +43,11 @@ public class AddTaskToStory {
 		}
 	}
 
-	public ArrayList<Long> getTasksId() {
+	public List<Long> getTasksId() {
 		return mTasksId;
 	}
 
-	public ArrayList<TaskObject> getTasks() {
+	public List<TaskObject> getTasks() {
 		return mTasks;
 	}
 }

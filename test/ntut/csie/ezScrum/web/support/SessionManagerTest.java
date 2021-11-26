@@ -2,7 +2,7 @@ package ntut.csie.ezScrum.web.support;
 
 import java.io.File;
 
-import ntut.csie.ezScrum.dao.ProjectDAO;
+import ntut.csie.ezScrum.dao.ProjectDao;
 import ntut.csie.ezScrum.issue.sql.service.core.Configuration;
 import ntut.csie.ezScrum.pic.core.ScrumRole;
 import ntut.csie.ezScrum.refactoring.manager.ProjectManager;
@@ -110,7 +110,7 @@ public class SessionManagerTest extends MockStrutsTestCase{
 		
 		// create Scrum role
 		ScrumRole scrumRole = new ScrumRole(RoleEnum.ProductOwner);
-		ProjectDAO.getInstance().createScrumRole(projectId, RoleEnum.ProductOwner, scrumRole);
+		ProjectDao.getInstance().createScrumRole(projectId, RoleEnum.ProductOwner, scrumRole);
 		
 		// getScrumRole
 		ScrumRole role = SessionManager.getScrumRole(request, mProject, account);

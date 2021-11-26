@@ -1,6 +1,8 @@
 package ntut.csie.ezScrum.restful.mobile.service;
 
-import java.util.ArrayList;
+import java.util.List;
+
+import org.codehaus.jettison.json.JSONException;
 
 import ntut.csie.ezScrum.restful.mobile.support.ConvertSprintBacklog;
 import ntut.csie.ezScrum.web.dataObject.SprintObject;
@@ -9,8 +11,6 @@ import ntut.csie.ezScrum.web.dataObject.TaskObject;
 import ntut.csie.ezScrum.web.logic.SprintBacklogLogic;
 import ntut.csie.ezScrum.web.mapper.SprintBacklogMapper;
 import ntut.csie.jcis.account.core.LogonException;
-
-import org.codehaus.jettison.json.JSONException;
 
 public class SprintBacklogWebService extends ProjectWebService {
 	SprintBacklogMapper mSprintBacklogMapper;
@@ -36,7 +36,7 @@ public class SprintBacklogWebService extends ProjectWebService {
 		SprintObject sprint = mSprintBacklogMapper.getSprint();
 		StoryObject story = mSprintBacklogMapper.getStory(storyId);
 		if (sprint.containsStory(story)) {
-			ArrayList<TaskObject> tasks = story.getTasks();
+			List<TaskObject> tasks = story.getTasks();
 			return ConvertSprintBacklog.getTasksIdJsonStringInStory(storyId, tasks);
 		}
 		return "";

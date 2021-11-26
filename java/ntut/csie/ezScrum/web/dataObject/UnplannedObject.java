@@ -1,6 +1,12 @@
 package ntut.csie.ezScrum.web.dataObject;
 
 import java.util.ArrayList;
+import java.util.List;
+
+import org.apache.commons.collections.CollectionUtils;
+import org.codehaus.jettison.json.JSONArray;
+import org.codehaus.jettison.json.JSONException;
+import org.codehaus.jettison.json.JSONObject;
 
 import ntut.csie.ezScrum.dao.AccountDAO;
 import ntut.csie.ezScrum.dao.HistoryDAO;
@@ -8,21 +14,16 @@ import ntut.csie.ezScrum.dao.UnplannedDAO;
 import ntut.csie.ezScrum.web.databasEnum.UnplannedEnum;
 import ntut.csie.ezScrum.web.databaseEnum.IssueTypeEnum;
 
-import org.apache.commons.collections.CollectionUtils;
-import org.codehaus.jettison.json.JSONArray;
-import org.codehaus.jettison.json.JSONException;
-import org.codehaus.jettison.json.JSONObject;
-
 /**
  * @author AllenHuang 2015/08/21
  */
 
 public class UnplannedObject implements IBaseObject {
-	public final static int STATUS_UNCHECK = 1;
-	public final static int STATUS_CHECK = 2;
-	public final static int STATUS_DONE = 3;
-	public final static int NO_PARENT = -1;
-	private final static int DEFAULT_VALUE = -1;
+	public static final int STATUS_UNCHECK = 1;
+	public static final int STATUS_CHECK = 2;
+	public static final int STATUS_DONE = 3;
+	public static final int NO_PARENT = -1;
+	private static final int DEFAULT_VALUE = -1;
 	private long mId = DEFAULT_VALUE;
 	private long mSerialId = DEFAULT_VALUE;
 	private long mProjectId = DEFAULT_VALUE;
@@ -97,13 +98,13 @@ public class UnplannedObject implements IBaseObject {
 	}
 	
 	@SuppressWarnings("unchecked")
-	public UnplannedObject setPartnersId(ArrayList<Long> newPartnersId) {
-		ArrayList<Long> oldPartnersId = getPartnersId();
-		ArrayList<Long> intersectionPartnersId = (ArrayList<Long>) CollectionUtils
+	public UnplannedObject setPartnersId(List<Long> newPartnersId) {
+		List<Long> oldPartnersId = getPartnersId();
+		List<Long> intersectionPartnersId = (List<Long>) CollectionUtils
 				.intersection(oldPartnersId, newPartnersId);
-		ArrayList<Long> shouldRemovePartnersId = (ArrayList<Long>) CollectionUtils
+		List<Long> shouldRemovePartnersId = (List<Long>) CollectionUtils
 				.subtract(oldPartnersId, intersectionPartnersId);
-		ArrayList<Long> shouldAddPartnersId = (ArrayList<Long>) CollectionUtils.subtract(
+		List<Long> shouldAddPartnersId = (List<Long>) CollectionUtils.subtract(
 				newPartnersId, intersectionPartnersId);
 		for (long partnerId : shouldRemovePartnersId) {
 			UnplannedDAO.getInstance().removePartner(mId, partnerId);

@@ -1,7 +1,9 @@
 package ntut.csie.ezScrum.web.mapper;
 
 import java.util.ArrayList;
+import java.util.Collections;
 import java.util.Date;
+import java.util.List;
 
 import ntut.csie.ezScrum.web.dataInfo.TaskInfo;
 import ntut.csie.ezScrum.web.dataObject.ProjectObject;
@@ -57,17 +59,17 @@ public class SprintBacklogMapper {
 	 * @param sprintId
 	 * @return ArrayList<StoryObject>
 	 */
-	public ArrayList<StoryObject> getStoriesInSprint() {
+	public List<StoryObject> getStoriesInSprint() {
 		if (mSprint != null) {
 			return mSprint.getStories();
 		}
-		return new ArrayList<StoryObject>();
+		return Collections.emptyList();
 	}
 
 	/**
 	 * 取得被 Drop 掉的 Story
 	 */
-	public ArrayList<StoryObject> getStoriesWithNoParent() {
+	public List<StoryObject> getStoriesWithNoParent() {
 		return mProject.getStoriesWithNoParent();
 	}
 
@@ -94,14 +96,14 @@ public class SprintBacklogMapper {
 	 * 
 	 * @return
 	 */
-	public ArrayList<TaskObject> getTasksInSprint() {
-		ArrayList<TaskObject> tasks = new ArrayList<>();
+	public List<TaskObject> getTasksInSprint() {
+		List<TaskObject> tasks = new ArrayList<>();
 		if (mSprint == null) {
 			return tasks;
 		}
-		ArrayList<StoryObject> stories = mSprint.getStories();
+		List<StoryObject> stories = mSprint.getStories();
 		for (StoryObject story : stories) {
-			tasks.addAll((ArrayList<TaskObject>)story.getTasks());
+			tasks.addAll(story.getTasks());
 		}
 		return tasks;
 	}
@@ -113,9 +115,9 @@ public class SprintBacklogMapper {
 	 * @param storyId
 	 * @return Tasks of Story list
 	 */
-	public ArrayList<TaskObject> getTasksByStoryId(long storyId) {
+	public List<TaskObject> getTasksByStoryId(long storyId) {
 		StoryObject story = StoryObject.get(storyId);
-		ArrayList<TaskObject> tasks = new ArrayList<>();
+		List<TaskObject> tasks = new ArrayList<>();
 		if (story != null) {
 			tasks = story.getTasks();
 		}
@@ -144,7 +146,7 @@ public class SprintBacklogMapper {
 	}
 
 	// for ezScrum 1.8
-	public void addExistingTasksToStory(ArrayList<Long> taskIds, long storyId) {
+	public void addExistingTasksToStory(List<Long> taskIds, long storyId) {
 		for (long taskId : taskIds) {
 			TaskObject task = TaskObject.get(taskId);
 			if (task != null) {
@@ -156,7 +158,7 @@ public class SprintBacklogMapper {
 		}
 	}
 
-	public ArrayList<TaskObject> getTasksWithNoParent(long projectId) {
+	public List<TaskObject> getTasksWithNoParent(long projectId) {
 		return ProjectObject.get(projectId).getTasksWithNoParent();
 	}
 
@@ -265,7 +267,7 @@ public class SprintBacklogMapper {
 	 * @param specificDate
 	 */
 	public void checkOutTask(long id, String name, long handlerId,
-			ArrayList<Long> partners, String notes, Date specificDate) {
+			List<Long> partners, String notes, Date specificDate) {
 		TaskObject task = TaskObject.get(id);
 		if (task != null) {
 			task.setName(name).setHandlerId(handlerId).setPartnersId(partners)

@@ -3,6 +3,7 @@ package ntut.csie.ezScrum.web.mapper;
 import java.sql.SQLException;
 import java.util.ArrayList;
 import java.util.Date;
+import java.util.List;
 
 import ntut.csie.ezScrum.issue.core.IIssue;
 import ntut.csie.ezScrum.issue.sql.service.core.Configuration;
@@ -29,9 +30,9 @@ public class ProductBacklogMapper {
 		mMantisService = new MantisService(config);
 	}
 	
-	public ArrayList<StoryObject> getUnclosedStories() {
-		ArrayList<StoryObject> unclosedStories = new ArrayList<StoryObject>();
-		ArrayList<StoryObject> stories = mProject.getStories();
+	public List<StoryObject> getUnclosedStories() {
+		List<StoryObject> unclosedStories = new ArrayList<>();
+		List<StoryObject> stories = mProject.getStories();
 		for (StoryObject story : stories) {
 			if (story.getStatus() != StoryObject.STATUS_DONE) {
 				unclosedStories.add(story);
@@ -49,14 +50,14 @@ public class ProductBacklogMapper {
 	}
 
 	// get all stories by release
-	public ArrayList<StoryObject> getStoriesByRelease(long releaseId) {
+	public List<StoryObject> getStoriesByRelease(long releaseId) {
 		ReleasePlanHelper releasePlanHelper = new ReleasePlanHelper(mProject);
 		ReleaseObject release = releasePlanHelper.getReleasePlan(releaseId);
 		
-		ArrayList<StoryObject> stories = new ArrayList<StoryObject>();
+		List<StoryObject> stories = new ArrayList<>();
 
 		for (SprintObject sprint : release.getSprints()) {
-			ArrayList<StoryObject> storiesInSprint = sprint.getStories();
+			List<StoryObject> storiesInSprint = sprint.getStories();
 			for (StoryObject story : storiesInSprint) {
 				stories.add(story);
 			}
@@ -69,7 +70,7 @@ public class ProductBacklogMapper {
 	}
 	
 	public void updateStory(StoryInfo storyInfo) {
-		ArrayList<Long> tagsId = getTagsIdByTagsName(storyInfo.tags);
+		List<Long> tagsId = getTagsIdByTagsName(storyInfo.tags);
 		StoryObject story = StoryObject.get(storyInfo.id);
 		story.setName(storyInfo.name)
 	         .setEstimate(storyInfo.estimate)
@@ -118,7 +119,7 @@ public class ProductBacklogMapper {
 
 	public void removeTask(long taskId, long parentId) {
 		StoryObject story = StoryObject.get(parentId);
-		ArrayList<TaskObject> tasks = story.getTasks();
+		List<TaskObject> tasks = story.getTasks();
 		for(TaskObject taskObject : tasks){
 			if(taskObject.getId() == taskId){
 				taskObject.setStoryId(TaskObject.NO_PARENT);
@@ -143,10 +144,9 @@ public class ProductBacklogMapper {
 	}
 
 	// 取得自訂分類標籤列表
-	public ArrayList<TagObject> getTags() {
+	public List<TagObject> getTags() {
 		ProjectObject project = ProjectObject.get(mProject.getName());
-		ArrayList<TagObject> tags = project.getTags();
-		return tags;
+		return project.getTags();
 	}
 
 	// 對Story設定自訂分類標籤
@@ -228,7 +228,7 @@ public class ProductBacklogMapper {
 		return tagsId;
 	}
 	
-	public ArrayList<StoryObject> getStories() {
+	public List<StoryObject> getStories() {
 		return mProject.getStories();
 	}
 	

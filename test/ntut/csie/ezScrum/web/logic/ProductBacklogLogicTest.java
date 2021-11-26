@@ -4,6 +4,11 @@ import static org.junit.Assert.assertEquals;
 import static org.junit.Assert.assertTrue;
 
 import java.util.ArrayList;
+import java.util.List;
+
+import org.junit.After;
+import org.junit.Before;
+import org.junit.Test;
 
 import ntut.csie.ezScrum.issue.sql.service.core.Configuration;
 import ntut.csie.ezScrum.refactoring.manager.ProjectManager;
@@ -17,10 +22,6 @@ import ntut.csie.ezScrum.test.CreateData.InitialSQL;
 import ntut.csie.ezScrum.web.dataObject.ProjectObject;
 import ntut.csie.ezScrum.web.dataObject.ReleaseObject;
 import ntut.csie.ezScrum.web.dataObject.StoryObject;
-
-import org.junit.After;
-import org.junit.Before;
-import org.junit.Test;
 
 public class ProductBacklogLogicTest {
 	private ProductBacklogLogic mProductBacklogLogic = null;
@@ -113,7 +114,7 @@ public class ProductBacklogLogicTest {
 		assertEquals(2, mASTS.getStories().get(4).getSprintId());
 		assertEquals(6, mASTS.getStories().get(5).getId());
 		assertEquals(2, mASTS.getStories().get(5).getSprintId());
-		ArrayList<Long> storiesId = new ArrayList<Long>();
+		List<Long> storiesId = new ArrayList<>();
 		storiesId.add(1l);
 		storiesId.add(2l);
 		storiesId.add(3l);
@@ -132,7 +133,7 @@ public class ProductBacklogLogicTest {
 		assertEquals(2, StoryObject.get(mASTS.getStories().get(4).getId()).getSprintId());
 		assertEquals(6, StoryObject.get(mASTS.getStories().get(5).getId()).getId());
 		assertEquals(2, StoryObject.get(mASTS.getStories().get(5).getId()).getSprintId());
-		ArrayList<Long> storiesId2 = new ArrayList<Long>();
+		List<Long> storiesId2 = new ArrayList<>();
 		storiesId2.add(4l);
 		storiesId2.add(5l);
 		storiesId2.add(6l);
@@ -169,7 +170,7 @@ public class ProductBacklogLogicTest {
 		assertEquals(2, mASTS.getStories().get(4).getSprintId());
 		assertEquals(6, mASTS.getStories().get(5).getId());
 		assertEquals(2, mASTS.getStories().get(5).getSprintId());
-		ArrayList<Long> storiesId = new ArrayList<Long>();
+		List<Long> storiesId = new ArrayList<>();
 		storiesId.add(1l);
 		storiesId.add(2l);
 		storiesId.add(3l);
@@ -210,9 +211,9 @@ public class ProductBacklogLogicTest {
 		long projectId = project.getId();
 		for (int i = 0; i < 3; i++) {
 			StoryObject story = new StoryObject(projectId);
-			story.setName("Test_" + i).setImportance(i*5+10).save();;
+			story.setName("Test_" + i).setImportance(i*5+10).save();
 		}
-		ArrayList<StoryObject> stories = mProductBacklogLogic.getStories();
+		List<StoryObject> stories = mProductBacklogLogic.getStories();
 		for (int i = 0; i < stories.size() - 1; i++) {
 			StoryObject story1 = stories.get(i);
 			StoryObject story2 = stories.get(i+1);
@@ -223,7 +224,7 @@ public class ProductBacklogLogicTest {
 	@Test
 	public void testGetStoriesByRelease() {
 		ReleaseObject release = mCR.getReleases().get(0);
-		ArrayList<StoryObject> stories = mProductBacklogLogic.getStoriesByRelease(release);
+		List<StoryObject> stories = mProductBacklogLogic.getStoriesByRelease(release);
 		assertEquals(6, stories.size());
 		
 		// remove one of stories from sprint
@@ -262,7 +263,7 @@ public class ProductBacklogLogicTest {
 		story6.setStatus(StoryObject.STATUS_DONE).save();
 		
 		// call GetUnclosedStories
-		ArrayList<StoryObject> actualStories = mProductBacklogLogic.getUnclosedStories();
+		List<StoryObject> actualStories = mProductBacklogLogic.getUnclosedStories();
 		
 		// assert
 		assertEquals(3, actualStories.size());

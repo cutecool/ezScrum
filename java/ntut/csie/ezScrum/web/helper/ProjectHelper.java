@@ -2,12 +2,14 @@ package ntut.csie.ezScrum.web.helper;
 
 import java.text.DateFormat;
 import java.text.SimpleDateFormat;
-import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 
 import javax.servlet.http.HttpServletRequest;
+
+import org.apache.commons.logging.Log;
+import org.apache.commons.logging.LogFactory;
 
 import ntut.csie.ezScrum.pic.core.IUserSession;
 import ntut.csie.ezScrum.web.dataInfo.ProjectInfo;
@@ -20,9 +22,6 @@ import ntut.csie.ezScrum.web.support.AccessPermissionManager;
 import ntut.csie.ezScrum.web.support.SessionManager;
 import ntut.csie.ezScrum.web.support.TranslateSpecialChar;
 import ntut.csie.jcis.resource.core.IProject;
-
-import org.apache.commons.logging.Log;
-import org.apache.commons.logging.LogFactory;
 
 public class ProjectHelper {
 
@@ -37,7 +36,7 @@ public class ProjectHelper {
 
 	public String getProjectListXML(AccountObject account) {
 		// ezScrum v1.8
-		ArrayList<ProjectObject> projects = mProjectLogic.getProjects();
+		List<ProjectObject> projects = mProjectLogic.getProjects();
 		
 		// get the user and projects permission mapping
 		Map<String, Boolean> map = mProjectLogic.getProjectPermissionMap(account);
@@ -128,7 +127,7 @@ public class ProjectHelper {
 	}
 	
 	// ezScrum v1.8
-	public ArrayList<AccountObject> getProjectMemberList(ProjectObject project) {
+	public List<AccountObject> getProjectMemberList(ProjectObject project) {
 		return mProjectMapper.getProjectMembers(project.getId());
 	}
 

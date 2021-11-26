@@ -1,10 +1,14 @@
 package ntut.csie.ezScrum.web.action.backlog;
 
 import java.io.File;
-import java.util.ArrayList;
+import java.util.List;
 
 import javax.servlet.http.HttpServletRequest;
 import javax.servlet.http.HttpServletResponse;
+
+import org.apache.struts.action.ActionForm;
+import org.apache.struts.action.ActionMapping;
+import org.apache.struts.actions.DownloadAction;
 
 import jxl.Workbook;
 import jxl.write.WritableSheet;
@@ -18,17 +22,13 @@ import ntut.csie.ezScrum.web.logic.ProductBacklogLogic;
 import ntut.csie.ezScrum.web.logic.ScrumRoleLogic;
 import ntut.csie.ezScrum.web.support.SessionManager;
 
-import org.apache.struts.action.ActionForm;
-import org.apache.struts.action.ActionMapping;
-import org.apache.struts.actions.DownloadAction;
-
 public class ExportStoriesFromProductBacklogAction extends DownloadAction {
 	protected StreamInfo getStreamInfo(ActionMapping mapping, ActionForm form,
 			HttpServletRequest request, HttpServletResponse response) throws Exception {
 		ProjectObject mProject = SessionManager.getProjectObject(request);
 		IUserSession mUserSession = (IUserSession) request.getSession().getAttribute("UserSession");
 		// get all stories
-		ArrayList<StoryObject> mStories = new ProductBacklogLogic(mProject).getStories();
+		List<StoryObject> mStories = new ProductBacklogLogic(mProject).getStories();
 
 		// set the path of the temp file
 		File mTempFile = File.createTempFile("ezScrumExcel", Long.toString(System.nanoTime()));

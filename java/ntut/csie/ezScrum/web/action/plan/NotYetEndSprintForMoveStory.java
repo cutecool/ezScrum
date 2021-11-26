@@ -2,20 +2,20 @@ package ntut.csie.ezScrum.web.action.plan;
 
 import java.text.ParseException;
 import java.text.SimpleDateFormat;
-import java.util.ArrayList;
 import java.util.Date;
+import java.util.List;
 
 import javax.servlet.http.HttpServletRequest;
 import javax.servlet.http.HttpServletResponse;
+
+import org.apache.struts.action.ActionForm;
+import org.apache.struts.action.ActionMapping;
 
 import ntut.csie.ezScrum.web.action.PermissionAction;
 import ntut.csie.ezScrum.web.dataObject.ProjectObject;
 import ntut.csie.ezScrum.web.dataObject.SprintObject;
 import ntut.csie.ezScrum.web.helper.SprintPlanHelper;
 import ntut.csie.ezScrum.web.support.SessionManager;
-
-import org.apache.struts.action.ActionForm;
-import org.apache.struts.action.ActionMapping;
 
 public class NotYetEndSprintForMoveStory extends PermissionAction {
 	@Override
@@ -47,7 +47,7 @@ public class NotYetEndSprintForMoveStory extends PermissionAction {
 		Date today = new Date();
 		StringBuilder sprintTree = new StringBuilder("");
 
-		ArrayList<SprintObject> sprints = sprintPlanHelper.getSprints();
+		List<SprintObject> sprints = sprintPlanHelper.getSprints();
 		if (sprints != null) { // 有 sprint 資訊，則抓取 sprint 的 xml 資料
 			sprintTree.append("[");
 			// 將資訊設定成 JSon 輸出格式 sprint已經開始的無法被移動

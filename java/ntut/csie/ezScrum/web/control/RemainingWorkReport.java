@@ -122,7 +122,7 @@ public class RemainingWorkReport {
 
 	private void createTaskDataBySprint() {
 		SprintBacklogMapper sprintBacklogMapper = (new SprintBacklogLogic(mProject, mSprintId)).getSprintBacklogMapper();
-		ArrayList<TaskObject> tasks = sprintBacklogMapper.getTasksInSprint();
+		List<TaskObject> tasks = sprintBacklogMapper.getTasksInSprint();
 		Date timeStamp = new Date(mChartStartDate.getTime());
 		while (timeStamp.getTime() <= mChartEndDate.getTime()) {
 			// timeNode為今天日期則要傳入現在的時間或使用者設定的時間
@@ -137,7 +137,7 @@ public class RemainingWorkReport {
 		}
 	}
 
-	private void countTaskStatusChange(ArrayList<TaskObject> tasks, Date date) {
+	private void countTaskStatusChange(List<TaskObject> tasks, Date date) {
 		int doneCount = 0, assignCount = 0, nonCount = 0;
 		if (date.getTime() != mToday.getTime()) {
 			// 當日期不為當天時，要做處理
@@ -206,7 +206,7 @@ public class RemainingWorkReport {
 		}
 		boolean flag = false;
 		for (StoryObject story : stories) {
-			ArrayList<TaskObject> tasks = story.getTasks();
+			List<TaskObject> tasks = story.getTasks();
 			// skip the story that without any task
 			if (tasks == null) {
 				nonCount++; // story count +1
@@ -347,17 +347,15 @@ public class RemainingWorkReport {
 		IProject mIProject = new ProjectMapper().getProjectByID(mProject.getName());
 		// 圖片儲存的真正路徑
 		// workspace/project/_metadata/RemainingWork/
-		String chartPath = mIProject.getFolder(IProject.METADATA).getFullPath()
+		return mIProject.getFolder(IProject.METADATA).getFullPath()
 		        + File.separator + mNAME + File.separator + "Report"
 		        + File.separator + mChartPath;
-		return chartPath;
 	}
 
 	public String getRemainingWorkChartPath() {
 		// web用的路徑
-		String link = "./Workspace/" + mProject.getName() + "/"
+		return "./Workspace/" + mProject.getName() + "/"
 		        + IProject.METADATA + "/" + mNAME + "/Report" + "/" + mChartPath;
-		return link;
 	}
 
 	public IScrumReport getScrumReport() {
