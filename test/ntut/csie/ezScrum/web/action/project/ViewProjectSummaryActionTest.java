@@ -3,9 +3,11 @@ package ntut.csie.ezScrum.web.action.project;
 import java.io.File;
 import java.text.DateFormat;
 import java.text.SimpleDateFormat;
-import java.util.HashMap;
 import java.util.List;
+import java.util.Map;
 import java.util.Map.Entry;
+
+import org.codehaus.jettison.json.JSONObject;
 
 import ntut.csie.ezScrum.issue.sql.service.core.Configuration;
 import ntut.csie.ezScrum.pic.core.IUserSession;
@@ -27,9 +29,6 @@ import ntut.csie.ezScrum.web.dataObject.ProjectRole;
 import ntut.csie.ezScrum.web.form.LogonForm;
 import ntut.csie.ezScrum.web.mapper.AccountMapper;
 import ntut.csie.ezScrum.web.mapper.ProjectMapper;
-
-import org.codehaus.jettison.json.JSONObject;
-
 import servletunit.struts.MockStrutsTestCase;
 
 public class ViewProjectSummaryActionTest extends MockStrutsTestCase {
@@ -61,10 +60,10 @@ public class ViewProjectSummaryActionTest extends MockStrutsTestCase {
 	}
 
 	private IUserSession getUserSession(AccountObject account) {
-		IUserSession userSession = new UserSession(account);
-		return userSession;
+		return new UserSession(account);
 	}
 
+	@Override
 	protected void setUp() throws Exception {
 		mConfig = new Configuration();
 		mConfig.setTestMode(true);
@@ -85,6 +84,7 @@ public class ViewProjectSummaryActionTest extends MockStrutsTestCase {
 		super.setUp();
 	}
 
+	@Override
 	protected void tearDown() throws Exception {
 		// 刪除資料庫
 		InitialSQL ini = new InitialSQL(mConfig);
@@ -266,7 +266,7 @@ public class ViewProjectSummaryActionTest extends MockStrutsTestCase {
 		assertEquals(expectedEnable, actualAccount.getEnable());
 
 		// 測試 Role 是否正確
-		HashMap<String, ProjectRole> roleMap = actualAccount.getRoles();
+		Map<String, ProjectRole> roleMap = actualAccount.getRoles();
 		boolean isExisted = false;
 		for (Entry<String, ProjectRole> role : roleMap.entrySet()) {
 			if (scrumRole.equals(role.getValue().getScrumRole().getRoleName())) {

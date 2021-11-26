@@ -5,7 +5,11 @@ import static org.junit.Assert.assertNull;
 import static org.junit.Assert.assertTrue;
 
 import java.security.MessageDigest;
-import java.util.ArrayList;
+import java.util.List;
+
+import org.junit.After;
+import org.junit.Before;
+import org.junit.Test;
 
 import ntut.csie.ezScrum.issue.sql.service.core.Configuration;
 import ntut.csie.ezScrum.refactoring.manager.ProjectManager;
@@ -15,16 +19,12 @@ import ntut.csie.ezScrum.web.dataInfo.AccountInfo;
 import ntut.csie.ezScrum.web.dataObject.AccountObject;
 import ntut.csie.jcis.account.core.LogonException;
 
-import org.junit.After;
-import org.junit.Before;
-import org.junit.Test;
-
 public class AccountMapperTest{
 	private AccountMapper mAccountMapper;
 	private Configuration mConfig = null;
 
 	@Before
-	public void setUp() throws Exception {
+	public void setUp() {
 		mConfig = new Configuration();
 		mConfig.setTestMode(true);
 		mConfig.save();
@@ -40,7 +40,7 @@ public class AccountMapperTest{
 	}
 
 	@After
-	public void tearDown() throws Exception {
+	public void tearDown() {
 		// 初始化 SQL
 		InitialSQL ini = new InitialSQL(mConfig);
 		ini.exe();
@@ -110,10 +110,10 @@ public class AccountMapperTest{
 	}
 	
 	@Test
-	public void testGetAllAccounts() throws InterruptedException {
+	public void testGetAllAccounts() {
 		CreateAccount createAccount = new CreateAccount(3);
 		createAccount.exe();
-		ArrayList<AccountObject> accounts = mAccountMapper.getAccounts();
+		List<AccountObject> accounts = mAccountMapper.getAccounts();
 		assertEquals(4, accounts.size());
 	}
 	

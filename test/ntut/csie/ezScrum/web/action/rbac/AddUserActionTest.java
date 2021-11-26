@@ -3,7 +3,7 @@ package ntut.csie.ezScrum.web.action.rbac;
 import java.io.File;
 import java.text.DateFormat;
 import java.text.SimpleDateFormat;
-import java.util.HashMap;
+import java.util.Map;
 import java.util.Map.Entry;
 
 import ntut.csie.ezScrum.issue.sql.service.core.Configuration;
@@ -138,7 +138,7 @@ public class AddUserActionTest extends MockStrutsTestCase {
 		assertEquals(mCA.getAccount_Mail(1), account.getEmail());
 
 		// 測試 Role 是否正確
-		HashMap<String, ProjectRole> roleMap = account.getRoles();
+		Map<String, ProjectRole> roleMap = account.getRoles();
 		boolean isExisted = false;
 		for (Entry<String, ProjectRole> role : roleMap.entrySet()) {
 			if (roleName.equals(role.getValue().getScrumRole().getRoleName())) {
@@ -189,7 +189,7 @@ public class AddUserActionTest extends MockStrutsTestCase {
 		assertEquals(account.getEmail(), "example@ezScrum.tw");
 
 		// Role verify
-		HashMap<String, ProjectRole> roleMap = account.getRoles();
+		Map<String, ProjectRole> roleMap = account.getRoles();
 
 		assertEquals(roleMap.size(), 2); // PO and admin
 
@@ -268,7 +268,7 @@ public class AddUserActionTest extends MockStrutsTestCase {
 
 		// assert database information
 		AccountObject actualAccount = mAccountMapper.getAccount(accountId);
-		HashMap<String, ProjectRole> roleMap = actualAccount.getRoles();
+		Map<String, ProjectRole> roleMap = actualAccount.getRoles();
 		assertNotNull(account);
 		assertEquals(expectedUserId, actualAccount.getId());
 		assertEquals(expectedUserAccount, actualAccount.getUsername());
@@ -411,7 +411,7 @@ public class AddUserActionTest extends MockStrutsTestCase {
 		// ================ assert ========================
 		verifyNoActionMessages();
 
-		HashMap<String, ProjectRole> roles = account.getRoles();
+		Map<String, ProjectRole> roles = account.getRoles();
 		assertEquals(roles.size(), 0);
 	}
 
@@ -448,7 +448,7 @@ public class AddUserActionTest extends MockStrutsTestCase {
 
 		// assert database information
 		// 測試 Role 是否正確
-		HashMap<String, ProjectRole> roles = account.getRoles();
+		Map<String, ProjectRole> roles = account.getRoles();
 		assertEquals(roles.size(), 0);
 	}
 
@@ -490,17 +490,16 @@ public class AddUserActionTest extends MockStrutsTestCase {
 
 		// assert database information
 		// 測試 Role 是否正確
-		HashMap<String, ProjectRole> roles = account.getRoles();
+		Map<String, ProjectRole> roles = account.getRoles();
 		assertEquals(roles.size(), 0);
 	}
 
 	private IUserSession getUserSession(AccountObject account) {
-		IUserSession userSession = new UserSession(account);
-		return userSession;
+		return new UserSession(account);
 	}
 
 	// 測試錯誤不存在的 id
-	public void testExecute_Wrong1() throws LogonException {
+	public void testExecute_Wrong1() {
 		// ================ set initial data =======================
 		long accountId = 8591;
 		long projectId = mCP.getAllProjects().get(0).getId();
@@ -527,7 +526,7 @@ public class AddUserActionTest extends MockStrutsTestCase {
 	}
 
 	// 測試錯誤不存在的專案名稱
-	public void testExecute_Wrong2() throws LogonException {
+	public void testExecute_Wrong2() {
 		// ================ set initial data =======================
 		AccountObject account = mCA.getAccountList().get(0);
 		long accountId = account.getId();
@@ -550,7 +549,7 @@ public class AddUserActionTest extends MockStrutsTestCase {
 		actionPerform();
 
 		// 測試沒有正確寫入
-		HashMap<String, ProjectRole> roles = account.getRoles();
+		Map<String, ProjectRole> roles = account.getRoles();
 		assertEquals(roles.size(), 0);
 	}
 
@@ -578,7 +577,7 @@ public class AddUserActionTest extends MockStrutsTestCase {
 		actionPerform();
 
 		// 測試沒有正確寫入
-		HashMap<String, ProjectRole> roles = account.getRoles();
+		Map<String, ProjectRole> roles = account.getRoles();
 		assertEquals(roles.size(), 0);
 	}
 }

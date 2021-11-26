@@ -1,8 +1,8 @@
 package ntut.csie.ezScrum.web.action.retrospective;
 
 import java.io.File;
-import java.io.IOException;
 import java.util.HashMap;
+import java.util.Map;
 
 import ntut.csie.ezScrum.issue.sql.service.core.Configuration;
 import ntut.csie.ezScrum.pic.core.ScrumRole;
@@ -25,6 +25,7 @@ public class AjaxGetRetrospectivePermissionActionTest extends MockStrutsTestCase
 		super(testMethod);
 	}
 	
+	@Override
 	protected void setUp() throws Exception {
 		mConfig = new Configuration();
 		mConfig.setTestMode(true);
@@ -51,7 +52,8 @@ public class AjaxGetRetrospectivePermissionActionTest extends MockStrutsTestCase
 		ini = null;
 	}
 
-	protected void tearDown() throws IOException, Exception {
+	@Override
+	protected void tearDown() throws Exception {
 		InitialSQL ini = new InitialSQL(mConfig);
 		ini.exe(); // 初始化 SQL
 
@@ -85,8 +87,8 @@ public class AjaxGetRetrospectivePermissionActionTest extends MockStrutsTestCase
 		// Add Project Role
 		account.createProjectRole(project.getId(), RoleEnum.ScrumTeam);
 		// Get Roles
-		HashMap<String, ProjectRole> roles = account.getProjectRoleMap();
-		HashMap<String, ScrumRole> scrumRoles = new HashMap<String, ScrumRole>();
+		Map<String, ProjectRole> roles = account.getProjectRoleMap();
+		Map<String, ScrumRole> scrumRoles = new HashMap<String, ScrumRole>();
 		
 		for(int i =0; i < roles.size(); i++){
 			scrumRoles.put(project.getName(), roles.get(project.getName()).getScrumRole());
@@ -132,8 +134,8 @@ public class AjaxGetRetrospectivePermissionActionTest extends MockStrutsTestCase
 		// Add Project Role
 		account.createProjectRole(project.getId(), RoleEnum.Guest);
 		// Get Roles
-		HashMap<String, ProjectRole> roles = account.getProjectRoleMap();
-		HashMap<String, ScrumRole> scrumRoles = new HashMap<String, ScrumRole>();
+		Map<String, ProjectRole> roles = account.getProjectRoleMap();
+		Map<String, ScrumRole> scrumRoles = new HashMap<>();
 		
 		for(int i =0; i < roles.size(); i++){
 			scrumRoles.put(project.getName(), roles.get(project.getName()).getScrumRole());

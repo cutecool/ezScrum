@@ -1,8 +1,8 @@
 package ntut.csie.ezScrum.web.support;
 
 import java.util.ArrayList;
-import java.util.HashMap;
 import java.util.List;
+import java.util.Map;
 import java.util.Map.Entry;
 
 import ntut.csie.ezScrum.pic.core.ScrumRole;
@@ -11,6 +11,8 @@ import ntut.csie.jcis.account.core.IActor;
 import ntut.csie.jcis.account.core.IPermission;
 
 public class TranslateUtil {
+	
+	private TranslateUtil() {}
 
 	/**
 	 * 將所有role id轉成字串 以,隔開
@@ -18,7 +20,7 @@ public class TranslateUtil {
 	 * @param roles
 	 * @return
 	 */
-	static public String getRolesString(HashMap<String, ProjectRole> rolesMap) {
+	public static String getRolesString(Map<String, ProjectRole> rolesMap) {
 		String roleString = "";
 		int roleSize = rolesMap.size();
 		int i = 0;
@@ -34,7 +36,7 @@ public class TranslateUtil {
 		return roleString;
 	}
 
-	static public String getPermissionString(IPermission[] permissions) {
+	public static String getPermissionString(IPermission[] permissions) {
 		String permissionString = "";
 		for (int i = 0; i < permissions.length; i++) {
 			String permissionname = permissions[i].getPermissionName();
@@ -46,9 +48,9 @@ public class TranslateUtil {
 		return permissionString;
 	}
 
-	static public String getPermissionStringForView(IPermission[] permissions) {
+	public static String getPermissionStringForView(IPermission[] permissions) {
 		String permissionString = getPermissionString(permissions);
-		permissionString = permissionString.replaceAll(",", ", ");
+		permissionString = permissionString.replace(",", ", ");
 		return permissionString;
 	}
 
@@ -58,7 +60,7 @@ public class TranslateUtil {
 	 * @param actors
 	 * @return
 	 */
-	static public String getAccountsString(IActor[] actors) {
+	public static String getAccountsString(IActor[] actors) {
 		String actorString = "";
 
 		for (int i = 0; i < actors.length; i++) {
@@ -77,7 +79,7 @@ public class TranslateUtil {
 	 * @param actors
 	 * @return
 	 */
-	static public String getGroupsString(IActor[] actors) {
+	public static String getGroupsString(IActor[] actors) {
 		String actorString = "";
 
 		for (int i = 0; i < actors.length; i++) {
@@ -95,9 +97,9 @@ public class TranslateUtil {
 	 * 
 	 * @return
 	 */
-	static public List<String> translateRoleString(String roleString) {
+	public static List<String> translateRoleString(String roleString) {
 		String[] roleArray = roleString.split(",");
-		List<String> roleList = new ArrayList<String>();
+		List<String> roleList = new ArrayList<>();
 
 		for (int i = 0; i < roleArray.length; i++) {
 			String tmp = roleArray[i];

@@ -561,13 +561,13 @@ public class TaskObjectTest {
 
 		JSONObject handlerJson = json.getJSONObject(TaskEnum.HANDLER);
 		assertEquals(handler.getId(), handlerJson.getLong(AccountEnum.ID));
-		assertEquals(handler.getUsername(), handlerJson.getString(AccountEnum.USERNAME));
+		assertEquals(handler.getUsername(), handlerJson.getString(AccountEnum.ACCOUNT));
 		assertEquals(handler.getEmail(), handlerJson.getString(AccountEnum.EMAIL));
 		assertEquals(handler.getNickName(), handlerJson.getString(AccountEnum.NICK_NAME));
 
 		JSONObject partnerJosn = json.getJSONArray("partners").getJSONObject(0);
 		assertEquals(partner.getId(), partnerJosn.getLong(AccountEnum.ID));
-		assertEquals(partner.getUsername(), partnerJosn.getString(AccountEnum.USERNAME));
+		assertEquals(partner.getUsername(), partnerJosn.getString(AccountEnum.ACCOUNT));
 		assertEquals(partner.getEmail(), partnerJosn.getString(AccountEnum.EMAIL));
 		assertEquals(partner.getNickName(), partnerJosn.getString(AccountEnum.NICK_NAME));
 	}

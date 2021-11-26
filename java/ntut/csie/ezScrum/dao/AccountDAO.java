@@ -5,6 +5,11 @@ import java.sql.ResultSet;
 import java.sql.SQLException;
 import java.util.ArrayList;
 import java.util.HashMap;
+import java.util.List;
+import java.util.Map;
+
+import org.apache.commons.logging.Log;
+import org.apache.commons.logging.LogFactory;
 
 import ntut.csie.ezScrum.issue.sql.service.core.IQueryValueSet;
 import ntut.csie.ezScrum.issue.sql.service.internal.MySQLQuerySet;
@@ -21,6 +26,7 @@ import ntut.csie.ezScrum.web.databaseEnum.SystemEnum;
 
 public class AccountDAO extends AbstractDAO<AccountObject, AccountObject> {
 
+	private static Log logger = LogFactory.getLog(AccountDAO.class);
 	private static AccountDAO sInstance = null;
 
 	public static AccountDAO getInstance() {
@@ -34,7 +40,7 @@ public class AccountDAO extends AbstractDAO<AccountObject, AccountObject> {
 	public long create(AccountObject account) {
 		IQueryValueSet valueSet = new MySQLQuerySet();
 		valueSet.addTableName(AccountEnum.TABLE_NAME);
-		valueSet.addInsertValue(AccountEnum.USERNAME, account.getUsername());
+		valueSet.addInsertValue(AccountEnum.ACCOUNT, account.getUsername());
 		valueSet.addInsertValue(AccountEnum.NICK_NAME, account.getNickName());
 		valueSet.addInsertValue(AccountEnum.EMAIL, account.getEmail());
 		valueSet.addInsertValue(AccountEnum.PASSWORD,
@@ -112,7 +118,7 @@ public class AccountDAO extends AbstractDAO<AccountObject, AccountObject> {
 	 * @param accountId
 	 * @return account access map
 	 */
-	public HashMap<String, ProjectRole> getProjectRoleMap(long accountId) {
+	public Map<String, ProjectRole> getProjectRoleMap(long accountId) {
 		StringBuilder query = new StringBuilder();
 		query.append("select * from ").append(ProjectRoleEnum.TABLE_NAME)
 				.append(" as pr").append(" cross join ")
@@ -128,7 +134,7 @@ public class AccountDAO extends AbstractDAO<AccountObject, AccountObject> {
 				.append(accountId);
 
 		String queryString = query.toString();
-		HashMap<String, ProjectRole> map = new HashMap<String, ProjectRole>();
+		Map<String, ProjectRole> map = new HashMap<>();
 		ProjectRole systemRole = getSystemRole(accountId);
 		ResultSet result = mControl.executeQuery(queryString);
 
@@ -277,7 +283,7 @@ public class AccountDAO extends AbstractDAO<AccountObject, AccountObject> {
 	 *            project id
 	 * @return project member list
 	 */
-	public ArrayList<AccountObject> getProjectMembers(long id) {
+	public List<AccountObject> getProjectMembers(long id) {
 		MySQLQuerySet valueSet = new MySQLQuerySet();
 		valueSet.addTableName(ProjectRoleEnum.TABLE_NAME);
 		valueSet.addEqualCondition(ProjectRoleEnum.PROJECT_ID, id);
@@ -286,7 +292,7 @@ public class AccountDAO extends AbstractDAO<AccountObject, AccountObject> {
 						+ AccountEnum.ID, AccountEnum.ENABLE, "1");
 		String query = valueSet.getSelectQuery();
 		ResultSet result = mControl.executeQuery(query);
-		ArrayList<AccountObject> members = new ArrayList<AccountObject>();
+		List<AccountObject> members = new ArrayList<>();
 		try {
 			while (result.next()) {
 				members.add(convertAccountUseAccountId(result));
@@ -307,7 +313,7 @@ public class AccountDAO extends AbstractDAO<AccountObject, AccountObject> {
 	 *            project id
 	 * @return return worker list
 	 */
-	public ArrayList<AccountObject> getProjectWorkers(long id) {
+	public List<AccountObject> getProjectWorkers(long id) {
 		StringBuilder query = new StringBuilder();
 		query.append("select ").append(AccountEnum.TABLE_NAME).append(".* from ").append(ProjectRoleEnum.TABLE_NAME).append(", ").append(AccountEnum.TABLE_NAME)
 			.append(" where ")
@@ -322,7 +328,7 @@ public class AccountDAO extends AbstractDAO<AccountObject, AccountObject> {
 			.append(ProjectRoleEnum.TABLE_NAME).append(".").append(ProjectRoleEnum.ROLE).append(" = ").append(RoleEnum.ScrumTeam.ordinal())
 			.append(")");
 		ResultSet result = mControl.executeQuery(query.toString());
-		ArrayList<AccountObject> workers = new ArrayList<AccountObject>();
+		List<AccountObject> workers = new ArrayList<>();
 		try {
 			while (result.next()) {
 				workers.add(convertAccount(result));
@@ -374,7 +380,7 @@ public class AccountDAO extends AbstractDAO<AccountObject, AccountObject> {
 
 		IQueryValueSet valueSet = new MySQLQuerySet();
 		valueSet.addTableName(AccountEnum.TABLE_NAME);
-		valueSet.addTextFieldEqualCondition(AccountEnum.USERNAME, username);
+		valueSet.addTextFieldEqualCondition(AccountEnum.ACCOUNT, username);
 		String query = valueSet.getSelectQuery();
 
 		ResultSet result = mControl.executeQuery(query);
@@ -395,12 +401,12 @@ public class AccountDAO extends AbstractDAO<AccountObject, AccountObject> {
 	 * 
 	 * @return account list
 	 */
-	public ArrayList<AccountObject> getAllAccounts() {
+	public List<AccountObject> getAllAccounts() {
 		IQueryValueSet valueSet = new MySQLQuerySet();
 		valueSet.addTableName(AccountEnum.TABLE_NAME);
 		String query = valueSet.getSelectQuery();
 		ResultSet result = mControl.executeQuery(query);
-		ArrayList<AccountObject> accounts = new ArrayList<AccountObject>();
+		List<AccountObject> accounts = new ArrayList<>();
 
 		try {
 			while (result.next()) {
@@ -426,7 +432,7 @@ public class AccountDAO extends AbstractDAO<AccountObject, AccountObject> {
 	public AccountObject confirmAccount(String username, String passwordMd5) {
 		IQueryValueSet valueSet = new MySQLQuerySet();
 		valueSet.addTableName(AccountEnum.TABLE_NAME);
-		valueSet.addTextFieldEqualCondition(AccountEnum.USERNAME, username);
+		valueSet.addTextFieldEqualCondition(AccountEnum.ACCOUNT, username);
 		valueSet.addTextFieldEqualCondition(AccountEnum.PASSWORD, passwordMd5);
 		valueSet.addEqualCondition(AccountEnum.ENABLE, 1);
 		String query = valueSet.getSelectQuery();
@@ -443,7 +449,7 @@ public class AccountDAO extends AbstractDAO<AccountObject, AccountObject> {
 
 	public AccountObject convertAccount(ResultSet result) throws SQLException {
 		long id = result.getLong(AccountEnum.ID);
-		String username = result.getString(AccountEnum.USERNAME);
+		String username = result.getString(AccountEnum.ACCOUNT);
 		String nickName = result.getString(AccountEnum.NICK_NAME);
 		String password = result.getString(AccountEnum.PASSWORD);
 		String email = result.getString(AccountEnum.EMAIL);
@@ -465,7 +471,7 @@ public class AccountDAO extends AbstractDAO<AccountObject, AccountObject> {
 	public AccountObject convertAccountUseAccountId(ResultSet result)
 			throws SQLException {
 		long id = result.getLong(ProjectRoleEnum.ACCOUNT_ID);
-		String username = result.getString(AccountEnum.USERNAME);
+		String username = result.getString(AccountEnum.ACCOUNT);
 		String nickName = result.getString(AccountEnum.NICK_NAME);
 		String password = result.getString(AccountEnum.PASSWORD);
 		String email = result.getString(AccountEnum.EMAIL);

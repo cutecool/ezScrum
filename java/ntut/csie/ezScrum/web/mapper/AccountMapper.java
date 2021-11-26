@@ -1,7 +1,7 @@
 package ntut.csie.ezScrum.web.mapper;
 
-import java.util.ArrayList;
-import java.util.HashMap;
+import java.util.List;
+import java.util.Map;
 
 import ntut.csie.ezScrum.web.dataInfo.AccountInfo;
 import ntut.csie.ezScrum.web.dataObject.AccountObject;
@@ -10,7 +10,6 @@ import ntut.csie.ezScrum.web.databaseEnum.RoleEnum;
 import ntut.csie.jcis.account.core.LogonException;
 
 public class AccountMapper {
-	public AccountMapper() {}
 
 	public AccountObject createAccount(AccountInfo accountInfo) {
 		AccountObject account = new AccountObject(accountInfo.username);
@@ -26,8 +25,7 @@ public class AccountMapper {
 	 * @return AccountObject
 	 */
 	public AccountObject getAccount(String userName) {
-		AccountObject user = AccountObject.get(userName);
-		return user;
+		return AccountObject.get(userName);
 	}
 
 	/**
@@ -37,8 +35,7 @@ public class AccountMapper {
 	 * @return AccountObject
 	 */
 	public AccountObject getAccount(long id) {
-		AccountObject user = AccountObject.get(id);
-		return user;
+		return AccountObject.get(id);
 	}
 
 	/**
@@ -46,7 +43,7 @@ public class AccountMapper {
 	 * 
 	 * @return AccountObject list
 	 */
-	public ArrayList<AccountObject> getAccounts() {
+	public List<AccountObject> getAccounts() {
 		return AccountObject.getAllAccounts();
 	}
 	
@@ -104,7 +101,7 @@ public class AccountMapper {
 	 * @param id account id
 	 * @return 權限列表
 	 */
-	public HashMap<String, ProjectRole> getProjectRoleList(long id) {
+	public Map<String, ProjectRole> getProjectRoleList(long id) {
 		AccountObject account = AccountObject.get(id);
 		return account.getProjectRoleMap();
 	}

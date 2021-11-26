@@ -43,7 +43,7 @@ public abstract class AbstractMantisService {
 		// table
 		IQueryValueSet valueSet = new MySQLQuerySet();
 		valueSet.addTableName(AccountEnum.TABLE_NAME);
-		valueSet.addTextFieldEqualCondition(AccountEnum.USERNAME, userName);
+		valueSet.addTextFieldEqualCondition(AccountEnum.ACCOUNT, userName);
 		String query = valueSet.getSelectQuery();
 		try {
 			ResultSet result = m_control.executeQuery(query);
@@ -90,7 +90,7 @@ public abstract class AbstractMantisService {
 			ResultSet result = m_control.executeQuery(query);
 			String userName = "";
 			if (result.next()) {
-				userName = result.getString(AccountEnum.USERNAME);
+				userName = result.getString(AccountEnum.ACCOUNT);
 			}
 			return userName;
 		} catch (SQLException e) {

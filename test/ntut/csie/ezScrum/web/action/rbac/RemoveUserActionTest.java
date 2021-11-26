@@ -1,7 +1,7 @@
 package ntut.csie.ezScrum.web.action.rbac;
 
 import java.io.File;
-import java.util.HashMap;
+import java.util.Map;
 import java.util.Map.Entry;
 
 import ntut.csie.ezScrum.issue.sql.service.core.Configuration;
@@ -52,6 +52,7 @@ public class RemoveUserActionTest extends MockStrutsTestCase {
 		response.reset();
 	}
 
+	@Override
 	protected void setUp() throws Exception {
 		mConfig = new Configuration();
 		mConfig.setTestMode(true);
@@ -80,6 +81,7 @@ public class RemoveUserActionTest extends MockStrutsTestCase {
 		ini = null;
 	}
 
+	@Override
 	protected void tearDown() throws Exception {
 		// 初始化 SQL
 		InitialSQL ini = new InitialSQL(mConfig);
@@ -111,7 +113,7 @@ public class RemoveUserActionTest extends MockStrutsTestCase {
 		mAUTR.exe_PO();
 
 		AccountObject account = mCA.getAccountList().get(0);
-		HashMap<String, ProjectRole> roleMap = account.getRoles();
+		Map<String, ProjectRole> roleMap = account.getRoles();
 
 		assertEquals(1, roleMap.size());
 
@@ -174,7 +176,7 @@ public class RemoveUserActionTest extends MockStrutsTestCase {
 		actionPerform();
 
 		AccountObject account = mAccountMapper.getAccount(accountId);
-		HashMap<String, ProjectRole> roleMap = account.getRoles();
+		Map<String, ProjectRole> roleMap = account.getRoles();
 
 		// 測試是否正確移除 System 角色
 		assertEquals(0, roleMap.size());
@@ -207,7 +209,7 @@ public class RemoveUserActionTest extends MockStrutsTestCase {
 
 		// 測試是否正確移除此角色，但是沒有移除掉 Admin 權限
 		AccountObject account = mAccountMapper.getAccount(id);
-		HashMap<String, ProjectRole> roleMap = account.getRoles();
+		Map<String, ProjectRole> roleMap = account.getRoles();
 
 		// 測試是否正確移除 System 角色
 		assertEquals(1, roleMap.size());
@@ -242,7 +244,7 @@ public class RemoveUserActionTest extends MockStrutsTestCase {
 
 		// 測試是否正確移除此角色，但是沒有移除掉 Admin 權限
 		AccountObject account = mAccountMapper.getAccount(accountId);
-		HashMap<String, ProjectRole> roleMap = account.getRoles();
+		Map<String, ProjectRole> roleMap = account.getRoles();
 
 		// 測試是否正確移除 System 角色
 		assertEquals(1, roleMap.size());
@@ -291,7 +293,7 @@ public class RemoveUserActionTest extends MockStrutsTestCase {
 
 		// 測試是否正確移除此角色，但是沒有移除掉 Admin 權限
 		AccountObject actualAccount = mAccountMapper.getAccount(username);
-		HashMap<String, ProjectRole> roleMap = actualAccount.getRoles();
+		Map<String, ProjectRole> roleMap = actualAccount.getRoles();
 
 		// 測試是否正確移除 System 角色
 		assertEquals(0, roleMap.size());
@@ -342,7 +344,6 @@ public class RemoveUserActionTest extends MockStrutsTestCase {
 	}
 
 	private IUserSession getUserSession(AccountObject account) {
-		IUserSession userSession = new UserSession(account);
-		return userSession;
+		return new UserSession(account);
 	}
 }

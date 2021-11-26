@@ -1,14 +1,15 @@
 package ntut.csie.ezScrum.web.dataObject;
 
-import java.util.ArrayList;
 import java.util.HashMap;
+import java.util.List;
+import java.util.Map;
+
+import org.codehaus.jettison.json.JSONException;
+import org.codehaus.jettison.json.JSONObject;
 
 import ntut.csie.ezScrum.dao.AccountDAO;
 import ntut.csie.ezScrum.web.databaseEnum.AccountEnum;
 import ntut.csie.ezScrum.web.databaseEnum.RoleEnum;
-
-import org.codehaus.jettison.json.JSONException;
-import org.codehaus.jettison.json.JSONObject;
 
 public class AccountObject implements IBaseObject {
 	private final static int DEFAULT_VALUE = -1;
@@ -114,10 +115,10 @@ public class AccountObject implements IBaseObject {
 		return this;
 	}
 
-	public HashMap<String, ProjectRole> getRoles() {
-		HashMap<String, ProjectRole> roles = AccountDAO.getInstance().getProjectRoleMap(mId);
+	public Map<String, ProjectRole> getRoles() {
+		Map<String, ProjectRole> roles = AccountDAO.getInstance().getProjectRoleMap(mId);
 		if (roles == null) {
-			roles = new HashMap<String, ProjectRole>();
+			roles = new HashMap<>();
 		}
 		return roles;
 	}
@@ -147,7 +148,7 @@ public class AccountObject implements IBaseObject {
 	 * 
 	 * @return AccountObject list
 	 */
-	public static ArrayList<AccountObject> getAllAccounts() {
+	public static List<AccountObject> getAllAccounts() {
 		return AccountDAO.getInstance().getAllAccounts();
 	}
 
@@ -167,7 +168,7 @@ public class AccountObject implements IBaseObject {
 	 * 
 	 * @return account access map <"Project name", "Project role">
 	 */
-	public HashMap<String, ProjectRole> getProjectRoleMap() {
+	public Map<String, ProjectRole> getProjectRoleMap() {
 		return AccountDAO.getInstance().getProjectRoleMap(mId);
 	}
 
@@ -281,7 +282,7 @@ public class AccountObject implements IBaseObject {
 		JSONObject account = new JSONObject();
 
 		account.put(AccountEnum.ID, mId)
-		        .put(AccountEnum.USERNAME, mUsername)
+		        .put(AccountEnum.ACCOUNT, mUsername)
 		        .put(AccountEnum.NICK_NAME, mNickName)
 		        .put(AccountEnum.EMAIL, mEmail)
 		        .put(AccountEnum.ENABLE, mEnable)

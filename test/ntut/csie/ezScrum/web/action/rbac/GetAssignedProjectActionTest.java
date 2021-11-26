@@ -1,7 +1,7 @@
 package ntut.csie.ezScrum.web.action.rbac;
 
 import java.io.File;
-import java.util.HashMap;
+import java.util.Map;
 
 import ntut.csie.ezScrum.issue.sql.service.core.Configuration;
 import ntut.csie.ezScrum.iteration.core.ScrumEnum;
@@ -29,6 +29,7 @@ public class GetAssignedProjectActionTest extends MockStrutsTestCase {
 		super(testMethod);
 	}
 
+	@Override
 	protected void setUp() throws Exception {
 		mConfig = new Configuration();
 		mConfig.setTestMode(true);
@@ -65,6 +66,7 @@ public class GetAssignedProjectActionTest extends MockStrutsTestCase {
 		ini = null;
 	}
 
+	@Override
 	protected void tearDown() throws Exception {
 		// 初始化 SQL
 		InitialSQL ini = new InitialSQL(mConfig);
@@ -119,7 +121,7 @@ public class GetAssignedProjectActionTest extends MockStrutsTestCase {
 		assertNotNull(account);
 
 		// role
-		HashMap<String, ProjectRole> roleMap = account.getRoles();
+		Map<String, ProjectRole> roleMap = account.getRoles();
 
 		assertEquals(1, roleMap.size()); // PO
 		assertEquals(ScrumEnum.SCRUMROLE_PRODUCTOWNER, roleMap.get(projectName)

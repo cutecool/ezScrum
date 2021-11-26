@@ -128,7 +128,7 @@ public class SprintDAO extends AbstractDAO<SprintObject, SprintObject> {
 	}
 
 	public ArrayList<SprintObject> getSprintsByProjectId(long projectId) {
-		ArrayList<SprintObject> sprints = new ArrayList<SprintObject>();
+		ArrayList<SprintObject> sprints = new ArrayList<>();
 
 		IQueryValueSet valueSet = new MySQLQuerySet();
 		valueSet.addTableName(SprintEnum.TABLE_NAME);

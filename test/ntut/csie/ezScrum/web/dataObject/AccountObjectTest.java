@@ -182,7 +182,7 @@ public class AccountObjectTest{
 		JSONObject json = new JSONObject();
 
 		json.put(AccountEnum.ID, account.getId())
-		        .put(AccountEnum.USERNAME, account.getUsername())
+		        .put(AccountEnum.ACCOUNT, account.getUsername())
 		        .put(AccountEnum.NICK_NAME, account.getNickName())
 		        .put(AccountEnum.EMAIL, account.getEmail())
 		        .put(AccountEnum.ENABLE, account.getEnable())
