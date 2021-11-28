@@ -1,7 +1,6 @@
 package ntut.csie.ezScrum.web.helper;
 
-import java.sql.SQLException;
-import java.util.ArrayList;
+import java.util.List;
 
 import ntut.csie.ezScrum.web.dataInfo.RetrospectiveInfo;
 import ntut.csie.ezScrum.web.dataObject.ProjectObject;
@@ -74,11 +73,11 @@ public class RetrospectiveHelper {
 	}
 
 	// 前端XML格式定義在: ShowRetrospective.jsp 之 變數 retrospectiveStore
-	public StringBuilder getListXML(String sprintId) throws SQLException {
+	public StringBuilder getListXML(String sprintId) {
 		TranslateSpecialChar translateSpecialChar = new TranslateSpecialChar();
 		
 		// Good Retrospective 封裝成 XML 給 Ext 使用
-		ArrayList<RetrospectiveObject> goods = mRetrospectiveMapper.getRetrospectivesByType(RetrospectiveObject.TYPE_GOOD);
+		List<RetrospectiveObject> goods = mRetrospectiveMapper.getRetrospectivesByType(RetrospectiveObject.TYPE_GOOD);
 
 		StringBuilder result = new StringBuilder();
 
@@ -104,7 +103,7 @@ public class RetrospectiveHelper {
 		}
 		
 		// Improvement Retrospective 封裝成 XML 給 Ext 使用
-		ArrayList<RetrospectiveObject> improvements = mRetrospectiveMapper.getRetrospectivesByType(RetrospectiveObject.TYPE_IMPROVEMENT);
+		List<RetrospectiveObject> improvements = mRetrospectiveMapper.getRetrospectivesByType(RetrospectiveObject.TYPE_IMPROVEMENT);
 
 		for (int i = 0; i < improvements.size(); i++) {
 			RetrospectiveObject improvement = improvements.get(i);

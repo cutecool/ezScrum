@@ -10,7 +10,6 @@ import ntut.csie.ezScrum.web.dataObject.ProjectObject;
 import ntut.csie.ezScrum.web.dataObject.SprintObject;
 import ntut.csie.ezScrum.web.dataObject.StoryObject;
 import ntut.csie.ezScrum.web.dataObject.TaskObject;
-import ntut.csie.jcis.core.util.DateUtil;
 
 public class SprintBacklogMapper {
 	private ProjectObject mProject;
@@ -49,8 +48,7 @@ public class SprintBacklogMapper {
 	}
 
 	public StoryObject getStory(long storyId) {
-		StoryObject story = StoryObject.get(storyId);
-		return story;
+		return StoryObject.get(storyId);
 	}
 
 	/**
@@ -194,21 +192,21 @@ public class SprintBacklogMapper {
 		if (mSprint == null) {
 			return null;
 		}
-		return DateUtil.dayFilter(mSprint.getStartDateString());
+		return mSprint.getStartDate();
 	}
 
 	public Date getSprintDemoDate() {
 		if (mSprint == null) {
 			return null;
 		}
-		return DateUtil.dayFilter(mSprint.getDemoDateString());
+		return mSprint.getDemoDate();
 	}
 	
 	public Date getSprintEndDate() {
 		if (mSprint == null) {
 			return null;
 		}
-		return DateUtil.dayFilter(mSprint.getDueDateString());
+		return mSprint.getDueDate();
 	}
 
 	public String getSprintGoal() {
@@ -327,7 +325,7 @@ public class SprintBacklogMapper {
 		TaskObject task = TaskObject.get(id);
 		if (task != null) {
 			task.setName(name).setNotes(notes).setHandlerId(noHandler)
-					.setPartnersId(new ArrayList<Long>())
+					.setPartnersId(new ArrayList<>())
 					.setStatus(TaskObject.STATUS_UNCHECK)
 					.save(specificDate.getTime());
 		}

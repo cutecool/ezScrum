@@ -15,6 +15,7 @@ import com.google.gson.Gson;
 
 import ntut.csie.ezScrum.restful.mobile.util.SprintBacklogUtil;
 import ntut.csie.ezScrum.restful.mobile.util.SprintPlanUtil;
+import ntut.csie.ezScrum.util.DateUtil;
 import ntut.csie.ezScrum.web.dataObject.AccountObject;
 import ntut.csie.ezScrum.web.dataObject.AttachFileObject;
 import ntut.csie.ezScrum.web.dataObject.HistoryObject;
@@ -30,11 +31,11 @@ public class ConvertSprintBacklog {
 		JSONObject sprintJson = new JSONObject();
 		sprintJson.put(SprintPlanUtil.TAG_ID, sprint.getId());
 		sprintJson.put(SprintPlanUtil.TAG_SPRINT_GOAL, sprint.getGoal());
-		sprintJson.put(SprintPlanUtil.TAG_START_DATE, sprint.getStartDateString());
-		sprintJson.put(SprintPlanUtil.TAG_DEMO_DATE, sprint.getDemoDateString());
-		sprintJson.put(SprintPlanUtil.TAG_DUE_DATE, sprint.getDueDateString());
+		sprintJson.put(SprintPlanUtil.TAG_START_DATE, DateUtil.dateToString(sprint.getStartDate()));
+		sprintJson.put(SprintPlanUtil.TAG_DEMO_DATE, DateUtil.dateToString(sprint.getDemoDate()));
+		sprintJson.put(SprintPlanUtil.TAG_DUE_DATE, DateUtil.dateToString(sprint.getDueDate()));
 		sprintJson.put(SprintPlanUtil.TAG_INTERVAL, sprint.getInterval());
-		sprintJson.put(SprintPlanUtil.TAG_MEMBERS, sprint.getTeamSize());
+		sprintJson.put(SprintPlanUtil.TAG_MEMBERS, sprint.getMembers());
 		sprintJson.put(SprintPlanUtil.TAG_HOURS_CAN_COMMIT, sprint.getAvailableHours());
 		sprintJson.put(SprintPlanUtil.TAG_DAILY_MEETING, sprint.getDailyInfo());
 		sprintJson.put(SprintPlanUtil.TAG_DEMO_PLACE, sprint.getDemoPlace());
@@ -57,11 +58,11 @@ public class ConvertSprintBacklog {
 			JSONObject sprintJson = new JSONObject();
 			sprintJson.put(SprintPlanUtil.TAG_ID, sprint.getId());
 			sprintJson.put(SprintPlanUtil.TAG_SPRINT_GOAL, sprint.getGoal());
-			sprintJson.put(SprintPlanUtil.TAG_START_DATE, sprint.getStartDateString());
-			sprintJson.put(SprintPlanUtil.TAG_DEMO_DATE, sprint.getDemoDateString());
-			sprintJson.put(SprintPlanUtil.TAG_DUE_DATE, sprint.getDueDateString());
+			sprintJson.put(SprintPlanUtil.TAG_START_DATE,  DateUtil.dateToString(sprint.getStartDate()));
+			sprintJson.put(SprintPlanUtil.TAG_DEMO_DATE, DateUtil.dateToString(sprint.getDemoDate()));
+			sprintJson.put(SprintPlanUtil.TAG_DUE_DATE, DateUtil.dateToString(sprint.getDueDate()));
 			sprintJson.put(SprintPlanUtil.TAG_INTERVAL, sprint.getInterval());
-			sprintJson.put(SprintPlanUtil.TAG_MEMBERS, sprint.getTeamSize());
+			sprintJson.put(SprintPlanUtil.TAG_MEMBERS, sprint.getMembers());
 			sprintJson.put(SprintPlanUtil.TAG_HOURS_CAN_COMMIT, sprint.getAvailableHours());
 			sprintJson.put(SprintPlanUtil.TAG_DAILY_MEETING, sprint.getDailyInfo());
 			sprintJson.put(SprintPlanUtil.TAG_DEMO_PLACE, sprint.getDemoPlace());
@@ -203,7 +204,7 @@ public class ConvertSprintBacklog {
 			return "";
 		}
 		
-		ArrayList<StoryObject> stories = sprint.getStories();
+		List<StoryObject> stories = sprint.getStories();
 		JSONObject sprintBacklogJson = new JSONObject();
 		sprintBacklogJson.put("success", "true");
 		sprintBacklogJson.put("sprintId", sprint.getId());

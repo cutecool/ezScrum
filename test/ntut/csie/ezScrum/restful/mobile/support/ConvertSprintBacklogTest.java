@@ -21,6 +21,7 @@ import ntut.csie.ezScrum.test.CreateData.AddTaskToStory;
 import ntut.csie.ezScrum.test.CreateData.CreateProject;
 import ntut.csie.ezScrum.test.CreateData.CreateSprint;
 import ntut.csie.ezScrum.test.CreateData.InitialSQL;
+import ntut.csie.ezScrum.util.DateUtil;
 import ntut.csie.ezScrum.web.dataObject.HistoryObject;
 import ntut.csie.ezScrum.web.dataObject.SprintObject;
 import ntut.csie.ezScrum.web.dataObject.StoryObject;
@@ -30,7 +31,7 @@ public class ConvertSprintBacklogTest {
 	private CreateProject mCP;
 	private CreateSprint mCS;
 	private Configuration mConfig = null;
-	private ArrayList<SprintObject> mSprints = null;
+	private List<SprintObject> mSprints = null;
 	
 	private int mProjectCount = 1;
 	private int mSprintCount = 3;
@@ -94,11 +95,11 @@ public class ConvertSprintBacklogTest {
 		JSONObject responseJson = new JSONObject(response);
 		assertEquals(sprint.getId(), responseJson.getLong("id"));
 		assertEquals(sprint.getGoal(), responseJson.getString("sprintGoal"));
-		assertEquals(sprint.getStartDateString(), responseJson.getString("startDate"));
-		assertEquals(sprint.getDemoDateString(), responseJson.getString("demoDate"));
-		assertEquals(sprint.getDueDateString(), responseJson.getString("dueDate"));
+		assertEquals(DateUtil.dateToString(sprint.getStartDate()), responseJson.getString("startDate"));
+		assertEquals(DateUtil.dateToString(sprint.getDemoDate()), responseJson.getString("demoDate"));
+		assertEquals(DateUtil.dateToString(sprint.getDueDate()), responseJson.getString("dueDate"));
 		assertEquals(sprint.getInterval(), responseJson.getInt("interval"));
-		assertEquals(sprint.getTeamSize(), responseJson.getInt("members"));
+		assertEquals(sprint.getMembers(), responseJson.getInt("members"));
 		assertEquals(sprint.getAvailableHours(), responseJson.getInt("hoursCanCommit"));
 		assertEquals(sprint.getDailyInfo(), responseJson.getString("dailyMeeting"));
 		assertEquals(sprint.getDemoPlace(), responseJson.getString("demoPlace"));
@@ -125,11 +126,11 @@ public class ConvertSprintBacklogTest {
 			
 			assertEquals(sprint.getId(), sprintJson.getLong("id"));
 			assertEquals(sprint.getGoal(), sprintJson.getString("sprintGoal"));
-			assertEquals(sprint.getStartDateString(), sprintJson.getString("startDate"));
-			assertEquals(sprint.getDemoDateString(), sprintJson.getString("demoDate"));
-			assertEquals(sprint.getDueDateString(), sprintJson.getString("dueDate"));
+			assertEquals(DateUtil.dateToString(sprint.getStartDate()), sprintJson.getString("startDate"));
+			assertEquals(DateUtil.dateToString(sprint.getDemoDate()), sprintJson.getString("demoDate"));
+			assertEquals(DateUtil.dateToString(sprint.getDueDate()), sprintJson.getString("dueDate"));
 			assertEquals(sprint.getInterval(), sprintJson.getInt("interval"));
-			assertEquals(sprint.getTeamSize(), sprintJson.getInt("members"));
+			assertEquals(sprint.getMembers(), sprintJson.getInt("members"));
 			assertEquals(sprint.getAvailableHours(), sprintJson.getInt("hoursCanCommit"));
 			assertEquals(sprint.getDailyInfo(), sprintJson.getString("dailyMeeting"));
 			assertEquals(sprint.getDemoPlace(), sprintJson.getString("demoPlace"));
@@ -141,7 +142,7 @@ public class ConvertSprintBacklogTest {
 		// create stories in sprint
 		AddStoryToSprint ASTS = new AddStoryToSprint(2, 5, mCS, mCP, "EST");
 		ASTS.exe();
-		ArrayList<StoryObject> stories = mCS.getSprints().get(0).getStories();
+		List<StoryObject> stories = mCS.getSprints().get(0).getStories();
 
 		// no sprint id case to get current sprint's data
 		String response = ConvertSprintBacklog.getStoriesIdJsonStringInSprint(stories);
@@ -223,7 +224,7 @@ public class ConvertSprintBacklogTest {
 	
 	@Test
 	public void testGetTasksJsonString() throws Exception {
-		ArrayList<TaskObject> tasks = new ArrayList<TaskObject>();
+		List<TaskObject> tasks = new ArrayList<>();
 		for (int i = 0; i < 5; i++) {
 			TaskObject task = new TaskObject(mCP.getAllProjects().get(0).getId());
 			task.setName("TEST_TASK_" + (i+1)).setEstimate(3*i).setActual(5*i)
@@ -307,7 +308,6 @@ public class ConvertSprintBacklogTest {
 	private String parseDate(long date) {
 		SimpleDateFormat sdf = new SimpleDateFormat("yyyy/MM/dd-hh:mm:ss");
 		Date d = new Date(date);
-		String modifiedDate = sdf.format(d);
-		return modifiedDate;
+		return sdf.format(d);
 	}
 }

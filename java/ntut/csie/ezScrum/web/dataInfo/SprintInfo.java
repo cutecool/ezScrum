@@ -1,6 +1,6 @@
 package ntut.csie.ezScrum.web.dataInfo;
 
-import ntut.csie.ezScrum.web.databaseEnum.SprintEnum;
+import ntut.csie.ezScrum.web.databaseEnum.SprintFieldConsts;
 
 import org.codehaus.jettison.json.JSONException;
 import org.codehaus.jettison.json.JSONObject;
@@ -31,15 +31,15 @@ public class SprintInfo {
 		} catch (JSONException e) {
 			id = -1;
 		}
-		interval = sprint.getInt(SprintEnum.INTERVAL);
-		teamSize = sprint.getInt(SprintEnum.TEAM_SIZE);
-		hoursCanCommit = sprint.getInt(SprintEnum.AVAILABLE_HOURS);
-		focusFactor = sprint.getInt(SprintEnum.FOCUS_FACTOR);
-		sprintGoal = sprint.getString(SprintEnum.GOAL);
-		startDate = sprint.getString(SprintEnum.START_DATE);
-		demoDate = sprint.getString(SprintEnum.DEMO_DATE);
-		demoPlace = sprint.getString(SprintEnum.DEMO_PLACE);
-		dailyInfo = sprint.getString(SprintEnum.DAILY_INFO);
-		dueDate = sprint.getString(SprintEnum.DUE_DATE);
+		interval = sprint.getInt(SprintFieldConsts.INTERVAL);
+		teamSize = sprint.getInt(SprintFieldConsts.MEMBERS);
+		hoursCanCommit = sprint.getInt(SprintFieldConsts.AVAILABLE_HOURS);
+		focusFactor = sprint.getInt(SprintFieldConsts.FOCUS_FACTOR);
+		sprintGoal = sprint.getString(SprintFieldConsts.GOAL);
+		startDate = sprint.getString(SprintFieldConsts.START_DATE);
+		demoDate = sprint.getString(SprintFieldConsts.DEMO_DATE);
+		demoPlace = sprint.getString(SprintFieldConsts.DEMO_PLACE);
+		dailyInfo = sprint.getString(SprintFieldConsts.DAILY_INFO);
+//		dueDate = sprint.getString(SprintFieldConsts.DUE_DATE);
 	}
 }

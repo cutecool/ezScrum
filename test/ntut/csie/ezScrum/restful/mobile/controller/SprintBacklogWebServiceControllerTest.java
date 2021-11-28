@@ -8,22 +8,6 @@ import java.text.SimpleDateFormat;
 import java.util.ArrayList;
 import java.util.Date;
 
-import ntut.csie.ezScrum.issue.sql.service.core.Configuration;
-import ntut.csie.ezScrum.refactoring.manager.ProjectManager;
-import ntut.csie.ezScrum.restful.mobile.support.ConvertSprintBacklog;
-import ntut.csie.ezScrum.restful.mobile.util.SprintBacklogUtil;
-import ntut.csie.ezScrum.restful.mobile.util.SprintUtil;
-import ntut.csie.ezScrum.test.CreateData.AddStoryToSprint;
-import ntut.csie.ezScrum.test.CreateData.CreateProductBacklog;
-import ntut.csie.ezScrum.test.CreateData.CreateProject;
-import ntut.csie.ezScrum.test.CreateData.CreateSprint;
-import ntut.csie.ezScrum.test.CreateData.InitialSQL;
-import ntut.csie.ezScrum.web.dataObject.ProjectObject;
-import ntut.csie.ezScrum.web.dataObject.SprintObject;
-import ntut.csie.ezScrum.web.dataObject.StoryObject;
-import ntut.csie.ezScrum.web.dataObject.TaskObject;
-import ntut.csie.ezScrum.web.databaseEnum.StoryEnum;
-
 import org.apache.commons.codec.binary.Base64;
 import org.apache.http.ParseException;
 import org.apache.http.client.ClientProtocolException;
@@ -40,6 +24,23 @@ import org.junit.Test;
 
 import com.sun.jersey.api.container.httpserver.HttpServerFactory;
 import com.sun.net.httpserver.HttpServer;
+
+import ntut.csie.ezScrum.issue.sql.service.core.Configuration;
+import ntut.csie.ezScrum.refactoring.manager.ProjectManager;
+import ntut.csie.ezScrum.restful.mobile.support.ConvertSprintBacklog;
+import ntut.csie.ezScrum.restful.mobile.util.SprintBacklogUtil;
+import ntut.csie.ezScrum.restful.mobile.util.SprintUtil;
+import ntut.csie.ezScrum.test.CreateData.AddStoryToSprint;
+import ntut.csie.ezScrum.test.CreateData.CreateProductBacklog;
+import ntut.csie.ezScrum.test.CreateData.CreateProject;
+import ntut.csie.ezScrum.test.CreateData.CreateSprint;
+import ntut.csie.ezScrum.test.CreateData.InitialSQL;
+import ntut.csie.ezScrum.util.DateUtil;
+import ntut.csie.ezScrum.web.dataObject.ProjectObject;
+import ntut.csie.ezScrum.web.dataObject.SprintObject;
+import ntut.csie.ezScrum.web.dataObject.StoryObject;
+import ntut.csie.ezScrum.web.dataObject.TaskObject;
+import ntut.csie.ezScrum.web.databaseEnum.StoryEnum;
 
 public class SprintBacklogWebServiceControllerTest {
 	private static String SERVER_URL = "http://127.0.0.1:8080/ezScrum/web-service";
@@ -183,17 +184,17 @@ public class SprintBacklogWebServiceControllerTest {
 		// assert basic sprint info
 		assertEquals(currentSprint.getId(), wholeJson.getLong(SprintUtil.TAG_ID));
 		assertEquals(currentSprint.getProjectId(), wholeJson.getLong(SprintUtil.TAG_PROJECT_ID));
-		assertEquals(currentSprint.getStartDateString(), wholeJson.getString(SprintUtil.TAG_START_DATE));
+		assertEquals(DateUtil.dateToString(currentSprint.getStartDate()), wholeJson.getString(SprintUtil.TAG_START_DATE));
 		assertEquals(currentSprint.getInterval(), wholeJson.getLong(SprintUtil.TAG_INTERVAL));
-		assertEquals(currentSprint.getTeamSize(), wholeJson.getLong(SprintUtil.TAG_TEAM_SIZE));
+		assertEquals(currentSprint.getMembers(), wholeJson.getLong(SprintUtil.TAG_TEAM_SIZE));
 		assertEquals(currentSprint.getSerialId(), wholeJson.getLong(SprintUtil.TAG_SERIAL_ID));
 		assertEquals(currentSprint.getGoal(), wholeJson.getString(SprintUtil.TAG_SPRINT_GOAL));
 		assertEquals(currentSprint.getAvailableHours(), wholeJson.getLong(SprintUtil.TAG_HOURS_CAN_COMMIT));
 		assertEquals(currentSprint.getFocusFactor(), wholeJson.getLong(SprintUtil.TAG_FOCUS_FACTOR));
-		assertEquals(currentSprint.getDemoDateString(), wholeJson.getString(SprintUtil.TAG_DEMO_DATE));
+		assertEquals(DateUtil.dateToString(currentSprint.getDemoDate()), wholeJson.getString(SprintUtil.TAG_DEMO_DATE));
 		assertEquals(currentSprint.getDemoPlace(), wholeJson.getString(SprintUtil.TAG_DEMO_PLACE));
 		assertEquals(currentSprint.getDailyInfo(), wholeJson.getString(SprintUtil.TAG_DAILY_MEETING));
-		assertEquals(currentSprint.getDueDateString(), wholeJson.getString(SprintUtil.TAG_DUE_DATE));
+		assertEquals(currentSprint.getDueDate(), wholeJson.getString(SprintUtil.TAG_DUE_DATE));
 		assertEquals(3, storyArray.length());
 		// assert story1 info
 		JSONObject story1Json = storyArray.getJSONObject(0);

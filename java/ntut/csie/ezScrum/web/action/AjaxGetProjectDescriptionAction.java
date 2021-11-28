@@ -3,8 +3,8 @@ package ntut.csie.ezScrum.web.action;
 import javax.servlet.http.HttpServletRequest;
 import javax.servlet.http.HttpServletResponse;
 
+import ntut.csie.ezScrum.util.DateUtil;
 import ntut.csie.ezScrum.web.dataObject.ProjectObject;
-import ntut.csie.ezScrum.web.support.DateUtil;
 import ntut.csie.ezScrum.web.support.SessionManager;
 
 import org.apache.commons.logging.Log;

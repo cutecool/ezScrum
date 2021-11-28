@@ -1,4 +1,4 @@
-package ntut.csie.ezScrum.web.support;
+package ntut.csie.ezScrum.util;
 
 import java.sql.Time;
 import java.text.ParseException;
@@ -11,6 +11,7 @@ import java.util.Date;
  * 
  */
 public class DateUtil {
+	
 	public static final String _16DIGIT_DATE_TIME = "yyyy/MM/dd-HH:mm:ss";
 	public static final String _16DIGIT_DATE_TIME_2 = "yyyyMMddHHmmss";
 	public static final String _16DIGIT_DATE_TIME_MYSQL = "yyyy-MM-dd HH:mm:ss";
@@ -20,6 +21,8 @@ public class DateUtil {
 
 	public static final String FRONT_DIRECTION = "front";
 	public static final String BACK_DIRECTION = "back";
+	
+	private DateUtil() {}
 
 	public static String formatTime(long ms) {
 		long secs = ms / 1000;
@@ -201,5 +204,32 @@ public static String getCurrentTimeInMySqlTime()
 				|| calendar.get(Calendar.DAY_OF_WEEK) == Calendar.SUNDAY)
 			return true;
 		return false;
+	}
+	
+	public static String dateToString(Date date) {
+		if (date == null)
+			return "";
+		
+		SimpleDateFormat format = new SimpleDateFormat(_8DIGIT_DATE_1);
+		return format.format(date);
+	}
+	
+	public static Date stringToDate(String dateStr) {
+		if (dateStr == null)
+			return null;
+		
+		try {
+			SimpleDateFormat format = new SimpleDateFormat(_8DIGIT_DATE_1);
+			return format.parse(dateStr);
+		} catch (ParseException ex) {
+			ex.printStackTrace();
+		}
+		return null;
+	}
+	
+	public static Date convertDBDateToJavaDate(java.sql.Date date) {
+		if (date == null)
+			return null;
+		return new Date(date.getTime());
 	}
 }

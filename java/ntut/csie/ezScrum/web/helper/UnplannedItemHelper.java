@@ -53,7 +53,7 @@ public class UnplannedItemHelper {
 	
 	public List<UnplannedObject> getUnplannedsInSprint(long sprintId) {
 		SprintObject sprint = SprintObject.get(sprintId);
-		ArrayList<UnplannedObject> unplanneds = new ArrayList<>();
+		List<UnplannedObject> unplanneds = new ArrayList<>();
 		if (sprint != null) {
 			unplanneds = sprint.getUnplanneds();
 		}

@@ -23,8 +23,8 @@ import ntut.csie.ezScrum.issue.sql.service.tool.internal.MySQLControl;
 import ntut.csie.ezScrum.refactoring.manager.ProjectManager;
 import ntut.csie.ezScrum.test.CreateData.CreateProject;
 import ntut.csie.ezScrum.test.CreateData.InitialSQL;
+import ntut.csie.ezScrum.util.DateUtil;
 import ntut.csie.ezScrum.web.databaseEnum.ReleaseEnum;
-import ntut.csie.jcis.core.util.DateUtil;
 
 public class ReleaseObjectTest {
 	private MySQLControl mControl = null;
@@ -35,7 +35,7 @@ public class ReleaseObjectTest {
 	private ProjectObject mProject = null;
 
 	@Before
-	public void setUp() throws Exception {
+	public void setUp() {
 		mConfig = new Configuration();
 		mConfig.setTestMode(true);
 		mConfig.save();
@@ -54,7 +54,7 @@ public class ReleaseObjectTest {
 	}
 
 	@After
-	public void tearDown() throws Exception {
+	public void tearDown() {
 		InitialSQL ini = new InitialSQL(mConfig);
 		ini.exe();
 
@@ -153,14 +153,14 @@ public class ReleaseObjectTest {
 		release.setName("TEST_RELEASE").setStartDate("2015/08/01")
 				.setDueDate("2015/08/31").save();
 		SprintObject sprint1 = new SprintObject(mProject.getId());
-		sprint1.setGoal("TEST_SPRINT_GOAL_1").setStartDate("2015/07/24")
-				.setDueDate("2015/08/01").save();
+		sprint1.setGoal("TEST_SPRINT_GOAL_1").setStartDate(DateUtil.stringToDate("2015/07/24"))
+				.setDueDate(DateUtil.stringToDate("2015/08/01")).save();
 		SprintObject sprint2 = new SprintObject(mProject.getId());
-		sprint2.setGoal("TEST_SPRINT_GOAL_2").setStartDate("2015/08/31")
-				.setDueDate("2015/09/06").save();
+		sprint2.setGoal("TEST_SPRINT_GOAL_2").setStartDate(DateUtil.stringToDate("2015/08/31"))
+				.setDueDate(DateUtil.stringToDate("2015/09/06")).save();
 		SprintObject sprint3 = new SprintObject(mProject.getId());
-		sprint3.setGoal("TEST_SPRINT_GOAL_3").setStartDate("2015/08/15")
-				.setDueDate("2015/08/21").save();
+		sprint3.setGoal("TEST_SPRINT_GOAL_3").setStartDate(DateUtil.stringToDate("2015/08/15"))
+				.setDueDate(DateUtil.stringToDate("2015/08/21")).save();
 		// assert
 		assertFalse(release.containsSprint(sprint1));
 		assertFalse(release.containsSprint(sprint2));
@@ -173,14 +173,14 @@ public class ReleaseObjectTest {
 		release.setName("TEST_RELEASE").setStartDate("2015/08/01")
 				.setDueDate("2015/08/31").save();
 		SprintObject sprint1 = new SprintObject(mProject.getId());
-		sprint1.setGoal("TEST_SPRINT_GOAL_1").setStartDate("2015/08/01")
-				.setDueDate("2015/08/07").save();
+		sprint1.setGoal("TEST_SPRINT_GOAL_1").setStartDate(DateUtil.stringToDate("2015/08/01"))
+				.setDueDate(DateUtil.stringToDate("2015/08/07")).save();
 		SprintObject sprint2 = new SprintObject(mProject.getId());
-		sprint2.setGoal("TEST_SPRINT_GOAL_2").setStartDate("2015/08/08")
-				.setDueDate("2015/08/14").save();
+		sprint2.setGoal("TEST_SPRINT_GOAL_2").setStartDate(DateUtil.stringToDate("2015/08/08"))
+				.setDueDate(DateUtil.stringToDate("2015/08/14")).save();
 		SprintObject sprint3 = new SprintObject(mProject.getId());
-		sprint3.setGoal("TEST_SPRINT_GOAL_3").setStartDate("2015/08/15")
-				.setDueDate("2015/08/21").save();
+		sprint3.setGoal("TEST_SPRINT_GOAL_3").setStartDate(DateUtil.stringToDate("2015/08/15"))
+				.setDueDate(DateUtil.stringToDate("2015/08/21")).save();
 		// assert sprint count
 		assertEquals(3, release.getSprints().size());
 		// assert sprint 1
@@ -220,11 +220,13 @@ public class ReleaseObjectTest {
 
 		// Create Sprint
 		SprintObject sprint = new SprintObject(mProject.getId());
-		sprint.setInterval(2).setAvailableHours(100).setTeamSize(4)
+		sprint.setInterval(2).setAvailableHours(100).setMembers(4)
 				.setGoal("TEST_SPRINT_GOAL")
 				.setDailyInfo("TEST_SPRINT_DAILY_INFO")
-				.setStartDate("2015/08/03").setDemoDate("2015/08/17")
-				.setDueDate("2015/08/17").save();
+				.setStartDate(DateUtil.stringToDate("2015/08/03"))
+				.setDemoDate(DateUtil.stringToDate("2015/08/17"))
+				.setDueDate(DateUtil.stringToDate("2015/08/17"))
+				.save();
 
 		// Create Story 1
 		StoryObject story1 = new StoryObject(mProject.getId());
@@ -269,7 +271,7 @@ public class ReleaseObjectTest {
 	}
 
 	@Test
-	public void testGetDoneStoryByDate() throws Exception {
+	public void testGetDoneStoryByDate() {
 		// Test Data
 		String storyName = "TEST_STORY_NAME_";
 		String storyNotes = "TEST_STORY_NOTES_";
@@ -279,11 +281,13 @@ public class ReleaseObjectTest {
 
 		// Create Sprint
 		SprintObject sprint = new SprintObject(mProject.getId());
-		sprint.setInterval(2).setAvailableHours(100).setTeamSize(4)
+		sprint.setInterval(2).setAvailableHours(100).setMembers(4)
 				.setGoal("TEST_SPRINT_GOAL")
 				.setDailyInfo("TEST_SPRINT_DAILY_INFO")
-				.setStartDate("2015/08/03").setDemoDate("2015/08/17")
-				.setDueDate("2015/08/17").save();
+				.setStartDate(DateUtil.stringToDate("2015/08/03"))
+				.setDemoDate(DateUtil.stringToDate("2015/08/17"))
+				.setDueDate(DateUtil.stringToDate("2015/08/17"))
+				.save();
 
 		// Create Story 1
 		StoryObject story1 = new StoryObject(mProject.getId());

@@ -1,6 +1,7 @@
 package ntut.csie.ezScrum.issue.sql.service.internal;
 
 import java.util.ArrayList;
+import java.util.Date;
 import java.util.Iterator;
 import java.util.List;
 
@@ -66,6 +67,10 @@ public class MySQLQuerySet implements IQueryValueSet {
 	}
 	
 	public void addInsertValue(String name, long value) {
+		addInsertValue(name, String.valueOf(value));
+	}
+	
+	public void addInsertValue(String name, Date value) {
 		addInsertValue(name, String.valueOf(value));
 	}
 

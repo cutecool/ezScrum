@@ -3,7 +3,6 @@ package ntut.csie.ezScrum.web.control;
 import static org.junit.Assert.assertEquals;
 import static org.junit.Assert.assertTrue;
 
-import java.io.IOException;
 import java.util.Calendar;
 import java.util.Date;
 import java.util.List;
@@ -26,7 +25,6 @@ import ntut.csie.ezScrum.web.dataObject.StoryObject;
 import ntut.csie.ezScrum.web.dataObject.TaskObject;
 import ntut.csie.ezScrum.web.logic.SprintBacklogLogic;
 import ntut.csie.ezScrum.web.mapper.SprintBacklogMapper;
-import ntut.csie.jcis.core.util.DateUtil;
 
 public class TaskBoardTest {
 	private TaskBoard mTaskBoard;
@@ -78,7 +76,7 @@ public class TaskBoardTest {
 	}
 
 	@After
-	public void tearDown() throws IOException, Exception {
+	public void tearDown() {
 		InitialSQL ini = new InitialSQL(mConfig);
 		ini.exe(); // 初始化 SQL
 
@@ -140,7 +138,7 @@ public class TaskBoardTest {
 
 	// TaskBoard getStories 照 Importance 排序測試3
 	@Test
-	public void testGetStrories_SortByImportance() throws Exception {
+	public void testGetStrories_SortByImportance() {
 		// Story 建立時即為任意順序測試
 		List<StoryObject> stories = mTaskBoard.getStories();
 		// 驗證 Story 數量
@@ -230,13 +228,13 @@ public class TaskBoardTest {
 		
 		// Create a sprint
 		SprintObject sprint = new SprintObject(project.getId());
-		sprint.setStartDate(DateUtil.formatBySlashForm(calendar.getTime()))
+		sprint.setStartDate(calendar.getTime())
 		      .setAvailableHours(availableHours)
 		      .setInterval(interval)
 		      .setFocusFactor(focusFactor)
 		      .setGoal(sprintGoal)
-		      .setDemoDate(DateUtil.formatBySlashForm(endDay))
-		      .setDueDate(DateUtil.formatBySlashForm(endDay))
+		      .setDemoDate(endDay)
+		      .setDueDate(endDay)
 		      .save();
 		
 		// Create a story

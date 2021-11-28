@@ -1,6 +1,7 @@
 package ntut.csie.ezScrum.web.mapper;
 
-import java.util.ArrayList;
+import java.util.Collections;
+import java.util.List;
 
 import ntut.csie.ezScrum.web.dataInfo.RetrospectiveInfo;
 import ntut.csie.ezScrum.web.dataObject.ProjectObject;
@@ -43,9 +44,9 @@ public class RetrospectiveMapper {
 		return RetrospectiveObject.get(retrospectiveId);
 	}	
 
-	public ArrayList<RetrospectiveObject> getRetrospectivesByType(String type) {
+	public List<RetrospectiveObject> getRetrospectivesByType(String type) {
 		if (mSprint == null) {
-			return new ArrayList<RetrospectiveObject>();
+			return Collections.emptyList();
 		}
 		return mSprint.getRetrospectiveByType(type);
 	}

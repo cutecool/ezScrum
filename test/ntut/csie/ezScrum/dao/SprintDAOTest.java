@@ -7,6 +7,11 @@ import static org.junit.Assert.assertTrue;
 
 import java.sql.ResultSet;
 import java.sql.SQLException;
+import java.util.Date;
+
+import org.junit.After;
+import org.junit.Before;
+import org.junit.Test;
 
 import ntut.csie.ezScrum.issue.sql.service.core.Configuration;
 import ntut.csie.ezScrum.issue.sql.service.core.IQueryValueSet;
@@ -15,14 +20,18 @@ import ntut.csie.ezScrum.issue.sql.service.tool.internal.MySQLControl;
 import ntut.csie.ezScrum.refactoring.manager.ProjectManager;
 import ntut.csie.ezScrum.test.CreateData.CreateProject;
 import ntut.csie.ezScrum.test.CreateData.InitialSQL;
+import ntut.csie.ezScrum.util.DateUtil;
 import ntut.csie.ezScrum.web.dataObject.SprintObject;
-import ntut.csie.ezScrum.web.databaseEnum.SprintEnum;
-
-import org.junit.After;
-import org.junit.Before;
-import org.junit.Test;
+import ntut.csie.ezScrum.web.databaseEnum.SprintFieldConsts;
 
 public class SprintDAOTest {
+	
+	private static final String SPRINT_GOAL = "TEST_SPRINT_GOAL";
+	private static final String SPRINT_DAILY_INFO = "TEST_SPRINT_DAILY_INFO";
+	private static final String SPRINT_DEMO_PLACE = "TEST_SPRINT_DEMO_PLACE";
+	private static final String SPRINT_START_DATE = "2015/05/28";
+	private static final String SPRINT_DEMO_DATE = "2015/06/11";
+	
 	private MySQLControl mControl = null;
 	private Configuration mConfig;
 	private CreateProject mCP;
@@ -70,6 +79,10 @@ public class SprintDAOTest {
 		mConfig = null;
 		mControl = null;
 	}
+	
+	private Date convertDate(String dateStr) {
+		return DateUtil.stringToDate(dateStr);
+	}
 
 	@Test
 	public void testCreate() throws SQLException {
@@ -79,23 +92,17 @@ public class SprintDAOTest {
 		int hoursCanCommit = 150;
 		int focusFactor = 80;
 
-		String sprintGoal = "TEST_SPRINT_GOAL";
-		String sprintDailyInfo = "TEST_SPRINT_DAILY_INFO";
-		String sprintDemoPlace = "TEST_SPRINT_DEMO_PLACE";
-		String sprintStartDate = "2015/05/28";
-		String sprintDemoDate = "2015/06/11";
-
 		// create sprint object
 		SprintObject sprint = new SprintObject(sProjectId);
 		sprint.setInterval(sprintInterval)
-		      .setTeamSize(membersNumbre)
+		      .setMembers(membersNumbre)
 		      .setAvailableHours(hoursCanCommit)
 		      .setFocusFactor(focusFactor)
-		      .setGoal(sprintGoal)
-		      .setStartDate(sprintStartDate)
-		      .setDailyInfo(sprintDailyInfo)
-		      .setDemoDate(sprintDemoDate)
-		      .setDemoPlace(sprintDemoPlace);
+		      .setGoal(SPRINT_GOAL)
+		      .setStartDate(convertDate(SPRINT_START_DATE))
+		      .setDailyInfo(SPRINT_DAILY_INFO)
+		      .setDemoDate(convertDate(SPRINT_DEMO_DATE))
+		      .setDemoPlace(SPRINT_DEMO_PLACE);
 		
 		// call DAO
 		long sprintId = SprintDAO.getInstance().create(sprint);
@@ -105,8 +112,8 @@ public class SprintDAOTest {
 		
 		// 從資料庫撈出 Sprint
 		IQueryValueSet valueSet = new MySQLQuerySet();
-		valueSet.addTableName(SprintEnum.TABLE_NAME);
-		valueSet.addEqualCondition(SprintEnum.ID, sprintId);
+		valueSet.addTableName(SprintFieldConsts.TABLE_NAME);
+		valueSet.addEqualCondition(SprintFieldConsts.ID, sprintId);
 		
 		String query = valueSet.getSelectQuery();
 		ResultSet result = mControl.executeQuery(query);
@@ -117,14 +124,14 @@ public class SprintDAOTest {
 		
 		// assert
 		assertEquals(sprintInterval, sprintFromDB.getInterval());
-		assertEquals(membersNumbre, sprintFromDB.getTeamSize());
+		assertEquals(membersNumbre, sprintFromDB.getMembers());
 		assertEquals(hoursCanCommit, sprintFromDB.getAvailableHours());
 		assertEquals(focusFactor, sprintFromDB.getFocusFactor());
-		assertEquals(sprintGoal, sprintFromDB.getGoal());
-		assertEquals(sprintDailyInfo, sprintFromDB.getDailyInfo());
-		assertEquals(sprintDemoPlace, sprintFromDB.getDemoPlace());
-		assertEquals(sprintStartDate, sprintFromDB.getStartDateString());
-		assertEquals(sprintDemoDate, sprintFromDB.getDemoDateString());
+		assertEquals(SPRINT_GOAL, sprintFromDB.getGoal());
+		assertEquals(SPRINT_DAILY_INFO, sprintFromDB.getDailyInfo());
+		assertEquals(SPRINT_DEMO_PLACE, sprintFromDB.getDemoPlace());
+		assertEquals(SPRINT_START_DATE, DateUtil.dateToString(sprintFromDB.getStartDate()));
+		assertEquals(SPRINT_DEMO_DATE, DateUtil.dateToString(sprintFromDB.getDemoDate()));
 	}
 
 	@Test
@@ -134,41 +141,36 @@ public class SprintDAOTest {
 		// assert
 		assertNotNull(sprint);
 		assertEquals(2, sprint.getInterval());
-		assertEquals(4, sprint.getTeamSize());
+		assertEquals(4, sprint.getMembers());
 		assertEquals(150, sprint.getAvailableHours());
 		assertEquals(80, sprint.getFocusFactor());
-		assertEquals("TEST_SPRINT_GOAL", sprint.getGoal());
-		assertEquals("TEST_SPRINT_DAILY_INFO", sprint.getDailyInfo());
-		assertEquals("TEST_SPRINT_DEMO_PLACE", sprint.getDemoPlace());
+		assertEquals(SPRINT_GOAL, sprint.getGoal());
+		assertEquals(SPRINT_DAILY_INFO, sprint.getDailyInfo());
+		assertEquals(SPRINT_DEMO_PLACE, sprint.getDemoPlace());
 		assertEquals("2015/05/28", sprint.getStartDateString());
 		assertEquals("2015/06/11", sprint.getDemoDateString());
 	}
 
 	@Test
-	public void testUpdate() throws SQLException {
+	public void testUpdate() {
 		// Test Data
 		int sprintInterval = 3;
 		int membersNumbre = 5;
 		int hoursCanCommit = 180;
 		int focusFactor = 49;
 
-		String sprintGoal = "TEST_SPRINT_GOAL_NEW";
-		String sprintDailyInfo = "TEST_SPRINT_DAILY_INFO_NEW";
-		String sprintDemoPlace = "TEST_SPRINT_DEMO_PLACE_NEW";
-		String sprintStartDate = "2015/05/29";
-		String sprintDemoDate = "2015/06/19";
 		// get
 		SprintObject sprint = SprintDAO.getInstance().get(mSprintId);
 		// update data
 		sprint.setInterval(sprintInterval)
-		        .setTeamSize(membersNumbre)
+		        .setMembers(membersNumbre)
 		        .setAvailableHours(hoursCanCommit)
 		        .setFocusFactor(focusFactor)
-		        .setGoal(sprintGoal)
-		        .setStartDate(sprintStartDate)
-		        .setDailyInfo(sprintDailyInfo)
-		        .setDemoPlace(sprintDemoPlace)
-		        .setDemoDate(sprintDemoDate);
+		        .setGoal(SPRINT_GOAL)
+		        .setStartDate(convertDate(SPRINT_START_DATE))
+		        .setDailyInfo(SPRINT_DAILY_INFO)
+		        .setDemoPlace(SPRINT_DEMO_PLACE)
+		        .setDemoDate(convertDate(SPRINT_DEMO_DATE));
 		
 		// call DAO update
 		boolean updateStatus = SprintDAO.getInstance().update(sprint);
@@ -178,14 +180,14 @@ public class SprintDAOTest {
 		SprintObject sprintFromDB = SprintDAO.getInstance().get(mSprintId);
 
 		assertEquals(sprintInterval, sprintFromDB.getInterval());
-		assertEquals(membersNumbre, sprintFromDB.getTeamSize());
+		assertEquals(membersNumbre, sprintFromDB.getMembers());
 		assertEquals(hoursCanCommit, sprintFromDB.getAvailableHours());
 		assertEquals(focusFactor, sprintFromDB.getFocusFactor());
-		assertEquals(sprintGoal, sprintFromDB.getGoal());
-		assertEquals(sprintDailyInfo, sprintFromDB.getDailyInfo());
-		assertEquals(sprintDemoPlace, sprintFromDB.getDemoPlace());
-		assertEquals(sprintStartDate, sprintFromDB.getStartDateString());
-		assertEquals(sprintDemoDate, sprintFromDB.getDemoDateString());
+		assertEquals(SPRINT_GOAL, sprintFromDB.getGoal());
+		assertEquals(SPRINT_DAILY_INFO, sprintFromDB.getDailyInfo());
+		assertEquals(SPRINT_DEMO_PLACE, sprintFromDB.getDemoPlace());
+		assertEquals(SPRINT_START_DATE, sprintFromDB.getStartDateString());
+		assertEquals(SPRINT_DEMO_DATE, sprintFromDB.getDemoDateString());
 	}
 
 	@Test
@@ -195,8 +197,8 @@ public class SprintDAOTest {
 		
 		// 從資料庫撈出 Sprint
 		IQueryValueSet valueSet = new MySQLQuerySet();
-		valueSet.addTableName(SprintEnum.TABLE_NAME);
-		valueSet.addEqualCondition(SprintEnum.ID, mSprintId);
+		valueSet.addTableName(SprintFieldConsts.TABLE_NAME);
+		valueSet.addEqualCondition(SprintFieldConsts.ID, mSprintId);
 
 		String query = valueSet.getSelectQuery();
 		ResultSet result = mControl.executeQuery(query);
@@ -217,23 +219,17 @@ public class SprintDAOTest {
 		int hoursCanCommit = 150;
 		int focusFactor = 80;
 
-		String sprintGoal = "TEST_SPRINT_GOAL";
-		String sprintDailyInfo = "TEST_SPRINT_DAILY_INFO";
-		String sprintDemoPlace = "TEST_SPRINT_DEMO_PLACE";
-		String sprintStartDate = "2015/05/28";
-		String sprintDemoDate = "2015/06/11";
-
 		// create sprint object
 		SprintObject sprint = new SprintObject(sProjectId);
 		sprint.setInterval(sprintInterval)
-		        .setTeamSize(membersNumbre)
+		        .setMembers(membersNumbre)
 		        .setAvailableHours(hoursCanCommit)
 		        .setFocusFactor(focusFactor)
-		        .setGoal(sprintGoal)
-		        .setStartDate(sprintStartDate)
-		        .setDailyInfo(sprintDailyInfo)
-		        .setDemoDate(sprintDemoDate)
-		        .setDemoPlace(sprintDemoPlace);
+		        .setGoal(SPRINT_GOAL)
+		        .setStartDate(convertDate(SPRINT_START_DATE))
+		        .setDailyInfo(SPRINT_DAILY_INFO)
+		        .setDemoDate(convertDate(SPRINT_DEMO_DATE))
+		        .setDemoPlace(SPRINT_DEMO_PLACE);
 
 		// call DAO
 		long sprintId = SprintDAO.getInstance().create(sprint);

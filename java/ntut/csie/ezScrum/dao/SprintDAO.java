@@ -2,15 +2,15 @@ package ntut.csie.ezScrum.dao;
 
 import java.sql.ResultSet;
 import java.sql.SQLException;
-import java.text.SimpleDateFormat;
 import java.util.ArrayList;
+import java.util.List;
 
 import ntut.csie.ezScrum.issue.sql.service.core.IQueryValueSet;
 import ntut.csie.ezScrum.issue.sql.service.internal.MySQLQuerySet;
+import ntut.csie.ezScrum.util.DateUtil;
 import ntut.csie.ezScrum.web.dataObject.SerialNumberObject;
 import ntut.csie.ezScrum.web.dataObject.SprintObject;
-import ntut.csie.ezScrum.web.databaseEnum.SprintEnum;
-import ntut.csie.jcis.core.util.DateUtil;
+import ntut.csie.ezScrum.web.databaseEnum.SprintFieldConsts;
 
 public class SprintDAO extends AbstractDAO<SprintObject, SprintObject> {
 
@@ -31,26 +31,26 @@ public class SprintDAO extends AbstractDAO<SprintObject, SprintObject> {
 		SerialNumberObject serialNumber = SerialNumberDAO.getInstance().get(sprint.getProjectId());
 
 		long sprintSerialId = serialNumber.getSprintId() + 1;
-		valueSet.addTableName(SprintEnum.TABLE_NAME);
-		valueSet.addInsertValue(SprintEnum.SERIAL_ID, sprintSerialId);
-		valueSet.addInsertValue(SprintEnum.GOAL, sprint.getGoal());
-		valueSet.addInsertValue(SprintEnum.INTERVAL, sprint.getInterval());
-		valueSet.addInsertValue(SprintEnum.TEAM_SIZE, sprint.getTeamSize());
-		valueSet.addInsertValue(SprintEnum.AVAILABLE_HOURS, sprint.getAvailableHours());
-		valueSet.addInsertValue(SprintEnum.FOCUS_FACTOR, sprint.getFocusFactor());
-		valueSet.addInsertValue(SprintEnum.START_DATE, sprint.getStartDateString());
-		valueSet.addInsertValue(SprintEnum.DUE_DATE, sprint.getDueDateString());
-		valueSet.addInsertValue(SprintEnum.DEMO_DATE, sprint.getDemoDateString());
-		valueSet.addInsertValue(SprintEnum.DEMO_PLACE, sprint.getDemoPlace());
-		valueSet.addInsertValue(SprintEnum.DAILY_INFO, sprint.getDailyInfo());
-		valueSet.addInsertValue(SprintEnum.PROJECT_ID, sprint.getProjectId());
+		valueSet.addTableName(SprintFieldConsts.TABLE_NAME);
+		valueSet.addInsertValue(SprintFieldConsts.SPRINT_ID, sprintSerialId);
+		valueSet.addInsertValue(SprintFieldConsts.GOAL, sprint.getGoal());
+		valueSet.addInsertValue(SprintFieldConsts.INTERVAL, sprint.getInterval());
+		valueSet.addInsertValue(SprintFieldConsts.MEMBERS, sprint.getMembers());
+		valueSet.addInsertValue(SprintFieldConsts.AVAILABLE_HOURS, sprint.getAvailableHours());
+		valueSet.addInsertValue(SprintFieldConsts.FOCUS_FACTOR, sprint.getFocusFactor());
+		valueSet.addInsertValue(SprintFieldConsts.START_DATE, sprint.getStartDate());
+//		valueSet.addInsertValue(SprintFieldConsts.DUE_DATE, sprint.getDueDateString());
+		valueSet.addInsertValue(SprintFieldConsts.DEMO_DATE, sprint.getDemoDate());
+		valueSet.addInsertValue(SprintFieldConsts.DEMO_PLACE, sprint.getDemoPlace());
+		valueSet.addInsertValue(SprintFieldConsts.DAILY_INFO, sprint.getDailyInfo());
+		valueSet.addInsertValue(SprintFieldConsts.PROJECT_ID, sprint.getProjectId());
 		// if no create time
 		if (sprint.getCreateTime() > 0) {
-			valueSet.addInsertValue(SprintEnum.CREATE_TIME, sprint.getCreateTime());
-			valueSet.addInsertValue(SprintEnum.UPDATE_TIME, sprint.getCreateTime());
+			valueSet.addInsertValue(SprintFieldConsts.CREATE_TIME, sprint.getCreateTime());
+			valueSet.addInsertValue(SprintFieldConsts.UPDATE_TIME, sprint.getCreateTime());
 		} else {
-			valueSet.addInsertValue(SprintEnum.CREATE_TIME, currentTime);
-			valueSet.addInsertValue(SprintEnum.UPDATE_TIME, currentTime);
+			valueSet.addInsertValue(SprintFieldConsts.CREATE_TIME, currentTime);
+			valueSet.addInsertValue(SprintFieldConsts.UPDATE_TIME, currentTime);
 		}
 
 		String query = valueSet.getInsertQuery();
@@ -65,8 +65,8 @@ public class SprintDAO extends AbstractDAO<SprintObject, SprintObject> {
 	@Override
 	public SprintObject get(long id) {
 		IQueryValueSet valueSet = new MySQLQuerySet();
-		valueSet.addTableName(SprintEnum.TABLE_NAME);
-		valueSet.addEqualCondition(SprintEnum.ID, id);
+		valueSet.addTableName(SprintFieldConsts.TABLE_NAME);
+		valueSet.addEqualCondition(SprintFieldConsts.ID, id);
 
 		String query = valueSet.getSelectQuery();
 		ResultSet result = mControl.executeQuery(query);
@@ -87,19 +87,19 @@ public class SprintDAO extends AbstractDAO<SprintObject, SprintObject> {
 	@Override
 	public boolean update(SprintObject sprint) {
 		IQueryValueSet valueSet = new MySQLQuerySet();
-		valueSet.addTableName(SprintEnum.TABLE_NAME);
-		valueSet.addInsertValue(SprintEnum.GOAL, sprint.getGoal());
-		valueSet.addInsertValue(SprintEnum.INTERVAL, sprint.getInterval());
-		valueSet.addInsertValue(SprintEnum.TEAM_SIZE, sprint.getTeamSize());
-		valueSet.addInsertValue(SprintEnum.AVAILABLE_HOURS, sprint.getAvailableHours());
-		valueSet.addInsertValue(SprintEnum.FOCUS_FACTOR, sprint.getFocusFactor());
-		valueSet.addInsertValue(SprintEnum.START_DATE, sprint.getStartDateString());
-		valueSet.addInsertValue(SprintEnum.DUE_DATE, sprint.getDueDateString());
-		valueSet.addInsertValue(SprintEnum.DEMO_DATE, sprint.getDemoDateString());
-		valueSet.addInsertValue(SprintEnum.DEMO_PLACE, sprint.getDemoPlace());
-		valueSet.addInsertValue(SprintEnum.DAILY_INFO, sprint.getDailyInfo());
-		valueSet.addInsertValue(SprintEnum.UPDATE_TIME, sprint.getUpdateTime());
-		valueSet.addEqualCondition(SprintEnum.ID, sprint.getId());
+		valueSet.addTableName(SprintFieldConsts.TABLE_NAME);
+		valueSet.addInsertValue(SprintFieldConsts.GOAL, sprint.getGoal());
+		valueSet.addInsertValue(SprintFieldConsts.INTERVAL, sprint.getInterval());
+		valueSet.addInsertValue(SprintFieldConsts.MEMBERS, sprint.getMembers());
+		valueSet.addInsertValue(SprintFieldConsts.AVAILABLE_HOURS, sprint.getAvailableHours());
+		valueSet.addInsertValue(SprintFieldConsts.FOCUS_FACTOR, sprint.getFocusFactor());
+		valueSet.addInsertValue(SprintFieldConsts.START_DATE, sprint.getStartDate());
+//		valueSet.addInsertValue(SprintFieldConsts.DUE_DATE, sprint.getDueDateString());
+		valueSet.addInsertValue(SprintFieldConsts.DEMO_DATE, sprint.getDemoDate());
+		valueSet.addInsertValue(SprintFieldConsts.DEMO_PLACE, sprint.getDemoPlace());
+		valueSet.addInsertValue(SprintFieldConsts.DAILY_INFO, sprint.getDailyInfo());
+		valueSet.addInsertValue(SprintFieldConsts.UPDATE_TIME, sprint.getUpdateTime());
+		valueSet.addEqualCondition(SprintFieldConsts.ID, sprint.getId());
 		String query = valueSet.getUpdateQuery();
 
 		return mControl.executeUpdate(query);
@@ -110,9 +110,9 @@ public class SprintDAO extends AbstractDAO<SprintObject, SprintObject> {
 	 */
 	public boolean updateSerialId(long sprintId, long newSerialNumber) {
 		IQueryValueSet valueSet = new MySQLQuerySet();
-		valueSet.addTableName(SprintEnum.TABLE_NAME);
-		valueSet.addInsertValue(SprintEnum.SERIAL_ID, newSerialNumber);
-		valueSet.addEqualCondition(SprintEnum.ID, sprintId);
+		valueSet.addTableName(SprintFieldConsts.TABLE_NAME);
+		valueSet.addInsertValue(SprintFieldConsts.SPRINT_ID, newSerialNumber);
+		valueSet.addEqualCondition(SprintFieldConsts.ID, sprintId);
 		String query = valueSet.getUpdateQuery();
 
 		return mControl.executeUpdate(query);
@@ -121,30 +121,28 @@ public class SprintDAO extends AbstractDAO<SprintObject, SprintObject> {
 	@Override
 	public boolean delete(long id) {
 		IQueryValueSet valueSet = new MySQLQuerySet();
-		valueSet.addTableName(SprintEnum.TABLE_NAME);
-		valueSet.addEqualCondition(SprintEnum.ID, id);
+		valueSet.addTableName(SprintFieldConsts.TABLE_NAME);
+		valueSet.addEqualCondition(SprintFieldConsts.ID, id);
 		String query = valueSet.getDeleteQuery();
 		return mControl.executeUpdate(query);
 	}
 
-	public ArrayList<SprintObject> getSprintsByProjectId(long projectId) {
-		ArrayList<SprintObject> sprints = new ArrayList<>();
+	public List<SprintObject> getSprintsByProjectId(long projectId) {
+		List<SprintObject> sprints = new ArrayList<>();
 
 		IQueryValueSet valueSet = new MySQLQuerySet();
-		valueSet.addTableName(SprintEnum.TABLE_NAME);
-		valueSet.addEqualCondition(SprintEnum.PROJECT_ID, projectId);
+		valueSet.addTableName(SprintFieldConsts.TABLE_NAME);
+		valueSet.addEqualCondition(SprintFieldConsts.PROJECT_ID, projectId);
 
 		String query = valueSet.getSelectQuery();
-		ResultSet result = mControl.executeQuery(query);
+		
 
-		try {
+		try (ResultSet result = mControl.executeQuery(query)) {
 			while (result.next()) {
 				sprints.add(convert(result));
 			}
 		} catch (SQLException e) {
 			e.printStackTrace();
-		} finally {
-			closeResultSet(result);
 		}
 		return sprints;
 	}
@@ -167,21 +165,21 @@ public class SprintDAO extends AbstractDAO<SprintObject, SprintObject> {
 	}
 
 	public static SprintObject convert(ResultSet result) throws SQLException {
-		SprintObject sprint = new SprintObject(result.getLong(SprintEnum.ID),
-		        result.getLong(SprintEnum.SERIAL_ID),
-		        result.getLong(SprintEnum.PROJECT_ID));
-		sprint.setGoal(result.getString(SprintEnum.GOAL))
-		        .setInterval(result.getInt(SprintEnum.INTERVAL))
-		        .setTeamSize(result.getInt(SprintEnum.TEAM_SIZE))
-		        .setAvailableHours(result.getInt(SprintEnum.AVAILABLE_HOURS))
-		        .setFocusFactor(result.getInt(SprintEnum.FOCUS_FACTOR))
-		        .setStartDate(new SimpleDateFormat(DateUtil._8DIGIT_DATE_1).format(result.getDate(SprintEnum.START_DATE)))
-		        .setDueDate(new SimpleDateFormat(DateUtil._8DIGIT_DATE_1).format(result.getDate(SprintEnum.DUE_DATE)))
-		        .setDemoDate(new SimpleDateFormat(DateUtil._8DIGIT_DATE_1).format(result.getDate(SprintEnum.DEMO_DATE)))
-		        .setDemoPlace(result.getString(SprintEnum.DEMO_PLACE))
-		        .setDailyInfo(result.getString(SprintEnum.DAILY_INFO))
-		        .setCreateTime(result.getLong(SprintEnum.CREATE_TIME))
-		        .setUpdateTime(result.getLong(SprintEnum.UPDATE_TIME));
+		SprintObject sprint = new SprintObject(result.getLong(SprintFieldConsts.ID),
+		        result.getLong(SprintFieldConsts.SPRINT_ID),
+		        result.getLong(SprintFieldConsts.PROJECT_ID));
+		sprint.setGoal(result.getString(SprintFieldConsts.GOAL))
+		        .setInterval(result.getInt(SprintFieldConsts.INTERVAL))
+		        .setMembers(result.getInt(SprintFieldConsts.MEMBERS))
+		        .setAvailableHours(result.getInt(SprintFieldConsts.AVAILABLE_HOURS))
+		        .setFocusFactor(result.getInt(SprintFieldConsts.FOCUS_FACTOR))
+		        .setStartDate(DateUtil.convertDBDateToJavaDate(result.getDate(SprintFieldConsts.START_DATE)))
+//		        .setDueDate(new SimpleDateFormat(DateUtil._8DIGIT_DATE_1).format(result.getDate(SprintFieldConsts.DUE_DATE)))
+		        .setDemoDate(DateUtil.convertDBDateToJavaDate(result.getDate(SprintFieldConsts.DEMO_DATE)))
+		        .setDemoPlace(result.getString(SprintFieldConsts.DEMO_PLACE))
+		        .setDailyInfo(result.getString(SprintFieldConsts.DAILY_INFO))
+		        .setCreateTime(result.getLong(SprintFieldConsts.CREATE_TIME))
+		        .setUpdateTime(result.getLong(SprintFieldConsts.UPDATE_TIME));
 		return sprint;
 	}
 }

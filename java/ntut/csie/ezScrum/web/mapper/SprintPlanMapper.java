@@ -3,12 +3,12 @@ package ntut.csie.ezScrum.web.mapper;
 import java.util.Date;
 import java.util.List;
 
+import ntut.csie.ezScrum.util.DateUtil;
 import ntut.csie.ezScrum.web.dataInfo.SprintInfo;
 import ntut.csie.ezScrum.web.dataObject.ProjectObject;
 import ntut.csie.ezScrum.web.dataObject.SerialNumberObject;
 import ntut.csie.ezScrum.web.dataObject.SprintObject;
 import ntut.csie.ezScrum.web.dataObject.StoryObject;
-import ntut.csie.jcis.core.util.DateUtil;
 
 public class SprintPlanMapper {
 	private ProjectObject mProject;
@@ -23,15 +23,15 @@ public class SprintPlanMapper {
 	public long addSprint(SprintInfo sprintInfo) {
 		SprintObject sprint = new SprintObject(mProject.getId());
 		sprint.setInterval(sprintInfo.interval)
-		        .setTeamSize(sprintInfo.teamSize)
+		        .setMembers(sprintInfo.teamSize)
 		        .setAvailableHours(sprintInfo.hoursCanCommit)
 		        .setFocusFactor(sprintInfo.focusFactor)
 		        .setGoal(sprintInfo.sprintGoal)
-		        .setStartDate(sprintInfo.startDate)
-		        .setDemoDate(sprintInfo.demoDate)
+		        .setStartDate(DateUtil.stringToDate(sprintInfo.startDate))
+		        .setDemoDate(DateUtil.stringToDate(sprintInfo.demoDate))
 		        .setDemoPlace(sprintInfo.demoPlace)
 		        .setDailyInfo(sprintInfo.dailyInfo)
-		        .setDueDate(sprintInfo.dueDate)
+		        .setDueDate(DateUtil.stringToDate(sprintInfo.dueDate))
 		        .save();
 		return sprint.getId();
 	}
@@ -60,8 +60,7 @@ public class SprintPlanMapper {
 	 */
 	public List<StoryObject> getStoriesBySprintId(long sprintId) {
 		SprintObject sprint = SprintObject.get(sprintId);
-		List<StoryObject> storie = sprint.getStories();
-		return storie;
+		return sprint.getStories();
 	}
 	
 	/**
@@ -71,15 +70,15 @@ public class SprintPlanMapper {
 	public void updateSprint(SprintInfo sprintInfo) {
 		SprintObject sprint = SprintObject.get(sprintInfo.id);
 		sprint.setInterval(sprintInfo.interval)
-		        .setTeamSize(sprintInfo.teamSize)
+		        .setMembers(sprintInfo.teamSize)
 		        .setAvailableHours(sprintInfo.hoursCanCommit)
 		        .setFocusFactor(sprintInfo.focusFactor)
 		        .setGoal(sprintInfo.sprintGoal)
-		        .setStartDate(sprintInfo.startDate)
-		        .setDemoDate(sprintInfo.demoDate)
+		        .setStartDate(DateUtil.stringToDate(sprintInfo.startDate))
+		        .setDemoDate(DateUtil.stringToDate(sprintInfo.demoDate))
 		        .setDemoPlace(sprintInfo.demoPlace)
 		        .setDailyInfo(sprintInfo.dailyInfo)
-		        .setDueDate(sprintInfo.dueDate)
+		        .setDueDate(DateUtil.stringToDate(sprintInfo.dueDate))
 		        .save();
 	}
 
@@ -119,8 +118,7 @@ public class SprintPlanMapper {
 			SerialNumberObject serialNumber = SerialNumberObject.get(mProject.getId());
 			long sprintSerialId = serialNumber.getSprintId();
 			sprint = new SprintObject(sprintId, sprintSerialId, mProject.getId());
-			String todayString = DateUtil.format(new Date(), DateUtil._8DIGIT_DATE_1);
-			sprint.setStartDate(todayString).setInterval(2);
+			sprint.setStartDate(new Date()).setInterval(2);
 		}
 		return sprint;
 	}

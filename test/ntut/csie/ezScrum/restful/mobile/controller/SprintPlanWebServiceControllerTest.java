@@ -36,7 +36,7 @@ import ntut.csie.ezScrum.test.CreateData.CreateSprint;
 import ntut.csie.ezScrum.test.CreateData.InitialSQL;
 import ntut.csie.ezScrum.web.dataObject.ProjectObject;
 import ntut.csie.ezScrum.web.dataObject.SprintObject;
-import ntut.csie.ezScrum.web.databaseEnum.SprintEnum;
+import ntut.csie.ezScrum.web.databaseEnum.SprintFieldConsts;
 import ntut.csie.ezScrum.web.databaseEnum.StoryEnum;
 
 public class SprintPlanWebServiceControllerTest {
@@ -138,16 +138,16 @@ public class SprintPlanWebServiceControllerTest {
 		
 		// prepare request data
 		JSONObject sprintJson = new JSONObject();
-		sprintJson.put(SprintEnum.INTERVAL, interval)
-		          .put(SprintEnum.TEAM_SIZE, members)
-		          .put(SprintEnum.AVAILABLE_HOURS, availableHours)
-		          .put(SprintEnum.FOCUS_FACTOR, focusFactor)
-		          .put(SprintEnum.GOAL, sprintGoal)
-		          .put(SprintEnum.START_DATE, startDate)
-		          .put(SprintEnum.DEMO_DATE, demoDate)
-		          .put(SprintEnum.DEMO_PLACE, demoPlace)
-		          .put(SprintEnum.DAILY_INFO, dailyInfo)
-		          .put(SprintEnum.DUE_DATE, dueDate);
+		sprintJson.put(SprintFieldConsts.INTERVAL, interval)
+		          .put(SprintFieldConsts.MEMBERS, members)
+		          .put(SprintFieldConsts.AVAILABLE_HOURS, availableHours)
+		          .put(SprintFieldConsts.FOCUS_FACTOR, focusFactor)
+		          .put(SprintFieldConsts.GOAL, sprintGoal)
+		          .put(SprintFieldConsts.START_DATE, startDate)
+		          .put(SprintFieldConsts.DEMO_DATE, demoDate)
+		          .put(SprintFieldConsts.DEMO_PLACE, demoPlace)
+		          .put(SprintFieldConsts.DAILY_INFO, dailyInfo);
+//		          .put(SprintFieldConsts.DUE_DATE, dueDate);
 		
 		// Assemble URL
 		String URL = String.format(API_URL, mProjectName, "create", mUsername, mPassword);
@@ -200,17 +200,17 @@ public class SprintPlanWebServiceControllerTest {
 		SprintObject updateSpint = mCS.getSprints().get(0);
 		// prepare request data
 		JSONObject sprintJson = new JSONObject();
-		sprintJson.put(SprintEnum.ID, updateSpint.getId())
-		        .put(SprintEnum.INTERVAL, interval)
-		        .put(SprintEnum.TEAM_SIZE, members)
-		        .put(SprintEnum.AVAILABLE_HOURS, availableHours)
-		        .put(SprintEnum.FOCUS_FACTOR, focusFactor)
-		        .put(SprintEnum.GOAL, sprintGoal)
-		        .put(SprintEnum.START_DATE, startDate)
-		        .put(SprintEnum.DEMO_DATE, demoDate)
-		        .put(SprintEnum.DEMO_PLACE, demoPlace)
-		        .put(SprintEnum.DAILY_INFO, dailyInfo)
-		        .put(SprintEnum.DUE_DATE, dueDate);
+		sprintJson.put(SprintFieldConsts.ID, updateSpint.getId())
+		        .put(SprintFieldConsts.INTERVAL, interval)
+		        .put(SprintFieldConsts.MEMBERS, members)
+		        .put(SprintFieldConsts.AVAILABLE_HOURS, availableHours)
+		        .put(SprintFieldConsts.FOCUS_FACTOR, focusFactor)
+		        .put(SprintFieldConsts.GOAL, sprintGoal)
+		        .put(SprintFieldConsts.START_DATE, startDate)
+		        .put(SprintFieldConsts.DEMO_DATE, demoDate)
+		        .put(SprintFieldConsts.DEMO_PLACE, demoPlace)
+		        .put(SprintFieldConsts.DAILY_INFO, dailyInfo);
+//		        .put(SprintFieldConsts.DUE_DATE, dueDate);
 
 		// Assemble URL
 		String URL = String.format(API_URL, mProjectName, "update", mUsername, mPassword);
@@ -228,7 +228,7 @@ public class SprintPlanWebServiceControllerTest {
 
 		// assert
 		assertEquals(interval, sprint.getInterval());
-		assertEquals(members, sprint.getTeamSize());
+		assertEquals(members, sprint.getMembers());
 		assertEquals(availableHours, sprint.getAvailableHours());
 		assertEquals(focusFactor, sprint.getFocusFactor());
 		assertEquals(sprintGoal, sprint.getGoal());
@@ -257,7 +257,7 @@ public class SprintPlanWebServiceControllerTest {
 		for (int i = 0; i < response.length(); i++) {
 			assertEquals(sprints.get(i).getId(), response.getJSONObject(i).getLong(SprintUtil.TAG_ID));
 			assertEquals(sprints.get(i).getInterval(), response.getJSONObject(i).getInt(SprintUtil.TAG_INTERVAL));
-			assertEquals(sprints.get(i).getTeamSize(), response.getJSONObject(i).getInt(SprintUtil.TAG_TEAM_SIZE));
+			assertEquals(sprints.get(i).getMembers(), response.getJSONObject(i).getInt(SprintUtil.TAG_TEAM_SIZE));
 			assertEquals(sprints.get(i).getAvailableHours(), response.getJSONObject(i).getInt(SprintUtil.TAG_HOURS_CAN_COMMIT));
 			assertEquals(sprints.get(i).getFocusFactor(), response.getJSONObject(i).getInt(SprintUtil.TAG_FOCUS_FACTOR));
 			assertEquals(sprints.get(i).getGoal(), response.getJSONObject(i).getString(SprintUtil.TAG_SPRINT_GOAL));
@@ -285,7 +285,7 @@ public class SprintPlanWebServiceControllerTest {
 		// assert
 		assertEquals(sprint.getId(), response.getLong(SprintUtil.TAG_ID));
 		assertEquals(sprint.getInterval(), response.getInt(SprintUtil.TAG_INTERVAL));
-		assertEquals(sprint.getTeamSize(), response.getInt(SprintUtil.TAG_TEAM_SIZE));
+		assertEquals(sprint.getMembers(), response.getInt(SprintUtil.TAG_TEAM_SIZE));
 		assertEquals(sprint.getAvailableHours(), response.getInt(SprintUtil.TAG_HOURS_CAN_COMMIT));
 		assertEquals(sprint.getFocusFactor(), response.getInt(SprintUtil.TAG_FOCUS_FACTOR));
 		assertEquals(sprint.getGoal(), response.getString(SprintUtil.TAG_SPRINT_GOAL));

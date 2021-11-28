@@ -6,7 +6,6 @@ import static org.junit.Assert.assertNotSame;
 import static org.junit.Assert.assertNull;
 import static org.junit.Assert.assertTrue;
 
-import java.text.SimpleDateFormat;
 import java.util.Calendar;
 import java.util.Date;
 import java.util.List;
@@ -18,6 +17,7 @@ import org.junit.Test;
 import ntut.csie.ezScrum.issue.sql.service.core.Configuration;
 import ntut.csie.ezScrum.refactoring.manager.ProjectManager;
 import ntut.csie.ezScrum.test.CreateData.InitialSQL;
+import ntut.csie.ezScrum.util.DateUtil;
 import ntut.csie.ezScrum.web.databaseEnum.RoleEnum;
 
 public class ProjectObjectTest {
@@ -233,7 +233,7 @@ public class ProjectObjectTest {
 
 		// create sprint 1
 		SprintObject sprint1 = new SprintObject(project.getId());
-		sprint1.setInterval(sprintInterval).setTeamSize(membersNumbre)
+		sprint1.setInterval(sprintInterval).setMembers(membersNumbre)
 				.setAvailableHours(hoursCanCommit).setFocusFactor(focusFactor)
 				.setGoal(sprintGoal).setStartDate(getDate(today, -1))
 				.setDueDate(getDate(today, 12)).setDailyInfo(sprintDailyInfo)
@@ -241,7 +241,7 @@ public class ProjectObjectTest {
 				.save();
 		// create sprint 2
 		SprintObject sprint2 = new SprintObject(project.getId());
-		sprint2.setInterval(sprintInterval).setTeamSize(membersNumbre)
+		sprint2.setInterval(sprintInterval).setMembers(membersNumbre)
 				.setAvailableHours(hoursCanCommit).setFocusFactor(focusFactor)
 				.setGoal(sprintGoal).setStartDate(getDate(today, -15))
 				.setDueDate(getDate(today, -2)).setDailyInfo(sprintDailyInfo)
@@ -249,7 +249,7 @@ public class ProjectObjectTest {
 				.save();
 		// create sprint 3
 		SprintObject sprint3 = new SprintObject(project.getId());
-		sprint3.setInterval(sprintInterval).setTeamSize(membersNumbre)
+		sprint3.setInterval(sprintInterval).setMembers(membersNumbre)
 				.setAvailableHours(hoursCanCommit).setFocusFactor(focusFactor)
 				.setGoal(sprintGoal).setStartDate(getDate(today, -29))
 				.setDueDate(getDate(today, -16)).setDailyInfo(sprintDailyInfo)
@@ -260,9 +260,9 @@ public class ProjectObjectTest {
 		assertFalse(sprint2.contains(today));
 		assertFalse(sprint3.contains(today));
 		SprintObject sprint = project.getCurrentSprint();
-		assertEquals(getDate(today, -1), sprint.getStartDateString());
-		assertEquals(getDate(today, 12), sprint.getDueDateString());
-		assertEquals(getDate(today, 12), sprint.getDemoDateString());
+		assertEquals(getDate(today, -1), DateUtil.dateToString(sprint.getStartDate()));
+		assertEquals(getDate(today, 12), DateUtil.dateToString(sprint.getDueDate()));
+		assertEquals(getDate(today, 12), DateUtil.dateToString(sprint.getDemoDate()));
 		assertTrue(sprint.contains(today));
 	}
 
@@ -287,7 +287,7 @@ public class ProjectObjectTest {
 
 		// create sprint 1
 		SprintObject sprint1 = new SprintObject(project.getId());
-		sprint1.setInterval(sprintInterval).setTeamSize(membersNumbre)
+		sprint1.setInterval(sprintInterval).setMembers(membersNumbre)
 				.setAvailableHours(hoursCanCommit).setFocusFactor(focusFactor)
 				.setGoal(sprintGoal).setStartDate(getDate(today, 1))
 				.setDueDate(getDate(today, 14)).setDailyInfo(sprintDailyInfo)
@@ -295,7 +295,7 @@ public class ProjectObjectTest {
 				.save();
 		// create sprint 2
 		SprintObject sprint2 = new SprintObject(project.getId());
-		sprint2.setInterval(sprintInterval).setTeamSize(membersNumbre)
+		sprint2.setInterval(sprintInterval).setMembers(membersNumbre)
 				.setAvailableHours(hoursCanCommit).setFocusFactor(focusFactor)
 				.setGoal(sprintGoal).setStartDate(getDate(today, 15))
 				.setDueDate(getDate(today, 28)).setDailyInfo(sprintDailyInfo)
@@ -303,7 +303,7 @@ public class ProjectObjectTest {
 				.save();
 		// create sprint 3
 		SprintObject sprint3 = new SprintObject(project.getId());
-		sprint3.setInterval(sprintInterval).setTeamSize(membersNumbre)
+		sprint3.setInterval(sprintInterval).setMembers(membersNumbre)
 				.setAvailableHours(hoursCanCommit).setFocusFactor(focusFactor)
 				.setGoal(sprintGoal).setStartDate(getDate(today, 29))
 				.setDueDate(getDate(today, 42)).setDailyInfo(sprintDailyInfo)
@@ -314,9 +314,9 @@ public class ProjectObjectTest {
 		assertFalse(sprint2.contains(today));
 		assertFalse(sprint3.contains(today));
 		SprintObject sprint = project.getCurrentSprint();
-		assertEquals(getDate(today, 29), sprint.getStartDateString());
-		assertEquals(getDate(today, 42), sprint.getDueDateString());
-		assertEquals(getDate(today, 42), sprint.getDemoDateString());
+		assertEquals(getDate(today, 29), sprint.getStartDate());
+		assertEquals(getDate(today, 42), sprint.getDueDate());
+		assertEquals(getDate(today, 42), sprint.getDemoDate());
 	}
 
 	@Test
@@ -352,7 +352,7 @@ public class ProjectObjectTest {
 
 		// create sprint 1
 		SprintObject sprint1 = new SprintObject(project.getId());
-		sprint1.setInterval(sprintInterval).setTeamSize(membersNumbre)
+		sprint1.setInterval(sprintInterval).setMembers(membersNumbre)
 				.setAvailableHours(hoursCanCommit).setFocusFactor(focusFactor)
 				.setGoal(sprintGoal).setStartDate(getDate(today, -1))
 				.setDueDate(getDate(today, 12)).setDailyInfo(sprintDailyInfo)
@@ -360,7 +360,7 @@ public class ProjectObjectTest {
 				.save();
 		// create sprint 2
 		SprintObject sprint2 = new SprintObject(project.getId());
-		sprint2.setInterval(sprintInterval).setTeamSize(membersNumbre)
+		sprint2.setInterval(sprintInterval).setMembers(membersNumbre)
 				.setAvailableHours(hoursCanCommit).setFocusFactor(focusFactor)
 				.setGoal(sprintGoal).setStartDate(getDate(today, -15))
 				.setDueDate(getDate(today, -2)).setDailyInfo(sprintDailyInfo)
@@ -368,7 +368,7 @@ public class ProjectObjectTest {
 				.save();
 		// create sprint 3
 		SprintObject sprint3 = new SprintObject(project.getId());
-		sprint3.setInterval(sprintInterval).setTeamSize(membersNumbre)
+		sprint3.setInterval(sprintInterval).setMembers(membersNumbre)
 				.setAvailableHours(hoursCanCommit).setFocusFactor(focusFactor)
 				.setGoal(sprintGoal).setStartDate(getDate(today, -29))
 				.setDueDate(getDate(today, -16)).setDailyInfo(sprintDailyInfo)
@@ -376,18 +376,17 @@ public class ProjectObjectTest {
 				.save();
 		// 取得目前時間所在的 sprint
 		SprintObject sprint = project.getLatestSprint();
-		assertEquals(sprint3.getStartDateString(), sprint.getStartDateString());
-		assertEquals(sprint3.getDueDateString(), sprint.getDueDateString());
-		assertEquals(sprint3.getDemoDateString(), sprint.getDemoDateString());
+		assertEquals(sprint3.getStartDate(), sprint.getStartDate());
+		assertEquals(sprint3.getDueDate(), sprint.getDueDate());
+		assertEquals(sprint3.getDemoDate(), sprint.getDemoDate());
 		assertEquals(sprint3.getId(), sprint.getId());
 	}
 
-	private String getDate(Date date, int duration) {
-		SimpleDateFormat format = new SimpleDateFormat("yyyy/MM/dd");
+	private Date getDate(Date date, int duration) {
 		Calendar calendarEnd = Calendar.getInstance();
 		calendarEnd.setTime(date);
 		calendarEnd.add(Calendar.DAY_OF_YEAR, duration);
-		return format.format(calendarEnd.getTime());
+		return calendarEnd.getTime();
 	}
 	
 	@Test

@@ -23,7 +23,7 @@ import ntut.csie.ezScrum.web.dataObject.ProjectObject;
 import ntut.csie.ezScrum.web.dataObject.ReleaseObject;
 import ntut.csie.ezScrum.web.dataObject.SprintObject;
 import ntut.csie.ezScrum.web.databaseEnum.ReleaseEnum;
-import ntut.csie.ezScrum.web.databaseEnum.SprintEnum;
+import ntut.csie.ezScrum.web.databaseEnum.SprintFieldConsts;
 import ntut.csie.ezScrum.web.helper.ReleasePlanHelper;
 import ntut.csie.jcis.account.core.LogonException;
 
@@ -105,14 +105,14 @@ public class ReleasePlanWebServiceTest {
 			// assert ReleasePlan中的SprintPlan
 			for(int j = 0; j < sprintJsonArray.length(); j++) {
 				JSONObject sprintJson = (JSONObject) sprintJsonArray.get(j);
-				assertEquals(sprints.get(j).getId(), sprintJson.getLong(SprintEnum.ID));
-				assertEquals(sprints.get(j).getGoal(), sprintJson.get(SprintEnum.GOAL));
-				assertEquals(sprints.get(j).getInterval(), sprintJson.get(SprintEnum.INTERVAL));
-				assertEquals(sprints.get(j).getTeamSize(), sprintJson.get(SprintEnum.TEAM_SIZE));
-				assertEquals(sprints.get(j).getFocusFactor(), sprintJson.get(SprintEnum.FOCUS_FACTOR));
-				assertEquals(sprints.get(j).getAvailableHours(), sprintJson.get(SprintEnum.AVAILABLE_HOURS));
-				assertEquals(sprints.get(j).getDemoPlace(), sprintJson.get(SprintEnum.DEMO_PLACE));
-				assertEquals(sprints.get(j).getDailyInfo(), sprintJson.get(SprintEnum.DAILY_INFO));
+				assertEquals(sprints.get(j).getId(), sprintJson.getLong(SprintFieldConsts.ID));
+				assertEquals(sprints.get(j).getGoal(), sprintJson.get(SprintFieldConsts.GOAL));
+				assertEquals(sprints.get(j).getInterval(), sprintJson.get(SprintFieldConsts.INTERVAL));
+				assertEquals(sprints.get(j).getMembers(), sprintJson.get(SprintFieldConsts.MEMBERS));
+				assertEquals(sprints.get(j).getFocusFactor(), sprintJson.get(SprintFieldConsts.FOCUS_FACTOR));
+				assertEquals(sprints.get(j).getAvailableHours(), sprintJson.get(SprintFieldConsts.AVAILABLE_HOURS));
+				assertEquals(sprints.get(j).getDemoPlace(), sprintJson.get(SprintFieldConsts.DEMO_PLACE));
+				assertEquals(sprints.get(j).getDailyInfo(), sprintJson.get(SprintFieldConsts.DAILY_INFO));
 			}
 		}
 	}

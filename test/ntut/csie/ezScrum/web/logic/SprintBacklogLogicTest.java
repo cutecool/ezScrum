@@ -3,11 +3,14 @@ package ntut.csie.ezScrum.web.logic;
 import static org.junit.Assert.assertEquals;
 import static org.junit.Assert.assertTrue;
 
-import java.text.SimpleDateFormat;
 import java.util.ArrayList;
 import java.util.Calendar;
 import java.util.Date;
 import java.util.List;
+
+import org.junit.After;
+import org.junit.Before;
+import org.junit.Test;
 
 import ntut.csie.ezScrum.issue.sql.service.core.Configuration;
 import ntut.csie.ezScrum.refactoring.manager.ProjectManager;
@@ -16,6 +19,7 @@ import ntut.csie.ezScrum.test.CreateData.AddTaskToStory;
 import ntut.csie.ezScrum.test.CreateData.CreateProject;
 import ntut.csie.ezScrum.test.CreateData.CreateSprint;
 import ntut.csie.ezScrum.test.CreateData.InitialSQL;
+import ntut.csie.ezScrum.util.DateUtil;
 import ntut.csie.ezScrum.web.dataObject.AccountObject;
 import ntut.csie.ezScrum.web.dataObject.ProjectObject;
 import ntut.csie.ezScrum.web.dataObject.SprintObject;
@@ -23,11 +27,6 @@ import ntut.csie.ezScrum.web.dataObject.StoryObject;
 import ntut.csie.ezScrum.web.dataObject.TaskObject;
 import ntut.csie.ezScrum.web.logic.SprintBacklogLogic.SprintBacklogDateColumn;
 import ntut.csie.ezScrum.web.mapper.SprintBacklogMapper;
-import ntut.csie.jcis.core.util.DateUtil;
-
-import org.junit.After;
-import org.junit.Before;
-import org.junit.Test;
 
 public class SprintBacklogLogicTest {
 	private SprintBacklogLogic mSprintBacklogLogic = null;
@@ -264,10 +263,10 @@ public class SprintBacklogLogicTest {
 	@Test
 	public void testGetSprintStartWorkDate() {
 		SprintObject sprint = mCS.getSprints().get(0);
-		sprint.setStartDate("2015/07/08")
-		.setDueDate("2015/07/21")
-		.setDemoDate("2015/07/21");
-		sprint.save();
+		sprint.setStartDate(DateUtil.stringToDate("2015/07/08"))
+			.setDueDate(DateUtil.stringToDate("2015/07/21"))
+			.setDemoDate(DateUtil.stringToDate("2015/07/21"))
+			.save();
 		ProjectObject project = mCP.getAllProjects().get(0);
 		long sprintId = mCS.getSprintsId().get(0);
 		SprintBacklogLogic sprintBacklogLogic = new SprintBacklogLogic(project, sprintId);
@@ -277,10 +276,10 @@ public class SprintBacklogLogicTest {
 	@Test
 	public void testGetSprintStartWorkDate_WithSprintOfFiveDays() {
 		SprintObject sprint = mCS.getSprints().get(0);
-		sprint.setStartDate("2015/07/13")
-		.setDueDate("2015/07/17")
-		.setDemoDate("2015/07/17");
-		sprint.save();
+		sprint.setStartDate(DateUtil.stringToDate("2015/07/13"))
+			.setDueDate(DateUtil.stringToDate("2015/07/17"))
+			.setDemoDate(DateUtil.stringToDate("2015/07/17"))
+			.save();
 		ProjectObject project = mCP.getAllProjects().get(0);
 		long sprintId = mCS.getSprintsId().get(0);
 		SprintBacklogLogic sprintBacklogLogic = new SprintBacklogLogic(project, sprintId);
@@ -290,10 +289,10 @@ public class SprintBacklogLogicTest {
 	@Test
 	public void testGetSprintEndWorkDate() {
 		SprintObject sprint = mCS.getSprints().get(0);
-		sprint.setStartDate("2015/07/08")
-		.setDueDate("2015/07/21")
-		.setDemoDate("2015/07/21");
-		sprint.save();
+		sprint.setStartDate(DateUtil.stringToDate("2015/07/08"))
+			.setDueDate(DateUtil.stringToDate("2015/07/21"))
+			.setDemoDate(DateUtil.stringToDate("2015/07/21"))
+			.save();
 		ProjectObject project = mCP.getAllProjects().get(0);
 		long sprintId = mCS.getSprintsId().get(0);
 		SprintBacklogLogic sprintBacklogLogic = new SprintBacklogLogic(project, sprintId);
@@ -303,10 +302,10 @@ public class SprintBacklogLogicTest {
 	@Test
 	public void testGetSprintEndWorkDate_WithSprintOfFiveDays() {
 		SprintObject sprint = mCS.getSprints().get(0);
-		sprint.setStartDate("2015/07/13")
-		.setDueDate("2015/07/17")
-		.setDemoDate("2015/07/17");
-		sprint.save();
+		sprint.setStartDate(DateUtil.stringToDate("2015/07/13"))
+			.setDueDate(DateUtil.stringToDate("2015/07/17"))
+			.setDemoDate(DateUtil.stringToDate("2015/07/17"))
+			.save();
 		ProjectObject project = mCP.getAllProjects().get(0);
 		long sprintId = mCS.getSprintsId().get(0);
 		SprintBacklogLogic sprintBacklogLogic = new SprintBacklogLogic(project, sprintId);
@@ -316,10 +315,10 @@ public class SprintBacklogLogicTest {
 	@Test
 	public void testGetSprintWorkDays() {
 		SprintObject sprint = mCS.getSprints().get(0);
-		sprint.setStartDate("2015/07/08")
-		.setDueDate("2015/07/21")
-		.setDemoDate("2015/07/21");
-		sprint.save();
+		sprint.setStartDate(DateUtil.stringToDate("2015/07/08"))
+			.setDueDate(DateUtil.stringToDate("2015/07/21"))
+			.setDemoDate(DateUtil.stringToDate("2015/07/21"))
+			.save();
 		ProjectObject project = mCP.getAllProjects().get(0);
 		long sprintId = mCS.getSprintsId().get(0);
 		SprintBacklogLogic sprintBacklogLogic = new SprintBacklogLogic(project, sprintId);
@@ -329,10 +328,10 @@ public class SprintBacklogLogicTest {
 	@Test
 	public void testGetSprintWorkDays_WithSprintOfFiveDays() {
 		SprintObject sprint = mCS.getSprints().get(0);
-		sprint.setStartDate("2015/07/13")
-		.setDueDate("2015/07/17")
-		.setDemoDate("2015/07/17");
-		sprint.save();
+		sprint.setStartDate(DateUtil.stringToDate("2015/07/13"))
+			.setDueDate(DateUtil.stringToDate("2015/07/17"))
+			.setDemoDate(DateUtil.stringToDate("2015/07/17"))
+			.save();
 		ProjectObject project = mCP.getAllProjects().get(0);
 		long sprintId = mCS.getSprintsId().get(0);
 		SprintBacklogLogic sprintBacklogLogic = new SprintBacklogLogic(project, sprintId);
@@ -432,11 +431,10 @@ public class SprintBacklogLogicTest {
 		assertEquals(1, StoryObject.get(mASTS.getStories().get(5).getId()).getSprintId());
 	}
 	
-	private String getDate(Date date, int duration) {
-		SimpleDateFormat format = new SimpleDateFormat("yyyy/MM/dd");
+	private Date getDate(Date date, int duration) {
 		Calendar calendarEnd = Calendar.getInstance();
 		calendarEnd.setTime(date);
 		calendarEnd.add(Calendar.DAY_OF_YEAR, duration);
-		return format.format(calendarEnd.getTime());
+		return calendarEnd.getTime();
 	}
 }

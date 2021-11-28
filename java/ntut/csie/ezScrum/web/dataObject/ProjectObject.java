@@ -1,10 +1,11 @@
 package ntut.csie.ezScrum.web.dataObject;
 
-import java.util.ArrayList;
-import java.util.Collections;
 import java.util.Comparator;
 import java.util.Date;
 import java.util.List;
+
+import org.codehaus.jettison.json.JSONException;
+import org.codehaus.jettison.json.JSONObject;
 
 import ntut.csie.ezScrum.dao.AccountDAO;
 import ntut.csie.ezScrum.dao.ProjectDao;
@@ -17,9 +18,6 @@ import ntut.csie.ezScrum.dao.UnplannedDAO;
 import ntut.csie.ezScrum.pic.core.ScrumRole;
 import ntut.csie.ezScrum.web.databaseEnum.ProjectEnum;
 import ntut.csie.ezScrum.web.databaseEnum.RoleEnum;
-
-import org.codehaus.jettison.json.JSONException;
-import org.codehaus.jettison.json.JSONObject;
 
 /**
  * 舊的 table 中的 pid 即為新的 table 的 name
@@ -193,7 +191,7 @@ public class ProjectObject implements IBaseObject {
 	 */
 	public SprintObject getCurrentSprint() {
 		Date currentTime = new Date();
-		ArrayList<SprintObject> sprints = SprintDAO.getInstance().getSprintsByProjectId(mId);
+		List<SprintObject> sprints = SprintDAO.getInstance().getSprintsByProjectId(mId);
 		if (sprints.isEmpty()) {
 			return null;
 		} else {
@@ -211,17 +209,18 @@ public class ProjectObject implements IBaseObject {
 	 * @return
 	 */
 	public SprintObject getLatestSprint() {
-		ArrayList<SprintObject> sprints = SprintDAO.getInstance().getSprintsByProjectId(mId);
+		List<SprintObject> sprints = SprintDAO.getInstance().getSprintsByProjectId(mId);
 		if (sprints.isEmpty()) {
 			return null;
 		} else {
 			// Sort Sprints by SprintId in descent
-			Collections.sort(sprints, new Comparator<SprintObject>() {
-				@Override
-				public int compare(SprintObject o1, SprintObject o2) {
-					return (int) (o2.getId() - o1.getId());
-				}
-			});
+			sprints.sort(Comparator.comparing(SprintObject::getId));
+//			Collections.sort(sprints, new Comparator<SprintObject>() {
+//				@Override
+//				public int compare(SprintObject o1, SprintObject o2) {
+//					return (int) (o2.getId() - o1.getId());
+//				}
+//			});
 			return sprints.get(0);
 		}
 	}

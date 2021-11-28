@@ -1,15 +1,19 @@
 package ntut.csie.ezScrum.web.dataObject;
 
 import static org.junit.Assert.assertEquals;
+import static org.junit.Assert.assertFalse;
 import static org.junit.Assert.assertNotNull;
 import static org.junit.Assert.assertNotSame;
 import static org.junit.Assert.assertNull;
 import static org.junit.Assert.assertTrue;
-import static org.junit.Assert.assertFalse;
 
 import java.sql.ResultSet;
 import java.sql.SQLException;
-import java.util.ArrayList;
+import java.util.List;
+
+import org.junit.After;
+import org.junit.Before;
+import org.junit.Test;
 
 import ntut.csie.ezScrum.dao.SprintDAO;
 import ntut.csie.ezScrum.issue.sql.service.core.Configuration;
@@ -19,23 +23,27 @@ import ntut.csie.ezScrum.issue.sql.service.tool.internal.MySQLControl;
 import ntut.csie.ezScrum.refactoring.manager.ProjectManager;
 import ntut.csie.ezScrum.test.CreateData.CreateProject;
 import ntut.csie.ezScrum.test.CreateData.InitialSQL;
-import ntut.csie.ezScrum.web.databaseEnum.SprintEnum;
-import ntut.csie.jcis.core.util.DateUtil;
-
-import org.junit.After;
-import org.junit.Before;
-import org.junit.Test;
+import ntut.csie.ezScrum.util.DateUtil;
+import ntut.csie.ezScrum.web.databaseEnum.SprintFieldConsts;
 
 public class SprintObjectTest {
+	
+	private static final String sprintGoal = "TEST_SPRINT_GOAL";
+	private static final String sprintDailyInfo = "TEST_SPRINT_DAILY_INFO";
+	private static final String sprintDemoPlace = "TEST_SPRINT_DEMO_PLACE";
+	private static final String sprintStartDate = "2015/05/28";
+	private static final String sprintDemoDate = "2015/06/11";
+	private static final String sprintDueDate = "2015/06/11";
+	
 	private MySQLControl mControl = null;
 	private Configuration mConfig = null;
 	private CreateProject mCP = null;
-	private final static int mPROJECT_COUNT = 1;
+	private static final int mPROJECT_COUNT = 1;
 	private long mProjectId = -1;
 	private long mSprintId = -1;
 
 	@Before
-	public void setUp() throws Exception {
+	public void setUp() {
 		mConfig = new Configuration();
 		mConfig.setTestMode(true);
 		mConfig.save();
@@ -57,7 +65,7 @@ public class SprintObjectTest {
 	}
 
 	@After
-	public void tearDown() throws Exception {
+	public void tearDown() {
 		InitialSQL ini = new InitialSQL(mConfig);
 		ini.exe();
 
@@ -82,26 +90,19 @@ public class SprintObjectTest {
 		int hoursCanCommit = 150;
 		int focusFactor = 80;
 
-		String sprintGoal = "TEST_SPRINT_GOAL";
-		String sprintDailyInfo = "TEST_SPRINT_DAILY_INFO";
-		String sprintDemoPlace = "TEST_SPRINT_DEMO_PLACE";
-		String sprintStartDate = "2015/05/28";
-		String sprintDemoDate = "2015/06/11";
-		String sprintDueDate = "2015/06/11";
-
 		// create sprint object
 		SprintObject sprint = new SprintObject(mProjectId);
-		sprint.setInterval(sprintInterval).setTeamSize(membersNumbre)
+		sprint.setInterval(sprintInterval).setMembers(membersNumbre)
 				.setAvailableHours(hoursCanCommit).setFocusFactor(focusFactor)
-				.setGoal(sprintGoal).setStartDate(sprintStartDate)
-				.setDueDate(sprintDueDate).setDailyInfo(sprintDailyInfo)
-				.setDemoDate(sprintDemoDate).setDemoPlace(sprintDemoPlace)
+				.setGoal(sprintGoal).setStartDate(DateUtil.stringToDate(sprintStartDate))
+				.setDueDate(DateUtil.stringToDate(sprintDueDate)).setDailyInfo(sprintDailyInfo)
+				.setDemoDate(DateUtil.stringToDate(sprintDemoDate)).setDemoPlace(sprintDemoPlace)
 				.save();
 
 		// 從資料庫撈出 Sprint
 		IQueryValueSet valueSet = new MySQLQuerySet();
-		valueSet.addTableName(SprintEnum.TABLE_NAME);
-		valueSet.addEqualCondition(SprintEnum.ID, sprint.getId());
+		valueSet.addTableName(SprintFieldConsts.TABLE_NAME);
+		valueSet.addEqualCondition(SprintFieldConsts.ID, sprint.getId());
 
 		String query = valueSet.getSelectQuery();
 		ResultSet result = mControl.executeQuery(query);
@@ -113,7 +114,7 @@ public class SprintObjectTest {
 
 		// assert
 		assertEquals(sprintInterval, sprintFromDB.getInterval());
-		assertEquals(membersNumbre, sprintFromDB.getTeamSize());
+		assertEquals(membersNumbre, sprintFromDB.getMembers());
 		assertEquals(hoursCanCommit, sprintFromDB.getAvailableHours());
 		assertEquals(focusFactor, sprintFromDB.getFocusFactor());
 		assertEquals(sprintGoal, sprintFromDB.getGoal());
@@ -134,25 +135,18 @@ public class SprintObjectTest {
 		int hoursCanCommit = 100;
 		int focusFactor = 49;
 
-		String sprintGoal = "TEST_SPRINT_GOAL_NEW";
-		String sprintDailyInfo = "TEST_SPRINT_DAILY_INFO_NEW";
-		String sprintDemoPlace = "TEST_SPRINT_DEMO_PLACE_NEW";
-		String sprintStartDate = "2015/05/29";
-		String sprintDemoDate = "2015/06/19";
-		String sprintDueDate = "2015/06/19";
-
-		sprint.setInterval(sprintInterval).setTeamSize(membersNumbre)
+		sprint.setInterval(sprintInterval).setMembers(membersNumbre)
 				.setAvailableHours(hoursCanCommit).setFocusFactor(focusFactor)
-				.setGoal(sprintGoal).setStartDate(sprintStartDate)
-				.setDueDate(sprintDueDate).setDailyInfo(sprintDailyInfo)
-				.setDemoPlace(sprintDemoPlace).setDemoDate(sprintDemoDate)
+				.setGoal(sprintGoal).setStartDate(DateUtil.stringToDate(sprintStartDate))
+				.setDueDate(DateUtil.stringToDate(sprintDueDate)).setDailyInfo(sprintDailyInfo)
+				.setDemoPlace(sprintDemoPlace).setDemoDate(DateUtil.stringToDate(sprintDemoDate))
 				.save();
 
 		sprint = SprintObject.get(sprint.getId());
 
 		// assert
 		assertEquals(sprintInterval, sprint.getInterval());
-		assertEquals(membersNumbre, sprint.getTeamSize());
+		assertEquals(membersNumbre, sprint.getMembers());
 		assertEquals(hoursCanCommit, sprint.getAvailableHours());
 		assertEquals(focusFactor, sprint.getFocusFactor());
 		assertEquals(sprintGoal, sprint.getGoal());
@@ -180,7 +174,7 @@ public class SprintObjectTest {
 	@Test
 	public void testgetRetrospectiveByType_Good() {
 		SprintObject sprint = createSprint();
-		ArrayList<RetrospectiveObject> retrospectives = sprint.getRetrospectiveByType(RetrospectiveObject.TYPE_GOOD);
+		List<RetrospectiveObject> retrospectives = sprint.getRetrospectiveByType(RetrospectiveObject.TYPE_GOOD);
 		assertEquals(0, retrospectives.size());
 		RetrospectiveObject retrospective1 = new RetrospectiveObject(sprint.getProjectId());
 		retrospective1.setSprintId(sprint.getId()).setType(RetrospectiveObject.TYPE_GOOD).save();
@@ -197,7 +191,7 @@ public class SprintObjectTest {
 	@Test
 	public void testgetRetrospectiveByType_Improvement() {
 		SprintObject sprint = createSprint();
-		ArrayList<RetrospectiveObject> retrospectives = sprint.getRetrospectiveByType(RetrospectiveObject.TYPE_IMPROVEMENT);
+		List<RetrospectiveObject> retrospectives = sprint.getRetrospectiveByType(RetrospectiveObject.TYPE_IMPROVEMENT);
 		assertEquals(0, retrospectives.size());
 		RetrospectiveObject retrospective1 = new RetrospectiveObject(sprint.getProjectId());
 		retrospective1.setSprintId(sprint.getId()).setType(RetrospectiveObject.TYPE_IMPROVEMENT).save();
@@ -232,25 +226,18 @@ public class SprintObjectTest {
 		int hoursCanCommit = 150;
 		int focusFactor = 80;
 
-		String sprintGoal = "TEST_SPRINT_GOAL";
-		String sprintDailyInfo = "TEST_SPRINT_DAILY_INFO";
-		String sprintDemoPlace = "TEST_SPRINT_DEMO_PLACE";
-		String sprintStartDate = "2015/05/28";
-		String sprintDemoDate = "2015/06/11";
-		String sprintDueDate = "2015/06/11";
-
 		// create sprint object
 		SprintObject sprint = new SprintObject(mProjectId);
-		sprint.setInterval(sprintInterval).setTeamSize(membersNumbre)
+		sprint.setInterval(sprintInterval).setMembers(membersNumbre)
 				.setAvailableHours(hoursCanCommit).setFocusFactor(focusFactor)
-				.setGoal(sprintGoal).setStartDate(sprintStartDate)
-				.setDueDate(sprintDueDate).setDailyInfo(sprintDailyInfo)
-				.setDemoDate(sprintDemoDate).setDemoPlace(sprintDemoPlace)
+				.setGoal(sprintGoal).setStartDate(DateUtil.stringToDate(sprintStartDate))
+				.setDueDate(DateUtil.stringToDate(sprintDueDate)).setDailyInfo(sprintDailyInfo)
+				.setDemoDate(DateUtil.stringToDate(sprintDemoDate)).setDemoPlace(sprintDemoPlace)
 				.save();
 
 		assertNotSame(-1, sprint.getId());
 		assertEquals(sprintInterval, sprint.getInterval());
-		assertEquals(membersNumbre, sprint.getTeamSize());
+		assertEquals(membersNumbre, sprint.getMembers());
 		assertEquals(hoursCanCommit, sprint.getAvailableHours());
 		assertEquals(focusFactor, sprint.getFocusFactor());
 		assertEquals(sprintGoal, sprint.getGoal());
@@ -266,8 +253,8 @@ public class SprintObjectTest {
 	@Test
 	public void testContains() {
 		SprintObject sprint = new SprintObject(mProjectId);
-		sprint.setStartDate("2015/08/24");
-		sprint.setDueDate("2015/08/31");
+		sprint.setStartDate(DateUtil.stringToDate("2015/08/24"));
+		sprint.setDueDate(DateUtil.stringToDate("2015/08/31"));
 		sprint.save();
 		assertFalse(sprint.contains(DateUtil.dayFilter("2015/08/23")));
 		assertTrue(sprint.contains(DateUtil.dayFilter("2015/08/24")));
@@ -284,8 +271,8 @@ public class SprintObjectTest {
 	@Test
 	public void testGetTotalStoryPoints() {
 		SprintObject sprint = new SprintObject(mProjectId);
-		sprint.setStartDate("2015/08/24");
-		sprint.setDueDate("2015/08/31");
+		sprint.setStartDate(DateUtil.stringToDate("2015/08/24"));
+		sprint.setDueDate(DateUtil.stringToDate("2015/08/31"));
 		sprint.save();
 		
 		StoryObject story1 = new StoryObject(mProjectId);
@@ -308,8 +295,8 @@ public class SprintObjectTest {
 	@Test
 	public void testGetStoryUnclosedPoints() {
 		SprintObject sprint = new SprintObject(mProjectId);
-		sprint.setStartDate("2015/08/24");
-		sprint.setDueDate("2015/08/31");
+		sprint.setStartDate(DateUtil.stringToDate("2015/08/24"));
+		sprint.setDueDate(DateUtil.stringToDate("2015/08/31"));
 		sprint.save();
 		
 		StoryObject story1 = new StoryObject(mProjectId);
@@ -333,8 +320,8 @@ public class SprintObjectTest {
 	@Test
 	public void testGetTotalTaskPoints() {
 		SprintObject sprint = new SprintObject(mProjectId);
-		sprint.setStartDate("2015/08/24");
-		sprint.setDueDate("2015/08/31");
+		sprint.setStartDate(DateUtil.stringToDate("2015/08/24"));
+		sprint.setDueDate(DateUtil.stringToDate("2015/08/31"));
 		sprint.save();
 		
 		StoryObject story1 = new StoryObject(mProjectId);
@@ -373,8 +360,8 @@ public class SprintObjectTest {
 	@Test
 	public void testGetTaskRemainsPoints() {
 		SprintObject sprint = new SprintObject(mProjectId);
-		sprint.setStartDate("2015/08/24");
-		sprint.setDueDate("2015/08/31");
+		sprint.setStartDate(DateUtil.stringToDate("2015/08/24"));
+		sprint.setDueDate(DateUtil.stringToDate("2015/08/31"));
 		sprint.save();
 		
 		StoryObject story1 = new StoryObject(mProjectId);
@@ -411,11 +398,6 @@ public class SprintObjectTest {
 	}
 	
 	@Test
-	public void testGetLimitedPoint() {
-		
-	}
-
-	@Test
 	public void testContainsStory() {
 		// Test Data
 		int sprintInterval = 2;
@@ -423,20 +405,13 @@ public class SprintObjectTest {
 		int hoursCanCommit = 150;
 		int focusFactor = 80;
 
-		String sprintGoal = "TEST_SPRINT_GOAL";
-		String sprintDailyInfo = "TEST_SPRINT_DAILY_INFO";
-		String sprintDemoPlace = "TEST_SPRINT_DEMO_PLACE";
-		String sprintStartDate = "2015/05/28";
-		String sprintDemoDate = "2015/06/11";
-		String sprintDueDate = "2015/06/11";
-
 		// create sprint object
 		SprintObject sprint = new SprintObject(mProjectId);
-		sprint.setInterval(sprintInterval).setTeamSize(membersNumbre)
+		sprint.setInterval(sprintInterval).setMembers(membersNumbre)
 				.setAvailableHours(hoursCanCommit).setFocusFactor(focusFactor)
-				.setGoal(sprintGoal).setStartDate(sprintStartDate)
-				.setDueDate(sprintDueDate).setDailyInfo(sprintDailyInfo)
-				.setDemoDate(sprintDemoDate).setDemoPlace(sprintDemoPlace)
+				.setGoal(sprintGoal).setStartDate(DateUtil.stringToDate(sprintStartDate))
+				.setDueDate(DateUtil.stringToDate(sprintDueDate)).setDailyInfo(sprintDailyInfo)
+				.setDemoDate(DateUtil.stringToDate(sprintDemoDate)).setDemoPlace(sprintDemoPlace)
 				.save();
 		
 		// create story
