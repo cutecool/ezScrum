@@ -1,6 +1,9 @@
 package ntut.csie.ezScrum.web.databaseEnum;
 
 public class SprintFieldConsts {
+	
+	private SprintFieldConsts() {}
+	
 	public static final String TABLE_NAME = "sprint";
 	
 	public static final String ID = "id";

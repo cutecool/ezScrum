@@ -40,7 +40,7 @@ import ntut.csie.ezScrum.web.dataObject.ProjectObject;
 import ntut.csie.ezScrum.web.dataObject.SprintObject;
 import ntut.csie.ezScrum.web.dataObject.StoryObject;
 import ntut.csie.ezScrum.web.dataObject.TaskObject;
-import ntut.csie.ezScrum.web.databaseEnum.StoryEnum;
+import ntut.csie.ezScrum.web.databaseEnum.StoryFieldConsts;
 
 public class SprintBacklogWebServiceControllerTest {
 	private static String SERVER_URL = "http://127.0.0.1:8080/ezScrum/web-service";
@@ -198,15 +198,15 @@ public class SprintBacklogWebServiceControllerTest {
 		assertEquals(3, storyArray.length());
 		// assert story1 info
 		JSONObject story1Json = storyArray.getJSONObject(0);
-		assertEquals(story1.getId(), story1Json.getLong(StoryEnum.ID));
-		assertEquals(story1.getName(), story1Json.getString(StoryEnum.NAME));
-		assertEquals(story1.getNotes(), story1Json.getString(StoryEnum.NOTES));
-		assertEquals(story1.getHowToDemo(), story1Json.getString(StoryEnum.HOW_TO_DEMO));
-		assertEquals(story1.getImportance(), story1Json.getInt(StoryEnum.IMPORTANCE));
-		assertEquals(story1.getValue(), story1Json.getInt(StoryEnum.VALUE));
-		assertEquals(story1.getEstimate(), story1Json.getInt(StoryEnum.ESTIMATE));
-		assertEquals(story1.getStatus(), story1Json.getInt(StoryEnum.STATUS));
-		assertEquals(story1.getSprintId(), story1Json.getLong(StoryEnum.SPRINT_ID));
+		assertEquals(story1.getId(), story1Json.getLong(StoryFieldConsts.ID));
+		assertEquals(story1.getName(), story1Json.getString(StoryFieldConsts.NAME));
+		assertEquals(story1.getNotes(), story1Json.getString(StoryFieldConsts.NOTES));
+		assertEquals(story1.getHowToDemo(), story1Json.getString(StoryFieldConsts.HOW_TO_DEMO));
+		assertEquals(story1.getImportance(), story1Json.getInt(StoryFieldConsts.IMPORTANCE));
+		assertEquals(story1.getValue(), story1Json.getInt(StoryFieldConsts.VALUE));
+		assertEquals(story1.getEstimate(), story1Json.getInt(StoryFieldConsts.ESTIMATE));
+		assertEquals(story1.getStatus(), story1Json.getInt(StoryFieldConsts.STATUS));
+		assertEquals(story1.getSprintId(), story1Json.getLong(StoryFieldConsts.SPRINT_ID));
 		JSONArray taskArray1 = story1Json.getJSONArray("tasks");
 		JSONArray historyArray1 = story1Json.getJSONArray("histories");
 		JSONArray tagArray1 = story1Json.getJSONArray("tags");
@@ -216,15 +216,15 @@ public class SprintBacklogWebServiceControllerTest {
 		// assert story2 info
 		StoryObject story2 = currentSprint.getStories().get(1);
 		JSONObject story2Json = storyArray.getJSONObject(1);
-		assertEquals(story2.getId(), story2Json.getLong(StoryEnum.ID));
-		assertEquals(story2.getName(), story2Json.getString(StoryEnum.NAME));
-		assertEquals(story2.getNotes(), story2Json.getString(StoryEnum.NOTES));
-		assertEquals(story2.getHowToDemo(), story2Json.getString(StoryEnum.HOW_TO_DEMO));
-		assertEquals(story2.getImportance(), story2Json.getInt(StoryEnum.IMPORTANCE));
-		assertEquals(story2.getValue(), story2Json.getInt(StoryEnum.VALUE));
-		assertEquals(story2.getEstimate(), story2Json.getInt(StoryEnum.ESTIMATE));
-		assertEquals(story2.getStatus(), story2Json.getInt(StoryEnum.STATUS));
-		assertEquals(story2.getSprintId(), story2Json.getLong(StoryEnum.SPRINT_ID));
+		assertEquals(story2.getId(), story2Json.getLong(StoryFieldConsts.ID));
+		assertEquals(story2.getName(), story2Json.getString(StoryFieldConsts.NAME));
+		assertEquals(story2.getNotes(), story2Json.getString(StoryFieldConsts.NOTES));
+		assertEquals(story2.getHowToDemo(), story2Json.getString(StoryFieldConsts.HOW_TO_DEMO));
+		assertEquals(story2.getImportance(), story2Json.getInt(StoryFieldConsts.IMPORTANCE));
+		assertEquals(story2.getValue(), story2Json.getInt(StoryFieldConsts.VALUE));
+		assertEquals(story2.getEstimate(), story2Json.getInt(StoryFieldConsts.ESTIMATE));
+		assertEquals(story2.getStatus(), story2Json.getInt(StoryFieldConsts.STATUS));
+		assertEquals(story2.getSprintId(), story2Json.getLong(StoryFieldConsts.SPRINT_ID));
 		JSONArray taskArray2 = story2Json.getJSONArray("tasks");
 		JSONArray historyArray2 = story2Json.getJSONArray("histories");
 		JSONArray tagArray2 = story2Json.getJSONArray("tags");
@@ -234,15 +234,15 @@ public class SprintBacklogWebServiceControllerTest {
 		// assert story3 info
 		StoryObject story3 = currentSprint.getStories().get(1);
 		JSONObject story3Json = storyArray.getJSONObject(1);
-		assertEquals(story3.getId(), story3Json.getLong(StoryEnum.ID));
-		assertEquals(story3.getName(), story3Json.getString(StoryEnum.NAME));
-		assertEquals(story3.getNotes(), story3Json.getString(StoryEnum.NOTES));
-		assertEquals(story3.getHowToDemo(), story3Json.getString(StoryEnum.HOW_TO_DEMO));
-		assertEquals(story3.getImportance(), story3Json.getInt(StoryEnum.IMPORTANCE));
-		assertEquals(story3.getValue(), story3Json.getInt(StoryEnum.VALUE));
-		assertEquals(story3.getEstimate(), story3Json.getInt(StoryEnum.ESTIMATE));
-		assertEquals(story3.getStatus(), story3Json.getInt(StoryEnum.STATUS));
-		assertEquals(story3.getSprintId(), story3Json.getLong(StoryEnum.SPRINT_ID));
+		assertEquals(story3.getId(), story3Json.getLong(StoryFieldConsts.ID));
+		assertEquals(story3.getName(), story3Json.getString(StoryFieldConsts.NAME));
+		assertEquals(story3.getNotes(), story3Json.getString(StoryFieldConsts.NOTES));
+		assertEquals(story3.getHowToDemo(), story3Json.getString(StoryFieldConsts.HOW_TO_DEMO));
+		assertEquals(story3.getImportance(), story3Json.getInt(StoryFieldConsts.IMPORTANCE));
+		assertEquals(story3.getValue(), story3Json.getInt(StoryFieldConsts.VALUE));
+		assertEquals(story3.getEstimate(), story3Json.getInt(StoryFieldConsts.ESTIMATE));
+		assertEquals(story3.getStatus(), story3Json.getInt(StoryFieldConsts.STATUS));
+		assertEquals(story3.getSprintId(), story3Json.getLong(StoryFieldConsts.SPRINT_ID));
 		JSONArray taskArray3 = story3Json.getJSONArray("tasks");
 		JSONArray historyArray3 = story3Json.getJSONArray("histories");
 		JSONArray tagArray3 = story3Json.getJSONArray("tags");

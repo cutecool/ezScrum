@@ -24,7 +24,7 @@ import ntut.csie.ezScrum.test.CreateData.InitialSQL;
 import ntut.csie.ezScrum.web.dataObject.AccountObject;
 import ntut.csie.ezScrum.web.dataObject.StoryObject;
 import ntut.csie.ezScrum.web.dataObject.TaskObject;
-import ntut.csie.ezScrum.web.databaseEnum.StoryEnum;
+import ntut.csie.ezScrum.web.databaseEnum.StoryFieldConsts;
 import ntut.csie.ezScrum.web.databaseEnum.TaskEnum;
 
 public class StoryWebServiceTest {
@@ -131,15 +131,15 @@ public class StoryWebServiceTest {
 		
 		String response = mStoryWebService.updateStory(storyJson.toString());
 		JSONObject responseJson = new JSONObject(response);
-		assertEquals(story.getId(), responseJson.getLong(StoryEnum.ID));
-		assertEquals("NAME", responseJson.getString(StoryEnum.NAME));
-		assertEquals("NOTES", responseJson.getString(StoryEnum.NOTES));
-		assertEquals("HOW_TO_DEMO", responseJson.getString(StoryEnum.HOW_TO_DEMO));
-		assertEquals(21, responseJson.getInt(StoryEnum.ESTIMATE));
-		assertEquals(99, responseJson.getInt(StoryEnum.IMPORTANCE));
-		assertEquals(15, responseJson.getInt(StoryEnum.VALUE));
-		assertEquals(StoryObject.STATUS_DONE, responseJson.getInt(StoryEnum.STATUS));
-		assertEquals(1L, responseJson.getLong(StoryEnum.SPRINT_ID));
+		assertEquals(story.getId(), responseJson.getLong(StoryFieldConsts.ID));
+		assertEquals("NAME", responseJson.getString(StoryFieldConsts.NAME));
+		assertEquals("NOTES", responseJson.getString(StoryFieldConsts.NOTES));
+		assertEquals("HOW_TO_DEMO", responseJson.getString(StoryFieldConsts.HOW_TO_DEMO));
+		assertEquals(21, responseJson.getInt(StoryFieldConsts.ESTIMATE));
+		assertEquals(99, responseJson.getInt(StoryFieldConsts.IMPORTANCE));
+		assertEquals(15, responseJson.getInt(StoryFieldConsts.VALUE));
+		assertEquals(StoryObject.STATUS_DONE, responseJson.getInt(StoryFieldConsts.STATUS));
+		assertEquals(1L, responseJson.getLong(StoryFieldConsts.SPRINT_ID));
 	}
 
 	@Test

@@ -8,6 +8,11 @@ import static org.junit.Assert.assertTrue;
 import java.sql.ResultSet;
 import java.sql.SQLException;
 import java.util.ArrayList;
+import java.util.List;
+
+import org.junit.After;
+import org.junit.Before;
+import org.junit.Test;
 
 import ntut.csie.ezScrum.issue.sql.service.core.Configuration;
 import ntut.csie.ezScrum.issue.sql.service.core.IQueryValueSet;
@@ -17,11 +22,7 @@ import ntut.csie.ezScrum.refactoring.manager.ProjectManager;
 import ntut.csie.ezScrum.test.CreateData.CreateProject;
 import ntut.csie.ezScrum.test.CreateData.InitialSQL;
 import ntut.csie.ezScrum.web.dataObject.StoryObject;
-import ntut.csie.ezScrum.web.databaseEnum.StoryEnum;
-
-import org.junit.After;
-import org.junit.Before;
-import org.junit.Test;
+import ntut.csie.ezScrum.web.databaseEnum.StoryFieldConsts;
 
 public class StoryDAOTest {
 	private MySQLControl mControl = null;
@@ -83,10 +84,10 @@ public class StoryDAOTest {
 		}
 
 		// 從 DB 裡取出 story 資料
-		ArrayList<StoryObject> stories = new ArrayList<StoryObject>();
+		List<StoryObject> stories = new ArrayList<>();
 		IQueryValueSet valueSet = new MySQLQuerySet();
-		valueSet.addTableName(StoryEnum.TABLE_NAME);
-		valueSet.addEqualCondition(StoryEnum.PROJECT_ID, sProjectId);
+		valueSet.addTableName(StoryFieldConsts.TABLE_NAME);
+		valueSet.addEqualCondition(StoryFieldConsts.PROJECT_ID, sProjectId);
 		String query = valueSet.getSelectQuery();
 		ResultSet result = mControl.executeQuery(query);
 		while (result.next()) {
@@ -126,7 +127,7 @@ public class StoryDAOTest {
 		}
 		
 		// get stories
-		ArrayList<StoryObject> stories = new ArrayList<StoryObject>();
+		List<StoryObject> stories = new ArrayList<>();
 		for (int i = 0; i < 3; i++) {
 			stories.add(StoryDAO.getInstance().get(i + 1));
 		}
@@ -199,7 +200,7 @@ public class StoryDAOTest {
 		}
 		
 		// get stories
-		ArrayList<StoryObject> stories = new ArrayList<StoryObject>();
+		List<StoryObject> stories = new ArrayList<>();
 		for (int i = 0; i < 3; i++) {
 			stories.add(StoryDAO.getInstance().get(i + 1));
 		}
@@ -212,8 +213,8 @@ public class StoryDAOTest {
 		// reload stories
 		stories.clear();
 		IQueryValueSet valueSet = new MySQLQuerySet();
-		valueSet.addTableName(StoryEnum.TABLE_NAME);
-		valueSet.addEqualCondition(StoryEnum.PROJECT_ID, sProjectId);
+		valueSet.addTableName(StoryFieldConsts.TABLE_NAME);
+		valueSet.addEqualCondition(StoryFieldConsts.PROJECT_ID, sProjectId);
 		String query = valueSet.getSelectQuery();
 		ResultSet resultSet = mControl.executeQuery(query);
 		while (resultSet.next()) {
@@ -243,7 +244,7 @@ public class StoryDAOTest {
 		}
 		
 		// get stories by sprint id
-		ArrayList<StoryObject> stories = StoryDAO.getInstance().getStoriesBySprintId(1);
+		List<StoryObject> stories = StoryDAO.getInstance().getStoriesBySprintId(1);
 		assertEquals(2, stories.size());
 	}
 	
@@ -265,7 +266,7 @@ public class StoryDAOTest {
 		}
 		
 		// get wild stories
-		ArrayList<StoryObject> stories = StoryDAO.getInstance().getStoriesWithNoParent(sProjectId);
+		List<StoryObject> stories = StoryDAO.getInstance().getStoriesWithNoParent(sProjectId);
 		assertEquals(2, stories.size());
 	}
 	
@@ -284,44 +285,44 @@ public class StoryDAOTest {
 		}
 		
 		// get all stories
-		ArrayList<StoryObject> stories = StoryDAO.getInstance().getStoriesByProjectId(sProjectId);
+		List<StoryObject> stories = StoryDAO.getInstance().getStoriesByProjectId(sProjectId);
 		assertEquals(3, stories.size());
 	}
 	
 	@Test
 	public void testConvert() throws SQLException {
-		String TEST_NAME = "TEST_NAME";
-		String TEST_NOTES = "TEST_NOTES";
-		String TEST_HOW_TO_DEMO = "TEST_HOW_TO_DEMO";
-		long TEST_SERIAL_NUMBER = 99;
-		long TEST_ESTIMATE = 0;
-		long TEST_IMPORTANCE = 1;
-		long TEST_VALUE = 3;
-		long TEST_STATUS = 1;
-		long TEST_PROJECT_ID = 4;
-		long TEST_SPRINT_ID = 5;
-		long TEST_CREATE_TIME = System.currentTimeMillis();
+		final String TEST_NAME = "TEST_NAME";
+		final String TEST_NOTES = "TEST_NOTES";
+		final String TEST_HOW_TO_DEMO = "TEST_HOW_TO_DEMO";
+		final long TEST_SERIAL_NUMBER = 99;
+		final long TEST_ESTIMATE = 0;
+		final long TEST_IMPORTANCE = 1;
+		final long TEST_VALUE = 3;
+		final long TEST_STATUS = 1;
+		final long TEST_PROJECT_ID = 4;
+		final long TEST_SPRINT_ID = 5;
+		final long TEST_CREATE_TIME = System.currentTimeMillis();
 		
 		IQueryValueSet valueSet = new MySQLQuerySet();
-		valueSet.addTableName(StoryEnum.TABLE_NAME);
-		valueSet.addInsertValue(StoryEnum.SERIAL_ID, TEST_SERIAL_NUMBER);
-		valueSet.addInsertValue(StoryEnum.NAME, TEST_NAME);
-		valueSet.addInsertValue(StoryEnum.STATUS, TEST_STATUS);
-		valueSet.addInsertValue(StoryEnum.ESTIMATE, TEST_ESTIMATE);
-		valueSet.addInsertValue(StoryEnum.IMPORTANCE, TEST_IMPORTANCE);
-		valueSet.addInsertValue(StoryEnum.VALUE, TEST_VALUE);
-		valueSet.addInsertValue(StoryEnum.NOTES, TEST_NOTES);
-		valueSet.addInsertValue(StoryEnum.HOW_TO_DEMO, TEST_HOW_TO_DEMO);
-		valueSet.addInsertValue(StoryEnum.PROJECT_ID, TEST_PROJECT_ID);
-		valueSet.addInsertValue(StoryEnum.SPRINT_ID, TEST_SPRINT_ID);
-		valueSet.addInsertValue(StoryEnum.CREATE_TIME, TEST_CREATE_TIME);
-		valueSet.addInsertValue(StoryEnum.UPDATE_TIME, TEST_CREATE_TIME);
+		valueSet.addTableName(StoryFieldConsts.TABLE_NAME);
+		valueSet.addInsertValue(StoryFieldConsts.STORY_ID, TEST_SERIAL_NUMBER);
+		valueSet.addInsertValue(StoryFieldConsts.NAME, TEST_NAME);
+		valueSet.addInsertValue(StoryFieldConsts.STATUS, TEST_STATUS);
+		valueSet.addInsertValue(StoryFieldConsts.ESTIMATE, TEST_ESTIMATE);
+		valueSet.addInsertValue(StoryFieldConsts.IMPORTANCE, TEST_IMPORTANCE);
+		valueSet.addInsertValue(StoryFieldConsts.VALUE, TEST_VALUE);
+		valueSet.addInsertValue(StoryFieldConsts.NOTES, TEST_NOTES);
+		valueSet.addInsertValue(StoryFieldConsts.HOW_TO_DEMO, TEST_HOW_TO_DEMO);
+		valueSet.addInsertValue(StoryFieldConsts.PROJECT_ID, TEST_PROJECT_ID);
+		valueSet.addInsertValue(StoryFieldConsts.SPRINT_ID, TEST_SPRINT_ID);
+		valueSet.addInsertValue(StoryFieldConsts.CREATE_TIME, TEST_CREATE_TIME);
+		valueSet.addInsertValue(StoryFieldConsts.UPDATE_TIME, TEST_CREATE_TIME);
 		String query = valueSet.getInsertQuery();
 		
 		long id = mControl.executeInsert(query);
 		valueSet.clear();
-		valueSet.addTableName(StoryEnum.TABLE_NAME);
-		valueSet.addEqualCondition(StoryEnum.ID, id);
+		valueSet.addTableName(StoryFieldConsts.TABLE_NAME);
+		valueSet.addEqualCondition(StoryFieldConsts.ID, id);
 		query = valueSet.getSelectQuery();
 		
 		ResultSet result = mControl.executeQuery(query);

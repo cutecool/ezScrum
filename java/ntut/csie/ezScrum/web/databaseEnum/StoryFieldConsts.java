@@ -1,9 +1,13 @@
 package ntut.csie.ezScrum.web.databaseEnum;
 
-public class StoryEnum {
+public class StoryFieldConsts {
+	
+	private StoryFieldConsts() {}
+	
 	public static final String TABLE_NAME = "story";
+	
 	public static final String ID = "id";
-	public static final String SERIAL_ID = "serial_id";
+	public static final String STORY_ID = "story_id";
 	public static final String NAME = "name";
 	public static final String STATUS = "status";
 	public static final String ESTIMATE = "estimate";

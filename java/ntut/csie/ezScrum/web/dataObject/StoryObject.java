@@ -2,6 +2,7 @@ package ntut.csie.ezScrum.web.dataObject;
 
 import java.util.ArrayList;
 import java.util.Calendar;
+import java.util.Collection;
 import java.util.Date;
 import java.util.List;
 
@@ -16,7 +17,7 @@ import ntut.csie.ezScrum.dao.StoryDAO;
 import ntut.csie.ezScrum.dao.TagDAO;
 import ntut.csie.ezScrum.dao.TaskDAO;
 import ntut.csie.ezScrum.web.databaseEnum.IssueTypeEnum;
-import ntut.csie.ezScrum.web.databaseEnum.StoryEnum;
+import ntut.csie.ezScrum.web.databaseEnum.StoryFieldConsts;
 
 public class StoryObject implements IBaseObject {
 	public static final int STATUS_UNCHECK = 0;
@@ -182,8 +183,7 @@ public class StoryObject implements IBaseObject {
 		calendar.set(Calendar.MILLISECOND,
 				calendar.getMaximum(Calendar.MILLISECOND));
 		Date endOfDate = calendar.getTime();
-		long lastSecondOfDate = endOfDate.getTime();
-		return lastSecondOfDate;
+		return endOfDate.getTime();
 	}
 	
 	public String getStatusString() {
@@ -368,16 +368,16 @@ public class StoryObject implements IBaseObject {
 		}
 		
 		storyJson
-			.put(StoryEnum.ID, mId)
-			.put(StoryEnum.SERIAL_ID, mSerialId)
-			.put(StoryEnum.NAME, mName)
-			.put(StoryEnum.NOTES, mNotes)
-			.put(StoryEnum.HOW_TO_DEMO, mHowToDemo)
-			.put(StoryEnum.IMPORTANCE, mImportance)
-			.put(StoryEnum.VALUE, mValue)
-			.put(StoryEnum.ESTIMATE, mEstimate)
-			.put(StoryEnum.STATUS, mStatus)
-			.put(StoryEnum.SPRINT_ID, mSprintId)
+			.put(StoryFieldConsts.ID, mId)
+			.put(StoryFieldConsts.STORY_ID, mSerialId)
+			.put(StoryFieldConsts.NAME, mName)
+			.put(StoryFieldConsts.NOTES, mNotes)
+			.put(StoryFieldConsts.HOW_TO_DEMO, mHowToDemo)
+			.put(StoryFieldConsts.IMPORTANCE, mImportance)
+			.put(StoryFieldConsts.VALUE, mValue)
+			.put(StoryFieldConsts.ESTIMATE, mEstimate)
+			.put(StoryFieldConsts.STATUS, mStatus)
+			.put(StoryFieldConsts.SPRINT_ID, mSprintId)
 			.put("totalTaskPoint", getTotalTaskPoints())
 			.put("tasks", taskJsonArray)
 			.put("histories", historyJsonArray)
@@ -549,13 +549,13 @@ public class StoryObject implements IBaseObject {
 	@SuppressWarnings("unchecked")
 	private void saveTags() {
 		if (mUpdateTags) {
-			ArrayList<Long> oldTags = new ArrayList<Long>();
+			List<Long> oldTags = new ArrayList<>();
 			for (TagObject tag : getTags()) {
 				oldTags.add(tag.getId());
 			}
 			
-			ArrayList<Long> deleteTags = (ArrayList<Long>) CollectionUtils.subtract(oldTags, mCacheTagsId);
-			ArrayList<Long> addTags = (ArrayList<Long>) CollectionUtils.subtract(mCacheTagsId, oldTags);
+			Collection<Long> deleteTags = CollectionUtils.subtract(oldTags, mCacheTagsId);
+			Collection<Long> addTags = CollectionUtils.subtract(mCacheTagsId, oldTags);
 			
 			for (Long tagId : deleteTags) {
 				removeTagFromDB(tagId);
@@ -565,14 +565,14 @@ public class StoryObject implements IBaseObject {
 				addTagToDB(tagId);
 			}
 			
-			mCacheTagsId = new ArrayList<Long>();
+			mCacheTagsId = new ArrayList<>();
 			mUpdateTags = false;
 		}
 	}
 	
 	private String handleSpecialChar(String str) {
 		if (str.contains("\n")) {
-			str = str.replaceAll("\n", "<br/>");
+			str = str.replace("\n", "<br/>");
 		}
 		return str;
 	}

@@ -3,12 +3,13 @@ package ntut.csie.ezScrum.dao;
 import java.sql.ResultSet;
 import java.sql.SQLException;
 import java.util.ArrayList;
+import java.util.List;
 
 import ntut.csie.ezScrum.issue.sql.service.core.IQueryValueSet;
 import ntut.csie.ezScrum.issue.sql.service.internal.MySQLQuerySet;
 import ntut.csie.ezScrum.web.dataObject.SerialNumberObject;
 import ntut.csie.ezScrum.web.dataObject.StoryObject;
-import ntut.csie.ezScrum.web.databaseEnum.StoryEnum;
+import ntut.csie.ezScrum.web.databaseEnum.StoryFieldConsts;
 
 public class StoryDAO extends AbstractDAO<StoryObject, StoryObject> {
 	private static StoryDAO sInstance = null;
@@ -28,19 +29,19 @@ public class StoryDAO extends AbstractDAO<StoryObject, StoryObject> {
 		        story.getProjectId());
 
 		long storyId = serialNumber.getStoryId() + 1;
-		valueSet.addTableName(StoryEnum.TABLE_NAME);
-		valueSet.addInsertValue(StoryEnum.SERIAL_ID, storyId);
-		valueSet.addInsertValue(StoryEnum.NAME, story.getName());
-		valueSet.addInsertValue(StoryEnum.STATUS, story.getStatus());
-		valueSet.addInsertValue(StoryEnum.ESTIMATE, story.getEstimate());
-		valueSet.addInsertValue(StoryEnum.IMPORTANCE, story.getImportance());
-		valueSet.addInsertValue(StoryEnum.VALUE, story.getValue());
-		valueSet.addInsertValue(StoryEnum.NOTES, story.getNotes());
-		valueSet.addInsertValue(StoryEnum.HOW_TO_DEMO, story.getHowToDemo());
-		valueSet.addInsertValue(StoryEnum.PROJECT_ID, story.getProjectId());
-		valueSet.addInsertValue(StoryEnum.SPRINT_ID, story.getSprintId());
-		valueSet.addInsertValue(StoryEnum.CREATE_TIME, currentTime);
-		valueSet.addInsertValue(StoryEnum.UPDATE_TIME, currentTime);
+		valueSet.addTableName(StoryFieldConsts.TABLE_NAME);
+		valueSet.addInsertValue(StoryFieldConsts.STORY_ID, storyId);
+		valueSet.addInsertValue(StoryFieldConsts.NAME, story.getName());
+		valueSet.addInsertValue(StoryFieldConsts.STATUS, story.getStatus());
+		valueSet.addInsertValue(StoryFieldConsts.ESTIMATE, story.getEstimate());
+		valueSet.addInsertValue(StoryFieldConsts.IMPORTANCE, story.getImportance());
+		valueSet.addInsertValue(StoryFieldConsts.VALUE, story.getValue());
+		valueSet.addInsertValue(StoryFieldConsts.NOTES, story.getNotes());
+		valueSet.addInsertValue(StoryFieldConsts.HOW_TO_DEMO, story.getHowToDemo());
+		valueSet.addInsertValue(StoryFieldConsts.PROJECT_ID, story.getProjectId());
+		valueSet.addInsertValue(StoryFieldConsts.SPRINT_ID, story.getSprintId());
+		valueSet.addInsertValue(StoryFieldConsts.CREATE_TIME, currentTime);
+		valueSet.addInsertValue(StoryFieldConsts.UPDATE_TIME, currentTime);
 		String query = valueSet.getInsertQuery();
 		long id = mControl.executeInsert(query);
 		serialNumber.setStoryId(storyId);
@@ -51,8 +52,8 @@ public class StoryDAO extends AbstractDAO<StoryObject, StoryObject> {
 	@Override
 	public StoryObject get(long id) {
 		IQueryValueSet valueSet = new MySQLQuerySet();
-		valueSet.addTableName(StoryEnum.TABLE_NAME);
-		valueSet.addEqualCondition(StoryEnum.ID, id);
+		valueSet.addTableName(StoryFieldConsts.TABLE_NAME);
+		valueSet.addEqualCondition(StoryFieldConsts.ID, id);
 		String query = valueSet.getSelectQuery();
 		ResultSet result = mControl.executeQuery(query);
 		StoryObject story = null;
@@ -71,17 +72,17 @@ public class StoryDAO extends AbstractDAO<StoryObject, StoryObject> {
 	@Override
 	public boolean update(StoryObject story) {
 		IQueryValueSet valueSet = new MySQLQuerySet();
-		valueSet.addTableName(StoryEnum.TABLE_NAME);
-		valueSet.addInsertValue(StoryEnum.NAME, story.getName());
-		valueSet.addInsertValue(StoryEnum.STATUS, story.getStatus());
-		valueSet.addInsertValue(StoryEnum.ESTIMATE, story.getEstimate());
-		valueSet.addInsertValue(StoryEnum.IMPORTANCE, story.getImportance());
-		valueSet.addInsertValue(StoryEnum.VALUE, story.getValue());
-		valueSet.addInsertValue(StoryEnum.NOTES, story.getNotes());
-		valueSet.addInsertValue(StoryEnum.HOW_TO_DEMO, story.getHowToDemo());
-		valueSet.addInsertValue(StoryEnum.SPRINT_ID, story.getSprintId());
-		valueSet.addInsertValue(StoryEnum.UPDATE_TIME, story.getUpdateTime());
-		valueSet.addEqualCondition(StoryEnum.ID, story.getId());
+		valueSet.addTableName(StoryFieldConsts.TABLE_NAME);
+		valueSet.addInsertValue(StoryFieldConsts.NAME, story.getName());
+		valueSet.addInsertValue(StoryFieldConsts.STATUS, story.getStatus());
+		valueSet.addInsertValue(StoryFieldConsts.ESTIMATE, story.getEstimate());
+		valueSet.addInsertValue(StoryFieldConsts.IMPORTANCE, story.getImportance());
+		valueSet.addInsertValue(StoryFieldConsts.VALUE, story.getValue());
+		valueSet.addInsertValue(StoryFieldConsts.NOTES, story.getNotes());
+		valueSet.addInsertValue(StoryFieldConsts.HOW_TO_DEMO, story.getHowToDemo());
+		valueSet.addInsertValue(StoryFieldConsts.SPRINT_ID, story.getSprintId());
+		valueSet.addInsertValue(StoryFieldConsts.UPDATE_TIME, story.getUpdateTime());
+		valueSet.addEqualCondition(StoryFieldConsts.ID, story.getId());
 		String query = valueSet.getUpdateQuery();
 		return mControl.executeUpdate(query);
 	}
@@ -89,19 +90,19 @@ public class StoryDAO extends AbstractDAO<StoryObject, StoryObject> {
 	@Override
 	public boolean delete(long id) {
 		IQueryValueSet valueSet = new MySQLQuerySet();
-		valueSet.addTableName(StoryEnum.TABLE_NAME);
-		valueSet.addEqualCondition(StoryEnum.ID, id);
+		valueSet.addTableName(StoryFieldConsts.TABLE_NAME);
+		valueSet.addEqualCondition(StoryFieldConsts.ID, id);
 		String query = valueSet.getDeleteQuery();
 		return mControl.executeUpdate(query);
 	}
 
-	public ArrayList<StoryObject> getStoriesBySprintId(long sprintId) {
+	public List<StoryObject> getStoriesBySprintId(long sprintId) {
 		IQueryValueSet valueSet = new MySQLQuerySet();
-		valueSet.addTableName(StoryEnum.TABLE_NAME);
-		valueSet.addEqualCondition(StoryEnum.SPRINT_ID, sprintId);
+		valueSet.addTableName(StoryFieldConsts.TABLE_NAME);
+		valueSet.addEqualCondition(StoryFieldConsts.SPRINT_ID, sprintId);
 		String query = valueSet.getSelectQuery();
 		ResultSet result = mControl.executeQuery(query);
-		ArrayList<StoryObject> stories = new ArrayList<StoryObject>();
+		List<StoryObject> stories = new ArrayList<>();
 		try {
 			while (result.next()) {
 				stories.add(convert(result));
@@ -114,14 +115,14 @@ public class StoryDAO extends AbstractDAO<StoryObject, StoryObject> {
 		return stories;
 	}
 
-	public ArrayList<StoryObject> getStoriesWithNoParent(long projectId) {
+	public List<StoryObject> getStoriesWithNoParent(long projectId) {
 		IQueryValueSet valueSet = new MySQLQuerySet();
-		valueSet.addTableName(StoryEnum.TABLE_NAME);
-		valueSet.addEqualCondition(StoryEnum.SPRINT_ID, StoryObject.NO_PARENT);
-		valueSet.addEqualCondition(StoryEnum.PROJECT_ID, projectId);
+		valueSet.addTableName(StoryFieldConsts.TABLE_NAME);
+		valueSet.addEqualCondition(StoryFieldConsts.SPRINT_ID, StoryObject.NO_PARENT);
+		valueSet.addEqualCondition(StoryFieldConsts.PROJECT_ID, projectId);
 		String query = valueSet.getSelectQuery();
 		ResultSet result = mControl.executeQuery(query);
-		ArrayList<StoryObject> stories = new ArrayList<StoryObject>();
+		List<StoryObject> stories = new ArrayList<>();
 		try {
 			while (result.next()) {
 				stories.add(convert(result));
@@ -134,13 +135,13 @@ public class StoryDAO extends AbstractDAO<StoryObject, StoryObject> {
 		return stories;
 	}
 
-	public ArrayList<StoryObject> getStoriesByProjectId(long projectId) {
+	public List<StoryObject> getStoriesByProjectId(long projectId) {
 		IQueryValueSet valueSet = new MySQLQuerySet();
-		valueSet.addTableName(StoryEnum.TABLE_NAME);
-		valueSet.addEqualCondition(StoryEnum.PROJECT_ID, projectId);
+		valueSet.addTableName(StoryFieldConsts.TABLE_NAME);
+		valueSet.addEqualCondition(StoryFieldConsts.PROJECT_ID, projectId);
 		String query = valueSet.getSelectQuery();
 		ResultSet result = mControl.executeQuery(query);
-		ArrayList<StoryObject> stories = new ArrayList<StoryObject>();
+		List<StoryObject> stories = new ArrayList<>();
 		try {
 			while (result.next()) {
 				stories.add(convert(result));
@@ -154,19 +155,19 @@ public class StoryDAO extends AbstractDAO<StoryObject, StoryObject> {
 	}
 
 	public static StoryObject convert(ResultSet result) throws SQLException {
-		StoryObject story = new StoryObject(result.getLong(StoryEnum.ID),
-		        result.getLong(StoryEnum.SERIAL_ID),
-		        result.getLong(StoryEnum.PROJECT_ID));
-		story.setName(result.getString(StoryEnum.NAME))
-		        .setStatus(result.getInt(StoryEnum.STATUS))
-		        .setEstimate(result.getInt(StoryEnum.ESTIMATE))
-		        .setImportance(result.getInt(StoryEnum.IMPORTANCE))
-		        .setValue(result.getInt(StoryEnum.VALUE))
-		        .setNotes(result.getString(StoryEnum.NOTES))
-		        .setHowToDemo(result.getString(StoryEnum.HOW_TO_DEMO))
-		        .setSprintId(result.getLong(StoryEnum.SPRINT_ID))
-		        .setCreateTime(result.getLong(StoryEnum.CREATE_TIME))
-		        .setUpdateTime(result.getLong(StoryEnum.UPDATE_TIME));
+		StoryObject story = new StoryObject(result.getLong(StoryFieldConsts.ID),
+		        result.getLong(StoryFieldConsts.STORY_ID),
+		        result.getLong(StoryFieldConsts.PROJECT_ID));
+		story.setName(result.getString(StoryFieldConsts.NAME))
+		        .setStatus(result.getInt(StoryFieldConsts.STATUS))
+		        .setEstimate(result.getInt(StoryFieldConsts.ESTIMATE))
+		        .setImportance(result.getInt(StoryFieldConsts.IMPORTANCE))
+		        .setValue(result.getInt(StoryFieldConsts.VALUE))
+		        .setNotes(result.getString(StoryFieldConsts.NOTES))
+		        .setHowToDemo(result.getString(StoryFieldConsts.HOW_TO_DEMO))
+		        .setSprintId(result.getLong(StoryFieldConsts.SPRINT_ID))
+		        .setCreateTime(result.getLong(StoryFieldConsts.CREATE_TIME))
+		        .setUpdateTime(result.getLong(StoryFieldConsts.UPDATE_TIME));
 		return story;
 	}
 }

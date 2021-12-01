@@ -26,7 +26,7 @@ import ntut.csie.ezScrum.web.dataObject.AccountObject;
 import ntut.csie.ezScrum.web.dataObject.ProjectObject;
 import ntut.csie.ezScrum.web.dataObject.SprintObject;
 import ntut.csie.ezScrum.web.dataObject.StoryObject;
-import ntut.csie.ezScrum.web.databaseEnum.StoryEnum;
+import ntut.csie.ezScrum.web.databaseEnum.StoryFieldConsts;
 import ntut.csie.ezScrum.web.helper.SprintPlanHelper;
 import ntut.csie.jcis.account.core.LogonException;
 
@@ -208,15 +208,15 @@ public class SprintPlanWebServiceTest {
 		for (int i = 0; i < storiesJSONArray.length(); i++) {
 			StoryObject story = mASTS.getStories().get(i);
 			JSONObject storyJSONObject = storiesJSONArray.getJSONObject(i);
-			assertEquals(story.getId(), storyJSONObject.get(StoryEnum.ID));
-			assertEquals(story.getName(), storyJSONObject.get(StoryEnum.NAME));
-			assertEquals(story.getSprintId(), storyJSONObject.get(StoryEnum.SPRINT_ID));
-			assertEquals(story.getEstimate(), storyJSONObject.get(StoryEnum.ESTIMATE));
-			assertEquals(story.getImportance(), storyJSONObject.get(StoryEnum.IMPORTANCE));
-			assertEquals(story.getValue(), storyJSONObject.get(StoryEnum.VALUE));
-			assertEquals(story.getHowToDemo(), storyJSONObject.get(StoryEnum.HOW_TO_DEMO));
-			assertEquals(story.getNotes(), storyJSONObject.get(StoryEnum.NOTES));
-			assertEquals(story.getStatus(), storyJSONObject.get(StoryEnum.STATUS));
+			assertEquals(story.getId(), storyJSONObject.get(StoryFieldConsts.ID));
+			assertEquals(story.getName(), storyJSONObject.get(StoryFieldConsts.NAME));
+			assertEquals(story.getSprintId(), storyJSONObject.get(StoryFieldConsts.SPRINT_ID));
+			assertEquals(story.getEstimate(), storyJSONObject.get(StoryFieldConsts.ESTIMATE));
+			assertEquals(story.getImportance(), storyJSONObject.get(StoryFieldConsts.IMPORTANCE));
+			assertEquals(story.getValue(), storyJSONObject.get(StoryFieldConsts.VALUE));
+			assertEquals(story.getHowToDemo(), storyJSONObject.get(StoryFieldConsts.HOW_TO_DEMO));
+			assertEquals(story.getNotes(), storyJSONObject.get(StoryFieldConsts.NOTES));
+			assertEquals(story.getStatus(), storyJSONObject.get(StoryFieldConsts.STATUS));
 		}
 		
 	}
