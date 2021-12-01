@@ -5,17 +5,17 @@ import java.util.Calendar;
 import java.util.Date;
 import java.util.List;
 
+import org.apache.commons.collections.CollectionUtils;
+import org.codehaus.jettison.json.JSONArray;
+import org.codehaus.jettison.json.JSONException;
+import org.codehaus.jettison.json.JSONObject;
+
 import ntut.csie.ezScrum.dao.AccountDAO;
 import ntut.csie.ezScrum.dao.AttachFileDAO;
 import ntut.csie.ezScrum.dao.HistoryDAO;
 import ntut.csie.ezScrum.dao.TaskDAO;
 import ntut.csie.ezScrum.web.databaseEnum.IssueTypeEnum;
 import ntut.csie.ezScrum.web.databaseEnum.TaskEnum;
-
-import org.apache.commons.collections.CollectionUtils;
-import org.codehaus.jettison.json.JSONArray;
-import org.codehaus.jettison.json.JSONException;
-import org.codehaus.jettison.json.JSONObject;
 
 public class TaskObject implements IBaseObject {
 	public final static int STATUS_UNCHECK = 1;
@@ -146,8 +146,7 @@ public class TaskObject implements IBaseObject {
 	}
 
 	public AccountObject getHandler() {
-		AccountObject handler = AccountDAO.getInstance().get(mHandlerId);
-		return handler;
+		return AccountDAO.getInstance().get(mHandlerId);
 	}
 
 	public int getEstimate() {
@@ -173,8 +172,7 @@ public class TaskObject implements IBaseObject {
 	public int getStatus(Date date) {
 		long lastSecondOfTheDate = getLastMillisecondOfDate(date);
 		int status = STATUS_UNCHECK;
-		ArrayList<HistoryObject> histories = getHistories();
-		for (HistoryObject history : histories) {
+		for (HistoryObject history : getHistories()) {
 			long historyTime = history.getCreateTime();
 			int historyType = history.getHistoryType();
 			if (historyType == HistoryObject.TYPE_STATUS
@@ -209,8 +207,7 @@ public class TaskObject implements IBaseObject {
 
 	public long getDoneTime() {
 		long doneTime = 0;
-		ArrayList<HistoryObject> histories = getHistories();
-		for (HistoryObject history : histories) {
+		for (HistoryObject history : getHistories()) {
 			long historyTime = history.getCreateTime();
 			if (history.getHistoryType() == HistoryObject.TYPE_STATUS
 					&& history.getNewValue()
@@ -236,21 +233,20 @@ public class TaskObject implements IBaseObject {
 		calendar.set(Calendar.MILLISECOND,
 				calendar.getMaximum(Calendar.MILLISECOND));
 		Date endOfDate = calendar.getTime();
-		long lastSecondOfDate = endOfDate.getTime();
-		return lastSecondOfDate;
+		return endOfDate.getTime();
 	}
 
 	public double getRemains(Date date) {
 		long lastSecondOfTheDate = getLastMillisecondOfDate(date);
 		double remains = mRemains;
-		ArrayList<HistoryObject> histories = getHistories();
-		ArrayList<HistoryObject> remainsHistories = new ArrayList<HistoryObject>();
+		List<HistoryObject> histories = getHistories();
+		List<HistoryObject> remainsHistories = new ArrayList<>();
 		for (HistoryObject history : histories) {
 			if (history.getHistoryType() == HistoryObject.TYPE_REMAIMS) {
 				remainsHistories.add(history);
 			}
 		}
-		if (remainsHistories.size() > 0) {
+		if (!remainsHistories.isEmpty()) {
 			String firstRemainsOldValue = remainsHistories.get(0).getOldValue();
 			remains = Double.parseDouble(firstRemainsOldValue); // Because
 																// create task
@@ -285,14 +281,13 @@ public class TaskObject implements IBaseObject {
 		return mUpdateTime;
 	}
 
-	public ArrayList<Long> getPartnersId() {
-		ArrayList<Long> partnersId = TaskDAO.getInstance().getPartnersId(mId);
-		return partnersId;
+	public List<Long> getPartnersId() {
+		return TaskDAO.getInstance().getPartnersId(mId);
 	}
 
-	public ArrayList<AccountObject> getPartners() {
-		ArrayList<AccountObject> partners = new ArrayList<AccountObject>();
-		ArrayList<Long> partnersId = getPartnersId();
+	public List<AccountObject> getPartners() {
+		List<AccountObject> partners = new ArrayList<>();
+		List<Long> partnersId = getPartnersId();
 		for (long partnerId : partnersId) {
 			AccountObject partner = AccountDAO.getInstance().get(partnerId);
 			if (partner != null) {
@@ -304,7 +299,7 @@ public class TaskObject implements IBaseObject {
 
 	public String getPartnersUsername() {
 		StringBuilder partnersName = new StringBuilder();
-		ArrayList<AccountObject> partners = getPartners();
+		List<AccountObject> partners = getPartners();
 		int partnersAmount = partners.size();
 		int lastIndex = partnersAmount - 1;
 		for (int i = 0; i < partnersAmount; i++) {
@@ -316,16 +311,12 @@ public class TaskObject implements IBaseObject {
 		return partnersName.toString();
 	}
 
-	public ArrayList<HistoryObject> getHistories() {
-		ArrayList<HistoryObject> histories = HistoryDAO.getInstance()
-				.getHistoriesByIssue(mId, IssueTypeEnum.TYPE_TASK);
-		return histories;
+	public List<HistoryObject> getHistories() {
+		return HistoryDAO.getInstance().getHistoriesByIssue(mId, IssueTypeEnum.TYPE_TASK);
 	}
 
-	public ArrayList<AttachFileObject> getAttachFiles() {
-		ArrayList<AttachFileObject> attachFiles = AttachFileDAO.getInstance()
-				.getAttachFilesByTaskId(mId);
-		return attachFiles;
+	public List<AttachFileObject> getAttachFiles() {
+		return AttachFileDAO.getInstance().getAttachFilesByTaskId(mId);
 	}
 
 	@Override

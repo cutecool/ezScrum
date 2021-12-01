@@ -135,7 +135,7 @@ public class StoryWebServiceTest {
 		assertEquals("NAME", responseJson.getString(StoryFieldConsts.NAME));
 		assertEquals("NOTES", responseJson.getString(StoryFieldConsts.NOTES));
 		assertEquals("HOW_TO_DEMO", responseJson.getString(StoryFieldConsts.HOW_TO_DEMO));
-		assertEquals(21, responseJson.getInt(StoryFieldConsts.ESTIMATE));
+		assertEquals(21, responseJson.getInt(StoryFieldConsts.ESTIMATION));
 		assertEquals(99, responseJson.getInt(StoryFieldConsts.IMPORTANCE));
 		assertEquals(15, responseJson.getInt(StoryFieldConsts.VALUE));
 		assertEquals(StoryObject.STATUS_DONE, responseJson.getInt(StoryFieldConsts.STATUS));

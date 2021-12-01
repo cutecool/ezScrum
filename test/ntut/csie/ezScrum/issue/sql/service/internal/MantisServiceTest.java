@@ -1,46 +1,38 @@
 package ntut.csie.ezScrum.issue.sql.service.internal;
 
-import static org.junit.Assert.*;
+import static org.junit.Assert.assertEquals;
 
-import java.sql.ResultSet;
 import java.sql.SQLException;
 import java.util.ArrayList;
-import java.util.Arrays;
 import java.util.Calendar;
 import java.util.Date;
 import java.util.LinkedList;
 import java.util.List;
 
-import ntut.csie.ezScrum.dao.HistoryDAO;
+import org.jdom.Element;
+import org.junit.After;
+import org.junit.Before;
+import org.junit.Test;
+
 import ntut.csie.ezScrum.issue.core.IIssue;
 import ntut.csie.ezScrum.issue.core.IIssueNote;
 import ntut.csie.ezScrum.issue.core.ITSEnum;
 import ntut.csie.ezScrum.issue.internal.Issue;
 import ntut.csie.ezScrum.issue.internal.IssueNote;
 import ntut.csie.ezScrum.issue.sql.service.core.Configuration;
-import ntut.csie.ezScrum.issue.sql.service.core.IQueryValueSet;
-import ntut.csie.ezScrum.iteration.core.IStory;
 import ntut.csie.ezScrum.iteration.core.ScrumEnum;
-import ntut.csie.ezScrum.pic.core.IUserSession;
 import ntut.csie.ezScrum.pic.internal.UserSession;
 import ntut.csie.ezScrum.refactoring.manager.ProjectManager;
 import ntut.csie.ezScrum.test.CreateData.CreateProductBacklog;
 import ntut.csie.ezScrum.test.CreateData.CreateProject;
-import ntut.csie.ezScrum.test.CreateData.CreateTag;
 import ntut.csie.ezScrum.test.CreateData.InitialSQL;
 import ntut.csie.ezScrum.web.dataInfo.AttachFileInfo;
 import ntut.csie.ezScrum.web.dataObject.AccountObject;
 import ntut.csie.ezScrum.web.dataObject.AttachFileObject;
 import ntut.csie.ezScrum.web.dataObject.HistoryObject;
-import ntut.csie.ezScrum.web.dataObject.TagObject;
 import ntut.csie.ezScrum.web.databaseEnum.IssueTypeEnum;
 import ntut.csie.jcis.core.util.DateUtil;
 import ntut.csie.jcis.resource.core.IProject;
-
-import org.jdom.Element;
-import org.junit.After;
-import org.junit.Before;
-import org.junit.Test;
 
 public class MantisServiceTest {
 	private int mProjectCount = 1;
@@ -51,7 +43,7 @@ public class MantisServiceTest {
 	private MantisService mMantisService;
 
 	@Before
-	public void setUp() throws Exception {
+	public void setUp() {
 		mConfig = new Configuration(new UserSession(AccountObject.get("admin")));
 		mConfig.setTestMode(true);
 		mConfig.save();
@@ -68,7 +60,7 @@ public class MantisServiceTest {
 	}
 
 	@After
-	public void tearDown() throws Exception {
+	public void tearDown() {
 		// 初始化 SQL
 		InitialSQL ini = new InitialSQL(mConfig);
 		ini.exe();
@@ -135,7 +127,7 @@ public class MantisServiceTest {
 	public void testGetIssues_many_parameter() {
 		mMantisService.openConnect();
 		
-		ArrayList<IIssue> stories = new ArrayList<IIssue>();
+		List<IIssue> stories = new ArrayList<>();
 		// new 10 test data
 		for (int i = 0; i < 10; i++) {
 			IIssue story = new Issue();
@@ -172,7 +164,7 @@ public class MantisServiceTest {
 	public void testGetIssues_project() {
 		mMantisService.openConnect();
 		
-		ArrayList<IIssue> stories = new ArrayList<IIssue>();
+		List<IIssue> stories = new ArrayList<>();
 		for (int i = 0; i < 10; i++) {
 			IIssue story = new Issue();
 			story.setIssueID(i + 1);
@@ -232,7 +224,7 @@ public class MantisServiceTest {
 	public void testGetIssues_project_category() throws SQLException {
 		mMantisService.openConnect();
 		
-		ArrayList<IIssue> stories = new ArrayList<IIssue>();
+		List<IIssue> stories = new ArrayList<>();
 		for (int i = 0; i < 10; i++) {
 			IIssue story = new Issue();
 			story.setIssueID(i + 1);
@@ -391,7 +383,7 @@ public class MantisServiceTest {
 		notesElem.setText(notes);
 		history.addContent(notesElem);
 
-		if (history.getChildren().size() > 0) {
+		if (!history.getChildren().isEmpty()) {
 			issue.addTagValue(history);
 			mMantisService.updateBugNote(issue);
 			try {
@@ -406,7 +398,7 @@ public class MantisServiceTest {
 	public void testGetIssues() {
 		mMantisService.openConnect();
 		
-		ArrayList<IIssue> stories = new ArrayList<IIssue>();
+		List<IIssue> stories = new ArrayList<>();
 		
 		for (int i = 0; i < 5; i++) {
 			IIssue story = new Issue();
@@ -456,7 +448,7 @@ public class MantisServiceTest {
 		assertEquals(storyOne.getDescription(), "Story_Desc_One");
 		assertEquals(storyOne.getIssueType(), IssueTypeEnum.TYPE_STORY);
 
-		ArrayList<HistoryObject> histories = storyOne.getHistories();
+		List<HistoryObject> histories = storyOne.getHistories();
 		assertEquals(histories.get(0).getDescription(), "Create Story #" + storyId);
 		assertEquals(histories.get(0).getIssueId(), storyId);
 		assertEquals(histories.get(0).getIssueType(), IssueTypeEnum.TYPE_STORY);
@@ -544,7 +536,7 @@ public class MantisServiceTest {
 		assertEquals(storyOne.getDescription(), "Story_Desc_One");
 		assertEquals(storyOne.getIssueType(), IssueTypeEnum.TYPE_STORY);
 
-		ArrayList<HistoryObject> histories = storyOne.getHistories();
+		List<HistoryObject> histories = storyOne.getHistories();
 		assertEquals(histories.size(), 1);
 		assertEquals(histories.get(0).getDescription(), "Create Story #" + storyId);
 		assertEquals(histories.get(0).getNewValue(), "");
@@ -609,7 +601,7 @@ public class MantisServiceTest {
 		assertEquals(storyOne.getDescription(), "Story_Desc_One");
 		assertEquals(storyOne.getIssueType(), IssueTypeEnum.TYPE_STORY);
 
-		ArrayList<HistoryObject> histories = storyOne.getHistories();
+		List<HistoryObject> histories = storyOne.getHistories();
 		assertEquals(histories.get(0).getDescription(), "Create Story #" + storyId);
 		assertEquals(histories.get(0).getNewValue(), "");
 		assertEquals(histories.get(0).getOldValue(), "");
@@ -877,7 +869,7 @@ public class MantisServiceTest {
 		mMantisService.openConnect();
 		MantisNoteService MNService = new MantisNoteService(mMantisService.getControl(), mConfig);
 		TextParserGeneraterForNote noteTextHelper;
-		List<IIssue> issueList = new LinkedList<IIssue>();
+		List<IIssue> issueList = new LinkedList<>();
 
 		// new 10 issues
 		int dataCount = 10;
@@ -949,7 +941,7 @@ public class MantisServiceTest {
 		mMantisService.openConnect();
 		MantisNoteService MNService = new MantisNoteService(mMantisService.getControl(), mConfig);
 		TextParserGeneraterForNote noteTextHelper;
-		List<IIssue> issueList = new LinkedList<IIssue>();
+		List<IIssue> issueList = new LinkedList<>();
 
 		// new 10 issues
 		int dataCount = 10;
@@ -1024,7 +1016,7 @@ public class MantisServiceTest {
 		MantisNoteService MNService = new MantisNoteService(mMantisService.getControl(), mConfig);
 		TextParserGeneraterForNote noteTextHelper;
 
-		List<IIssue> issueList = new LinkedList<IIssue>();
+		List<IIssue> issueList = new LinkedList<>();
 		List<IIssueNote> noteList;
 
 		// new 10 issues
@@ -1124,7 +1116,7 @@ public class MantisServiceTest {
 		MantisNoteService MNService = new MantisNoteService(mMantisService.getControl(), mConfig);
 		TextParserGeneraterForNote noteTextHelper;
 
-		List<IIssue> issueList = new LinkedList<IIssue>();
+		List<IIssue> issueList = new LinkedList<>();
 		List<IIssueNote> noteList;
 
 		// new 10 issues
@@ -1251,7 +1243,7 @@ public class MantisServiceTest {
 		MantisNoteService MNService = new MantisNoteService(mMantisService.getControl(), mConfig);
 		TextParserGeneraterForNote noteTextHelper;
 
-		List<IIssue> issueList = new LinkedList<IIssue>();
+		List<IIssue> issueList = new LinkedList<>();
 		List<IIssueNote> noteList;
 
 		// new 10 issues

@@ -31,7 +31,7 @@ public class UnplannedItemMapperTest {
 	private static long sSprintId;
 
 	@Before
-	public void setUp() throws Exception {
+	public void setUp() throws InterruptedException {
 		mConfig = new Configuration();
 		mConfig.setTestMode(true);
 		mConfig.save();
@@ -60,7 +60,7 @@ public class UnplannedItemMapperTest {
 	}
 	
 	@After
-	public void tearDown() throws Exception {
+	public void tearDown() {
 		// 初始化 SQL
 		InitialSQL ini = new InitialSQL(mConfig);
 		ini.exe();
@@ -224,7 +224,7 @@ public class UnplannedItemMapperTest {
 		assertEquals(sProjectId, unplanned.getProjectId());
 		
 		// get histories
-		ArrayList<HistoryObject> histories = unplanned.getHistories();
+		List<HistoryObject> histories = unplanned.getHistories();
 		// check histories size
 		assertEquals(7, histories.size());
 		// check 1th history

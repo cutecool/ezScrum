@@ -204,7 +204,7 @@ public class SprintBacklogWebServiceControllerTest {
 		assertEquals(story1.getHowToDemo(), story1Json.getString(StoryFieldConsts.HOW_TO_DEMO));
 		assertEquals(story1.getImportance(), story1Json.getInt(StoryFieldConsts.IMPORTANCE));
 		assertEquals(story1.getValue(), story1Json.getInt(StoryFieldConsts.VALUE));
-		assertEquals(story1.getEstimate(), story1Json.getInt(StoryFieldConsts.ESTIMATE));
+		assertEquals(story1.getEstimate(), story1Json.getInt(StoryFieldConsts.ESTIMATION));
 		assertEquals(story1.getStatus(), story1Json.getInt(StoryFieldConsts.STATUS));
 		assertEquals(story1.getSprintId(), story1Json.getLong(StoryFieldConsts.SPRINT_ID));
 		JSONArray taskArray1 = story1Json.getJSONArray("tasks");
@@ -222,7 +222,7 @@ public class SprintBacklogWebServiceControllerTest {
 		assertEquals(story2.getHowToDemo(), story2Json.getString(StoryFieldConsts.HOW_TO_DEMO));
 		assertEquals(story2.getImportance(), story2Json.getInt(StoryFieldConsts.IMPORTANCE));
 		assertEquals(story2.getValue(), story2Json.getInt(StoryFieldConsts.VALUE));
-		assertEquals(story2.getEstimate(), story2Json.getInt(StoryFieldConsts.ESTIMATE));
+		assertEquals(story2.getEstimate(), story2Json.getInt(StoryFieldConsts.ESTIMATION));
 		assertEquals(story2.getStatus(), story2Json.getInt(StoryFieldConsts.STATUS));
 		assertEquals(story2.getSprintId(), story2Json.getLong(StoryFieldConsts.SPRINT_ID));
 		JSONArray taskArray2 = story2Json.getJSONArray("tasks");
@@ -240,7 +240,7 @@ public class SprintBacklogWebServiceControllerTest {
 		assertEquals(story3.getHowToDemo(), story3Json.getString(StoryFieldConsts.HOW_TO_DEMO));
 		assertEquals(story3.getImportance(), story3Json.getInt(StoryFieldConsts.IMPORTANCE));
 		assertEquals(story3.getValue(), story3Json.getInt(StoryFieldConsts.VALUE));
-		assertEquals(story3.getEstimate(), story3Json.getInt(StoryFieldConsts.ESTIMATE));
+		assertEquals(story3.getEstimate(), story3Json.getInt(StoryFieldConsts.ESTIMATION));
 		assertEquals(story3.getStatus(), story3Json.getInt(StoryFieldConsts.STATUS));
 		assertEquals(story3.getSprintId(), story3Json.getLong(StoryFieldConsts.SPRINT_ID));
 		JSONArray taskArray3 = story3Json.getJSONArray("tasks");

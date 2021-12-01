@@ -110,7 +110,7 @@ public class ConvertSprintBacklogTest {
 	}
 	
 	@Test
-	public void testGetSprintsJSONString() throws Exception {
+	public void testGetSprintsJSONString() throws JSONException {
 		long currentSprintId = 1;
 		String response = ConvertSprintBacklog.getSprintsJSONString(mSprints, currentSprintId);
 		
@@ -183,10 +183,10 @@ public class ConvertSprintBacklogTest {
 	}
 	
 	@Test
-	public void testGetTaskHistoriesJsonString() throws Exception {
+	public void testGetTaskHistoriesJsonString() throws JSONException {
 		TaskObject task = new TaskObject(mCP.getAllProjects().get(0).getId());
 		task.setName("TEST_TASK").save();
-		ArrayList<HistoryObject> taskHistories = task.getHistories();
+		List<HistoryObject> taskHistories = task.getHistories();
 		
 		// assert data
 		String response = ConvertSprintBacklog.getTaskHistoriesJsonString(task.getHistories());
@@ -223,7 +223,7 @@ public class ConvertSprintBacklogTest {
 	}
 	
 	@Test
-	public void testGetTasksJsonString() throws Exception {
+	public void testGetTasksJsonString() throws JSONException {
 		List<TaskObject> tasks = new ArrayList<>();
 		for (int i = 0; i < 5; i++) {
 			TaskObject task = new TaskObject(mCP.getAllProjects().get(0).getId());

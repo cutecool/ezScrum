@@ -375,7 +375,7 @@ public class StoryObject implements IBaseObject {
 			.put(StoryFieldConsts.HOW_TO_DEMO, mHowToDemo)
 			.put(StoryFieldConsts.IMPORTANCE, mImportance)
 			.put(StoryFieldConsts.VALUE, mValue)
-			.put(StoryFieldConsts.ESTIMATE, mEstimate)
+			.put(StoryFieldConsts.ESTIMATION, mEstimate)
 			.put(StoryFieldConsts.STATUS, mStatus)
 			.put(StoryFieldConsts.SPRINT_ID, mSprintId)
 			.put("totalTaskPoint", getTotalTaskPoints())

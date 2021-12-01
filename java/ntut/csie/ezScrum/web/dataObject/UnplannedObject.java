@@ -142,8 +142,7 @@ public class UnplannedObject implements IBaseObject {
 	}
 
 	public AccountObject getHandler() {
-		AccountObject handler = AccountDAO.getInstance().get(mHandlerId);
-		return handler;
+		return AccountDAO.getInstance().get(mHandlerId);
 	}
 	
 	public String getHandlerName() {
@@ -198,14 +197,13 @@ public class UnplannedObject implements IBaseObject {
 		return mUpdateTime;
 	}
 
-	public ArrayList<Long> getPartnersId() {
-		ArrayList<Long> partnersId = UnplannedDAO.getInstance().getPartnersId(mId);
-		return partnersId;
+	public List<Long> getPartnersId() {
+		return UnplannedDAO.getInstance().getPartnersId(mId);
 	}
 
-	public ArrayList<AccountObject> getPartners() {
-		ArrayList<AccountObject> partners = new ArrayList<AccountObject>();
-		ArrayList<Long> partnersId = getPartnersId();
+	public List<AccountObject> getPartners() {
+		List<AccountObject> partners = new ArrayList<>();
+		List<Long> partnersId = getPartnersId();
 		for (long partnerId : partnersId) {
 			AccountObject partner = AccountDAO.getInstance().get(partnerId);
 			if (partner != null) {
@@ -217,7 +215,7 @@ public class UnplannedObject implements IBaseObject {
 
 	public String getPartnersUsername() {
 		StringBuilder partnersName = new StringBuilder();
-		ArrayList<AccountObject> partners = getPartners();
+		List<AccountObject> partners = getPartners();
 		int partnersAmount = partners.size();
 		int lastIndex = partnersAmount - 1;
 		for (int i = 0; i < partnersAmount; i++) {
@@ -229,10 +227,8 @@ public class UnplannedObject implements IBaseObject {
 		return partnersName.toString();
 	}
 
-	public ArrayList<HistoryObject> getHistories() {
-		ArrayList<HistoryObject> histories = HistoryDAO.getInstance()
-				.getHistoriesByIssue(mId, IssueTypeEnum.TYPE_UNPLANNED);
-		return histories;
+	public List<HistoryObject> getHistories() {
+		return HistoryDAO.getInstance().getHistoriesByIssue(mId, IssueTypeEnum.TYPE_UNPLANNED);
 	}
 
 	@Override
@@ -443,7 +439,7 @@ public class UnplannedObject implements IBaseObject {
 	
 	private String handleSpecialChar(String str) {
 		if (str.contains("\n")) {
-			str = str.replaceAll("\n", "<br/>");
+			str = str.replace("\n", "<br/>");
 		}
 		return str;
 	}

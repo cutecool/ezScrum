@@ -158,7 +158,7 @@ public class ConvertSprintBacklog {
 		taskJsonString.put(SprintBacklogUtil.TAG_ID, task.getId());
 		taskJsonString.put(SprintBacklogUtil.TAG_NAME, task.getName());
 		taskJsonString.put(SprintBacklogUtil.TAG_HANDLER, task.getHandler() != null ? task.getHandler().getUsername() : "");
-		ArrayList<AccountObject> partners = task.getPartners();
+		List<AccountObject> partners = task.getPartners();
 		if (!partners.isEmpty()) {
 			for (AccountObject partner : partners) {
 				JSONObject partnerJson = partner.toJSON();

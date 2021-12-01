@@ -308,7 +308,7 @@ public class StoryDAOTest {
 		valueSet.addInsertValue(StoryFieldConsts.STORY_ID, TEST_SERIAL_NUMBER);
 		valueSet.addInsertValue(StoryFieldConsts.NAME, TEST_NAME);
 		valueSet.addInsertValue(StoryFieldConsts.STATUS, TEST_STATUS);
-		valueSet.addInsertValue(StoryFieldConsts.ESTIMATE, TEST_ESTIMATE);
+		valueSet.addInsertValue(StoryFieldConsts.ESTIMATION, TEST_ESTIMATE);
 		valueSet.addInsertValue(StoryFieldConsts.IMPORTANCE, TEST_IMPORTANCE);
 		valueSet.addInsertValue(StoryFieldConsts.VALUE, TEST_VALUE);
 		valueSet.addInsertValue(StoryFieldConsts.NOTES, TEST_NOTES);

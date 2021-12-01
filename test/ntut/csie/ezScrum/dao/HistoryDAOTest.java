@@ -1,10 +1,16 @@
 package ntut.csie.ezScrum.dao;
 
-import static org.junit.Assert.*;
+import static org.junit.Assert.assertEquals;
+import static org.junit.Assert.assertFalse;
 
 import java.sql.ResultSet;
 import java.sql.SQLException;
 import java.util.ArrayList;
+import java.util.List;
+
+import org.junit.After;
+import org.junit.Before;
+import org.junit.Test;
 
 import ntut.csie.ezScrum.issue.sql.service.core.Configuration;
 import ntut.csie.ezScrum.issue.sql.service.core.IQueryValueSet;
@@ -14,12 +20,8 @@ import ntut.csie.ezScrum.refactoring.manager.ProjectManager;
 import ntut.csie.ezScrum.test.CreateData.CreateProject;
 import ntut.csie.ezScrum.test.CreateData.InitialSQL;
 import ntut.csie.ezScrum.web.dataObject.HistoryObject;
-import ntut.csie.ezScrum.web.databaseEnum.HistoryEnum;
+import ntut.csie.ezScrum.web.databaseEnum.HistoryFieldConsts;
 import ntut.csie.ezScrum.web.databaseEnum.IssueTypeEnum;
-
-import org.junit.After;
-import org.junit.Before;
-import org.junit.Test;
 
 public class HistoryDAOTest {
 	private Configuration mConfig;
@@ -29,7 +31,7 @@ public class HistoryDAOTest {
 	private MySQLControl mControl = null;
 
 	@Before
-	public void setUp() throws Exception {
+	public void setUp() {
 		mConfig = new Configuration();
 		mConfig.setTestMode(true);
 		mConfig.save();
@@ -46,7 +48,7 @@ public class HistoryDAOTest {
 	}
 
 	@After
-	public void tearDown() throws Exception {
+	public void tearDown() {
 		// 初始化 SQL
 		InitialSQL ini = new InitialSQL(mConfig);
 		ini.exe();
@@ -81,30 +83,30 @@ public class HistoryDAOTest {
 		long id = mHistoryDao.create(history);
 
 		IQueryValueSet valueSet = new MySQLQuerySet();
-		valueSet.addTableName(HistoryEnum.TABLE_NAME);
-		valueSet.addEqualCondition(HistoryEnum.ISSUE_TYPE,
+		valueSet.addTableName(HistoryFieldConsts.TABLE_NAME);
+		valueSet.addEqualCondition(HistoryFieldConsts.ISSUE_TYPE,
 				IssueTypeEnum.TYPE_TASK);
-		valueSet.addEqualCondition(HistoryEnum.ISSUE_ID, 1);
+		valueSet.addEqualCondition(HistoryFieldConsts.ISSUE_ID, 1);
 		String query = valueSet.getSelectQuery();
 
 		ResultSet result = mControl.executeQuery(query);
 		try {
 			if (result.next()) {
 				assertEquals(history.getHistoryType(),
-						result.getInt(HistoryEnum.HISTORY_TYPE));
+						result.getInt(HistoryFieldConsts.HISTORY_TYPE));
 				assertEquals(history.getIssueType(),
-						result.getInt(HistoryEnum.ISSUE_TYPE));
+						result.getInt(HistoryFieldConsts.ISSUE_TYPE));
 				assertEquals(history.getIssueId(),
-						result.getLong(HistoryEnum.ISSUE_ID));
+						result.getLong(HistoryFieldConsts.ISSUE_ID));
 				assertEquals(history.getNewValue(),
-						result.getString(HistoryEnum.NEW_VALUE));
+						result.getString(HistoryFieldConsts.NEW_VALUE));
 				assertEquals(history.getOldValue(),
-						result.getString(HistoryEnum.OLD_VALUE));
+						result.getString(HistoryFieldConsts.PROJECT_ID));
 				assertEquals(history.getCreateTime(),
-						result.getLong(HistoryEnum.CREATE_TIME));
-				assertEquals(id, result.getLong(HistoryEnum.ID));
+						result.getLong(HistoryFieldConsts.CREATE_TIME));
+				assertEquals(id, result.getLong(HistoryFieldConsts.ID));
 				assertEquals(history.getNewValue(),
-						result.getString(HistoryEnum.NEW_VALUE));
+						result.getString(HistoryFieldConsts.NEW_VALUE));
 			}
 		} catch (SQLException e) {
 			assertFalse(true);
@@ -112,21 +114,21 @@ public class HistoryDAOTest {
 	}
 
 	@Test
-	public void testGet() throws SQLException {
-		long ISSUE_ID = 1;
-		ArrayList<Long> idList = new ArrayList<Long>();
+	public void testGet()  {
+		final long ISSUE_ID = 1;
+		List<Long> idList = new ArrayList<>();
 
 		for (int i = 0; i < 5; i++) {
 			IQueryValueSet valueSet = new MySQLQuerySet();
-			valueSet.addTableName(HistoryEnum.TABLE_NAME);
-			valueSet.addInsertValue(HistoryEnum.ISSUE_ID, ISSUE_ID);
-			valueSet.addInsertValue(HistoryEnum.ISSUE_TYPE,
+			valueSet.addTableName(HistoryFieldConsts.TABLE_NAME);
+			valueSet.addInsertValue(HistoryFieldConsts.ISSUE_ID, ISSUE_ID);
+			valueSet.addInsertValue(HistoryFieldConsts.ISSUE_TYPE,
 					IssueTypeEnum.TYPE_STORY);
-			valueSet.addInsertValue(HistoryEnum.HISTORY_TYPE,
+			valueSet.addInsertValue(HistoryFieldConsts.HISTORY_TYPE,
 					HistoryObject.TYPE_ESTIMATE);
-			valueSet.addInsertValue(HistoryEnum.OLD_VALUE, i);
-			valueSet.addInsertValue(HistoryEnum.NEW_VALUE, (i + 1));
-			valueSet.addInsertValue(HistoryEnum.CREATE_TIME,
+			valueSet.addInsertValue(HistoryFieldConsts.PROJECT_ID, i);
+			valueSet.addInsertValue(HistoryFieldConsts.NEW_VALUE, (i + 1));
+			valueSet.addInsertValue(HistoryFieldConsts.CREATE_TIME,
 					System.currentTimeMillis());
 			String query = valueSet.getInsertQuery();
 			mControl.execute(query, true);
@@ -150,26 +152,26 @@ public class HistoryDAOTest {
 	}
 
 	@Test
-	public void testGetHistoriesByIssue() throws SQLException {
-		long ISSUE_ID = 1;
+	public void testGetHistoriesByIssue() {
+		final long ISSUE_ID = 1;
 
 		for (int i = 0; i < 5; i++) {
 			IQueryValueSet valueSet = new MySQLQuerySet();
-			valueSet.addTableName(HistoryEnum.TABLE_NAME);
-			valueSet.addInsertValue(HistoryEnum.ISSUE_ID, ISSUE_ID);
-			valueSet.addInsertValue(HistoryEnum.ISSUE_TYPE,
+			valueSet.addTableName(HistoryFieldConsts.TABLE_NAME);
+			valueSet.addInsertValue(HistoryFieldConsts.ISSUE_ID, ISSUE_ID);
+			valueSet.addInsertValue(HistoryFieldConsts.ISSUE_TYPE,
 					IssueTypeEnum.TYPE_STORY);
-			valueSet.addInsertValue(HistoryEnum.HISTORY_TYPE,
+			valueSet.addInsertValue(HistoryFieldConsts.HISTORY_TYPE,
 					HistoryObject.TYPE_ESTIMATE);
-			valueSet.addInsertValue(HistoryEnum.OLD_VALUE, i);
-			valueSet.addInsertValue(HistoryEnum.NEW_VALUE, (i + 1));
-			valueSet.addInsertValue(HistoryEnum.CREATE_TIME,
+			valueSet.addInsertValue(HistoryFieldConsts.PROJECT_ID, i);
+			valueSet.addInsertValue(HistoryFieldConsts.NEW_VALUE, (i + 1));
+			valueSet.addInsertValue(HistoryFieldConsts.CREATE_TIME,
 					System.currentTimeMillis());
 			String query = valueSet.getInsertQuery();
 			mControl.execute(query, true);
 		}
 
-		ArrayList<HistoryObject> histories = mHistoryDao.getHistoriesByIssue(
+		List<HistoryObject> histories = mHistoryDao.getHistoriesByIssue(
 				ISSUE_ID, IssueTypeEnum.TYPE_STORY);
 		
 		assertEquals(5, histories.size());
@@ -190,21 +192,21 @@ public class HistoryDAOTest {
 	}
 
 	@Test
-	public void testDelete() throws SQLException {
-		long ISSUE_ID = 1;
-		ArrayList<Long> idList = new ArrayList<Long>();
+	public void testDelete() {
+		final long ISSUE_ID = 1;
+		List<Long> idList = new ArrayList<>();
 
 		for (int i = 0; i < 5; i++) {
 			IQueryValueSet valueSet = new MySQLQuerySet();
-			valueSet.addTableName(HistoryEnum.TABLE_NAME);
-			valueSet.addInsertValue(HistoryEnum.ISSUE_ID, ISSUE_ID);
-			valueSet.addInsertValue(HistoryEnum.ISSUE_TYPE,
+			valueSet.addTableName(HistoryFieldConsts.TABLE_NAME);
+			valueSet.addInsertValue(HistoryFieldConsts.ISSUE_ID, ISSUE_ID);
+			valueSet.addInsertValue(HistoryFieldConsts.ISSUE_TYPE,
 					IssueTypeEnum.TYPE_STORY);
-			valueSet.addInsertValue(HistoryEnum.HISTORY_TYPE,
+			valueSet.addInsertValue(HistoryFieldConsts.HISTORY_TYPE,
 					HistoryObject.TYPE_ESTIMATE);
-			valueSet.addInsertValue(HistoryEnum.OLD_VALUE, i);
-			valueSet.addInsertValue(HistoryEnum.NEW_VALUE, (i + 1));
-			valueSet.addInsertValue(HistoryEnum.CREATE_TIME,
+			valueSet.addInsertValue(HistoryFieldConsts.PROJECT_ID, i);
+			valueSet.addInsertValue(HistoryFieldConsts.NEW_VALUE, (i + 1));
+			valueSet.addInsertValue(HistoryFieldConsts.CREATE_TIME,
 					System.currentTimeMillis());
 			String query = valueSet.getInsertQuery();
 			mControl.execute(query, true);
@@ -231,21 +233,21 @@ public class HistoryDAOTest {
 	}
 
 	@Test
-	public void testDeleteByIssue() throws SQLException {
-		long ISSUE_ID = 1;
-		ArrayList<Long> idList = new ArrayList<Long>();
+	public void testDeleteByIssue() {
+		final long ISSUE_ID = 1;
+		List<Long> idList = new ArrayList<>();
 
 		for (int i = 0; i < 5; i++) {
 			IQueryValueSet valueSet = new MySQLQuerySet();
-			valueSet.addTableName(HistoryEnum.TABLE_NAME);
-			valueSet.addInsertValue(HistoryEnum.ISSUE_ID, ISSUE_ID);
-			valueSet.addInsertValue(HistoryEnum.ISSUE_TYPE,
+			valueSet.addTableName(HistoryFieldConsts.TABLE_NAME);
+			valueSet.addInsertValue(HistoryFieldConsts.ISSUE_ID, ISSUE_ID);
+			valueSet.addInsertValue(HistoryFieldConsts.ISSUE_TYPE,
 					IssueTypeEnum.TYPE_STORY);
-			valueSet.addInsertValue(HistoryEnum.HISTORY_TYPE,
+			valueSet.addInsertValue(HistoryFieldConsts.HISTORY_TYPE,
 					HistoryObject.TYPE_ESTIMATE);
-			valueSet.addInsertValue(HistoryEnum.OLD_VALUE, i);
-			valueSet.addInsertValue(HistoryEnum.NEW_VALUE, (i + 1));
-			valueSet.addInsertValue(HistoryEnum.CREATE_TIME,
+			valueSet.addInsertValue(HistoryFieldConsts.PROJECT_ID, i);
+			valueSet.addInsertValue(HistoryFieldConsts.NEW_VALUE, (i + 1));
+			valueSet.addInsertValue(HistoryFieldConsts.CREATE_TIME,
 					System.currentTimeMillis());
 			String query = valueSet.getInsertQuery();
 			mControl.execute(query, true);

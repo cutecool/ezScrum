@@ -9,6 +9,8 @@ import java.util.List;
 import java.util.Map;
 import java.util.TreeMap;
 
+import org.jdom.Element;
+
 import ntut.csie.ezScrum.dao.HistoryDAO;
 import ntut.csie.ezScrum.issue.core.IIssue;
 import ntut.csie.ezScrum.issue.core.IIssueHistory;
@@ -20,8 +22,6 @@ import ntut.csie.ezScrum.web.dataObject.HistoryObject;
 import ntut.csie.ezScrum.web.dataObject.TagObject;
 import ntut.csie.ezScrum.web.databaseEnum.IssueTypeEnum;
 import ntut.csie.jcis.core.util.DateUtil;
-
-import org.jdom.Element;
 
 public class Issue implements IIssue {
 	private String mCategory = "";
@@ -45,21 +45,19 @@ public class Issue implements IIssue {
 	private long mWorkingDate = 0;
 	private long mParentId;
 	
-	private ArrayList<AttachFileObject> mAttachFiles = new ArrayList<AttachFileObject>();
-	private ArrayList<HistoryObject> mHistories = new ArrayList<HistoryObject>();
-	private ArrayList<IIssueHistory> mTagHistories = new ArrayList<IIssueHistory>();
-	private ArrayList<Long> mChildrenId = new ArrayList<Long>();
+	private List<AttachFileObject> mAttachFiles = new ArrayList<>();
+	private List<HistoryObject> mHistories = new ArrayList<>();
+	private List<IIssueHistory> mTagHistories = new ArrayList<>();
+	private List<Long> mChildrenId = new ArrayList<>();
 	protected Element mTagRoot = new Element(ScrumEnum.ROOT_TAG);
 	// 對 Story 的自訂分類標籤
-	private List<TagObject> mTag = new ArrayList<TagObject>();
-	private List<IIssueNote> mNotes = new ArrayList<IIssueNote>();
+	private List<TagObject> mTag = new ArrayList<>();
+	private List<IIssueNote> mNotes = new ArrayList<>();
 
 	// 儲存 Issue 客製化欄位(IssueTrac) ID+類型+名稱+數值
-	private List<IssueTypeField> mListField = new ArrayList<IssueTypeField>();
+	private List<IssueTypeField> mListField = new ArrayList<>();
 	// 儲存 Issue 客製化類型名稱
 	private String mCategoryName = "";
-
-	public Issue() {}
 
 	public Date getSubmittedDateDate() {
 		return new Date(this.mSubmittedDate);
@@ -568,11 +566,11 @@ public class Issue implements IIssue {
 		return lastUpdate;
 	}
 
-	public void setChildrenId(ArrayList<Long> childrenId) {
+	public void setChildrenId(List<Long> childrenId) {
 		mChildrenId = childrenId;
 	}
 	
-	public ArrayList<Long> getChildrenId() {
+	public List<Long> getChildrenId() {
 		return mChildrenId;
 	}
 	
@@ -594,7 +592,7 @@ public class Issue implements IIssue {
 	/**
 	 * for ezScrum v1.8 temp function
 	 */
-	public ArrayList<HistoryObject> getHistories() throws SQLException {
+	public List<HistoryObject> getHistories() throws SQLException {
 		mHistories = HistoryDAO.getInstance().getHistoriesByIssue(mId, getIssueType());
 		return mHistories;
 	}
@@ -602,7 +600,7 @@ public class Issue implements IIssue {
 	/**
 	 * for ezScrum v1.8 temp function
 	 */
-	public void setHistories(ArrayList<HistoryObject> histories) {
+	public void setHistories(List<HistoryObject> histories) {
 		mHistories = histories;
 	}
 
@@ -748,11 +746,11 @@ public class Issue implements IIssue {
 		mReporter = m_reporter;
 	}
 
-	public ArrayList<AttachFileObject> getAttachFiles() {
+	public List<AttachFileObject> getAttachFiles() {
 		return mAttachFiles;
 	}
 
-	public void setAttachFiles(ArrayList<AttachFileObject> FileList) {
+	public void setAttachFiles(List<AttachFileObject> FileList) {
 		mAttachFiles = FileList;
 	}
 

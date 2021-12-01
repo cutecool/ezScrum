@@ -4,6 +4,13 @@ import static org.junit.Assert.assertEquals;
 import static org.junit.Assert.assertTrue;
 
 import java.util.ArrayList;
+import java.util.List;
+
+import org.codehaus.jettison.json.JSONException;
+import org.codehaus.jettison.json.JSONObject;
+import org.junit.After;
+import org.junit.Before;
+import org.junit.Test;
 
 import ntut.csie.ezScrum.dao.UnplannedDAO;
 import ntut.csie.ezScrum.issue.sql.service.core.Configuration;
@@ -11,14 +18,8 @@ import ntut.csie.ezScrum.refactoring.manager.ProjectManager;
 import ntut.csie.ezScrum.test.CreateData.CreateProject;
 import ntut.csie.ezScrum.test.CreateData.CreateSprint;
 import ntut.csie.ezScrum.test.CreateData.InitialSQL;
-import ntut.csie.ezScrum.web.databaseEnum.AccountEnum;
 import ntut.csie.ezScrum.web.databasEnum.UnplannedEnum;
-
-import org.codehaus.jettison.json.JSONException;
-import org.codehaus.jettison.json.JSONObject;
-import org.junit.After;
-import org.junit.Before;
-import org.junit.Test;
+import ntut.csie.ezScrum.web.databaseEnum.AccountEnum;
 
 /**
  * @author AllenHuang 2015/08/21
@@ -249,13 +250,13 @@ public class UnplannedObjectTest {
 
 	@Test
 	public void testGetPartnersId() {
-		long TEST_UNPLANNED_ID = 1;
+		final long TEST_UNPLANNED_ID = 1;
 		// create a unplanned
 		UnplannedObject unplanned = new UnplannedObject(sSprintId, sProjectId);
 		unplanned.setName("TEST_NAME").setEstimate(10).setActual(0);
 		unplanned.save();
 		// check status before get partners id
-		ArrayList<Long> partnersId = unplanned.getPartnersId();
+		List<Long> partnersId = unplanned.getPartnersId();
 		assertEquals(0, partnersId.size());
 		// add a partner
 		UnplannedDAO.getInstance().addPartner(TEST_UNPLANNED_ID, 1);
@@ -268,13 +269,13 @@ public class UnplannedObjectTest {
 
 	@Test
 	public void testGetPartnersId_WithTwoPartners() {
-		long TEST_UNPLANNED_ID = 1;
+		final long TEST_UNPLANNED_ID = 1;
 		// create a unplanned
 		UnplannedObject unplanned = new UnplannedObject(sSprintId, sProjectId);
 		unplanned.setName("TEST_NAME").setEstimate(10).setActual(0);
 		unplanned.save();
 		// check status before get partners id
-		ArrayList<Long> partnersId = unplanned.getPartnersId();
+		List<Long> partnersId = unplanned.getPartnersId();
 		assertEquals(0, partnersId.size());
 		// add two partners
 		UnplannedDAO.getInstance().addPartner(TEST_UNPLANNED_ID, 1);
@@ -289,10 +290,10 @@ public class UnplannedObjectTest {
 
 	@Test
 	public void testGetPartners() {
-		long TEST_UNPLANNED_ID = 1;
-		String USERNAME = "test_username";
-		String PASSWORD = "test_password";
-		boolean ENABLE = true;
+		final long TEST_UNPLANNED_ID = 1;
+		final String USERNAME = "test_username";
+		final String PASSWORD = "test_password";
+		final boolean ENABLE = true;
 		// create a unplanned
 		UnplannedObject unplanned = new UnplannedObject(sSprintId, sProjectId);
 		unplanned.setName("TEST_NAME").setEstimate(10).setActual(0);

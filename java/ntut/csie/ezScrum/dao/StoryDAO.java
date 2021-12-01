@@ -5,6 +5,9 @@ import java.sql.SQLException;
 import java.util.ArrayList;
 import java.util.List;
 
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
+
 import ntut.csie.ezScrum.issue.sql.service.core.IQueryValueSet;
 import ntut.csie.ezScrum.issue.sql.service.internal.MySQLQuerySet;
 import ntut.csie.ezScrum.web.dataObject.SerialNumberObject;
@@ -12,6 +15,8 @@ import ntut.csie.ezScrum.web.dataObject.StoryObject;
 import ntut.csie.ezScrum.web.databaseEnum.StoryFieldConsts;
 
 public class StoryDAO extends AbstractDAO<StoryObject, StoryObject> {
+	
+	private static Logger logger = LoggerFactory.getLogger(StoryDAO.class);
 	private static StoryDAO sInstance = null;
 
 	public static StoryDAO getInstance() {
@@ -33,7 +38,7 @@ public class StoryDAO extends AbstractDAO<StoryObject, StoryObject> {
 		valueSet.addInsertValue(StoryFieldConsts.STORY_ID, storyId);
 		valueSet.addInsertValue(StoryFieldConsts.NAME, story.getName());
 		valueSet.addInsertValue(StoryFieldConsts.STATUS, story.getStatus());
-		valueSet.addInsertValue(StoryFieldConsts.ESTIMATE, story.getEstimate());
+		valueSet.addInsertValue(StoryFieldConsts.ESTIMATION, story.getEstimate());
 		valueSet.addInsertValue(StoryFieldConsts.IMPORTANCE, story.getImportance());
 		valueSet.addInsertValue(StoryFieldConsts.VALUE, story.getValue());
 		valueSet.addInsertValue(StoryFieldConsts.NOTES, story.getNotes());
@@ -75,7 +80,7 @@ public class StoryDAO extends AbstractDAO<StoryObject, StoryObject> {
 		valueSet.addTableName(StoryFieldConsts.TABLE_NAME);
 		valueSet.addInsertValue(StoryFieldConsts.NAME, story.getName());
 		valueSet.addInsertValue(StoryFieldConsts.STATUS, story.getStatus());
-		valueSet.addInsertValue(StoryFieldConsts.ESTIMATE, story.getEstimate());
+		valueSet.addInsertValue(StoryFieldConsts.ESTIMATION, story.getEstimate());
 		valueSet.addInsertValue(StoryFieldConsts.IMPORTANCE, story.getImportance());
 		valueSet.addInsertValue(StoryFieldConsts.VALUE, story.getValue());
 		valueSet.addInsertValue(StoryFieldConsts.NOTES, story.getNotes());
@@ -101,16 +106,14 @@ public class StoryDAO extends AbstractDAO<StoryObject, StoryObject> {
 		valueSet.addTableName(StoryFieldConsts.TABLE_NAME);
 		valueSet.addEqualCondition(StoryFieldConsts.SPRINT_ID, sprintId);
 		String query = valueSet.getSelectQuery();
-		ResultSet result = mControl.executeQuery(query);
+		
 		List<StoryObject> stories = new ArrayList<>();
-		try {
+		try (ResultSet result = mControl.executeQuery(query)) {
 			while (result.next()) {
 				stories.add(convert(result));
 			}
-		} catch (SQLException e) {
-			e.printStackTrace();
-		} finally {
-			closeResultSet(result);
+		} catch (SQLException ex) {
+			logger.error("ex: {}", ex.getMessage(), ex);
 		}
 		return stories;
 	}
@@ -121,16 +124,14 @@ public class StoryDAO extends AbstractDAO<StoryObject, StoryObject> {
 		valueSet.addEqualCondition(StoryFieldConsts.SPRINT_ID, StoryObject.NO_PARENT);
 		valueSet.addEqualCondition(StoryFieldConsts.PROJECT_ID, projectId);
 		String query = valueSet.getSelectQuery();
-		ResultSet result = mControl.executeQuery(query);
+		
 		List<StoryObject> stories = new ArrayList<>();
-		try {
+		try (ResultSet result = mControl.executeQuery(query)) {
 			while (result.next()) {
 				stories.add(convert(result));
 			}
-		} catch (SQLException e) {
-			e.printStackTrace();
-		} finally {
-			closeResultSet(result);
+		} catch (SQLException ex) {
+			logger.error("ex: {}", ex.getMessage(), ex);
 		}
 		return stories;
 	}
@@ -140,16 +141,14 @@ public class StoryDAO extends AbstractDAO<StoryObject, StoryObject> {
 		valueSet.addTableName(StoryFieldConsts.TABLE_NAME);
 		valueSet.addEqualCondition(StoryFieldConsts.PROJECT_ID, projectId);
 		String query = valueSet.getSelectQuery();
-		ResultSet result = mControl.executeQuery(query);
+		
 		List<StoryObject> stories = new ArrayList<>();
-		try {
+		try (ResultSet result = mControl.executeQuery(query)) {
 			while (result.next()) {
 				stories.add(convert(result));
 			}
-		} catch (SQLException e) {
-			e.printStackTrace();
-		} finally {
-			closeResultSet(result);
+		} catch (SQLException ex) {
+			logger.error("ex: {}", ex.getMessage(), ex);
 		}
 		return stories;
 	}
@@ -160,7 +159,7 @@ public class StoryDAO extends AbstractDAO<StoryObject, StoryObject> {
 		        result.getLong(StoryFieldConsts.PROJECT_ID));
 		story.setName(result.getString(StoryFieldConsts.NAME))
 		        .setStatus(result.getInt(StoryFieldConsts.STATUS))
-		        .setEstimate(result.getInt(StoryFieldConsts.ESTIMATE))
+		        .setEstimate(result.getInt(StoryFieldConsts.ESTIMATION))
 		        .setImportance(result.getInt(StoryFieldConsts.IMPORTANCE))
 		        .setValue(result.getInt(StoryFieldConsts.VALUE))
 		        .setNotes(result.getString(StoryFieldConsts.NOTES))

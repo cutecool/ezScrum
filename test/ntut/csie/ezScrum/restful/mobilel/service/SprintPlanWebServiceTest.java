@@ -211,7 +211,7 @@ public class SprintPlanWebServiceTest {
 			assertEquals(story.getId(), storyJSONObject.get(StoryFieldConsts.ID));
 			assertEquals(story.getName(), storyJSONObject.get(StoryFieldConsts.NAME));
 			assertEquals(story.getSprintId(), storyJSONObject.get(StoryFieldConsts.SPRINT_ID));
-			assertEquals(story.getEstimate(), storyJSONObject.get(StoryFieldConsts.ESTIMATE));
+			assertEquals(story.getEstimate(), storyJSONObject.get(StoryFieldConsts.ESTIMATION));
 			assertEquals(story.getImportance(), storyJSONObject.get(StoryFieldConsts.IMPORTANCE));
 			assertEquals(story.getValue(), storyJSONObject.get(StoryFieldConsts.VALUE));
 			assertEquals(story.getHowToDemo(), storyJSONObject.get(StoryFieldConsts.HOW_TO_DEMO));

@@ -5,19 +5,19 @@ import java.io.IOException;
 import javax.servlet.http.HttpServletRequest;
 import javax.servlet.http.HttpServletResponse;
 
-import ntut.csie.ezScrum.pic.core.IUserSession;
-import ntut.csie.ezScrum.web.dataObject.AccountObject;
-import ntut.csie.ezScrum.web.helper.ProjectHelper;
-
-import org.apache.commons.logging.Log;
-import org.apache.commons.logging.LogFactory;
 import org.apache.struts.action.Action;
 import org.apache.struts.action.ActionForm;
 import org.apache.struts.action.ActionForward;
 import org.apache.struts.action.ActionMapping;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
+
+import ntut.csie.ezScrum.pic.core.IUserSession;
+import ntut.csie.ezScrum.web.dataObject.AccountObject;
+import ntut.csie.ezScrum.web.helper.ProjectHelper;
 
 public class ViewListAction extends Action {
-	private static Log log = LogFactory.getLog(ViewListAction.class);
+	private static Logger logger = LoggerFactory.getLogger(ViewListAction.class);
 
 	public ActionForward execute(ActionMapping mapping, ActionForm form,
 	        HttpServletRequest request, HttpServletResponse response) {
@@ -25,7 +25,7 @@ public class ViewListAction extends Action {
 		// 取得使用者登入資料
 		IUserSession userSession = (IUserSession) request.getSession().getAttribute("UserSession");
 		AccountObject account = userSession.getAccount();
-		log.debug(userSession.getAccount().getUsername());
+		logger.debug("View project list by account: {}", userSession.getAccount().getUsername());
 
 		// 移除Project information如此一來專案列表就不顯示上次進入的Project ID。
 		request.getSession().removeAttribute("Project");

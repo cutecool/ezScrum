@@ -10,7 +10,7 @@ public class StoryFieldConsts {
 	public static final String STORY_ID = "story_id";
 	public static final String NAME = "name";
 	public static final String STATUS = "status";
-	public static final String ESTIMATE = "estimate";
+	public static final String ESTIMATION = "estimation";
 	public static final String IMPORTANCE = "importance";
 	public static final String VALUE = "value";
 	public static final String NOTES = "notes";

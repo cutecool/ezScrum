@@ -4,13 +4,13 @@ import java.text.SimpleDateFormat;
 import java.util.Date;
 import java.util.HashMap;
 
-import ntut.csie.ezScrum.dao.AccountDAO;
-import ntut.csie.ezScrum.dao.HistoryDAO;
-import ntut.csie.ezScrum.web.databaseEnum.HistoryEnum;
-import ntut.csie.ezScrum.web.databaseEnum.IssueTypeEnum;
-
 import org.codehaus.jettison.json.JSONException;
 import org.codehaus.jettison.json.JSONObject;
+
+import ntut.csie.ezScrum.dao.AccountDAO;
+import ntut.csie.ezScrum.dao.HistoryDAO;
+import ntut.csie.ezScrum.web.databaseEnum.HistoryFieldConsts;
+import ntut.csie.ezScrum.web.databaseEnum.IssueTypeEnum;
 
 public class HistoryObject implements IBaseObject {
 	public final static int TYPE_CREATE = 1;
@@ -38,11 +38,15 @@ public class HistoryObject implements IBaseObject {
 
 	private long mId;
 	private long mIssueId;
+	private long userId;
+	private String fieldName;
+	private String mNewValue;
 	private int mIssueType;
-	private int mHistoryType;
+	private long projectId;
 	private long mCreateTime;
+	
+	private int mHistoryType;
 	private String mOldValue = "";
-	private String mNewValue = "";
 
 	public HistoryObject() {}
 
@@ -65,6 +69,16 @@ public class HistoryObject implements IBaseObject {
 		mIssueId = issueId;
 		return this;
 	}
+	
+	public HistoryObject setUserId(long userId) {
+		this.userId = userId;
+		return this;
+	}
+	
+	public HistoryObject setFieldName(String fieldName) {
+		this.fieldName = fieldName;
+		return this;
+	}
 
 	public HistoryObject setIssueType(int issueType) {
 		mIssueType = issueType;
@@ -85,6 +99,11 @@ public class HistoryObject implements IBaseObject {
 		mNewValue = newValue;
 		return this;
 	}
+	
+	public HistoryObject setProjectId(long projectId) {
+		this.projectId = projectId;
+		return this;
+	}
 
 	public HistoryObject setCreateTime(long createTime) {
 		mCreateTime = createTime;
@@ -97,6 +116,14 @@ public class HistoryObject implements IBaseObject {
 
 	public long getIssueId() {
 		return mIssueId;
+	}
+	
+	public long getUserId() {
+		return userId;
+	}
+	
+	public String getFieldName() {
+		return fieldName;
 	}
 
 	public int getIssueType() {
@@ -113,6 +140,10 @@ public class HistoryObject implements IBaseObject {
 
 	public String getNewValue() {
 		return mNewValue;
+	}
+	
+	public long getProjectId() {
+		return projectId;
 	}
 
 	public String getDescription() {
@@ -336,12 +367,12 @@ public class HistoryObject implements IBaseObject {
 	@Override
 	public JSONObject toJSON() throws JSONException {
 		JSONObject historyJson = new JSONObject();
-		historyJson.put(HistoryEnum.ID, getId())
-		        .put(HistoryEnum.ISSUE_ID, getIssueId())
-		        .put(HistoryEnum.ISSUE_TYPE, getIssueType())
-		        .put(HistoryEnum.HISTORY_TYPE, getHistoryType())
-		        .put(HistoryEnum.DESCRIPTION, getDescription())
-		        .put(HistoryEnum.CREATE_TIME, getCreateTime());
+		historyJson.put(HistoryFieldConsts.ID, getId())
+		        .put(HistoryFieldConsts.ISSUE_ID, getIssueId())
+		        .put(HistoryFieldConsts.ISSUE_TYPE, getIssueType())
+		        .put(HistoryFieldConsts.HISTORY_TYPE, getHistoryType())
+		        .put(HistoryFieldConsts.FIELD_NAME, getDescription())
+		        .put(HistoryFieldConsts.CREATE_TIME, getCreateTime());
 		return historyJson;
 	}
 }

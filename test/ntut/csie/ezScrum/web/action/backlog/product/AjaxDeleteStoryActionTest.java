@@ -1,9 +1,7 @@
 package ntut.csie.ezScrum.web.action.backlog.product;
 
 import java.io.File;
-import java.io.IOException;
-import java.sql.SQLException;
-import java.util.ArrayList;
+import java.util.List;
 
 import ntut.csie.ezScrum.dao.HistoryDAO;
 import ntut.csie.ezScrum.issue.sql.service.core.Configuration;
@@ -26,6 +24,7 @@ public class AjaxDeleteStoryActionTest extends MockStrutsTestCase {
 		super(testName);
 	}
 	
+	@Override
 	protected void setUp() throws Exception {
 		mConfig = new Configuration();
 		mConfig.setTestMode(true);
@@ -49,7 +48,8 @@ public class AjaxDeleteStoryActionTest extends MockStrutsTestCase {
 		ini = null;
 	}
 
-	protected void tearDown() throws IOException, Exception {
+	@Override
+	protected void tearDown() throws Exception {
 		//	刪除資料庫
 		InitialSQL ini = new InitialSQL(mConfig);
 		ini.exe();
@@ -69,7 +69,7 @@ public class AjaxDeleteStoryActionTest extends MockStrutsTestCase {
 		mConfig = null;
 	}
 	
-	public void testDeleteStory() throws SQLException{
+	public void testDeleteStory() {
 		int storyCount = 2;
 		CreateProductBacklog CPB = new CreateProductBacklog(storyCount, mCP);
 		CPB.exe();
@@ -97,8 +97,7 @@ public class AjaxDeleteStoryActionTest extends MockStrutsTestCase {
 		
 		// assert history should be delete also
 		HistoryDAO historyDAO = HistoryDAO.getInstance();
-		ArrayList<HistoryObject> historyList_1 = new ArrayList<HistoryObject>();
-		historyList_1 = historyDAO.getHistoriesByIssue(CPB.getStoryIds().get(1), IssueTypeEnum.TYPE_STORY);
-		assertTrue(historyList_1.size() == 0);
+		List<HistoryObject> histories = historyDAO.getHistoriesByIssue(CPB.getStoryIds().get(1), IssueTypeEnum.TYPE_STORY);
+		assertEquals(0, histories.size());
 	}
 }
