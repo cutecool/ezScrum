@@ -3,12 +3,12 @@ package ntut.csie.ezScrum.web.helper;
 import java.util.Date;
 import java.util.List;
 
+import ntut.csie.ezScrum.util.DateUtil;
 import ntut.csie.ezScrum.web.dataInfo.SprintInfo;
 import ntut.csie.ezScrum.web.dataObject.ProjectObject;
 import ntut.csie.ezScrum.web.dataObject.SprintObject;
 import ntut.csie.ezScrum.web.logic.SprintPlanLogic;
 import ntut.csie.ezScrum.web.mapper.SprintPlanMapper;
-import ntut.csie.jcis.core.util.DateUtil;
 
 public class SprintPlanHelper {
 	private SprintPlanMapper mSprintPlanMapper;
@@ -34,23 +34,18 @@ public class SprintPlanHelper {
 	// get next demoDate
 	public String getNextDemoDate() {
 		List<SprintObject> sprints = mSprintPlanLogic.getSprintsSortedById();
-		if (sprints.isEmpty()) {
+		if (sprints.isEmpty())
 			return null;
-		}
-		Date currentDate = new Date();
-		long now = currentDate.getTime();
-
+		
 		// 取得下一個Sprint的 Demo Date
-		String demoDate = null;
+		Date currentDate = new Date();
 		for (SprintObject sprint : sprints) {
-			String sprintDemoDate = sprint.getDemoDateString();
-			long timeOfSprintDemoDate = DateUtil.dayFilter(sprintDemoDate)
-					.getTime();
-			if (timeOfSprintDemoDate > now) {
-				demoDate = sprintDemoDate;
+			Date sprintDemoDate = sprint.getDemoDate();
+			if (sprintDemoDate != null && sprintDemoDate.after(currentDate)) {
+				return DateUtil.dateToString(sprintDemoDate);
 			}
 		}
-		return demoDate;
+		return null;
 	}
 
 	/**

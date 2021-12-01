@@ -11,6 +11,12 @@ import java.util.ArrayList;
 import java.util.Date;
 import java.util.List;
 
+import org.jdom.Document;
+import org.jdom.Element;
+import org.jdom.JDOMException;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
+
 import ntut.csie.ezScrum.dao.AttachFileDAO;
 import ntut.csie.ezScrum.dao.HistoryDAO;
 import ntut.csie.ezScrum.dao.TagDAO;
@@ -42,19 +48,14 @@ import ntut.csie.jcis.resource.core.IProject;
 import ntut.csie.jcis.resource.core.ResourceFacade;
 import ntut.csie.jcis.resource.core.internal.Workspace;
 
-import org.apache.commons.logging.Log;
-import org.apache.commons.logging.LogFactory;
-import org.jdom.Document;
-import org.jdom.Element;
-import org.jdom.JDOMException;
-
 public class MantisService extends AbstractMantisService implements IITSService {
-	private static Log log = LogFactory.getLog(MantisService.class);
+	private static Logger logger = LoggerFactory.getLogger(MantisService.class);
+	
 	private static String INITIATE_SQL_FILE = "initial_bk.sql";
-	final public static String ROOT_TAG = "root";
+	public static final String ROOT_TAG = "root";
 
-	final private String m_id = "Mantis";
-	final private String PORT_SERVICE_MYSQL = "3306";
+	private final String m_id = "Mantis";
+	private final String PORT_SERVICE_MYSQL = "3306";
 	private String MANTIS_TABLE_TYPE = "Default";
 	private String MANTIS_DB_NAME = "bugtracker";
 
@@ -159,24 +160,22 @@ public class MantisService extends AbstractMantisService implements IITSService 
 	 */
 	public boolean testAndInitDatabase() {
 		try {
-			System.out.println("Test DB connection...");
+			logger.info("Test DB connection...");
 			testConnect();
 
-			try {
-				System.out.println("Create DB...");
-				createDB();
-			} catch (Exception e) {
-			}
-
-			if (!isAllTableExist()) {
-				System.out.println("Create tables...");
-				initiateDB();
-			}
+//			if (!isDBExist()) {
+//				logger.info("Create DB...");
+//				createDB();
+//			}
+//
+//			if (!isAllTableExist()) {
+//				logger.info("Create tables...");
+//				initiateDB();
+//			}
 
 			return true;
 		} catch (Exception exception) {
-			System.out
-					.println("************** ERROR MESSAGE **************\n\n\n"
+			logger.info("************** ERROR MESSAGE **************\n\n\n"
 							+ "Database connect fail.\n\n"
 							+ "Please check database setting in ezScrum.ini is correct.\n\n\n"
 							+ "*******************************************\n\n\n");
@@ -202,7 +201,7 @@ public class MantisService extends AbstractMantisService implements IITSService 
 		}
 
 	}
-
+	
 	public boolean isAllTableExist() {
 		/*-----------------------------------------------------------
 		 *	如果是MySql需要檢查Table是否存在
@@ -425,10 +424,10 @@ public class MantisService extends AbstractMantisService implements IITSService 
 						doc = XmlFileUtil.LoadXmlString(note);
 						issue.setTagContent(doc.getRootElement());
 					} catch (JDOMException e) {
-						log.error(e);
+						logger.error("{}", e.getMessage(), e);
 						continue;
 					} catch (IOException e) {
-						log.error(e);
+						logger.error("{}", e.getMessage(), e);
 						continue;
 					}
 				}
