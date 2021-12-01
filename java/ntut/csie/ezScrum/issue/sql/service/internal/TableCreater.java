@@ -16,7 +16,7 @@ public class TableCreater {
 
 	public static boolean isAllTableExist(ISQLControl checker) {
 		boolean exist = true;
-		List<String> nameList = new ArrayList<String>();
+		List<String> nameList = new ArrayList<>();
 
 		checker.connect();
 		try {

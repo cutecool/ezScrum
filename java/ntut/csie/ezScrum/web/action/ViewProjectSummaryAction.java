@@ -4,6 +4,13 @@ import javax.servlet.http.HttpServletRequest;
 import javax.servlet.http.HttpServletResponse;
 import javax.servlet.http.HttpSession;
 
+import org.apache.struts.action.Action;
+import org.apache.struts.action.ActionForm;
+import org.apache.struts.action.ActionForward;
+import org.apache.struts.action.ActionMapping;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
+
 import ntut.csie.ezScrum.pic.core.IUserSession;
 import ntut.csie.ezScrum.pic.core.ScrumRole;
 import ntut.csie.ezScrum.web.control.TaskBoard;
@@ -15,27 +22,20 @@ import ntut.csie.ezScrum.web.logic.SprintBacklogLogic;
 import ntut.csie.ezScrum.web.mapper.SprintBacklogMapper;
 import ntut.csie.ezScrum.web.support.SessionManager;
 
-import org.apache.commons.logging.Log;
-import org.apache.commons.logging.LogFactory;
-import org.apache.struts.action.Action;
-import org.apache.struts.action.ActionForm;
-import org.apache.struts.action.ActionForward;
-import org.apache.struts.action.ActionMapping;
-
 public class ViewProjectSummaryAction extends Action {
 	
-	private static Log log = LogFactory.getLog(ViewProjectSummaryAction.class);
-	private SessionManager mProjectSessionManager = null;
+	private static Logger logger = LoggerFactory.getLogger(ViewProjectSummaryAction.class);
 
 	public ActionForward execute(ActionMapping mapping, ActionForm form, HttpServletRequest request,
 	        HttpServletResponse response) {
 		
+		SessionManager projectSessionManager = null;
 		HttpSession session = request.getSession();
 		IUserSession userSession = (IUserSession) request.getSession().getAttribute("UserSession");
 		ProjectObject project = SessionManager.getProjectObject(request);
 		ProjectHelper projectHelper = new ProjectHelper();
 		String projectName = request.getParameter("PID");
-		log.debug("Parameter=" + projectName);
+		logger.debug("Parameter: {}", projectName);
 
 		// 比對 project name 是否存在
 		if (!projectHelper.isProjectExisted(projectName)) {
@@ -54,11 +54,11 @@ public class ViewProjectSummaryAction extends Action {
 			return mapping.findForward("permissionDenied");
 		}
 
-		mProjectSessionManager = new SessionManager(request);
+		projectSessionManager = new SessionManager(request);
 		request.setAttribute("projectObject", project);
 
 		// 更新 session 中的資料
-		mProjectSessionManager.setProjectObject(request, project);
+		projectSessionManager.setProjectObject(request, project);
 
 		// 取得 TaskBoard 資訊
 		SprintBacklogLogic sprintBacklogLogic = new SprintBacklogLogic(project, -1);
@@ -80,11 +80,11 @@ public class ViewProjectSummaryAction extends Action {
 
 		if (scrumRole != null && scrumRole.isGuest()) {
 			request.getSession().setAttribute("isGuest", "true");
-			log.info(account.getUsername() + " is a guest, view project: " + project.getName());
+			logger.info(account.getUsername() + " is a guest, view project: " + project.getName());
 			return mapping.findForward("GuestOnly");
 		} else {
 			request.getSession().setAttribute("isGuest", "false");
-			log.info(account.getUsername() + " is not a guest, view project: " + project.getName());
+			logger.info(account.getUsername() + " is not a guest, view project: " + project.getName());
 		}
 
 		return mapping.findForward("SummaryView");

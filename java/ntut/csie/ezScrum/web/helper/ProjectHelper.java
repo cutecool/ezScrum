@@ -42,7 +42,7 @@ public class ProjectHelper {
 		Map<String, Boolean> map = mProjectLogic.getProjectPermissionMap(account);
 
 		// get the demo date
-		HashMap<String, String> hashMap = new HashMap<String, String>();
+		Map<String, String> hashMap = new HashMap<>();
 		for (ProjectObject project : projects) {
 			SprintPlanHelper sprintPlanHelper = new SprintPlanHelper(project);
 			String demoDate = sprintPlanHelper.getNextDemoDate();

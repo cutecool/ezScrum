@@ -8,8 +8,8 @@ import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 
-import org.apache.commons.logging.Log;
-import org.apache.commons.logging.LogFactory;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 
 import ntut.csie.ezScrum.issue.sql.service.core.IQueryValueSet;
 import ntut.csie.ezScrum.issue.sql.service.internal.MySQLQuerySet;
@@ -26,7 +26,7 @@ import ntut.csie.ezScrum.web.databaseEnum.SystemEnum;
 
 public class AccountDAO extends AbstractDAO<AccountObject, AccountObject> {
 
-	private static Log logger = LogFactory.getLog(AccountDAO.class);
+	private static Logger logger = LoggerFactory.getLogger(AccountDAO.class);
 	private static AccountDAO sInstance = null;
 
 	public static AccountDAO getInstance() {
@@ -430,6 +430,8 @@ public class AccountDAO extends AbstractDAO<AccountObject, AccountObject> {
 	 * @return AccountObject
 	 */
 	public AccountObject confirmAccount(String username, String passwordMd5) {
+		logger.info("username: {}, password: {}", username, passwordMd5);
+		
 		IQueryValueSet valueSet = new MySQLQuerySet();
 		valueSet.addTableName(AccountEnum.TABLE_NAME);
 		valueSet.addTextFieldEqualCondition(AccountEnum.ACCOUNT, username);
