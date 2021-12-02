@@ -256,14 +256,14 @@ public class ProjectObjectTest {
 				.setDemoDate(getDate(today, -16)).setDemoPlace(sprintDemoPlace)
 				.save();
 		// 取得目前時間所在的 sprint
-		assertTrue(sprint1.contains(today));
-		assertFalse(sprint2.contains(today));
-		assertFalse(sprint3.contains(today));
+		assertTrue(sprint1.isBetweenCurrentDate(today));
+		assertFalse(sprint2.isBetweenCurrentDate(today));
+		assertFalse(sprint3.isBetweenCurrentDate(today));
 		SprintObject sprint = project.getCurrentSprint();
 		assertEquals(getDate(today, -1), DateUtil.dateToString(sprint.getStartDate()));
 		assertEquals(getDate(today, 12), DateUtil.dateToString(sprint.getDueDate()));
 		assertEquals(getDate(today, 12), DateUtil.dateToString(sprint.getDemoDate()));
-		assertTrue(sprint.contains(today));
+		assertTrue(sprint.isBetweenCurrentDate(today));
 	}
 
 	@Test
@@ -310,9 +310,9 @@ public class ProjectObjectTest {
 				.setDemoDate(getDate(today, 42)).setDemoPlace(sprintDemoPlace)
 				.save();
 		// 取得目前時間所在的 sprint
-		assertFalse(sprint1.contains(today));
-		assertFalse(sprint2.contains(today));
-		assertFalse(sprint3.contains(today));
+		assertFalse(sprint1.isBetweenCurrentDate(today));
+		assertFalse(sprint2.isBetweenCurrentDate(today));
+		assertFalse(sprint3.isBetweenCurrentDate(today));
 		SprintObject sprint = project.getCurrentSprint();
 		assertEquals(getDate(today, 29), sprint.getStartDate());
 		assertEquals(getDate(today, 42), sprint.getDueDate());

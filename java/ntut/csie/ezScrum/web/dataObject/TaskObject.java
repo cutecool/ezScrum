@@ -15,7 +15,7 @@ import ntut.csie.ezScrum.dao.AttachFileDAO;
 import ntut.csie.ezScrum.dao.HistoryDAO;
 import ntut.csie.ezScrum.dao.TaskDAO;
 import ntut.csie.ezScrum.web.databaseEnum.IssueTypeEnum;
-import ntut.csie.ezScrum.web.databaseEnum.TaskEnum;
+import ntut.csie.ezScrum.web.databaseEnum.TaskFieldConsts;
 
 public class TaskObject implements IBaseObject {
 	public final static int STATUS_UNCHECK = 1;
@@ -338,21 +338,21 @@ public class TaskObject implements IBaseObject {
 			historyJsonArray.put(history.toJSON());
 		}
 		
-		taskJson.put(TaskEnum.NAME, mName).put(TaskEnum.ESTIMATE, mEstimate)
-				.put(TaskEnum.ACTUAL, mActual).put(TaskEnum.STORY_ID, mStoryId)
-				.put(TaskEnum.PROJECT_ID, mProjectId)
-				.put(TaskEnum.NOTES, mNotes).put(TaskEnum.REMAIN, mRemains)
-				.put(TaskEnum.STATUS, mStatus)
-				.put(TaskEnum.SERIAL_ID, mSerialId).put(TaskEnum.ID, mId)
-				.put(TaskEnum.CREATE_TIME, mCreateTime)
-				.put(TaskEnum.UPDATE_TIME, mUpdateTime)
+		taskJson.put(TaskFieldConsts.NAME, mName).put(TaskFieldConsts.ESTIMATION, mEstimate)
+				.put(TaskFieldConsts.ACTUAL, mActual).put(TaskFieldConsts.STORY_ID, mStoryId)
+				.put(TaskFieldConsts.PROJECT_ID, mProjectId)
+				.put(TaskFieldConsts.NOTES, mNotes).put(TaskFieldConsts.REMAIN, mRemains)
+				.put(TaskFieldConsts.STATUS, mStatus)
+				.put(TaskFieldConsts.TASK_ID, mSerialId).put(TaskFieldConsts.ID, mId)
+				.put(TaskFieldConsts.CREATE_TIME, mCreateTime)
+				.put(TaskFieldConsts.UPDATE_TIME, mUpdateTime)
 				.put("partners", partnerJsonArray).put("attach_files", attachFileJsonArray)
 				.put("histories", historyJsonArray);
 
 		if (getHandler() != null) {
-			taskJson.put(TaskEnum.HANDLER, getHandler().toJSON());
+			taskJson.put(TaskFieldConsts.HANDLER, getHandler().toJSON());
 		} else {
-			taskJson.put(TaskEnum.HANDLER, new JSONObject());
+			taskJson.put(TaskFieldConsts.HANDLER, new JSONObject());
 		}
 		
 		return taskJson;

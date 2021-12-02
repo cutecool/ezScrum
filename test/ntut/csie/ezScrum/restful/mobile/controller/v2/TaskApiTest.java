@@ -43,7 +43,7 @@ import ntut.csie.ezScrum.web.dataObject.ProjectObject;
 import ntut.csie.ezScrum.web.dataObject.StoryObject;
 import ntut.csie.ezScrum.web.dataObject.TaskObject;
 import ntut.csie.ezScrum.web.dataObject.TokenObject;
-import ntut.csie.ezScrum.web.databaseEnum.TaskEnum;
+import ntut.csie.ezScrum.web.databaseEnum.TaskFieldConsts;
 import ntut.csie.ezScrum.web.mapper.ProductBacklogMapper;
 
 public class TaskApiTest extends TestableApi {
@@ -159,12 +159,12 @@ public class TaskApiTest extends TestableApi {
 
 		// initial request data
 		JSONObject taskJson = new JSONObject();
-		taskJson.put(TaskEnum.NAME, TEST_TASK_NAME)
-		        .put(TaskEnum.NOTES, TEST_TASK_NOTES)
-		        .put(TaskEnum.ESTIMATE, TEST_TASK_ESTIMATE)
-		        .put(TaskEnum.STORY_ID, TEST_TASK_STORY_ID)
-		        .put(TaskEnum.REMAIN, TEST_TASK_REMAIN)
-		        .put(TaskEnum.HANDLER_ID, mAccountId)
+		taskJson.put(TaskFieldConsts.NAME, TEST_TASK_NAME)
+		        .put(TaskFieldConsts.NOTES, TEST_TASK_NOTES)
+		        .put(TaskFieldConsts.ESTIMATION, TEST_TASK_ESTIMATE)
+		        .put(TaskFieldConsts.STORY_ID, TEST_TASK_STORY_ID)
+		        .put(TaskFieldConsts.REMAIN, TEST_TASK_REMAIN)
+		        .put(TaskFieldConsts.HANDLER, mAccountId)
 		        .put("project_name", mProject.getName());
 
 		BasicHttpEntity entity = new BasicHttpEntity();
@@ -211,11 +211,11 @@ public class TaskApiTest extends TestableApi {
 		for (int i = 0; i < tasks.size(); i++) {
 			TaskObject task = tasks.get(i);
 			JSONObject taskJson = tasksJson.getJSONArray(SprintBacklogUtil.TAG_TASKS).getJSONObject(i);
-			assertEquals(task.getId(), taskJson.getLong(TaskEnum.ID));
-			assertEquals(task.getName(), taskJson.getString(TaskEnum.NAME));
-			assertEquals(task.getNotes(), taskJson.getString(TaskEnum.NOTES));
-			assertEquals(task.getEstimate(), taskJson.getInt(TaskEnum.ESTIMATE));
-			assertEquals(task.getRemains(), taskJson.getInt(TaskEnum.REMAIN));
+			assertEquals(task.getId(), taskJson.getLong(TaskFieldConsts.ID));
+			assertEquals(task.getName(), taskJson.getString(TaskFieldConsts.NAME));
+			assertEquals(task.getNotes(), taskJson.getString(TaskFieldConsts.NOTES));
+			assertEquals(task.getEstimate(), taskJson.getInt(TaskFieldConsts.ESTIMATION));
+			assertEquals(task.getRemains(), taskJson.getInt(TaskFieldConsts.REMAIN));
 		}
 	}
 	
@@ -232,13 +232,13 @@ public class TaskApiTest extends TestableApi {
 
 		// initial request data
 		JSONObject taskJson = new JSONObject();
-		taskJson.put(TaskEnum.ID, task.getId())
-		        .put(TaskEnum.NAME, TEST_TASK_NAME)
-		        .put(TaskEnum.NOTES, TEST_TASK_NOTES)
-		        .put(TaskEnum.ESTIMATE, TEST_TASK_ESTIMATE)
-		        .put(TaskEnum.STORY_ID, TEST_TASK_STORY_ID)
-		        .put(TaskEnum.REMAIN, TEST_TASK_REMAIN)
-		        .put(TaskEnum.HANDLER_ID, mAccountId)
+		taskJson.put(TaskFieldConsts.ID, task.getId())
+		        .put(TaskFieldConsts.NAME, TEST_TASK_NAME)
+		        .put(TaskFieldConsts.NOTES, TEST_TASK_NOTES)
+		        .put(TaskFieldConsts.ESTIMATION, TEST_TASK_ESTIMATE)
+		        .put(TaskFieldConsts.STORY_ID, TEST_TASK_STORY_ID)
+		        .put(TaskFieldConsts.REMAIN, TEST_TASK_REMAIN)
+		        .put(TaskFieldConsts.HANDLER, mAccountId)
 		        .put("project_name", mProject.getName());
 		
 		BasicHttpEntity entity = new BasicHttpEntity();
@@ -251,10 +251,10 @@ public class TaskApiTest extends TestableApi {
 		JSONObject response = new JSONObject(result);
 		
 		// assert
-		assertEquals(TEST_TASK_NAME, response.getString(TaskEnum.NAME));
-		assertEquals(TEST_TASK_NOTES, response.getString(TaskEnum.NOTES));
-		assertEquals(TEST_TASK_ESTIMATE, response.getInt(TaskEnum.ESTIMATE));
-		assertEquals(TEST_TASK_REMAIN, response.getInt(TaskEnum.REMAIN));
+		assertEquals(TEST_TASK_NAME, response.getString(TaskFieldConsts.NAME));
+		assertEquals(TEST_TASK_NOTES, response.getString(TaskFieldConsts.NOTES));
+		assertEquals(TEST_TASK_ESTIMATE, response.getInt(TaskFieldConsts.ESTIMATION));
+		assertEquals(TEST_TASK_REMAIN, response.getInt(TaskFieldConsts.REMAIN));
 	}
 
 	@Test

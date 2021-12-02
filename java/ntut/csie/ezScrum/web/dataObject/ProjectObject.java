@@ -1,11 +1,11 @@
 package ntut.csie.ezScrum.web.dataObject;
 
-import java.util.Comparator;
-import java.util.Date;
 import java.util.List;
 
 import org.codehaus.jettison.json.JSONException;
 import org.codehaus.jettison.json.JSONObject;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 
 import ntut.csie.ezScrum.dao.AccountDAO;
 import ntut.csie.ezScrum.dao.ProjectDao;
@@ -15,6 +15,7 @@ import ntut.csie.ezScrum.dao.StoryDAO;
 import ntut.csie.ezScrum.dao.TagDAO;
 import ntut.csie.ezScrum.dao.TaskDAO;
 import ntut.csie.ezScrum.dao.UnplannedDAO;
+import ntut.csie.ezScrum.dao.exception.DaoCheckException;
 import ntut.csie.ezScrum.pic.core.ScrumRole;
 import ntut.csie.ezScrum.web.databaseEnum.ProjectEnum;
 import ntut.csie.ezScrum.web.databaseEnum.RoleEnum;
@@ -27,6 +28,9 @@ import ntut.csie.ezScrum.web.databaseEnum.RoleEnum;
  * 
  */
 public class ProjectObject implements IBaseObject {
+	
+	private static Logger logger = LoggerFactory.getLogger(ProjectObject.class);
+	
 	private static final int DEFAULT_VALUE = -1;
 	private static final int DEFAULT_FILE_SIZE = 2;
 	private long mId = DEFAULT_VALUE;
@@ -190,18 +194,14 @@ public class ProjectObject implements IBaseObject {
 	 * @return
 	 */
 	public SprintObject getCurrentSprint() {
-		Date currentTime = new Date();
-		List<SprintObject> sprints = SprintDAO.getInstance().getSprintsByProjectId(mId);
-		if (sprints.isEmpty()) {
-			return null;
-		} else {
-			for (SprintObject sprint : sprints) {
-				if (sprint.contains(currentTime)) {
-					return sprint;
-				}
-			}
-			return getLatestSprint();
+		try {
+			SprintObject sprint = SprintDAO.getInstance().getCurrentSprintsByProjectId(mId);
+			if (sprint != null)
+				return sprint;
+		} catch (DaoCheckException ex) {
+			logger.error("Failed to get current sprint with pid: {}. ex: {}", mId, ex.getMessage(), ex);
 		}
+		return getLatestSprint();
 	}
 	
 	/**
@@ -209,20 +209,14 @@ public class ProjectObject implements IBaseObject {
 	 * @return
 	 */
 	public SprintObject getLatestSprint() {
-		List<SprintObject> sprints = SprintDAO.getInstance().getSprintsByProjectId(mId);
-		if (sprints.isEmpty()) {
-			return null;
-		} else {
-			// Sort Sprints by SprintId in descent
-			sprints.sort(Comparator.comparing(SprintObject::getId));
-//			Collections.sort(sprints, new Comparator<SprintObject>() {
-//				@Override
-//				public int compare(SprintObject o1, SprintObject o2) {
-//					return (int) (o2.getId() - o1.getId());
-//				}
-//			});
-			return sprints.get(0);
+		try {
+			SprintObject sprint = SprintDAO.getInstance().getLatestSprintByProjectId(mId);
+			if (sprint != null)
+				return sprint;
+		} catch (DaoCheckException ex) {
+			logger.error("Failed to get latest sprint with pid: {}. ex: {}", mId, ex.getMessage(), ex);
 		}
+		return null;
 	}
 	
 	public ScrumRole getScrumRole(RoleEnum role) {

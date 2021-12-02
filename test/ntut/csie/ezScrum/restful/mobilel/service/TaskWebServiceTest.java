@@ -18,7 +18,7 @@ import ntut.csie.ezScrum.test.CreateData.CreateSprint;
 import ntut.csie.ezScrum.test.CreateData.InitialSQL;
 import ntut.csie.ezScrum.web.dataObject.AccountObject;
 import ntut.csie.ezScrum.web.dataObject.TaskObject;
-import ntut.csie.ezScrum.web.databaseEnum.TaskEnum;
+import ntut.csie.ezScrum.web.databaseEnum.TaskFieldConsts;
 
 import org.codehaus.jettison.json.JSONException;
 import org.codehaus.jettison.json.JSONObject;
@@ -148,8 +148,8 @@ public class TaskWebServiceTest {
 		
 		// Query
 		IQueryValueSet valueSet = new MySQLQuerySet();
-		valueSet.addTableName(TaskEnum.TABLE_NAME);
-		valueSet.addEqualCondition(TaskEnum.ID, newTaskId);
+		valueSet.addTableName(TaskFieldConsts.TABLE_NAME);
+		valueSet.addEqualCondition(TaskFieldConsts.ID, newTaskId);
 		String query = valueSet.getSelectQuery();
 		ResultSet resultSet = mControl.executeQuery(query);
 		Assert.assertTrue(resultSet.first());
@@ -199,8 +199,8 @@ public class TaskWebServiceTest {
 		Assert.assertTrue(updateStatus);
 		// Query
 		IQueryValueSet valueSet = new MySQLQuerySet();
-		valueSet.addTableName(TaskEnum.TABLE_NAME);
-		valueSet.addEqualCondition(TaskEnum.ID, task.getId());
+		valueSet.addTableName(TaskFieldConsts.TABLE_NAME);
+		valueSet.addEqualCondition(TaskFieldConsts.ID, task.getId());
 		String query = valueSet.getSelectQuery();
 		ResultSet resultSet = mControl.executeQuery(query);
 		Assert.assertTrue(resultSet.first());

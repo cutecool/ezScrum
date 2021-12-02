@@ -10,7 +10,7 @@ import ntut.csie.ezScrum.web.dataObject.SerialNumberObject;
 import ntut.csie.ezScrum.web.dataObject.TaskObject;
 import ntut.csie.ezScrum.web.databaseEnum.IssuePartnerRelationEnum;
 import ntut.csie.ezScrum.web.databaseEnum.IssueTypeEnum;
-import ntut.csie.ezScrum.web.databaseEnum.TaskEnum;
+import ntut.csie.ezScrum.web.databaseEnum.TaskFieldConsts;
 
 public class TaskDAO extends AbstractDAO<TaskObject, TaskObject> {
 
@@ -31,23 +31,23 @@ public class TaskDAO extends AbstractDAO<TaskObject, TaskObject> {
 				task.getProjectId());
 
 		long taskId = serialNumber.getTaskId() + 1;
-		valueSet.addTableName(TaskEnum.TABLE_NAME);
-		valueSet.addInsertValue(TaskEnum.SERIAL_ID, taskId);
-		valueSet.addInsertValue(TaskEnum.NAME, task.getName());
-		valueSet.addInsertValue(TaskEnum.HANDLER_ID, task.getHandlerId());
-		valueSet.addInsertValue(TaskEnum.ESTIMATE, task.getEstimate());
-		valueSet.addInsertValue(TaskEnum.REMAIN, task.getRemains());
-		valueSet.addInsertValue(TaskEnum.ACTUAL, task.getActual());
-		valueSet.addInsertValue(TaskEnum.NOTES, task.getNotes());
-		valueSet.addInsertValue(TaskEnum.STATUS, task.getStatus());
-		valueSet.addInsertValue(TaskEnum.PROJECT_ID, task.getProjectId());
-		valueSet.addInsertValue(TaskEnum.STORY_ID, task.getStoryId());
+		valueSet.addTableName(TaskFieldConsts.TABLE_NAME);
+		valueSet.addInsertValue(TaskFieldConsts.TASK_ID, taskId);
+		valueSet.addInsertValue(TaskFieldConsts.NAME, task.getName());
+		valueSet.addInsertValue(TaskFieldConsts.HANDLER, task.getHandlerId());
+		valueSet.addInsertValue(TaskFieldConsts.ESTIMATION, task.getEstimate());
+		valueSet.addInsertValue(TaskFieldConsts.REMAIN, task.getRemains());
+		valueSet.addInsertValue(TaskFieldConsts.ACTUAL, task.getActual());
+		valueSet.addInsertValue(TaskFieldConsts.NOTES, task.getNotes());
+		valueSet.addInsertValue(TaskFieldConsts.STATUS, task.getStatus());
+		valueSet.addInsertValue(TaskFieldConsts.PROJECT_ID, task.getProjectId());
+		valueSet.addInsertValue(TaskFieldConsts.STORY_ID, task.getStoryId());
 		if (task.getCreateTime() > 0) {
-			valueSet.addInsertValue(TaskEnum.CREATE_TIME, task.getCreateTime());
-			valueSet.addInsertValue(TaskEnum.UPDATE_TIME, task.getCreateTime());
+			valueSet.addInsertValue(TaskFieldConsts.CREATE_TIME, task.getCreateTime());
+			valueSet.addInsertValue(TaskFieldConsts.UPDATE_TIME, task.getCreateTime());
 		} else {
-			valueSet.addInsertValue(TaskEnum.CREATE_TIME, currentTime);
-			valueSet.addInsertValue(TaskEnum.UPDATE_TIME, currentTime);
+			valueSet.addInsertValue(TaskFieldConsts.CREATE_TIME, currentTime);
+			valueSet.addInsertValue(TaskFieldConsts.UPDATE_TIME, currentTime);
 		}
 		String query = valueSet.getInsertQuery();
 		long id = mControl.executeInsert(query);
@@ -61,8 +61,8 @@ public class TaskDAO extends AbstractDAO<TaskObject, TaskObject> {
 	@Override
 	public TaskObject get(long id) {
 		IQueryValueSet valueSet = new MySQLQuerySet();
-		valueSet.addTableName(TaskEnum.TABLE_NAME);
-		valueSet.addEqualCondition(TaskEnum.ID, id);
+		valueSet.addTableName(TaskFieldConsts.TABLE_NAME);
+		valueSet.addEqualCondition(TaskFieldConsts.ID, id);
 		String query = valueSet.getSelectQuery();
 
 		ResultSet result = mControl.executeQuery(query);
@@ -83,17 +83,17 @@ public class TaskDAO extends AbstractDAO<TaskObject, TaskObject> {
 	@Override
 	public boolean update(TaskObject task) {
 		IQueryValueSet valueSet = new MySQLQuerySet();
-		valueSet.addTableName(TaskEnum.TABLE_NAME);
-		valueSet.addInsertValue(TaskEnum.NAME, task.getName());
-		valueSet.addInsertValue(TaskEnum.HANDLER_ID, task.getHandlerId());
-		valueSet.addInsertValue(TaskEnum.ESTIMATE, task.getEstimate());
-		valueSet.addInsertValue(TaskEnum.REMAIN, task.getRemains());
-		valueSet.addInsertValue(TaskEnum.ACTUAL, task.getActual());
-		valueSet.addInsertValue(TaskEnum.NOTES, task.getNotes());
-		valueSet.addInsertValue(TaskEnum.STATUS, task.getStatus());
-		valueSet.addInsertValue(TaskEnum.STORY_ID, task.getStoryId());
-		valueSet.addInsertValue(TaskEnum.UPDATE_TIME, task.getUpdateTime());
-		valueSet.addEqualCondition(TaskEnum.ID, task.getId());
+		valueSet.addTableName(TaskFieldConsts.TABLE_NAME);
+		valueSet.addInsertValue(TaskFieldConsts.NAME, task.getName());
+		valueSet.addInsertValue(TaskFieldConsts.HANDLER, task.getHandlerId());
+		valueSet.addInsertValue(TaskFieldConsts.ESTIMATION, task.getEstimate());
+		valueSet.addInsertValue(TaskFieldConsts.REMAIN, task.getRemains());
+		valueSet.addInsertValue(TaskFieldConsts.ACTUAL, task.getActual());
+		valueSet.addInsertValue(TaskFieldConsts.NOTES, task.getNotes());
+		valueSet.addInsertValue(TaskFieldConsts.STATUS, task.getStatus());
+		valueSet.addInsertValue(TaskFieldConsts.STORY_ID, task.getStoryId());
+		valueSet.addInsertValue(TaskFieldConsts.UPDATE_TIME, task.getUpdateTime());
+		valueSet.addEqualCondition(TaskFieldConsts.ID, task.getId());
 		String query = valueSet.getUpdateQuery();
 
 		return mControl.executeUpdate(query);
@@ -102,20 +102,20 @@ public class TaskDAO extends AbstractDAO<TaskObject, TaskObject> {
 	@Override
 	public boolean delete(long id) {
 		IQueryValueSet valueSet = new MySQLQuerySet();
-		valueSet.addTableName(TaskEnum.TABLE_NAME);
-		valueSet.addEqualCondition(TaskEnum.ID, id);
+		valueSet.addTableName(TaskFieldConsts.TABLE_NAME);
+		valueSet.addEqualCondition(TaskFieldConsts.ID, id);
 		String query = valueSet.getDeleteQuery();
 		return mControl.executeUpdate(query);
 	}
 
 	public ArrayList<TaskObject> getTasksByStoryId(long storyId) {
 		IQueryValueSet valueSet = new MySQLQuerySet();
-		valueSet.addTableName(TaskEnum.TABLE_NAME);
-		valueSet.addEqualCondition(TaskEnum.STORY_ID, storyId);
+		valueSet.addTableName(TaskFieldConsts.TABLE_NAME);
+		valueSet.addEqualCondition(TaskFieldConsts.STORY_ID, storyId);
 		String query = valueSet.getSelectQuery();
 		ResultSet result = mControl.executeQuery(query);
 
-		ArrayList<TaskObject> tasks = new ArrayList<TaskObject>();
+		ArrayList<TaskObject> tasks = new ArrayList<>();
 		try {
 			while (result.next()) {
 				tasks.add(convert(result));
@@ -136,13 +136,13 @@ public class TaskDAO extends AbstractDAO<TaskObject, TaskObject> {
 	 */
 	public ArrayList<TaskObject> getTasksWithNoParent(long projectId) {
 		IQueryValueSet valueSet = new MySQLQuerySet();
-		valueSet.addTableName(TaskEnum.TABLE_NAME);
-		valueSet.addEqualCondition(TaskEnum.STORY_ID, TaskObject.NO_PARENT);
-		valueSet.addEqualCondition(TaskEnum.PROJECT_ID, projectId);
+		valueSet.addTableName(TaskFieldConsts.TABLE_NAME);
+		valueSet.addEqualCondition(TaskFieldConsts.STORY_ID, TaskObject.NO_PARENT);
+		valueSet.addEqualCondition(TaskFieldConsts.PROJECT_ID, projectId);
 		String query = valueSet.getSelectQuery();
 		ResultSet result = mControl.executeQuery(query);
 
-		ArrayList<TaskObject> tasks = new ArrayList<TaskObject>();
+		ArrayList<TaskObject> tasks = new ArrayList<>();
 		try {
 			while (result.next()) {
 				tasks.add(convert(result));
@@ -166,7 +166,7 @@ public class TaskDAO extends AbstractDAO<TaskObject, TaskObject> {
 		valueSet.setOrderBy(IssuePartnerRelationEnum.ID, IQueryValueSet.ASC_ORDER);
 		String query = valueSet.getSelectQuery();
 
-		ArrayList<Long> partnersId = new ArrayList<Long>();
+		ArrayList<Long> partnersId = new ArrayList<>();
 		ResultSet result = mControl.executeQuery(query);
 		try {
 			while (result.next()) {
@@ -229,26 +229,31 @@ public class TaskDAO extends AbstractDAO<TaskObject, TaskObject> {
 		} finally {
 			closeResultSet(result);
 		}
-		if (size > 0) {
-			return true;
-		}
-		return false;
+		return size > 0;
 	}
 
 	public static TaskObject convert(ResultSet result) throws SQLException {
-		TaskObject task = new TaskObject(result.getLong(TaskEnum.ID),
-				result.getLong(TaskEnum.SERIAL_ID),
-				result.getLong(TaskEnum.PROJECT_ID));
-		task.setName(result.getString(TaskEnum.NAME))
-				.setHandlerId(result.getLong(TaskEnum.HANDLER_ID))
-				.setEstimate(result.getInt(TaskEnum.ESTIMATE))
-				.setRemains(result.getInt(TaskEnum.REMAIN))
-				.setActual(result.getInt(TaskEnum.ACTUAL))
-				.setStatus(result.getInt(TaskEnum.STATUS))
-				.setNotes(result.getString(TaskEnum.NOTES))
-				.setStoryId(result.getLong(TaskEnum.STORY_ID))
-				.setCreateTime(result.getLong(TaskEnum.CREATE_TIME))
-				.setUpdateTime(result.getLong(TaskEnum.UPDATE_TIME));
+		TaskObject task = new TaskObject(result.getLong(TaskFieldConsts.ID),
+				result.getLong(TaskFieldConsts.TASK_ID),
+				result.getLong(TaskFieldConsts.PROJECT_ID));
+		task.setName(result.getString(TaskFieldConsts.NAME))
+				.setHandlerId(result.getLong(TaskFieldConsts.HANDLER))
+				.setEstimate(result.getInt(TaskFieldConsts.ESTIMATION))
+				.setRemains(result.getInt(TaskFieldConsts.REMAIN))
+				.setActual(result.getInt(TaskFieldConsts.ACTUAL))
+				.setStatus(convertStatus(result.getString(TaskFieldConsts.STATUS)))
+				.setNotes(result.getString(TaskFieldConsts.NOTES))
+				.setStoryId(result.getLong(TaskFieldConsts.STORY_ID))
+				.setCreateTime(result.getLong(TaskFieldConsts.CREATE_TIME))
+				.setUpdateTime(result.getLong(TaskFieldConsts.UPDATE_TIME));
 		return task;
+	}
+	
+	private static int convertStatus(String statusStr) {
+		try {
+			return Integer.valueOf(statusStr);
+		} catch (NumberFormatException ex) {
+			return 0;
+		}
 	}
 }

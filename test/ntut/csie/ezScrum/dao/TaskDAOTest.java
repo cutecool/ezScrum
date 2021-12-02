@@ -20,7 +20,7 @@ import ntut.csie.ezScrum.test.CreateData.InitialSQL;
 import ntut.csie.ezScrum.web.dataObject.TaskObject;
 import ntut.csie.ezScrum.web.databaseEnum.IssuePartnerRelationEnum;
 import ntut.csie.ezScrum.web.databaseEnum.IssueTypeEnum;
-import ntut.csie.ezScrum.web.databaseEnum.TaskEnum;
+import ntut.csie.ezScrum.web.databaseEnum.TaskFieldConsts;
 
 import org.junit.After;
 import org.junit.Before;
@@ -89,8 +89,8 @@ public class TaskDAOTest {
 		// 從 DB 裡取出 task 資料
 		ArrayList<TaskObject> tasks = new ArrayList<TaskObject>();
 		IQueryValueSet valueSet = new MySQLQuerySet();
-		valueSet.addTableName(TaskEnum.TABLE_NAME);
-		valueSet.addEqualCondition(TaskEnum.PROJECT_ID, sProjectId);
+		valueSet.addTableName(TaskFieldConsts.TABLE_NAME);
+		valueSet.addEqualCondition(TaskFieldConsts.PROJECT_ID, sProjectId);
 		String query = valueSet.getSelectQuery();
 		ResultSet result = mControl.executeQuery(query);
 		while (result.next()) {
@@ -210,8 +210,8 @@ public class TaskDAOTest {
 		// reload tasks
 		tasks.clear();
 		IQueryValueSet valueSet = new MySQLQuerySet();
-		valueSet.addTableName(TaskEnum.TABLE_NAME);
-		valueSet.addEqualCondition(TaskEnum.PROJECT_ID, sProjectId);
+		valueSet.addTableName(TaskFieldConsts.TABLE_NAME);
+		valueSet.addEqualCondition(TaskFieldConsts.PROJECT_ID, sProjectId);
 		String query = valueSet.getSelectQuery();
 		ResultSet resultSet = mControl.executeQuery(query);
 		while (resultSet.next()) {
@@ -458,26 +458,26 @@ public class TaskDAOTest {
 		long TEST_CREATE_TIME = System.currentTimeMillis();
 		
 		IQueryValueSet valueSet = new MySQLQuerySet();
-		valueSet.addTableName(TaskEnum.TABLE_NAME);
-		valueSet.addInsertValue(TaskEnum.SERIAL_ID, TEST_SERIAL_NUMBER);
-		valueSet.addInsertValue(TaskEnum.NAME, TEST_NAME);
-		valueSet.addInsertValue(TaskEnum.HANDLER_ID, TEST_HANDLER);
-		valueSet.addInsertValue(TaskEnum.ESTIMATE, TEST_ESTIMATE);
-		valueSet.addInsertValue(TaskEnum.REMAIN, TEST_REMAINS);
-		valueSet.addInsertValue(TaskEnum.ACTUAL, TEST_ACTUAL);
-		valueSet.addInsertValue(TaskEnum.NOTES, TEST_NOTES);
-		valueSet.addInsertValue(TaskEnum.STATUS, TEST_STATUS);
-		valueSet.addInsertValue(TaskEnum.PROJECT_ID, TEST_PROJECT_ID);
-		valueSet.addInsertValue(TaskEnum.STORY_ID, TEST_STORY_ID);
-		valueSet.addInsertValue(TaskEnum.CREATE_TIME, TEST_CREATE_TIME);
-		valueSet.addInsertValue(TaskEnum.UPDATE_TIME, TEST_CREATE_TIME);
+		valueSet.addTableName(TaskFieldConsts.TABLE_NAME);
+		valueSet.addInsertValue(TaskFieldConsts.TASK_ID, TEST_SERIAL_NUMBER);
+		valueSet.addInsertValue(TaskFieldConsts.NAME, TEST_NAME);
+		valueSet.addInsertValue(TaskFieldConsts.HANDLER, TEST_HANDLER);
+		valueSet.addInsertValue(TaskFieldConsts.ESTIMATION, TEST_ESTIMATE);
+		valueSet.addInsertValue(TaskFieldConsts.REMAIN, TEST_REMAINS);
+		valueSet.addInsertValue(TaskFieldConsts.ACTUAL, TEST_ACTUAL);
+		valueSet.addInsertValue(TaskFieldConsts.NOTES, TEST_NOTES);
+		valueSet.addInsertValue(TaskFieldConsts.STATUS, TEST_STATUS);
+		valueSet.addInsertValue(TaskFieldConsts.PROJECT_ID, TEST_PROJECT_ID);
+		valueSet.addInsertValue(TaskFieldConsts.STORY_ID, TEST_STORY_ID);
+		valueSet.addInsertValue(TaskFieldConsts.CREATE_TIME, TEST_CREATE_TIME);
+		valueSet.addInsertValue(TaskFieldConsts.UPDATE_TIME, TEST_CREATE_TIME);
 		String query = valueSet.getInsertQuery();
 		
 		long id = mControl.executeInsert(query);
 		
 		valueSet.clear();
-		valueSet.addTableName(TaskEnum.TABLE_NAME);
-		valueSet.addEqualCondition(TaskEnum.ID, id);
+		valueSet.addTableName(TaskFieldConsts.TABLE_NAME);
+		valueSet.addEqualCondition(TaskFieldConsts.ID, id);
 		query = valueSet.getSelectQuery();
 		
 		ResultSet result= mControl.executeQuery(query);

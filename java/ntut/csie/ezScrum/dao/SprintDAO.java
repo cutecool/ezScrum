@@ -3,8 +3,13 @@ package ntut.csie.ezScrum.dao;
 import java.sql.ResultSet;
 import java.sql.SQLException;
 import java.util.ArrayList;
+import java.util.Date;
 import java.util.List;
 
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
+
+import ntut.csie.ezScrum.dao.exception.DaoCheckException;
 import ntut.csie.ezScrum.issue.sql.service.core.IQueryValueSet;
 import ntut.csie.ezScrum.issue.sql.service.internal.MySQLQuerySet;
 import ntut.csie.ezScrum.util.DateUtil;
@@ -14,6 +19,7 @@ import ntut.csie.ezScrum.web.databaseEnum.SprintFieldConsts;
 
 public class SprintDAO extends AbstractDAO<SprintObject, SprintObject> {
 
+	private static Logger logger = LoggerFactory.getLogger(SprintDAO.class);
 	private static SprintDAO sInstance = null;
 
 	public static SprintDAO getInstance() {
@@ -133,7 +139,6 @@ public class SprintDAO extends AbstractDAO<SprintObject, SprintObject> {
 		IQueryValueSet valueSet = new MySQLQuerySet();
 		valueSet.addTableName(SprintFieldConsts.TABLE_NAME);
 		valueSet.addEqualCondition(SprintFieldConsts.PROJECT_ID, projectId);
-
 		String query = valueSet.getSelectQuery();
 		
 
@@ -145,6 +150,41 @@ public class SprintDAO extends AbstractDAO<SprintObject, SprintObject> {
 			e.printStackTrace();
 		}
 		return sprints;
+	}
+	
+	public SprintObject getLatestSprintByProjectId(long projectId) throws DaoCheckException {
+//		select * from sprint where project_id=2
+//		order by sprint_id desc
+//		limit 1
+		String query = String.format("select * from %s where %s=%d order by %s desc limit 1", 
+				SprintFieldConsts.TABLE_NAME, SprintFieldConsts.PROJECT_ID, projectId,
+				SprintFieldConsts.SPRINT_ID);
+		logger.debug("query: {}", query);
+		try (ResultSet result = mControl.executeQuery(query)) {
+			while (result.next()) {
+				return convert(result);
+			}
+		} catch (SQLException ex) {
+			throw new DaoCheckException(ex);
+		}
+		return null;
+	}
+	
+	public SprintObject getCurrentSprintsByProjectId(long projectId) throws DaoCheckException {
+		Date now = new Date();
+		String dateStr = DateUtil.dateToString(now);
+		String query = String.format("select * from %s where %s=%d and %s<='%s' and %s>='%s'", 
+				SprintFieldConsts.TABLE_NAME, SprintFieldConsts.PROJECT_ID, projectId,
+				SprintFieldConsts.START_DATE, dateStr, SprintFieldConsts.DEMO_DATE, dateStr);
+		logger.debug("query: {}", query);
+		try (ResultSet result = mControl.executeQuery(query)) {
+			while (result.next()) {
+				return convert(result);
+			}
+		} catch (SQLException ex) {
+			throw new DaoCheckException(ex);
+		}
+		return null;
 	}
 	
 	public long getNextSprintId() {

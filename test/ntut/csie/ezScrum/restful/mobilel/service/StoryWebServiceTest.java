@@ -25,7 +25,7 @@ import ntut.csie.ezScrum.web.dataObject.AccountObject;
 import ntut.csie.ezScrum.web.dataObject.StoryObject;
 import ntut.csie.ezScrum.web.dataObject.TaskObject;
 import ntut.csie.ezScrum.web.databaseEnum.StoryFieldConsts;
-import ntut.csie.ezScrum.web.databaseEnum.TaskEnum;
+import ntut.csie.ezScrum.web.databaseEnum.TaskFieldConsts;
 
 public class StoryWebServiceTest {
 	private int mProjectCount = 1;
@@ -153,16 +153,16 @@ public class StoryWebServiceTest {
 		for (int i = 0; i < tasksJson.length(); i++) {
 			JSONObject taskJson = tasksJson.getJSONObject(i);
 			TaskObject task = tasks.get(i);
-			assertEquals(task.getId(), taskJson.getLong(TaskEnum.ID));
-			assertEquals(task.getName(), taskJson.getString(TaskEnum.NAME));
-			assertEquals(task.getNotes(), taskJson.getString(TaskEnum.NOTES));
-			assertEquals(task.getEstimate(), taskJson.getInt(TaskEnum.ESTIMATE));
-			assertEquals(task.getActual(), taskJson.getInt(TaskEnum.ACTUAL));
-			assertEquals(task.getRemains(), taskJson.getInt(TaskEnum.REMAIN));
-			assertEquals(task.getStatus(), taskJson.getInt(TaskEnum.STATUS));
-			assertEquals(task.getSerialId(), taskJson.getInt(TaskEnum.SERIAL_ID));
-			assertEquals(task.getProjectId(), taskJson.getInt(TaskEnum.PROJECT_ID));
-			assertEquals("{}", taskJson.getJSONObject(TaskEnum.HANDLER).toString());
+			assertEquals(task.getId(), taskJson.getLong(TaskFieldConsts.ID));
+			assertEquals(task.getName(), taskJson.getString(TaskFieldConsts.NAME));
+			assertEquals(task.getNotes(), taskJson.getString(TaskFieldConsts.NOTES));
+			assertEquals(task.getEstimate(), taskJson.getInt(TaskFieldConsts.ESTIMATION));
+			assertEquals(task.getActual(), taskJson.getInt(TaskFieldConsts.ACTUAL));
+			assertEquals(task.getRemains(), taskJson.getInt(TaskFieldConsts.REMAIN));
+			assertEquals(task.getStatus(), taskJson.getInt(TaskFieldConsts.STATUS));
+			assertEquals(task.getSerialId(), taskJson.getInt(TaskFieldConsts.TASK_ID));
+			assertEquals(task.getProjectId(), taskJson.getInt(TaskFieldConsts.PROJECT_ID));
+			assertEquals("{}", taskJson.getJSONObject(TaskFieldConsts.HANDLER).toString());
 		}
 	}
 

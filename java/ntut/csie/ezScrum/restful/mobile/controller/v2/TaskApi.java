@@ -15,7 +15,7 @@ import ntut.csie.ezScrum.web.dataObject.AccountObject;
 import ntut.csie.ezScrum.web.dataObject.ProjectObject;
 import ntut.csie.ezScrum.web.dataObject.StoryObject;
 import ntut.csie.ezScrum.web.dataObject.TaskObject;
-import ntut.csie.ezScrum.web.databaseEnum.TaskEnum;
+import ntut.csie.ezScrum.web.databaseEnum.TaskFieldConsts;
 
 @Path("/tasks")
 public class TaskApi extends BaseAuthApi {
@@ -50,12 +50,12 @@ public class TaskApi extends BaseAuthApi {
 		JSONObject jsonEntity = new JSONObject(entity);
 		ProjectObject project = ProjectObject.get(jsonEntity.getString("project_name"));
 		TaskObject task = new TaskObject(project.getId());
-		task.setName(jsonEntity.getString(TaskEnum.NAME))
-		        .setNotes(jsonEntity.getString(TaskEnum.NOTES))
-		        .setStoryId(jsonEntity.getInt(TaskEnum.STORY_ID))
-		        .setHandlerId(jsonEntity.getLong(TaskEnum.HANDLER_ID))
-		        .setEstimate(jsonEntity.getInt(TaskEnum.ESTIMATE))
-		        .setRemains(jsonEntity.getInt(TaskEnum.REMAIN))
+		task.setName(jsonEntity.getString(TaskFieldConsts.NAME))
+		        .setNotes(jsonEntity.getString(TaskFieldConsts.NOTES))
+		        .setStoryId(jsonEntity.getInt(TaskFieldConsts.STORY_ID))
+		        .setHandlerId(jsonEntity.getLong(TaskFieldConsts.HANDLER))
+		        .setEstimate(jsonEntity.getInt(TaskFieldConsts.ESTIMATION))
+		        .setRemains(jsonEntity.getInt(TaskFieldConsts.REMAIN))
 		        .save();
 		long newTaskId = task.getId();
 		return response(200, TaskObject.get(newTaskId).toString());
@@ -65,12 +65,12 @@ public class TaskApi extends BaseAuthApi {
 	protected Response put(long resourceId, String entity) throws Exception {
 		JSONObject jsonEntity = new JSONObject(entity);
 		TaskObject task = TaskObject.get(resourceId);
-		task.setName(jsonEntity.getString(TaskEnum.NAME))
-		        .setNotes(jsonEntity.getString(TaskEnum.NOTES))
-		        .setStoryId(jsonEntity.getInt(TaskEnum.STORY_ID))
-		        .setHandlerId(jsonEntity.getLong(TaskEnum.HANDLER_ID))
-		        .setEstimate(jsonEntity.getInt(TaskEnum.ESTIMATE))
-		        .setRemains(jsonEntity.getInt(TaskEnum.REMAIN))
+		task.setName(jsonEntity.getString(TaskFieldConsts.NAME))
+		        .setNotes(jsonEntity.getString(TaskFieldConsts.NOTES))
+		        .setStoryId(jsonEntity.getInt(TaskFieldConsts.STORY_ID))
+		        .setHandlerId(jsonEntity.getLong(TaskFieldConsts.HANDLER))
+		        .setEstimate(jsonEntity.getInt(TaskFieldConsts.ESTIMATION))
+		        .setRemains(jsonEntity.getInt(TaskFieldConsts.REMAIN))
 		        .save();
 		return response(200, TaskObject.get(task.getId()).toString());
 	}

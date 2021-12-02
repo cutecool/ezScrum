@@ -1,13 +1,16 @@
 package ntut.csie.ezScrum.web.databaseEnum;
 
-public class TaskEnum {
+public class TaskFieldConsts {
+	
+	private TaskFieldConsts() {}
+	
 	public static final String TABLE_NAME = "task";
+	
     public static final String ID = "id";
-    public static final String SERIAL_ID = "serial_id";
+    public static final String TASK_ID = "task_id";
     public static final String NAME = "name";
 	public static final String HANDLER = "handler";
-	public static final String HANDLER_ID = "handler_id";
-    public static final String ESTIMATE = "estimate";
+    public static final String ESTIMATION = "estimation";
     public static final String REMAIN = "remain";
     public static final String ACTUAL = "actual";
     public static final String NOTES = "notes";

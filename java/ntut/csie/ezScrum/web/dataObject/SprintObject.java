@@ -271,12 +271,8 @@ public class SprintObject implements IBaseObject {
 		return sprint != null;
 	}
 
-	public boolean contains(Date date) {
-		if ((date.compareTo(startDate) >= 0)
-				&& (date.compareTo(dueDate) <= 0)) {
-			return true;
-		}
-		return false;
+	public boolean isBetweenCurrentDate(Date date) {
+		return (date.after(startDate) && date.before(dueDate));
 	}
 
 	public boolean containsStory(StoryObject story) {

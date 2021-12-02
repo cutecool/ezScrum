@@ -15,7 +15,7 @@ import ntut.csie.ezScrum.test.CreateData.CreateProject;
 import ntut.csie.ezScrum.test.CreateData.InitialSQL;
 import ntut.csie.ezScrum.web.databaseEnum.AccountEnum;
 import ntut.csie.ezScrum.web.databaseEnum.IssueTypeEnum;
-import ntut.csie.ezScrum.web.databaseEnum.TaskEnum;
+import ntut.csie.ezScrum.web.databaseEnum.TaskFieldConsts;
 import ntut.csie.jcis.core.util.DateUtil;
 
 import org.codehaus.jettison.json.JSONException;
@@ -551,15 +551,15 @@ public class TaskObjectTest {
 
 		// assert json object
 		JSONObject json = task.toJSON();
-		assertEquals(TEST_NAME, json.getString(TaskEnum.NAME));
-		assertEquals(TEST_NOTE, json.getString(TaskEnum.NOTES));
-		assertEquals(TEST_ESTIMATE, json.getInt(TaskEnum.ESTIMATE));
-		assertEquals(TEST_ACTUAL, json.getInt(TaskEnum.ACTUAL));
-		assertEquals(TEST_ESTIMATE, json.getInt(TaskEnum.REMAIN));
-		assertEquals(TEST_PROJECT, json.getInt(TaskEnum.PROJECT_ID));
-		assertEquals(TEST_STORY_ID, json.getInt(TaskEnum.STORY_ID));
+		assertEquals(TEST_NAME, json.getString(TaskFieldConsts.NAME));
+		assertEquals(TEST_NOTE, json.getString(TaskFieldConsts.NOTES));
+		assertEquals(TEST_ESTIMATE, json.getInt(TaskFieldConsts.ESTIMATION));
+		assertEquals(TEST_ACTUAL, json.getInt(TaskFieldConsts.ACTUAL));
+		assertEquals(TEST_ESTIMATE, json.getInt(TaskFieldConsts.REMAIN));
+		assertEquals(TEST_PROJECT, json.getInt(TaskFieldConsts.PROJECT_ID));
+		assertEquals(TEST_STORY_ID, json.getInt(TaskFieldConsts.STORY_ID));
 
-		JSONObject handlerJson = json.getJSONObject(TaskEnum.HANDLER);
+		JSONObject handlerJson = json.getJSONObject(TaskFieldConsts.HANDLER);
 		assertEquals(handler.getId(), handlerJson.getLong(AccountEnum.ID));
 		assertEquals(handler.getUsername(), handlerJson.getString(AccountEnum.ACCOUNT));
 		assertEquals(handler.getEmail(), handlerJson.getString(AccountEnum.EMAIL));

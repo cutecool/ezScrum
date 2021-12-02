@@ -256,16 +256,16 @@ public class SprintObjectTest {
 		sprint.setStartDate(DateUtil.stringToDate("2015/08/24"));
 		sprint.setDueDate(DateUtil.stringToDate("2015/08/31"));
 		sprint.save();
-		assertFalse(sprint.contains(DateUtil.dayFilter("2015/08/23")));
-		assertTrue(sprint.contains(DateUtil.dayFilter("2015/08/24")));
-		assertTrue(sprint.contains(DateUtil.dayFilter("2015/08/25")));
-		assertTrue(sprint.contains(DateUtil.dayFilter("2015/08/26")));
-		assertTrue(sprint.contains(DateUtil.dayFilter("2015/08/27")));
-		assertTrue(sprint.contains(DateUtil.dayFilter("2015/08/28")));
-		assertTrue(sprint.contains(DateUtil.dayFilter("2015/08/29")));
-		assertTrue(sprint.contains(DateUtil.dayFilter("2015/08/30")));
-		assertTrue(sprint.contains(DateUtil.dayFilter("2015/08/31")));
-		assertFalse(sprint.contains(DateUtil.dayFilter("2015/09/01")));
+		assertFalse(sprint.isBetweenCurrentDate(DateUtil.dayFilter("2015/08/23")));
+		assertTrue(sprint.isBetweenCurrentDate(DateUtil.dayFilter("2015/08/24")));
+		assertTrue(sprint.isBetweenCurrentDate(DateUtil.dayFilter("2015/08/25")));
+		assertTrue(sprint.isBetweenCurrentDate(DateUtil.dayFilter("2015/08/26")));
+		assertTrue(sprint.isBetweenCurrentDate(DateUtil.dayFilter("2015/08/27")));
+		assertTrue(sprint.isBetweenCurrentDate(DateUtil.dayFilter("2015/08/28")));
+		assertTrue(sprint.isBetweenCurrentDate(DateUtil.dayFilter("2015/08/29")));
+		assertTrue(sprint.isBetweenCurrentDate(DateUtil.dayFilter("2015/08/30")));
+		assertTrue(sprint.isBetweenCurrentDate(DateUtil.dayFilter("2015/08/31")));
+		assertFalse(sprint.isBetweenCurrentDate(DateUtil.dayFilter("2015/09/01")));
 	}
 	
 	@Test

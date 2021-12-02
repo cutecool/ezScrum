@@ -80,11 +80,11 @@ public class ViewProjectSummaryAction extends Action {
 
 		if (scrumRole != null && scrumRole.isGuest()) {
 			request.getSession().setAttribute("isGuest", "true");
-			logger.info(account.getUsername() + " is a guest, view project: " + project.getName());
+			logger.info("{} is a guest, view project: {}",account.getUsername(), project.getName());
 			return mapping.findForward("GuestOnly");
 		} else {
 			request.getSession().setAttribute("isGuest", "false");
-			logger.info(account.getUsername() + " is not a guest, view project: " + project.getName());
+			logger.info("{} is not a guest, view project: {}", account.getUsername(), project.getName());
 		}
 
 		return mapping.findForward("SummaryView");
