@@ -10,7 +10,7 @@ import org.codehaus.jettison.json.JSONException;
 import org.codehaus.jettison.json.JSONObject;
 
 import ntut.csie.ezScrum.dao.ReleaseDAO;
-import ntut.csie.ezScrum.web.databaseEnum.ReleaseEnum;
+import ntut.csie.ezScrum.web.databaseEnum.ReleaseFieldConsts;
 import ntut.csie.jcis.core.util.DateUtil;
 
 public class ReleaseObject implements IBaseObject {
@@ -146,7 +146,7 @@ public class ReleaseObject implements IBaseObject {
 		return isContains;
 	}
 
-	public List<SprintObject> getSprints() {
+	public List<SprintObject> getSprintsByRelease() {
 		List<SprintObject> sprints = new ArrayList<>();
 		ProjectObject project = ProjectObject.get(mProjectId);
 		List<SprintObject> allSprints = project.getSprints();
@@ -159,7 +159,7 @@ public class ReleaseObject implements IBaseObject {
 	}
 
 	public List<StoryObject> getStories() {
-		List<SprintObject> sprints = getSprints();
+		List<SprintObject> sprints = getSprintsByRelease();
 		List<StoryObject> stories = new ArrayList<>();
 		for (SprintObject sprint : sprints) {
 			stories.addAll(sprint.getStories());
@@ -193,11 +193,7 @@ public class ReleaseObject implements IBaseObject {
 	}
 	
 	public boolean contains(Date date) {
-		if ((date.compareTo(mStartDate) >= 0)
-				&& (date.compareTo(mDueDate) <= 0)) {
-			return true;
-		}
-		return false;
+		return date.after(mStartDate) && date.before(mDueDate);
 	}
 
 	private void doCreate() {
@@ -241,19 +237,19 @@ public class ReleaseObject implements IBaseObject {
 		JSONObject releaseJson = new JSONObject();
 		
 		JSONArray sprintJsonArray = new JSONArray();
-		for (SprintObject sprint : getSprints()) {
+		for (SprintObject sprint : getSprintsByRelease()) {
 			sprintJsonArray.put(sprint.toJSON());
 		}
 		
-		releaseJson.put(ReleaseEnum.ID, mId)
-				   .put(ReleaseEnum.SERIAL_ID, mSerialId)
-				   .put(ReleaseEnum.PROJECT_ID, mProjectId)
-				   .put(ReleaseEnum.NAME, mName)
-				   .put(ReleaseEnum.DESCRIPTION, mDescription)
-				   .put(ReleaseEnum.START_DATE, getStartDateString())
-				   .put(ReleaseEnum.DUE_DATE, getDueDateString())
-				   .put(ReleaseEnum.CREATE_TIME, mCreateTime)
-				   .put(ReleaseEnum.UPDATE_TIME, mUpdateTime)
+		releaseJson.put(ReleaseFieldConsts.ID, mId)
+				   .put(ReleaseFieldConsts.RELEASE_ID, mSerialId)
+				   .put(ReleaseFieldConsts.PROJECT_ID, mProjectId)
+				   .put(ReleaseFieldConsts.NAME, mName)
+				   .put(ReleaseFieldConsts.DESCRIPTION, mDescription)
+				   .put(ReleaseFieldConsts.START_DATE, getStartDateString())
+				   .put(ReleaseFieldConsts.DEMO_DATE, getDueDateString())
+				   .put(ReleaseFieldConsts.CREATE_TIME, mCreateTime)
+				   .put(ReleaseFieldConsts.UPDATE_TIME, mUpdateTime)
 				   .put("sprints", sprintJsonArray);
 		return releaseJson;
 	}

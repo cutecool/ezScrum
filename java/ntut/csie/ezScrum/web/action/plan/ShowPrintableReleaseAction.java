@@ -59,7 +59,7 @@ public class ShowPrintableReleaseAction extends Action {
     	//get sprints information of the release(release id) 
     	
     	try {
-    		List<SprintObject> sprints = release.getSprints();
+    		List<SprintObject> sprints = release.getSprintsByRelease();
 	    	if(sprints != null) {
 	    		for (SprintObject sprint : sprints) {
 	    			String sprintId = String.valueOf(sprint.getId());

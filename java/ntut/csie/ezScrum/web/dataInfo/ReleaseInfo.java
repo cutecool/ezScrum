@@ -1,6 +1,6 @@
 package ntut.csie.ezScrum.web.dataInfo;
 
-import ntut.csie.ezScrum.web.databaseEnum.ReleaseEnum;
+import ntut.csie.ezScrum.web.databaseEnum.ReleaseFieldConsts;
 import ntut.csie.ezScrum.web.databaseEnum.SprintFieldConsts;
 
 import org.codehaus.jettison.json.JSONException;
@@ -26,8 +26,8 @@ public class ReleaseInfo {
 		} catch (JSONException e) {
 			id = -1;
 		}
-		name = release.getString(ReleaseEnum.NAME);
-		description = release.getString(ReleaseEnum.DESCRIPTION);
+		name = release.getString(ReleaseFieldConsts.NAME);
+		description = release.getString(ReleaseFieldConsts.DESCRIPTION);
 		startDate = release.getString(SprintFieldConsts.START_DATE);
 //		dueDate = release.getString(SprintFieldConsts.DUE_DATE);
 	}

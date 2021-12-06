@@ -22,7 +22,7 @@ import ntut.csie.ezScrum.test.CreateData.InitialSQL;
 import ntut.csie.ezScrum.web.dataObject.ProjectObject;
 import ntut.csie.ezScrum.web.dataObject.ReleaseObject;
 import ntut.csie.ezScrum.web.dataObject.SprintObject;
-import ntut.csie.ezScrum.web.databaseEnum.ReleaseEnum;
+import ntut.csie.ezScrum.web.databaseEnum.ReleaseFieldConsts;
 import ntut.csie.ezScrum.web.databaseEnum.SprintFieldConsts;
 import ntut.csie.ezScrum.web.helper.ReleasePlanHelper;
 import ntut.csie.jcis.account.core.LogonException;
@@ -97,11 +97,11 @@ public class ReleasePlanWebServiceTest {
 		
 		for (int i = 0; i < mReleaseCount; i++) {
 			JSONObject releaseJson = (JSONObject) releasesJSONArray.get(i);
-			assertEquals(releasePlanDescs.get(i).getId(), releaseJson.get(ReleaseEnum.ID));
-			assertEquals(releasePlanDescs.get(i).getName(), releaseJson.get(ReleaseEnum.NAME));
-			assertEquals(releasePlanDescs.get(i).getDescription(), releaseJson.get(ReleaseEnum.DESCRIPTION));
+			assertEquals(releasePlanDescs.get(i).getId(), releaseJson.get(ReleaseFieldConsts.ID));
+			assertEquals(releasePlanDescs.get(i).getName(), releaseJson.get(ReleaseFieldConsts.NAME));
+			assertEquals(releasePlanDescs.get(i).getDescription(), releaseJson.get(ReleaseFieldConsts.DESCRIPTION));
 			JSONArray sprintJsonArray = new JSONArray(releaseJson.get("sprints").toString());
-			List<SprintObject> sprints = releasePlanDescs.get(i).getSprints();
+			List<SprintObject> sprints = releasePlanDescs.get(i).getSprintsByRelease();
 			// assert ReleasePlan中的SprintPlan
 			for(int j = 0; j < sprintJsonArray.length(); j++) {
 				JSONObject sprintJson = (JSONObject) sprintJsonArray.get(j);
@@ -133,11 +133,11 @@ public class ReleasePlanWebServiceTest {
 		
 		for(int i = 0; i < mReleaseCount ; i++){
 			JSONObject releaseJson = new JSONObject(mReleasePlanWebService.getReleasePlan(releases.get(i).getId()));
-			assertEquals(releases.get(i).getId(), releaseJson.get(ReleaseEnum.ID));
-			assertEquals(releases.get(i).getName(), releaseJson.get(ReleaseEnum.NAME));
-			assertEquals(releases.get(i).getStartDateString(), releaseJson.get(ReleaseEnum.START_DATE));
-			assertEquals(releases.get(i).getDueDateString(), releaseJson.get(ReleaseEnum.DUE_DATE));
-			assertEquals(releases.get(i).getDescription(), releaseJson.get(ReleaseEnum.DESCRIPTION));
+			assertEquals(releases.get(i).getId(), releaseJson.get(ReleaseFieldConsts.ID));
+			assertEquals(releases.get(i).getName(), releaseJson.get(ReleaseFieldConsts.NAME));
+			assertEquals(releases.get(i).getStartDateString(), releaseJson.get(ReleaseFieldConsts.START_DATE));
+			assertEquals(releases.get(i).getDueDateString(), releaseJson.get(ReleaseFieldConsts.DEMO_DATE));
+			assertEquals(releases.get(i).getDescription(), releaseJson.get(ReleaseFieldConsts.DESCRIPTION));
 		}
 	}
 }

@@ -17,7 +17,7 @@ import ntut.csie.ezScrum.refactoring.manager.ProjectManager;
 import ntut.csie.ezScrum.test.CreateData.CreateProject;
 import ntut.csie.ezScrum.test.CreateData.InitialSQL;
 import ntut.csie.ezScrum.web.dataObject.ReleaseObject;
-import ntut.csie.ezScrum.web.databaseEnum.ReleaseEnum;
+import ntut.csie.ezScrum.web.databaseEnum.ReleaseFieldConsts;
 
 import org.junit.After;
 import org.junit.Before;
@@ -90,8 +90,8 @@ public class ReleaseDAOTest {
 
 		// Get Data From DB
 		IQueryValueSet valueSet = new MySQLQuerySet();
-		valueSet.addTableName(ReleaseEnum.TABLE_NAME);
-		valueSet.addEqualCondition(ReleaseEnum.ID, releaseId);
+		valueSet.addTableName(ReleaseFieldConsts.TABLE_NAME);
+		valueSet.addEqualCondition(ReleaseFieldConsts.ID, releaseId);
 
 		String query = valueSet.getSelectQuery();
 		ResultSet result = mControl.executeQuery(query);
@@ -157,8 +157,8 @@ public class ReleaseDAOTest {
 		
 		// Fetch Release from DB
 		IQueryValueSet valueSet = new MySQLQuerySet();
-		valueSet.addTableName(ReleaseEnum.TABLE_NAME);
-		valueSet.addEqualCondition(ReleaseEnum.ID, mReleaseId);
+		valueSet.addTableName(ReleaseFieldConsts.TABLE_NAME);
+		valueSet.addEqualCondition(ReleaseFieldConsts.ID, mReleaseId);
 		
 		String query = valueSet.getSelectQuery();
 		ResultSet result = mControl.executeQuery(query);

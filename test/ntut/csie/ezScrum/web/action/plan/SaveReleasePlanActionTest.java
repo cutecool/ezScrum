@@ -118,7 +118,7 @@ public class SaveReleasePlanActionTest extends MockStrutsTestCase {
     	assertEquals(format.format(StartDate), releasePlan.getStartDateString());
     	assertEquals(format.format(EndDate), releasePlan.getDueDateString());
     	assertEquals(releaseDesc, releasePlan.getDescription());
-    	assertEquals(0, releasePlan.getSprints().size());
+    	assertEquals(0, releasePlan.getSprintsByRelease().size());
     	
     	// ============= release ==============
     	project = null;
@@ -174,7 +174,7 @@ public class SaveReleasePlanActionTest extends MockStrutsTestCase {
     	assertEquals(format.format(StartDate), releasePlan.getStartDateString());
     	assertEquals(format.format(EndDate), releasePlan.getDueDateString());
     	assertEquals(releaseDesc, releasePlan.getDescription());
-    	assertEquals(0, releasePlan.getSprints().size());
+    	assertEquals(0, releasePlan.getSprintsByRelease().size());
     	
     	// ============= release ==============
     	project = null;

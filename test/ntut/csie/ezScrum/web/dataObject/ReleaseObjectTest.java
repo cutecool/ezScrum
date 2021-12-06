@@ -24,7 +24,7 @@ import ntut.csie.ezScrum.refactoring.manager.ProjectManager;
 import ntut.csie.ezScrum.test.CreateData.CreateProject;
 import ntut.csie.ezScrum.test.CreateData.InitialSQL;
 import ntut.csie.ezScrum.util.DateUtil;
-import ntut.csie.ezScrum.web.databaseEnum.ReleaseEnum;
+import ntut.csie.ezScrum.web.databaseEnum.ReleaseFieldConsts;
 
 public class ReleaseObjectTest {
 	private MySQLControl mControl = null;
@@ -87,8 +87,8 @@ public class ReleaseObjectTest {
 
 		// 從資料庫撈出 Release
 		IQueryValueSet valueSet = new MySQLQuerySet();
-		valueSet.addTableName(ReleaseEnum.TABLE_NAME);
-		valueSet.addEqualCondition(ReleaseEnum.ID, release.getId());
+		valueSet.addTableName(ReleaseFieldConsts.TABLE_NAME);
+		valueSet.addEqualCondition(ReleaseFieldConsts.ID, release.getId());
 
 		String query = valueSet.getSelectQuery();
 		ResultSet result = mControl.executeQuery(query);
@@ -182,30 +182,30 @@ public class ReleaseObjectTest {
 		sprint3.setGoal("TEST_SPRINT_GOAL_3").setStartDate(DateUtil.stringToDate("2015/08/15"))
 				.setDueDate(DateUtil.stringToDate("2015/08/21")).save();
 		// assert sprint count
-		assertEquals(3, release.getSprints().size());
+		assertEquals(3, release.getSprintsByRelease().size());
 		// assert sprint 1
-		assertEquals(sprint1.getId(), release.getSprints().get(0).getId());
-		assertEquals(sprint1.getGoal(), release.getSprints().get(0)
+		assertEquals(sprint1.getId(), release.getSprintsByRelease().get(0).getId());
+		assertEquals(sprint1.getGoal(), release.getSprintsByRelease().get(0)
 				.getGoal());
-		assertEquals(sprint1.getStartDateString(), release.getSprints().get(0)
+		assertEquals(sprint1.getStartDateString(), release.getSprintsByRelease().get(0)
 				.getStartDateString());
-		assertEquals(sprint1.getDueDateString(), release.getSprints().get(0)
+		assertEquals(sprint1.getDueDateString(), release.getSprintsByRelease().get(0)
 				.getDueDateString());
 		// assert sprint 2
-		assertEquals(sprint2.getId(), release.getSprints().get(1).getId());
-		assertEquals(sprint2.getGoal(), release.getSprints().get(1)
+		assertEquals(sprint2.getId(), release.getSprintsByRelease().get(1).getId());
+		assertEquals(sprint2.getGoal(), release.getSprintsByRelease().get(1)
 				.getGoal());
-		assertEquals(sprint2.getStartDateString(), release.getSprints().get(1)
+		assertEquals(sprint2.getStartDateString(), release.getSprintsByRelease().get(1)
 				.getStartDateString());
-		assertEquals(sprint2.getDueDateString(), release.getSprints().get(1)
+		assertEquals(sprint2.getDueDateString(), release.getSprintsByRelease().get(1)
 				.getDueDateString());
 		// assert sprint 3
-		assertEquals(sprint3.getId(), release.getSprints().get(2).getId());
-		assertEquals(sprint3.getGoal(), release.getSprints().get(2)
+		assertEquals(sprint3.getId(), release.getSprintsByRelease().get(2).getId());
+		assertEquals(sprint3.getGoal(), release.getSprintsByRelease().get(2)
 				.getGoal());
-		assertEquals(sprint3.getStartDateString(), release.getSprints().get(2)
+		assertEquals(sprint3.getStartDateString(), release.getSprintsByRelease().get(2)
 				.getStartDateString());
-		assertEquals(sprint3.getDueDateString(), release.getSprints().get(2)
+		assertEquals(sprint3.getDueDateString(), release.getSprintsByRelease().get(2)
 				.getDueDateString());
 	}
 

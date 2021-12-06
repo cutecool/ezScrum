@@ -55,7 +55,7 @@ public class ReleaseBoard {
 			int num = 0;
 			// 因為一個 release 可能包含很多個 sprint ，一次顯示所有日期會太多資訊
 			// 所以設定區間為每個 sprint 顯示兩筆資料
-			int interval_count = mRelease.getSprints().size() * 2;
+			int interval_count = mRelease.getSprintsByRelease().size() * 2;
 			int increase_days = (int) (totalDays / interval_count);
 			// 每一天的理想與真實點數
 			while (indexDate.getTimeInMillis() < m_currentDate.getTime()) {

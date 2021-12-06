@@ -3,18 +3,19 @@ package ntut.csie.ezScrum.web.action.plan;
 import javax.servlet.http.HttpServletRequest;
 import javax.servlet.http.HttpServletResponse;
 
+import org.apache.struts.action.ActionForm;
+import org.apache.struts.action.ActionMapping;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
+
 import ntut.csie.ezScrum.web.action.PermissionAction;
 import ntut.csie.ezScrum.web.dataObject.ProjectObject;
 import ntut.csie.ezScrum.web.helper.ReleasePlanHelper;
 import ntut.csie.ezScrum.web.support.SessionManager;
 
-import org.apache.commons.logging.Log;
-import org.apache.commons.logging.LogFactory;
-import org.apache.struts.action.ActionForm;
-import org.apache.struts.action.ActionMapping;
-
 public class AjaxShowStoryFromReleaseAction extends PermissionAction {
-	private static Log log = LogFactory.getLog(AjaxShowStoryFromReleaseAction.class);
+	
+	private static Logger logger = LoggerFactory.getLogger(AjaxShowStoryFromReleaseAction.class);
 	
 	@Override
 	public boolean isValidAction() {
@@ -30,17 +31,15 @@ public class AjaxShowStoryFromReleaseAction extends PermissionAction {
 	@Override
 	public StringBuilder getResponse(ActionMapping mapping, ActionForm form,
 			HttpServletRequest request, HttpServletResponse response) {
-		log.info(" Show Story From Release. ");
-		
 		// get session info
-		ProjectObject project = (ProjectObject) SessionManager.getProjectObject(request);
-		
+		ProjectObject project = SessionManager.getProjectObject(request);
 		ReleasePlanHelper planHelper = new ReleasePlanHelper(project);
 		
 		// get parameter info
 		String releaseIdString = request.getParameter("Rid");
 		long releaseId = Long.parseLong(releaseIdString);
-		// 取得 ReleasePlan
+		logger.info("Show Story in Release id:{}", releaseId);
+		// get ReleasePlan
 		return planHelper.showStoryFromRelease(releaseId);
 	}
 }

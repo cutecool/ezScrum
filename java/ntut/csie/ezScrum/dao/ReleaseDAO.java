@@ -9,7 +9,7 @@ import ntut.csie.ezScrum.issue.sql.service.core.IQueryValueSet;
 import ntut.csie.ezScrum.issue.sql.service.internal.MySQLQuerySet;
 import ntut.csie.ezScrum.web.dataObject.ReleaseObject;
 import ntut.csie.ezScrum.web.dataObject.SerialNumberObject;
-import ntut.csie.ezScrum.web.databaseEnum.ReleaseEnum;
+import ntut.csie.ezScrum.web.databaseEnum.ReleaseFieldConsts;
 import ntut.csie.jcis.core.util.DateUtil;
 
 public class ReleaseDAO extends AbstractDAO<ReleaseObject, ReleaseObject> {
@@ -33,18 +33,18 @@ public class ReleaseDAO extends AbstractDAO<ReleaseObject, ReleaseObject> {
 
 		long releaseSerialId = serialNumber.getReleaseId() + 1;
 
-		valueSet.addTableName(ReleaseEnum.TABLE_NAME);
-		valueSet.addInsertValue(ReleaseEnum.SERIAL_ID, releaseSerialId);
-		valueSet.addInsertValue(ReleaseEnum.NAME, release.getName());
-		valueSet.addInsertValue(ReleaseEnum.DESCRIPTION,
+		valueSet.addTableName(ReleaseFieldConsts.TABLE_NAME);
+		valueSet.addInsertValue(ReleaseFieldConsts.RELEASE_ID, releaseSerialId);
+		valueSet.addInsertValue(ReleaseFieldConsts.NAME, release.getName());
+		valueSet.addInsertValue(ReleaseFieldConsts.DESCRIPTION,
 				release.getDescription());
-		valueSet.addInsertValue(ReleaseEnum.START_DATE,
+		valueSet.addInsertValue(ReleaseFieldConsts.START_DATE,
 				release.getStartDateString());
-		valueSet.addInsertValue(ReleaseEnum.DUE_DATE,
+		valueSet.addInsertValue(ReleaseFieldConsts.DEMO_DATE,
 				release.getDueDateString());
-		valueSet.addInsertValue(ReleaseEnum.PROJECT_ID, release.getProjectId());
-		valueSet.addInsertValue(ReleaseEnum.CREATE_TIME, currentTime);
-		valueSet.addInsertValue(ReleaseEnum.UPDATE_TIME, currentTime);
+		valueSet.addInsertValue(ReleaseFieldConsts.PROJECT_ID, release.getProjectId());
+		valueSet.addInsertValue(ReleaseFieldConsts.CREATE_TIME, currentTime);
+		valueSet.addInsertValue(ReleaseFieldConsts.UPDATE_TIME, currentTime);
 
 		String query = valueSet.getInsertQuery();
 		long id = mControl.executeInsert(query);
@@ -58,8 +58,8 @@ public class ReleaseDAO extends AbstractDAO<ReleaseObject, ReleaseObject> {
 	@Override
 	public ReleaseObject get(long id) {
 		IQueryValueSet valueSet = new MySQLQuerySet();
-		valueSet.addTableName(ReleaseEnum.TABLE_NAME);
-		valueSet.addEqualCondition(ReleaseEnum.ID, id);
+		valueSet.addTableName(ReleaseFieldConsts.TABLE_NAME);
+		valueSet.addEqualCondition(ReleaseFieldConsts.ID, id);
 
 		String query = valueSet.getSelectQuery();
 		ResultSet result = mControl.executeQuery(query);
@@ -80,13 +80,13 @@ public class ReleaseDAO extends AbstractDAO<ReleaseObject, ReleaseObject> {
 	@Override
 	public boolean update(ReleaseObject release) {
 		IQueryValueSet valueSet = new MySQLQuerySet();
-		valueSet.addTableName(ReleaseEnum.TABLE_NAME);
-		valueSet.addInsertValue(ReleaseEnum.NAME, release.getName());
-		valueSet.addInsertValue(ReleaseEnum.DESCRIPTION, release.getDescription());
-		valueSet.addInsertValue(ReleaseEnum.START_DATE, release.getStartDateString());
-		valueSet.addInsertValue(ReleaseEnum.DUE_DATE, release.getDueDateString());
-		valueSet.addInsertValue(ReleaseEnum.UPDATE_TIME, release.getUpdateTime());
-		valueSet.addEqualCondition(ReleaseEnum.ID, release.getId());
+		valueSet.addTableName(ReleaseFieldConsts.TABLE_NAME);
+		valueSet.addInsertValue(ReleaseFieldConsts.NAME, release.getName());
+		valueSet.addInsertValue(ReleaseFieldConsts.DESCRIPTION, release.getDescription());
+		valueSet.addInsertValue(ReleaseFieldConsts.START_DATE, release.getStartDateString());
+		valueSet.addInsertValue(ReleaseFieldConsts.DEMO_DATE, release.getDueDateString());
+		valueSet.addInsertValue(ReleaseFieldConsts.UPDATE_TIME, release.getUpdateTime());
+		valueSet.addEqualCondition(ReleaseFieldConsts.ID, release.getId());
 		String query = valueSet.getUpdateQuery();
 		
 		return mControl.executeUpdate(query);
@@ -95,8 +95,8 @@ public class ReleaseDAO extends AbstractDAO<ReleaseObject, ReleaseObject> {
 	@Override
 	public boolean delete(long id) {
 		IQueryValueSet valueSet = new MySQLQuerySet();
-		valueSet.addTableName(ReleaseEnum.TABLE_NAME);
-		valueSet.addEqualCondition(ReleaseEnum.ID, id);
+		valueSet.addTableName(ReleaseFieldConsts.TABLE_NAME);
+		valueSet.addEqualCondition(ReleaseFieldConsts.ID, id);
 		String query = valueSet.getDeleteQuery();
 		
 		return mControl.executeUpdate(query);
@@ -106,8 +106,8 @@ public class ReleaseDAO extends AbstractDAO<ReleaseObject, ReleaseObject> {
 		ArrayList<ReleaseObject> releases = new ArrayList<ReleaseObject>();
 
 		IQueryValueSet valueSet = new MySQLQuerySet();
-		valueSet.addTableName(ReleaseEnum.TABLE_NAME);
-		valueSet.addEqualCondition(ReleaseEnum.PROJECT_ID, projectId);
+		valueSet.addTableName(ReleaseFieldConsts.TABLE_NAME);
+		valueSet.addEqualCondition(ReleaseFieldConsts.PROJECT_ID, projectId);
 
 		String query = valueSet.getSelectQuery();
 		ResultSet result = mControl.executeQuery(query);
@@ -126,15 +126,15 @@ public class ReleaseDAO extends AbstractDAO<ReleaseObject, ReleaseObject> {
 
 	public static ReleaseObject convert(ResultSet result) throws SQLException {
 		ReleaseObject release = new ReleaseObject(
-				result.getLong(ReleaseEnum.ID),
-				result.getLong(ReleaseEnum.SERIAL_ID),
-				result.getLong(ReleaseEnum.PROJECT_ID));
-		release.setName(result.getString(ReleaseEnum.NAME))
-				.setDescription(result.getString(ReleaseEnum.DESCRIPTION))
-				.setStartDate(new SimpleDateFormat(DateUtil._8DIGIT_DATE_1).format(result.getDate(ReleaseEnum.START_DATE)))
-				.setDueDate(new SimpleDateFormat(DateUtil._8DIGIT_DATE_1).format(result.getDate(ReleaseEnum.DUE_DATE)))
-				.setCreateTime(result.getLong(ReleaseEnum.CREATE_TIME))
-				.setUpdateTime(result.getLong(ReleaseEnum.UPDATE_TIME));
+				result.getLong(ReleaseFieldConsts.ID),
+				result.getLong(ReleaseFieldConsts.RELEASE_ID),
+				result.getLong(ReleaseFieldConsts.PROJECT_ID));
+		release.setName(result.getString(ReleaseFieldConsts.NAME))
+				.setDescription(result.getString(ReleaseFieldConsts.DESCRIPTION))
+				.setStartDate(new SimpleDateFormat(DateUtil._8DIGIT_DATE_1).format(result.getDate(ReleaseFieldConsts.START_DATE)))
+				.setDueDate(new SimpleDateFormat(DateUtil._8DIGIT_DATE_1).format(result.getDate(ReleaseFieldConsts.DEMO_DATE)))
+				.setCreateTime(result.getLong(ReleaseFieldConsts.CREATE_TIME))
+				.setUpdateTime(result.getLong(ReleaseFieldConsts.UPDATE_TIME));
 		return release;
 	}
 }

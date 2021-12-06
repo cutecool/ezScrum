@@ -56,7 +56,7 @@ public class ProductBacklogMapper {
 		
 		List<StoryObject> stories = new ArrayList<>();
 
-		for (SprintObject sprint : release.getSprints()) {
+		for (SprintObject sprint : release.getSprintsByRelease()) {
 			List<StoryObject> storiesInSprint = sprint.getStories();
 			for (StoryObject story : storiesInSprint) {
 				stories.add(story);

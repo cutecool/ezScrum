@@ -10,6 +10,8 @@ import java.util.Map;
 import org.codehaus.jettison.json.JSONArray;
 import org.codehaus.jettison.json.JSONException;
 import org.codehaus.jettison.json.JSONObject;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 
 import edu.emory.mathcs.backport.java.util.Collections;
 import ntut.csie.ezScrum.iteration.iternal.ReleaseBoard;
@@ -25,6 +27,9 @@ import ntut.csie.ezScrum.web.support.Translation;
 import ntut.csie.jcis.core.util.DateUtil;
 
 public class ReleasePlanHelper {
+	
+	private static Logger logger = LoggerFactory.getLogger(ReleasePlanHelper.class);
+	
 	private ReleasePlanMapper mReleasePlanMapper;
 	private ProjectObject mProject;
 
@@ -142,8 +147,8 @@ public class ReleasePlanHelper {
 			stringBuilder.append("\',");
 			
 
-			if (release.getSprints() != null
-					&& !release.getSprints().isEmpty()) {
+			if (release.getSprintsByRelease() != null
+					&& !release.getSprintsByRelease().isEmpty()) {
 				stringBuilder.append("expanded: true,");
 				stringBuilder.append("iconCls:\'task-folder\',");
 				stringBuilder.append("children:[");
@@ -191,7 +196,7 @@ public class ReleasePlanHelper {
 				if (release == null) {
 					break;
 				}
-				for (SprintObject sprint : release.getSprints()) {
+				for (SprintObject sprint : release.getSprintsByRelease()) {
 					JSONObject sprintplan = new JSONObject();
 					sprintplan.put("ID", String.valueOf(sprint.getId()));
 					sprintplan.put("Name",
@@ -232,7 +237,7 @@ public class ReleasePlanHelper {
 			for (ReleaseObject release : releases) {
 				if (release == null)
 					break;
-				for (SprintObject sprint : release.getSprints()) {
+				for (SprintObject sprint : release.getSprintsByRelease()) {
 					allSprints.add(sprint);
 				}
 			}
@@ -314,10 +319,10 @@ public class ReleasePlanHelper {
 	private String setSprintToJson(ReleaseObject release, SprintPlanHelper sprintPlanHelper) {
 		TranslateSpecialChar translateSpecialChar = new TranslateSpecialChar();
 		StringBuilder stringBuilder = new StringBuilder("");
-		if (release.getSprints() != null) { // 有 sprint 資訊，則抓取 sprint 的 xml 資料
+		if (release.getSprintsByRelease() != null) { // 有 sprint 資訊，則抓取 sprint 的 xml 資料
 			boolean isFirstSprint = true;
 			// 將資訊設定成 JSon 輸出格式
-			for (SprintObject sprint : release.getSprints()) {
+			for (SprintObject sprint : release.getSprintsByRelease()) {
 				if (isFirstSprint) {
 					stringBuilder.append("{");
 					isFirstSprint = false;
@@ -356,7 +361,6 @@ public class ReleasePlanHelper {
 
 	public StringBuilder showStoryFromRelease(long releaseId) {
 		ReleaseObject release = mReleasePlanMapper.getRelease(releaseId);
-
 		if (releaseId > 0) {
 			List<StoryObject> stories = release.getStories();
 			stories = sortStories(stories);

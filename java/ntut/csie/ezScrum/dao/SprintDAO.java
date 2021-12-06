@@ -9,6 +9,7 @@ import java.util.List;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
+import edu.emory.mathcs.backport.java.util.Collections;
 import ntut.csie.ezScrum.dao.exception.DaoCheckException;
 import ntut.csie.ezScrum.issue.sql.service.core.IQueryValueSet;
 import ntut.csie.ezScrum.issue.sql.service.internal.MySQLQuerySet;
@@ -152,6 +153,27 @@ public class SprintDAO extends AbstractDAO<SprintObject, SprintObject> {
 		return sprints;
 	}
 	
+	public List<SprintObject> getDurationSprints(long projectId, Date startDate, Date endDate) throws DaoCheckException {
+		String start = DateUtil.dateToString(startDate);
+		String end = DateUtil.dateToString(endDate);
+		List<SprintObject> sprints = new ArrayList<>();
+		
+		String query = String.format("select * from %s where %s=%d and %s<='%s' and %s>='%s'", 
+				SprintFieldConsts.TABLE_NAME, SprintFieldConsts.PROJECT_ID, projectId,
+				SprintFieldConsts.START_DATE, start, SprintFieldConsts.DEMO_DATE, end);
+		loggerQuerySql(query);
+		
+		try (ResultSet result = mControl.executeQuery(query)) {
+			while (result.next()) {
+				sprints.add(convert(result));
+			}
+		} catch (SQLException ex) {
+			throw new DaoCheckException(ex);
+		}
+		
+		return sprints;
+	}
+	
 	public SprintObject getLatestSprintByProjectId(long projectId) throws DaoCheckException {
 //		select * from sprint where project_id=2
 //		order by sprint_id desc
@@ -159,7 +181,8 @@ public class SprintDAO extends AbstractDAO<SprintObject, SprintObject> {
 		String query = String.format("select * from %s where %s=%d order by %s desc limit 1", 
 				SprintFieldConsts.TABLE_NAME, SprintFieldConsts.PROJECT_ID, projectId,
 				SprintFieldConsts.SPRINT_ID);
-		logger.debug("query: {}", query);
+		loggerQuerySql(query);
+		
 		try (ResultSet result = mControl.executeQuery(query)) {
 			while (result.next()) {
 				return convert(result);
@@ -176,7 +199,8 @@ public class SprintDAO extends AbstractDAO<SprintObject, SprintObject> {
 		String query = String.format("select * from %s where %s=%d and %s<='%s' and %s>='%s'", 
 				SprintFieldConsts.TABLE_NAME, SprintFieldConsts.PROJECT_ID, projectId,
 				SprintFieldConsts.START_DATE, dateStr, SprintFieldConsts.DEMO_DATE, dateStr);
-		logger.debug("query: {}", query);
+		loggerQuerySql(query);
+
 		try (ResultSet result = mControl.executeQuery(query)) {
 			while (result.next()) {
 				return convert(result);
@@ -221,5 +245,11 @@ public class SprintDAO extends AbstractDAO<SprintObject, SprintObject> {
 		        .setCreateTime(result.getLong(SprintFieldConsts.CREATE_TIME))
 		        .setUpdateTime(result.getLong(SprintFieldConsts.UPDATE_TIME));
 		return sprint;
+	}
+	
+	private void loggerQuerySql(String sql) {
+		if (logger.isDebugEnabled()) {
+			logger.debug("query: {}", sql);
+		}
 	}
 }
