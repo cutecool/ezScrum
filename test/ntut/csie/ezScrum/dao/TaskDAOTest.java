@@ -9,6 +9,11 @@ import static org.junit.Assert.assertTrue;
 import java.sql.ResultSet;
 import java.sql.SQLException;
 import java.util.ArrayList;
+import java.util.List;
+
+import org.junit.After;
+import org.junit.Before;
+import org.junit.Test;
 
 import ntut.csie.ezScrum.issue.sql.service.core.Configuration;
 import ntut.csie.ezScrum.issue.sql.service.core.IQueryValueSet;
@@ -22,10 +27,6 @@ import ntut.csie.ezScrum.web.databaseEnum.IssuePartnerRelationEnum;
 import ntut.csie.ezScrum.web.databaseEnum.IssueTypeEnum;
 import ntut.csie.ezScrum.web.databaseEnum.TaskFieldConsts;
 
-import org.junit.After;
-import org.junit.Before;
-import org.junit.Test;
-
 public class TaskDAOTest {
 	private MySQLControl mControl = null;
 	private Configuration mConfig;
@@ -35,7 +36,7 @@ public class TaskDAOTest {
 
 
 	@Before
-	public void setUp() throws Exception {
+	public void setUp() {
 		mConfig = new Configuration();
 		mConfig.setTestMode(true);
 		mConfig.save();
@@ -53,7 +54,7 @@ public class TaskDAOTest {
 	}
 
 	@After
-	public void tearDown() throws Exception {
+	public void tearDown() {
 		// 初始化 SQL
 		InitialSQL ini = new InitialSQL(mConfig);
 		ini.exe();
@@ -87,7 +88,7 @@ public class TaskDAOTest {
 		}
 
 		// 從 DB 裡取出 task 資料
-		ArrayList<TaskObject> tasks = new ArrayList<TaskObject>();
+		List<TaskObject> tasks = new ArrayList<>();
 		IQueryValueSet valueSet = new MySQLQuerySet();
 		valueSet.addTableName(TaskFieldConsts.TABLE_NAME);
 		valueSet.addEqualCondition(TaskFieldConsts.PROJECT_ID, sProjectId);
@@ -115,7 +116,7 @@ public class TaskDAOTest {
 	}
 
 	@Test
-	public void testGet() throws SQLException {
+	public void testGet() {
 		// create three test data
 		for (int i = 0; i < 3; i++) {
 			TaskObject task = new TaskObject(sProjectId);
@@ -129,7 +130,7 @@ public class TaskDAOTest {
 		}
 
 		// get task
-		ArrayList<TaskObject> tasks = new ArrayList<TaskObject>();
+		List<TaskObject> tasks = new ArrayList<>();
 		for (int i = 0; i < 3; i++) {
 			tasks.add(TaskDAO.getInstance().get(i + 1));
 		}
@@ -151,7 +152,7 @@ public class TaskDAOTest {
 	}
 
 	@Test
-	public void testUpdate() throws SQLException {
+	public void testUpdate() {
 		TaskObject task = new TaskObject(sProjectId);
 		task.setName("TEST_TASK_1")
 		        .setNotes("TEST_NOTE_1")
@@ -197,7 +198,7 @@ public class TaskDAOTest {
 		}
 
 		// get tasks
-		ArrayList<TaskObject> tasks = new ArrayList<TaskObject>();
+		List<TaskObject> tasks = new ArrayList<>();
 		for (int i = 0; i < 3; i++) {
 			tasks.add(TaskDAO.getInstance().get(i + 1));
 		}
@@ -222,7 +223,7 @@ public class TaskDAOTest {
 	}
 
 	@Test
-	public void testGetTasksByStory() throws SQLException {
+	public void testGetTasksByStory() {
 		// create three test data
 		for (int i = 0; i < 3; i++) {
 			TaskObject task = new TaskObject(sProjectId);
@@ -241,12 +242,12 @@ public class TaskDAOTest {
 		}
 		
 		// get tasks by story id
-		ArrayList<TaskObject> tasks = TaskDAO.getInstance().getTasksByStoryId(1);
+		List<TaskObject> tasks = TaskDAO.getInstance().getTasksByStoryId(1);
 		assertEquals(2, tasks.size());
 	}
 	
 	@Test
-	public void testGetTasksWithNoParent() throws SQLException {
+	public void testGetTasksWithNoParent() {
 		// create three test data
 		for (int i = 0; i < 3; i++) {
 			TaskObject task = new TaskObject(sProjectId);
@@ -263,16 +264,16 @@ public class TaskDAOTest {
 		}
 		
 		// get wild tasks
-		ArrayList<TaskObject> tasks = TaskDAO.getInstance().getTasksWithNoParent(sProjectId);
+		List<TaskObject> tasks = TaskDAO.getInstance().getTasksWithNoParent(sProjectId);
 		assertEquals(2, tasks.size());
 	}
 	
 	@Test
 	public void testGetPartnersId_withOnePartner() {
-		long TEST_TASK_ID = 3;
-		long TEST_PARTNER_ID = 5;
+		final long TEST_TASK_ID = 3;
+		final long TEST_PARTNER_ID = 5;
 		// before add partner testGetPartnersId
-		ArrayList<Long> partnersId = TaskDAO.getInstance().getPartnersId(TEST_TASK_ID);
+		List<Long> partnersId = TaskDAO.getInstance().getPartnersId(TEST_TASK_ID);
 		assertEquals(0, partnersId.size());
 		// create add partner query
 		IQueryValueSet addPartnerValueSet = new MySQLQuerySet();
@@ -289,16 +290,16 @@ public class TaskDAOTest {
 		partnersId.clear();
 		partnersId = TaskDAO.getInstance().getPartnersId(TEST_TASK_ID);
 		assertEquals(1, partnersId.size());
-		assertEquals(5, partnersId.get(0).longValue());
+		assertEquals(5, partnersId.get(0));
 	}
 	
 	@Test
 	public void testGetPartnersId_withTwoPartners() {
-		long TEST_TASK_ID = 3;
-		long TEST_FIRST_PARTNER_ID = 5;
-		long TEST_SECOND_PARTNER_ID = 7;
+		final long TEST_TASK_ID = 3;
+		final long TEST_FIRST_PARTNER_ID = 5;
+		final long TEST_SECOND_PARTNER_ID = 7;
 		// before add partner testGetPartnersId
-		ArrayList<Long> partnersId = TaskDAO.getInstance().getPartnersId(TEST_TASK_ID);
+		List<Long> partnersId = TaskDAO.getInstance().getPartnersId(TEST_TASK_ID);
 		assertEquals(0, partnersId.size());
 		// create add first partner query
 		IQueryValueSet addFirstPartnerValueSet = new MySQLQuerySet();
@@ -325,14 +326,14 @@ public class TaskDAOTest {
 		partnersId.clear();
 		partnersId = TaskDAO.getInstance().getPartnersId(TEST_TASK_ID);
 		assertEquals(2, partnersId.size());
-		assertEquals(5, partnersId.get(0).longValue());
-		assertEquals(7, partnersId.get(1).longValue());
+		assertEquals(5, partnersId.get(0));
+		assertEquals(7, partnersId.get(1));
 	}
 	
 	@Test
 	public void testAddPartner() throws SQLException {
-		long TEST_TASK_ID = 3;
-		long TEST_PARTNER_ID = 5;
+		final long TEST_TASK_ID = 3;
+		final long TEST_PARTNER_ID = 5;
 		// create get partners id query
 		IQueryValueSet getPartnersIdValueSet = new MySQLQuerySet();
 		getPartnersIdValueSet.addTableName(IssuePartnerRelationEnum.TABLE_NAME);
@@ -341,7 +342,7 @@ public class TaskDAOTest {
 		getPartnersIdValueSet.addEqualCondition(IssuePartnerRelationEnum.ISSUE_TYPE,
 				IssueTypeEnum.TYPE_TASK);
 		String getPartnersIdQuery = getPartnersIdValueSet.getSelectQuery();
-		ArrayList<Long> partnerIdList = new ArrayList<Long>();
+		List<Long> partnerIdList = new ArrayList<>();
 		// execute get partners id query
 		ResultSet result = mControl.executeQuery(getPartnersIdQuery);
 		while (result.next()) {
@@ -367,13 +368,13 @@ public class TaskDAOTest {
 		}
 		// after add partner
 		assertEquals(1, partnerIdList.size());
-		assertEquals(5, partnerIdList.get(0).longValue());
+		assertEquals(5, partnerIdList.get(0));
 	}
 	
 	@Test
 	public void testRemovePartner() throws SQLException {
-		long TEST_TASK_ID = 1;
-		long TEST_PARTNER_ID = 2;
+		final long TEST_TASK_ID = 1;
+		final long TEST_PARTNER_ID = 2;
 		
 		// add a new issue partner relationship
 		IQueryValueSet valueSet = new MySQLQuerySet();
@@ -420,8 +421,8 @@ public class TaskDAOTest {
 
 	@Test
 	public void testPartnerExists() {
-		long TEST_TASK_ID = 1;
-		long TEST_PARTNER_ID = 2;
+		final long TEST_TASK_ID = 1;
+		final long TEST_PARTNER_ID = 2;
 		
 		// assert does relation exist, should be FALSE
 		boolean exists = TaskDAO.getInstance().partnerExists(TEST_TASK_ID, TEST_PARTNER_ID);
@@ -445,17 +446,17 @@ public class TaskDAOTest {
 	
 	@Test
 	public void testConvert() throws SQLException {
-		String TEST_NAME = "TEST_NAME";
-		String TEST_NOTES = "TEST_NOTES";
-		long TEST_SERIAL_NUMBER = 99;
-		long TEST_ESTIMATE = 0;
-		long TEST_REMAINS = 1;
-		long TEST_ACTUAL = 3;
-		long TEST_STATUS = 1;
-		long TEST_HANDLER = 5;
-		long TEST_PROJECT_ID = 4;
-		long TEST_STORY_ID = 5;
-		long TEST_CREATE_TIME = System.currentTimeMillis();
+		final String TEST_NAME = "TEST_NAME";
+		final String TEST_NOTES = "TEST_NOTES";
+		final long TEST_SERIAL_NUMBER = 99;
+		final long TEST_ESTIMATE = 0;
+		final long TEST_REMAINS = 1;
+		final long TEST_ACTUAL = 3;
+		final long TEST_STATUS = 1;
+		final long TEST_HANDLER = 5;
+		final long TEST_PROJECT_ID = 4;
+		final long TEST_STORY_ID = 5;
+		final long TEST_CREATE_TIME = System.currentTimeMillis();
 		
 		IQueryValueSet valueSet = new MySQLQuerySet();
 		valueSet.addTableName(TaskFieldConsts.TABLE_NAME);

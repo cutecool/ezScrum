@@ -56,8 +56,7 @@ public class AccountDAO extends AbstractDAO<AccountObject, AccountObject> {
 		mControl.execute(query, true);
 
 		String[] keys = mControl.getKeys();
-		long id = Long.parseLong(keys[0]);
-		return id;
+		return Long.parseLong(keys[0]);
 	}
 
 	@Override
@@ -71,8 +70,7 @@ public class AccountDAO extends AbstractDAO<AccountObject, AccountObject> {
 			valueSet.addInsertValue(AccountEnum.PASSWORD,
 					getMd5(account.getPassword()));
 		}
-		valueSet.addInsertValue(AccountEnum.ENABLE,
-				account.getEnable() == true ? 1 : 0);
+		valueSet.addInsertValue(AccountEnum.ENABLE, account.getEnable() ? 1 : 0);
 		valueSet.addInsertValue(AccountEnum.UPDATE_TIME, account.getUpdateTime());
 		String query = valueSet.getUpdateQuery();
 

@@ -274,14 +274,6 @@ public class MantisService extends AbstractMantisService implements IITSService 
 		return issueId;
 	}
 
-//	/************************************************************
-//	 * 可以針對 releaseID 與 SprintID 來搜尋 Story 與 Task，並且只取得最新的資料
-//	 *************************************************************/
-//	public IIssue[] getIssues(String projectName, String category,
-//			String releaseId, String sprintId) {
-//		return getIssues(projectName, category, releaseId, sprintId, null);
-//	}
-
 	/************************************************************
 	 * 找出期間限定的Issue
 	 *************************************************************/
@@ -352,7 +344,7 @@ public class MantisService extends AbstractMantisService implements IITSService 
 	}
 	
 	private void setChildParentRelation(IIssue issue) {
-		ArrayList<Long> childrenId = new ArrayList<Long>();
+		List<Long> childrenId = new ArrayList<>();
 		long parentId = 0;
 		
 		IQueryValueSet valueSet = new MySQLQuerySet();
@@ -384,7 +376,7 @@ public class MantisService extends AbstractMantisService implements IITSService 
 		
 		if (issue.getCategory().equals(ScrumEnum.STORY_ISSUE_TYPE)) {
 			childrenId.clear();
-			ArrayList<TaskObject> tasks = TaskDAO.getInstance().getTasksByStoryId(issue.getIssueID());
+			List<TaskObject> tasks = TaskDAO.getInstance().getTasksByStoryId(issue.getIssueID());
 			for (TaskObject task : tasks) {
 				childrenId.add(task.getId());
 			}

@@ -3,6 +3,7 @@ package ntut.csie.ezScrum.dao;
 import java.sql.ResultSet;
 import java.sql.SQLException;
 import java.util.ArrayList;
+import java.util.List;
 
 import ntut.csie.ezScrum.issue.sql.service.core.IQueryValueSet;
 import ntut.csie.ezScrum.issue.sql.service.internal.MySQLQuerySet;
@@ -108,7 +109,7 @@ public class TaskDAO extends AbstractDAO<TaskObject, TaskObject> {
 		return mControl.executeUpdate(query);
 	}
 
-	public ArrayList<TaskObject> getTasksByStoryId(long storyId) {
+	public List<TaskObject> getTasksByStoryId(long storyId) {
 		IQueryValueSet valueSet = new MySQLQuerySet();
 		valueSet.addTableName(TaskFieldConsts.TABLE_NAME);
 		valueSet.addEqualCondition(TaskFieldConsts.STORY_ID, storyId);
@@ -134,7 +135,7 @@ public class TaskDAO extends AbstractDAO<TaskObject, TaskObject> {
 	 * @param projectId
 	 * @return All tasks which no parent in this project
 	 */
-	public ArrayList<TaskObject> getTasksWithNoParent(long projectId) {
+	public List<TaskObject> getTasksWithNoParent(long projectId) {
 		IQueryValueSet valueSet = new MySQLQuerySet();
 		valueSet.addTableName(TaskFieldConsts.TABLE_NAME);
 		valueSet.addEqualCondition(TaskFieldConsts.STORY_ID, TaskObject.NO_PARENT);
@@ -156,7 +157,7 @@ public class TaskDAO extends AbstractDAO<TaskObject, TaskObject> {
 		return tasks;
 	}
 
-	public ArrayList<Long> getPartnersId(long taskId) {
+	public List<Long> getPartnersId(long taskId) {
 		IQueryValueSet valueSet = new MySQLQuerySet();
 		valueSet.addTableName(IssuePartnerRelationEnum.TABLE_NAME);
 		valueSet.addEqualCondition(IssuePartnerRelationEnum.ISSUE_ID,
