@@ -9,7 +9,6 @@ import java.util.List;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
-import edu.emory.mathcs.backport.java.util.Collections;
 import ntut.csie.ezScrum.dao.exception.DaoCheckException;
 import ntut.csie.ezScrum.issue.sql.service.core.IQueryValueSet;
 import ntut.csie.ezScrum.issue.sql.service.internal.MySQLQuerySet;
@@ -248,7 +247,7 @@ public class SprintDAO extends AbstractDAO<SprintObject, SprintObject> {
 	}
 	
 	private void loggerQuerySql(String sql) {
-		if (logger.isDebugEnabled()) {
+		if (logger.isTraceEnabled()) {
 			logger.debug("query: {}", sql);
 		}
 	}

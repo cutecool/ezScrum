@@ -250,7 +250,7 @@ public class SprintBacklogLogic {
 		calendar.setTime(getSprintStartWorkDate());
 		long endTime = getSprintEndWorkDate().getTime();
 
-		while (!(calendar.getTimeInMillis() > endTime)) {
+		while (calendar.getTimeInMillis() <= endTime) {
 			// 扣除假日
 			if (!DateUtil.isHoliday(calendar.getTime())) {
 				dayOfSprint++;

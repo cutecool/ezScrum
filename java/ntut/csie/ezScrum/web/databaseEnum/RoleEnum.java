@@ -5,5 +5,6 @@ public enum RoleEnum {
     ScrumMaster, 
     ScrumTeam, 
     Stakeholder,
-    Guest;
+    Guest,
+    DISABLE;
 }

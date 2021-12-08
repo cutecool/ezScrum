@@ -132,22 +132,22 @@ public class AccountDAO extends AbstractDAO<AccountObject, AccountObject> {
 				.append(accountId);
 
 		String queryString = query.toString();
+		
 		Map<String, ProjectRole> map = new HashMap<>();
 		ProjectRole systemRole = getSystemRole(accountId);
-		ResultSet result = mControl.executeQuery(queryString);
 
-		try {
+		try (ResultSet result = mControl.executeQuery(queryString)) {
 			if (systemRole != null) {
 				map.put("system", systemRole);
 			}
 			while (result.next()) {
-				map.put(result.getString(ProjectEnum.NAME),
-						getProjectWithScrumRole(result));
+				map.put(result.getString(ProjectEnum.NAME), getProjectWithScrumRole(result));
 			}
-		} catch (SQLException e) {
-			e.printStackTrace();
-		} finally {
-			closeResultSet(result);
+		} catch (SQLException ex) {
+			logger.error("ex: {}", ex.getMessage(), ex);
+		} catch (Exception ex) {
+			logger.info("@@@ queryString: {}", queryString);
+			logger.error("ex: {}", ex.getMessage(), ex);
 		}
 		return map;
 	}
@@ -197,10 +197,10 @@ public class AccountDAO extends AbstractDAO<AccountObject, AccountObject> {
 		valueSet.addTableName(SystemEnum.TABLE_NAME);
 		valueSet.addEqualCondition(SystemEnum.ACCOUNT_ID, accountId);
 		String query = valueSet.getSelectQuery();
-		ResultSet result = mControl.executeQuery(query);
+		
 		ProjectRole projectRole = null;
 
-		try {
+		try (ResultSet result = mControl.executeQuery(query)) {
 			if (result.next()) {
 				ProjectObject project = new ProjectObject(0, "system");
 				project.setDisplayName("system").setComment("system")
@@ -210,10 +210,8 @@ public class AccountDAO extends AbstractDAO<AccountObject, AccountObject> {
 				scrumRole.setisAdmin(true);
 				projectRole = new ProjectRole(project, scrumRole);
 			}
-		} catch (SQLException e) {
-			e.printStackTrace();
-		} finally {
-			closeResultSet(result);
+		} catch (SQLException ex) {
+			logger.debug("ex: {}", ex.getMessage(), ex);
 		}
 		return projectRole;
 	}
@@ -256,14 +254,10 @@ public class AccountDAO extends AbstractDAO<AccountObject, AccountObject> {
 		return scrumRole;
 	}
 
-	public ProjectRole getProjectWithScrumRole(ResultSet result)
-			throws SQLException {
-		ProjectObject project = ProjectObject.get(result
-				.getLong(ProjectRoleEnum.PROJECT_ID));
+	public ProjectRole getProjectWithScrumRole(ResultSet result) throws SQLException {
+		ProjectObject project = ProjectObject.get(result.getLong(ProjectRoleEnum.PROJECT_ID));
 		RoleEnum role = RoleEnum.values()[result.getInt(ProjectRoleEnum.ROLE)];
-		ScrumRole scrumRole = convertScrumRole(project.getName(), role.name(),
-				result);
-
+		ScrumRole scrumRole = convertScrumRole(project.getName(), role.name(), result);
 		return new ProjectRole(project, scrumRole);
 	}
 

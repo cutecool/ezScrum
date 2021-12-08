@@ -2,20 +2,24 @@ package ntut.csie.ezScrum.web.action.report;
 
 import javax.servlet.http.HttpServletRequest;
 import javax.servlet.http.HttpServletResponse;
+
+import org.apache.struts.action.ActionForm;
+import org.apache.struts.action.ActionMapping;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
+
+import com.google.gson.Gson;
+
 import ntut.csie.ezScrum.web.action.PermissionAction;
 import ntut.csie.ezScrum.web.control.TaskBoard;
 import ntut.csie.ezScrum.web.dataObject.ProjectObject;
 import ntut.csie.ezScrum.web.logic.SprintBacklogLogic;
 import ntut.csie.ezScrum.web.mapper.SprintBacklogMapper;
 import ntut.csie.ezScrum.web.support.SessionManager;
-import org.apache.commons.logging.Log;
-import org.apache.commons.logging.LogFactory;
-import org.apache.struts.action.ActionForm;
-import org.apache.struts.action.ActionMapping;
-import com.google.gson.Gson;
 
 public class AjaxGetTaskBoardDescriptionAction extends PermissionAction {
-	private static Log log = LogFactory.getLog(AjaxGetTaskBoardDescriptionAction.class);
+	
+	private static Logger logger = LoggerFactory.getLogger(AjaxGetTaskBoardDescriptionAction.class);
 
 	@Override
 	public boolean isValidAction() {
@@ -24,24 +28,28 @@ public class AjaxGetTaskBoardDescriptionAction extends PermissionAction {
 
 	@Override
 	public boolean isXML() {
-		// html
+		// HTML
 		return false;
 	}
 
 	@Override
-	public StringBuilder getResponse(ActionMapping mapping, ActionForm form,
-			HttpServletRequest request, HttpServletResponse response) {
-		log.info(" Get Task Board Description. In Project Summary Page.");
-		ProjectObject project = SessionManager.getProjectObject(request);
+	public StringBuilder getResponse(ActionMapping mapping, ActionForm form, HttpServletRequest request,
+			HttpServletResponse response) {
 		
+		long t1 = System.currentTimeMillis();
+		ProjectObject project = SessionManager.getProjectObject(request);
 		SprintBacklogLogic sprintBacklogLogic = new SprintBacklogLogic(project, -1);
 		SprintBacklogMapper sprintBacklogMapper = sprintBacklogLogic.getSprintBacklogMapper();
 		
 		TaskBoard board = null;
 		if (sprintBacklogMapper != null) {
+			long t3 = System.currentTimeMillis();
 			board = new TaskBoard(sprintBacklogLogic, sprintBacklogMapper);
+			logger.info("[@@@@@] Taskboard. duration: {}", (System.currentTimeMillis() - t3));
 		}
 		TaskBoardUI taskBoardUI = new TaskBoardUI(board);
+		logger.info(" Get Task Board Description. In Project Summary Page. duration: {}", 
+				(System.currentTimeMillis() - t1));
 		return new StringBuilder( (new Gson()).toJson(taskBoardUI) );
 	}
 	

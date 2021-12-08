@@ -9,6 +9,9 @@ import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
 
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
+
 import ntut.csie.ezScrum.issue.core.ITSEnum;
 import ntut.csie.ezScrum.iteration.core.ScrumEnum;
 import ntut.csie.ezScrum.web.dataObject.ProjectObject;
@@ -22,9 +25,12 @@ import ntut.csie.jcis.core.util.DateUtil;
 import ntut.csie.jcis.resource.core.IProject;
 
 public class TaskBoard {
-	private final String STORY_CHART_FILE = "StoryBurnDown.png";
-	private final String TASK_CHART_FILE = "TaskBurnDown.png";
-	private final String NAME = "TaskBoard";
+	
+	private static Logger logger = LoggerFactory.getLogger(TaskBoard.class);
+	
+	private static final String STORY_CHART_FILE = "StoryBurnDown.png";
+	private static final String TASK_CHART_FILE = "TaskBurnDown.png";
+	private static final String NAME = "TaskBoard";
 
 	private SprintBacklogMapper mSprintBacklogMapper;
 	private SprintBacklogLogic mSprintBacklogLogic;
@@ -36,7 +42,7 @@ public class TaskBoard {
 	private Map<Date, Double> mDateToTaskRealPoint;
 	private Date mCurrentDate = new Date();
 	private Date mGeneratedTime = new Date();
-	private final long mOneDay = ScrumEnum.DAY_MILLISECOND;
+	private static final long mOneDay = ScrumEnum.DAY_MILLISECOND;
 
 	public TaskBoard(SprintBacklogLogic sprintBacklogLogic, SprintBacklogMapper sprintBacklogMapper) {
 		mSprintBacklogLogic = sprintBacklogLogic;
@@ -69,16 +75,23 @@ public class TaskBoard {
 		
 		if (mSprintBacklogMapper != null) {
 			// Sprint的起始與結束日期資訊
+			long t5 = System.currentTimeMillis();
 			Date sprintStartWorkDate = mSprintBacklogLogic.getSprintStartWorkDate();
 			Date sprintEndWorkDate = mSprintBacklogLogic.getSprintEndWorkDate();
 			Date sprintEndDate = mSprintBacklogMapper.getSprintEndDate();
-
+			long t6 = System.currentTimeMillis();
+			logger.debug("[@@@@][init] get sprint date, du: {}", t6-t5);
+			logger.debug("[@@@@][init] sprintStartWorkDate: {}", sprintStartWorkDate);
+			logger.debug("[@@@@][init] sprintEndWorkDate: {}", sprintEndWorkDate);
+			logger.debug("[@@@@][init] sprintEndDate: {}", sprintEndDate);
+			
 			if (sprintStartWorkDate == null || sprintEndWorkDate == null || sprintEndDate == null) {
 				return;
 			}
 
-			Calendar indexDate = Calendar.getInstance();
-			indexDate.setTime(sprintStartWorkDate);
+			long t7 = System.currentTimeMillis();
+			Calendar cal = Calendar.getInstance();
+			cal.setTime(sprintStartWorkDate);
 
 			mDateToStoryIdealPoint = new LinkedHashMap<>();	// Story的理想線
 			mDateToTaskIdealPoint = new LinkedHashMap<>();	// Task的理想線
@@ -87,39 +100,43 @@ public class TaskBoard {
 			
 			double[] initPoint = getPointByDate(sprintStartWorkDate);	// 第一天Story與Task的點數
 			int dayOfSprint = mSprintBacklogLogic.getSprintWorkDays();	// 扣除假日後，Sprint的總天數W
-			long endTime = sprintEndWorkDate.getTime();					// End Time
 			long today = mCurrentDate.getTime();						// 今天的日期，如果今天已經在EndDate之後，那就設為EndDate
 			int sprintDayCount = 0;										// Sprint中第幾天的Counter
 			
-			if (mCurrentDate.getTime() > sprintEndDate.getTime()) {
+			if (mCurrentDate.after(sprintEndDate)) {
 				// end date 為當日的 00:00:00 ，所以還要加入OneDay，這樣時間才會是 00:00:00 - 23:59:59
 				today = sprintEndDate.getTime() + mOneDay;
 			}
+			long t8 = System.currentTimeMillis();
+			logger.debug("[@@@@][init] cal, du: {}", t8-t7);
 			
 			// 每一天的理想與真實點數
-			while (!(indexDate.getTimeInMillis() > endTime) || indexDate.getTimeInMillis() == endTime) {
-				Date key = indexDate.getTime();
+			long t1 = System.currentTimeMillis();
+			Date indexDate = cal.getTime();
+			while (indexDate.before(sprintEndWorkDate)) {
 				// 扣除假日
-				if (!DateUtil.isHoliday(key)) {
+				if (!DateUtil.isHoliday(indexDate)) {
 					// 記錄Story與Task理想線的點數
 					// 理想線直線方程式 y = - (起始點數 / 總天數) * 第幾天 + 起始點數
-					mDateToStoryIdealPoint.put(key, (((-initPoint[0]) / (dayOfSprint - 1)) * sprintDayCount) + initPoint[0]);
-					mDateToTaskIdealPoint.put(key, (((-initPoint[1]) / (dayOfSprint - 1)) * sprintDayCount) + initPoint[1]);
+					mDateToStoryIdealPoint.put(indexDate, (((-initPoint[0]) / (dayOfSprint - 1)) * sprintDayCount) + initPoint[0]);
+					mDateToTaskIdealPoint.put(indexDate, (((-initPoint[1]) / (dayOfSprint - 1)) * sprintDayCount) + initPoint[1]);
 
 					// 記錄Story與Task實際線的點數
 					// 只取出今天以前的資料
-					if (indexDate.getTimeInMillis() < today) {
-						double point[] = getPointByDate(key);
-						mDateToStoryPoint.put(key, point[0]);
-						mDateToTaskRealPoint.put(key, point[1]);
+					if (cal.getTimeInMillis() < today) {
+						double point[] = getPointByDate(indexDate);
+						mDateToStoryPoint.put(indexDate, point[0]);
+						mDateToTaskRealPoint.put(indexDate, point[1]);
 					} else {
-						mDateToStoryPoint.put(key, null);
-						mDateToTaskRealPoint.put(key, null);
+						mDateToStoryPoint.put(indexDate, null);
+						mDateToTaskRealPoint.put(indexDate, null);
 					}
 					sprintDayCount++;
 				}
-				indexDate.add(Calendar.DATE, 1);
+				cal.add(Calendar.DATE, 1);
 			}
+			long t2 = System.currentTimeMillis();
+			logger.debug("[@@@@][init] add cal, du: {}", t2-t1);
 		}
 	}
 
