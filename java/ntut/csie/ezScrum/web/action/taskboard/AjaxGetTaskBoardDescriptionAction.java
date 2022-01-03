@@ -1,4 +1,4 @@
-package ntut.csie.ezScrum.web.action.report;
+package ntut.csie.ezScrum.web.action.taskboard;
 
 import javax.servlet.http.HttpServletRequest;
 import javax.servlet.http.HttpServletResponse;
@@ -28,7 +28,6 @@ public class AjaxGetTaskBoardDescriptionAction extends PermissionAction {
 
 	@Override
 	public boolean isXML() {
-		// HTML
 		return false;
 	}
 
@@ -42,32 +41,20 @@ public class AjaxGetTaskBoardDescriptionAction extends PermissionAction {
 		SprintBacklogMapper sprintBacklogMapper = sprintBacklogLogic.getSprintBacklogMapper();
 		
 		TaskBoard board = null;
-		TaskBoardUI taskBoardUI = null;
+		TaskBoardUIModel uiModel = new TaskBoardUIModel();
+		
 		try {
 			if (sprintBacklogMapper != null) {
 				board = new TaskBoard(sprintBacklogLogic, sprintBacklogMapper);
+				uiModel.setGoal(board.getSprintGoal());
+				uiModel.setCurrentStoryUndoneTotalPoint(board.getStoryPoint());
+				uiModel.setCurrentTaskUndoneTotalPoint(board.getTaskPoint());
 			}
-			taskBoardUI = new TaskBoardUI(board);
 			logger.info(" Get Task Board Description. In Project Summary Page. duration: {}", 
 					(System.currentTimeMillis() - start));
 		} catch (Exception ex) {
 			logger.error("Failed to get taskboard info for AjaxGetTaskBoardDescriptionAction. ex: {}", ex.getMessage(), ex);
 		}
-		return new StringBuilder( (new Gson()).toJson(taskBoardUI) );
-	}
-	
-	private class TaskBoardUI {
-		private String ID = "0";
-		private String SprintGoal = "";
-		private String Current_Story_Undone_Total_Point = "";
-		private String Current_Task_Undone_Total_Point = "";
-		
-		public TaskBoardUI(TaskBoard taskBoard) {
-			if (taskBoard != null) {
-				this.SprintGoal = taskBoard.getSprintGoal();
-				this.Current_Story_Undone_Total_Point = taskBoard.getStoryPoint();
-				this.Current_Task_Undone_Total_Point = taskBoard.getTaskPoint();
-			}
-		}
+		return new StringBuilder( (new Gson()).toJson(uiModel) );
 	}
 }

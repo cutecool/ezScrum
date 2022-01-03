@@ -18,11 +18,11 @@ import ntut.csie.ezScrum.web.databaseEnum.IssueTypeEnum;
 import ntut.csie.ezScrum.web.databaseEnum.TaskFieldConsts;
 
 public class TaskObject implements IBaseObject {
-	public final static int STATUS_UNCHECK = 1;
-	public final static int STATUS_CHECK = 2;
-	public final static int STATUS_DONE = 3;
-	public final static int NO_PARENT = -1;
-	private final static int DEFAULT_VALUE = -1;
+	public static final int STATUS_UNCHECK = 1;
+	public static final int STATUS_CHECK = 2;
+	public static final int STATUS_DONE = 3;
+	public static final int NO_PARENT = -1;
+	private static final int DEFAULT_VALUE = -1;
 	private long mId = DEFAULT_VALUE;
 	private long mSerialId = DEFAULT_VALUE;
 	private long mProjectId = DEFAULT_VALUE;
@@ -36,6 +36,8 @@ public class TaskObject implements IBaseObject {
 	private int mStatus = STATUS_UNCHECK;
 	private long mCreateTime = DEFAULT_VALUE;
 	private long mUpdateTime = DEFAULT_VALUE;
+	
+	private List<HistoryObject> hostories;
 
 	public static TaskObject get(long id) {
 		return TaskDAO.getInstance().get(id);
@@ -312,7 +314,11 @@ public class TaskObject implements IBaseObject {
 	}
 
 	public List<HistoryObject> getHistories() {
-		return HistoryDAO.getInstance().getHistoriesByIssue(mId, IssueTypeEnum.TYPE_TASK);
+		if (hostories == null) {
+			hostories = new ArrayList<>();
+			hostories.addAll(HistoryDAO.getInstance().getHistoriesByIssue(mId, IssueTypeEnum.TYPE_TASK));
+		}
+		return hostories;
 	}
 
 	public List<AttachFileObject> getAttachFiles() {

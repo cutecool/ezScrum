@@ -314,7 +314,7 @@
     	
     	
 		<!-- ntut.csie.ezScrum.web.action.report -->
-		<action path="/GetTaskBoardDescription"			type="ntut.csie.ezScrum.web.action.report.AjaxGetTaskBoardDescriptionAction" />
+		<action path="/GetTaskBoardDescription"			type="ntut.csie.ezScrum.web.action.taskboard.AjaxGetTaskBoardDescriptionAction" />
    		<action path="/GetSprintInfoForTaskBoard"		type="ntut.csie.ezScrum.web.action.report.GetSprintInfoForTaskBoardAction" />
     	<action path="/getTaskBoardStoryTaskList"		type="ntut.csie.ezScrum.web.action.report.AjaxGetTaskBoardStoryTaskList"/>
     	<action path="/getTaskBoardStoryTaskList2"		type="ntut.csie.ezScrum.web.action.report.AjaxGetTaskBoardStoryTaskListByGuest"/>
