@@ -299,7 +299,7 @@ public class AccountDAO extends AbstractDAO<AccountObject, AccountObject> {
 	}
 
 	/**
-	 * 取得專案下的所有能工作的成員
+	 * Get the members that can work in project
 	 * 
 	 * @param id
 	 *            project id

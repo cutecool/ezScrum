@@ -128,7 +128,7 @@
 	            <forward name="error" path="/Error.jsp" />
 	        </action>
     		<action path="/AjaxGetHandlerList"		type="ntut.csie.ezScrum.web.action.backlog.AjaxGetHandlerListAction" />
-    		<action path="/AjaxGetHandlerListAll"	type="ntut.csie.ezScrum.web.action.backlog.AjaxGetHandlerListWithAllAction" />
+    		<action path="/AjaxGetHandlerListAll"	type="ntut.csie.ezScrum.web.action.handler.AjaxGetHandlerListWithAllAction" />
     			<!-- Story Action -->
 			<action path="/ajaxRemoveSprintBacklog"			type="ntut.csie.ezScrum.web.action.backlog.AjaxRemoveSprintBacklogAction" />
 			<action path="/ajaxAddSprintTask"				type="ntut.csie.ezScrum.web.action.backlog.AjaxAddSprintTaskAction" />
