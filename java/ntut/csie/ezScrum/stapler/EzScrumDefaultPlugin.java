@@ -64,7 +64,7 @@ public class EzScrumDefaultPlugin {
 			pluginPathMap.put(pluginPath, true);
 			pluginModifier.addPluginImportPath(FilenameUtils.removeExtension(pluginName)); // file name without extension
 		} catch (Exception e) {
-			logger.warn("Error: {}", e.getMessage(), e);
+			logger.warn("Error: {}", e.getMessage());
 		}
 	}
 	

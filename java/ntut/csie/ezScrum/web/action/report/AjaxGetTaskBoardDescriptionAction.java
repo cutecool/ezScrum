@@ -36,20 +36,23 @@ public class AjaxGetTaskBoardDescriptionAction extends PermissionAction {
 	public StringBuilder getResponse(ActionMapping mapping, ActionForm form, HttpServletRequest request,
 			HttpServletResponse response) {
 		
-		long t1 = System.currentTimeMillis();
+		long start = System.currentTimeMillis();
 		ProjectObject project = SessionManager.getProjectObject(request);
 		SprintBacklogLogic sprintBacklogLogic = new SprintBacklogLogic(project, -1);
 		SprintBacklogMapper sprintBacklogMapper = sprintBacklogLogic.getSprintBacklogMapper();
 		
 		TaskBoard board = null;
-		if (sprintBacklogMapper != null) {
-			long t3 = System.currentTimeMillis();
-			board = new TaskBoard(sprintBacklogLogic, sprintBacklogMapper);
-			logger.info("[@@@@@] Taskboard. duration: {}", (System.currentTimeMillis() - t3));
+		TaskBoardUI taskBoardUI = null;
+		try {
+			if (sprintBacklogMapper != null) {
+				board = new TaskBoard(sprintBacklogLogic, sprintBacklogMapper);
+			}
+			taskBoardUI = new TaskBoardUI(board);
+			logger.info(" Get Task Board Description. In Project Summary Page. duration: {}", 
+					(System.currentTimeMillis() - start));
+		} catch (Exception ex) {
+			logger.error("Failed to get taskboard info for AjaxGetTaskBoardDescriptionAction. ex: {}", ex.getMessage(), ex);
 		}
-		TaskBoardUI taskBoardUI = new TaskBoardUI(board);
-		logger.info(" Get Task Board Description. In Project Summary Page. duration: {}", 
-				(System.currentTimeMillis() - t1));
 		return new StringBuilder( (new Gson()).toJson(taskBoardUI) );
 	}
 	

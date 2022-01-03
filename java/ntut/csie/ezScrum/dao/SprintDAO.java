@@ -192,7 +192,7 @@ public class SprintDAO extends AbstractDAO<SprintObject, SprintObject> {
 		return null;
 	}
 	
-	public SprintObject getCurrentSprintsByProjectId(long projectId) throws DaoCheckException {
+	public SprintObject getCurrentSprintByProjectId(long projectId) throws DaoCheckException {
 		Date now = new Date();
 		String dateStr = DateUtil.dateToString(now);
 		String query = String.format("select * from %s where %s=%d and %s<='%s' and %s>='%s'", 

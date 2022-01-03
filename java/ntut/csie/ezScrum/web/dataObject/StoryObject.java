@@ -45,6 +45,8 @@ public class StoryObject implements IBaseObject {
 	private List<Long> mCacheTagsId = new ArrayList<>();
 	private boolean mUpdateTags = false;
 	
+	private List<HistoryObject> histories;
+	
 	public static StoryObject get(long id) {
 		return StoryDAO.getInstance().get(id);
 	}
@@ -211,7 +213,11 @@ public class StoryObject implements IBaseObject {
 	}
 	
 	public List<HistoryObject> getHistories() {
-		return HistoryDAO.getInstance().getHistoriesByIssue(mId, IssueTypeEnum.TYPE_STORY);
+		if (histories == null) {
+			histories = new ArrayList<>();
+			histories.addAll(HistoryDAO.getInstance().getHistoriesByIssue(mId, IssueTypeEnum.TYPE_STORY));
+		}
+		return histories;
 	}
 	
 	public List<AttachFileObject> getAttachFiles() {
@@ -293,6 +299,8 @@ public class StoryObject implements IBaseObject {
 		} else {
 			doCreate();
 		}
+		
+		reloadHistory();
 	}
 
 	/**
@@ -307,6 +315,8 @@ public class StoryObject implements IBaseObject {
 		} else {
 			doCreate();
 		}
+		
+		reloadHistory();
 	}
 
 	@Override
@@ -315,6 +325,11 @@ public class StoryObject implements IBaseObject {
 			StoryObject story = StoryDAO.getInstance().get(mId);
 			resetData(story);
 		}
+	}
+	
+	private void reloadHistory() {
+		histories = new ArrayList<>();
+		histories.addAll(HistoryDAO.getInstance().getHistoriesByIssue(mId, IssueTypeEnum.TYPE_STORY));
 	}
 
 	@Override
@@ -520,6 +535,8 @@ public class StoryObject implements IBaseObject {
 		setSprintId(story.getSprintId());
 		setCreateTime(story.getCreateTime());
 		setUpdateTime(story.getUpdateTime());
+		
+		reloadHistory();
 	}
 	
 	private boolean isTagExistingInStory(long tagId) {

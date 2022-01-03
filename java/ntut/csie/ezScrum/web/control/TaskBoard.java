@@ -5,6 +5,7 @@ import java.awt.Color;
 import java.io.File;
 import java.util.Calendar;
 import java.util.Date;
+import java.util.HashMap;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
@@ -35,7 +36,11 @@ public class TaskBoard {
 	private SprintBacklogMapper mSprintBacklogMapper;
 	private SprintBacklogLogic mSprintBacklogLogic;
 	private List<StoryObject> mStories;
+	private Map<StoryObject, List<TaskObject>> storyTaskMap;
+	
 	private List<StoryObject> mDroppedStories;
+	private Map<StoryObject, List<TaskObject>> dropStoryTaskMap;
+	
 	private Map<Date, Double> mDateToStoryIdealPoint;
 	private Map<Date, Double> mDateToStoryPoint;
 	private Map<Date, Double> mDateToTaskIdealPoint;
@@ -66,30 +71,35 @@ public class TaskBoard {
 	public Map<Date, Double> getTaskIdealPointMap() {
 		return mDateToTaskIdealPoint;
 	}
+	
+	private Map<StoryObject, List<TaskObject>> getStoryTaskMap(List<StoryObject> stories) {
+		Map<StoryObject, List<TaskObject>> map = new HashMap<>();
+		mStories.forEach(story -> {
+			List<TaskObject> tasks = story.getTasks();
+			map.put(story, tasks);
+		});
+		return map;
+	}
 
 	private void init() {
+		SprintObject currentSprint = mSprintBacklogMapper.getCurrentSprint();
 		// 取得目前最新的Story與Task狀態
-		mStories = mSprintBacklogLogic.getStoriesSortedByImpInSprint();
+		mStories = currentSprint.getStories();
+		storyTaskMap = getStoryTaskMap(mStories);
 		// 取得曾經被drop掉的Story與其底下的Task
 		mDroppedStories = mSprintBacklogMapper.getStoriesWithNoParent();
+		dropStoryTaskMap = getStoryTaskMap(mDroppedStories);
 		
-		if (mSprintBacklogMapper != null) {
+		if (currentSprint != null) {
 			// Sprint的起始與結束日期資訊
-			long t5 = System.currentTimeMillis();
-			Date sprintStartWorkDate = mSprintBacklogLogic.getSprintStartWorkDate();
-			Date sprintEndWorkDate = mSprintBacklogLogic.getSprintEndWorkDate();
-			Date sprintEndDate = mSprintBacklogMapper.getSprintEndDate();
-			long t6 = System.currentTimeMillis();
-			logger.debug("[@@@@][init] get sprint date, du: {}", t6-t5);
-			logger.debug("[@@@@][init] sprintStartWorkDate: {}", sprintStartWorkDate);
-			logger.debug("[@@@@][init] sprintEndWorkDate: {}", sprintEndWorkDate);
-			logger.debug("[@@@@][init] sprintEndDate: {}", sprintEndDate);
+			Date sprintStartWorkDate = currentSprint.getSprintStartWorkDate();
+			Date sprintEndWorkDate = currentSprint.getSprintEndWorkDate();
+			Date sprintEndDate = currentSprint.getDueDate();
 			
 			if (sprintStartWorkDate == null || sprintEndWorkDate == null || sprintEndDate == null) {
 				return;
 			}
 
-			long t7 = System.currentTimeMillis();
 			Calendar cal = Calendar.getInstance();
 			cal.setTime(sprintStartWorkDate);
 
@@ -107,11 +117,8 @@ public class TaskBoard {
 				// end date 為當日的 00:00:00 ，所以還要加入OneDay，這樣時間才會是 00:00:00 - 23:59:59
 				today = sprintEndDate.getTime() + mOneDay;
 			}
-			long t8 = System.currentTimeMillis();
-			logger.debug("[@@@@][init] cal, du: {}", t8-t7);
 			
 			// 每一天的理想與真實點數
-			long t1 = System.currentTimeMillis();
 			Date indexDate = cal.getTime();
 			while (indexDate.before(sprintEndWorkDate)) {
 				// 扣除假日
@@ -134,9 +141,8 @@ public class TaskBoard {
 					sprintDayCount++;
 				}
 				cal.add(Calendar.DATE, 1);
+				indexDate = cal.getTime();
 			}
-			long t2 = System.currentTimeMillis();
-			logger.debug("[@@@@][init] add cal, du: {}", t2-t1);
 		}
 	}
 
@@ -177,7 +183,6 @@ public class TaskBoard {
 		 *************************************************************/
 		// 因為輸入的日期為當日的0:0:0,但在23:59:59之前也算當日，所以必需多加一日做為當天的計算
 		Date dueDate = new Date(date.getTime() + mOneDay);
-
 		// 尋訪現有的所有Story
 		for (StoryObject story : mStories) {
 			// 已經closed的Story就不用算他的點數啦，連Task都省掉了
@@ -189,13 +194,13 @@ public class TaskBoard {
 				/***************
 				 * 計算Story點數
 				 ***************/
-				point[0] += getStoryPoint(dueDate, story);
+				point[0] += story.getEstimate();
 
 				/***************
 				 * 計算Task點數
 				 ***************/
 				// 取得這個Story底下的Task點數
-				List<TaskObject> tasks = story.getTasks();
+				List<TaskObject> tasks = storyTaskMap.get(story);
 				for (TaskObject task : tasks) {
 					if(task.getStatus(dueDate) == TaskObject.STATUS_DONE) {
 						continue;
@@ -203,6 +208,7 @@ public class TaskBoard {
 					point[1] += getTaskPoint(dueDate, task);
 				}
 			} catch (Exception e) {
+				logger.error("ex: {}", e.getMessage(), e);
 				// 如果會有Exception表示此時間Story不在此Sprint中，所以getTagValue回傳null乘parseDouble產生exception
 				continue;
 			}
@@ -224,7 +230,7 @@ public class TaskBoard {
 				 * 計算Task點數
 				 ***************/
 				// 取得這個Story底下的Task點數
-				List<TaskObject> tasks = story.getTasks();
+				List<TaskObject> tasks = dropStoryTaskMap.get(story);
 				for (TaskObject task : tasks) {
 					// 已經closed的task就不用算他的點數啦
 					if (task.getStatus(dueDate) == TaskObject.STATUS_DONE) {

@@ -195,7 +195,7 @@ public class ProjectObject implements IBaseObject {
 	 */
 	public SprintObject getCurrentSprint() {
 		try {
-			SprintObject sprint = SprintDAO.getInstance().getCurrentSprintsByProjectId(mId);
+			SprintObject sprint = SprintDAO.getInstance().getCurrentSprintByProjectId(mId);
 			if (sprint != null)
 				return sprint;
 		} catch (DaoCheckException ex) {

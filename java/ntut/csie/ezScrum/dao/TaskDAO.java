@@ -5,6 +5,9 @@ import java.sql.SQLException;
 import java.util.ArrayList;
 import java.util.List;
 
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
+
 import ntut.csie.ezScrum.issue.sql.service.core.IQueryValueSet;
 import ntut.csie.ezScrum.issue.sql.service.internal.MySQLQuerySet;
 import ntut.csie.ezScrum.web.dataObject.SerialNumberObject;
@@ -15,6 +18,7 @@ import ntut.csie.ezScrum.web.databaseEnum.TaskFieldConsts;
 
 public class TaskDAO extends AbstractDAO<TaskObject, TaskObject> {
 
+	private static Logger logger = LoggerFactory.getLogger(TaskDAO.class);
 	private static TaskDAO sInstance = null;
 
 	public static TaskDAO getInstance() {
@@ -110,21 +114,20 @@ public class TaskDAO extends AbstractDAO<TaskObject, TaskObject> {
 	}
 
 	public List<TaskObject> getTasksByStoryId(long storyId) {
+		List<TaskObject> tasks = new ArrayList<>();
+		
 		IQueryValueSet valueSet = new MySQLQuerySet();
 		valueSet.addTableName(TaskFieldConsts.TABLE_NAME);
 		valueSet.addEqualCondition(TaskFieldConsts.STORY_ID, storyId);
 		String query = valueSet.getSelectQuery();
-		ResultSet result = mControl.executeQuery(query);
-
-		ArrayList<TaskObject> tasks = new ArrayList<>();
-		try {
+		loggerQuerySql(query);
+		
+		try (ResultSet result = mControl.executeQuery(query)) {
 			while (result.next()) {
 				tasks.add(convert(result));
 			}
 		} catch (SQLException e) {
 			e.printStackTrace();
-		} finally {
-			closeResultSet(result);
 		}
 		return tasks;
 	}
@@ -255,6 +258,12 @@ public class TaskDAO extends AbstractDAO<TaskObject, TaskObject> {
 			return Integer.valueOf(statusStr);
 		} catch (NumberFormatException ex) {
 			return 0;
+		}
+	}
+	
+	private void loggerQuerySql(String sql) {
+		if (logger.isTraceEnabled()) {
+			logger.debug("query: {}", sql);
 		}
 	}
 }

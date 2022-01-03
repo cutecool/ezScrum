@@ -172,7 +172,7 @@ public static String getCurrentTimeInMySqlTime()
 	public static Date nearWorkDate(Date date, String direction) {
 		Calendar calendar = Calendar.getInstance();
 		calendar.setTime(date);
-		// �Y���P����άP����
+		
 		while (isHoliday(calendar.getTime())) {
 			if (direction.equals(FRONT_DIRECTION))
 				calendar.add(Calendar.DAY_OF_WEEK, -1);

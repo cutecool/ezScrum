@@ -5,6 +5,11 @@ import java.util.Collections;
 import java.util.Date;
 import java.util.List;
 
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
+
+import ntut.csie.ezScrum.dao.SprintDAO;
+import ntut.csie.ezScrum.dao.exception.DaoCheckException;
 import ntut.csie.ezScrum.web.dataInfo.TaskInfo;
 import ntut.csie.ezScrum.web.dataObject.ProjectObject;
 import ntut.csie.ezScrum.web.dataObject.SprintObject;
@@ -12,6 +17,8 @@ import ntut.csie.ezScrum.web.dataObject.StoryObject;
 import ntut.csie.ezScrum.web.dataObject.TaskObject;
 
 public class SprintBacklogMapper {
+	
+	private static Logger logger = LoggerFactory.getLogger(SprintBacklogMapper.class);
 	private ProjectObject mProject;
 	private SprintObject mSprint;
 
@@ -45,6 +52,29 @@ public class SprintBacklogMapper {
 	
 	public SprintObject getSprint() {
 		return mSprint;
+	}
+	
+	public SprintObject getCurrentSprint() {
+		try {
+			
+			SprintObject currentSprint = SprintDAO.getInstance().getCurrentSprintByProjectId(mProject.getId());
+			if (currentSprint != null)
+				return currentSprint;
+		} catch (DaoCheckException ex) {
+			logger.error("Failed to get current sprint.");
+		}
+		
+		return getLatestSprint();
+	}
+	
+	private SprintObject getLatestSprint() {
+		try {
+			return SprintDAO.getInstance().getLatestSprintByProjectId(mProject.getId());
+		} catch (DaoCheckException ex) {
+			logger.error("Failed to get latest sprint.");
+		}
+		
+		return null;
 	}
 
 	public StoryObject getStory(long storyId) {

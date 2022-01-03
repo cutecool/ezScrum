@@ -7,6 +7,9 @@ import java.util.Comparator;
 import java.util.Date;
 import java.util.List;
 
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
+
 import edu.emory.mathcs.backport.java.util.Collections;
 import ntut.csie.ezScrum.iteration.core.ScrumEnum;
 import ntut.csie.ezScrum.web.dataObject.AccountObject;
@@ -17,6 +20,9 @@ import ntut.csie.ezScrum.web.mapper.SprintBacklogMapper;
 import ntut.csie.jcis.core.util.DateUtil;
 
 public class SprintBacklogLogic {
+	
+	private static Logger logger = LoggerFactory.getLogger(SprintBacklogLogic.class);
+	
 	private ProjectObject mProject;
 	private SprintBacklogMapper mSprintBacklogMapper;
 
@@ -230,9 +236,8 @@ public class SprintBacklogLogic {
 		if (startDate == null || endDate == null) {
 			return null;
 		}
-		Date workDate = DateUtil.nearWorkDate(endDate,
-				DateUtil.FRONT_DIRECTION);
-		if (workDate.getTime() < startDate.getTime())
+		Date workDate = DateUtil.nearWorkDate(endDate, DateUtil.FRONT_DIRECTION);
+		if (workDate.before(startDate))
 			return endDate;
 		return workDate;
 	}

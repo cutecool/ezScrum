@@ -345,6 +345,26 @@ public class SprintObject implements IBaseObject {
 		}
 		return point;
 	}
+	
+	public Date getSprintStartWorkDate() {
+		if (startDate == null || dueDate == null) {
+			return null;
+		}
+		Date workDate = DateUtil.nearWorkDate(startDate, DateUtil.BACK_DIRECTION);
+		if (workDate.getTime() > dueDate.getTime())
+			return startDate;
+		return workDate;
+	}
+	
+	public Date getSprintEndWorkDate() {
+		if (startDate == null || dueDate == null) {
+			return null;
+		}
+		Date workDate = DateUtil.nearWorkDate(dueDate, DateUtil.FRONT_DIRECTION);
+		if (workDate.before(startDate))
+			return dueDate;
+		return workDate;
+	}
 
 	public String toString() {
 		try {
