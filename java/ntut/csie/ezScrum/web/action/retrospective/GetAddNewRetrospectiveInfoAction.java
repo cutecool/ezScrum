@@ -33,9 +33,8 @@ public class GetAddNewRetrospectiveInfoAction extends Action {
 		List<SprintObject> sprints = sprintPlanHelper.getSprints();
 
 		StringBuilder sb = new StringBuilder();
-		TranslateSpecialChar tsc = new TranslateSpecialChar();
 
-		if (sprints.size() <= 0) {
+		if (sprints.isEmpty()) {
 			// default data for null sprint backlog
 			sb.append("<Sprints>" + "<Sprint>" + "<Id>0</Id>"
 					+ "<Name>No sprint</Name>" + "<Start>false</Start>"
@@ -84,7 +83,7 @@ public class GetAddNewRetrospectiveInfoAction extends Action {
 				 *	加入Sprint Goal
 				-------------------------------------------------------------*/
 				sb.append("<Goal>");
-				sb.append(tsc.TranslateXMLChar(sprint.getGoal()));
+				sb.append(TranslateSpecialChar.translateXMLChar(sprint.getGoal()));
 				sb.append("</Goal>");
 
 				sb.append("</Sprint>");

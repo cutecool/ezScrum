@@ -109,14 +109,14 @@ public class UnplannedItemHelper {
 			result.append("<UnplannedItem>");
 			result.append("<Id>").append(unplanned.getId()).append("</Id>");
 			result.append("<Link></Link>");
-			result.append("<Name>").append(TranslateSpecialChar.TranslateXMLChar(unplanned.getName())).append("</Name>");
+			result.append("<Name>").append(TranslateSpecialChar.translateXMLChar(unplanned.getName())).append("</Name>");
 			result.append("<SprintID>").append(unplanned.getSprintId()).append("</SprintID>");
 			result.append("<Estimate>").append(unplanned.getEstimate()).append("</Estimate>");
 			result.append("<Status>").append(unplanned.getStatusString()).append("</Status>");
 			result.append("<ActualHour>").append(unplanned.getActual()).append("</ActualHour>");
 			result.append("<Handler>").append(unplanned.getHandlerName()).append("</Handler>");
 			result.append("<Partners>").append(unplanned.getPartnersUsername()).append("</Partners>");
-			result.append("<Notes>").append(TranslateSpecialChar.TranslateXMLChar(unplanned.getNotes())).append("</Notes>");
+			result.append("<Notes>").append(TranslateSpecialChar.translateXMLChar(unplanned.getNotes())).append("</Notes>");
 			result.append("</UnplannedItem>");
 		}
 		result.append("</UnplannedItems>");

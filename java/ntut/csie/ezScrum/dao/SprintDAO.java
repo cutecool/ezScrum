@@ -1,5 +1,7 @@
 package ntut.csie.ezScrum.dao;
 
+import java.sql.Connection;
+import java.sql.PreparedStatement;
 import java.sql.ResultSet;
 import java.sql.SQLException;
 import java.util.ArrayList;
@@ -32,13 +34,15 @@ public class SprintDAO extends AbstractDAO<SprintObject, SprintObject> {
 	@Override
 	public long create(SprintObject sprint) {
 		long currentTime = System.currentTimeMillis();
-
+		
+		Connection connection = mControl.getconnection();
+		
 		IQueryValueSet valueSet = new MySQLQuerySet();
-		SerialNumberObject serialNumber = SerialNumberDAO.getInstance().get(sprint.getProjectId());
+//		SerialNumberObject serialNumber = SerialNumberDAO.getInstance().get(sprint.getProjectId());
 
-		long sprintSerialId = serialNumber.getSprintId() + 1;
+//		long sprintSerialId = serialNumber.getSprintId() + 1;
 		valueSet.addTableName(SprintFieldConsts.TABLE_NAME);
-		valueSet.addInsertValue(SprintFieldConsts.SPRINT_ID, sprintSerialId);
+//		valueSet.addInsertValue(SprintFieldConsts.SPRINT_ID, sprintSerialId);
 		valueSet.addInsertValue(SprintFieldConsts.GOAL, sprint.getGoal());
 		valueSet.addInsertValue(SprintFieldConsts.INTERVAL, sprint.getInterval());
 		valueSet.addInsertValue(SprintFieldConsts.MEMBERS, sprint.getMembers());
@@ -62,12 +66,12 @@ public class SprintDAO extends AbstractDAO<SprintObject, SprintObject> {
 		String query = valueSet.getInsertQuery();
 		long id = mControl.executeInsert(query);
 
-		serialNumber.setSprintId(sprintSerialId);
-		serialNumber.save();
+//		serialNumber.setSprintId(sprintSerialId);
+//		serialNumber.save();
 
 		return id;
 	}
-
+	
 	@Override
 	public SprintObject get(long id) {
 		IQueryValueSet valueSet = new MySQLQuerySet();

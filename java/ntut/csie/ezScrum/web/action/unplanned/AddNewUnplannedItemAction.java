@@ -74,14 +74,14 @@ public class AddNewUnplannedItemAction extends PermissionAction {
 			  .append("<UnplannedItem>")
 			  .append("<Id>").append(unplannedItem.getId()).append("</Id>")
 			  .append("<Link></Link>")
-			  .append("<Name>").append(TranslateSpecialChar.TranslateXMLChar(unplannedItem.getName())).append("</Name>")
+			  .append("<Name>").append(TranslateSpecialChar.translateXMLChar(unplannedItem.getName())).append("</Name>")
 			  .append("<SprintID>").append(unplannedItem.getSprintId()).append("</SprintID>")
 			  .append("<Estimate>").append(unplannedItem.getEstimate()).append("</Estimate>")
 			  .append("<Status>").append(unplannedItem.getStatusString()).append("</Status>")
 			  .append("<ActualHour>").append(unplannedItem.getActual()).append("</ActualHour>")
 			  .append("<Handler>").append(unplannedItem.getHandlerName()).append("</Handler>")
-			  .append("<Partners>").append(TranslateSpecialChar.TranslateXMLChar(unplannedItem.getPartnersUsername())).append("</Partners>")
-			  .append("<Notes>").append(TranslateSpecialChar.TranslateXMLChar(unplannedItem.getNotes())).append("</Notes>")
+			  .append("<Partners>").append(TranslateSpecialChar.translateXMLChar(unplannedItem.getPartnersUsername())).append("</Partners>")
+			  .append("<Notes>").append(TranslateSpecialChar.translateXMLChar(unplannedItem.getNotes())).append("</Notes>")
 			  .append("</UnplannedItem>")
 			  .append("</AddUnplannedItem>");
 		return result;

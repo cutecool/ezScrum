@@ -23,7 +23,6 @@ public class Translation {
 
 	// for GetEditStoryInfoAction
 	public static String translateStoryToXML(StoryObject story) {
-		TranslateSpecialChar translateChar = new TranslateSpecialChar();
 
 		StringBuilder responseText = new StringBuilder();
 		responseText.append("<ProductBacklog>");
@@ -32,7 +31,7 @@ public class Translation {
 		responseText.append("<Id>" + story.getId() + "</Id>");
 		responseText.append("<Link></Link>");
 		responseText.append("<Name>"
-				+ translateChar.TranslateXMLChar(story.getName()) + "</Name>");
+				+ TranslateSpecialChar.translateXMLChar(story.getName()) + "</Name>");
 		responseText.append("<Value>" + story.getValue() + "</Value>");
 		responseText.append("<Importance>" + story.getImportance()
 				+ "</Importance>");
@@ -40,10 +39,10 @@ public class Translation {
 		responseText.append("<Status>" + story.getStatusString() + "</Status>");
 		responseText
 				.append("<Notes>"
-						+ translateChar.TranslateXMLChar(story.getNotes())
+						+ TranslateSpecialChar.translateXMLChar(story.getNotes())
 						+ "</Notes>");
 		responseText.append("<HowToDemo>"
-				+ translateChar.TranslateXMLChar(story.getHowToDemo())
+				+ TranslateSpecialChar.translateXMLChar(story.getHowToDemo())
 				+ "</HowToDemo>");
 		responseText.append("<Release></Release>");
 		if (story.getSprintId() == StoryObject.NO_PARENT) {
@@ -52,9 +51,9 @@ public class Translation {
 			responseText.append("<Sprint>" + story.getSprintId() + "</Sprint>");
 		}
 		responseText.append("<Tag>"
-				+ translateChar.TranslateXMLChar(Join(story.getTags(), ","))
+				+ TranslateSpecialChar.translateXMLChar(Join(story.getTags(), ","))
 				+ "</Tag>");
-		if (story.getAttachFiles().size() == 0)
+		if (story.getAttachFiles().isEmpty())
 			responseText.append("<Attach>false</Attach>");
 		else
 			responseText.append("<Attach>true</Attach>");
@@ -65,14 +64,13 @@ public class Translation {
 	}
 
 	public static String translateStoryToJson(StoryObject story) {
-		ArrayList<StoryObject> storie = new ArrayList<StoryObject>();
+		List<StoryObject> storie = new ArrayList<>();
 		storie.add(story);
 		return translateStoriesToJson(storie);
 	}
 
 	// for ShowProductBacklogAction
 	public static String translateStoriesToJson(List<StoryObject> stories) {
-		TranslateSpecialChar translateChar = new TranslateSpecialChar();
 
 		JSONObject responseText = new JSONObject();
 		try {
@@ -84,14 +82,14 @@ public class Translation {
 
 				jsonStory.put("Id", stories.get(i).getId());
 				jsonStory.put("Type", "Story");
-				jsonStory.put("Name", translateChar.TranslateJSONChar((stories.get(i).getName())));
+				jsonStory.put("Name", TranslateSpecialChar.translateJSONChar((stories.get(i).getName())));
 				jsonStory.put("Value", stories.get(i).getValue());
 				jsonStory.put("Estimate", stories.get(i).getEstimate());
 				jsonStory.put("Importance", stories.get(i).getImportance());
-				jsonStory.put("Tag", translateChar.TranslateJSONChar(Join(stories.get(i).getTags(), ",")));
+				jsonStory.put("Tag", TranslateSpecialChar.translateJSONChar(Join(stories.get(i).getTags(), ",")));
 				jsonStory.put("Status", stories.get(i).getStatusString());
-				jsonStory.put("Notes", translateChar.TranslateJSONChar(stories.get(i).getNotes()));
-				jsonStory.put("HowToDemo", translateChar.TranslateJSONChar(stories.get(i).getHowToDemo()));
+				jsonStory.put("Notes", TranslateSpecialChar.translateJSONChar(stories.get(i).getNotes()));
+				jsonStory.put("HowToDemo", TranslateSpecialChar.translateJSONChar(stories.get(i).getHowToDemo()));
 				jsonStory.put("Link", "");
 				jsonStory.put("Release", "");
 				if (stories.get(i).getSprintId() == StoryObject.NO_PARENT) {
@@ -112,7 +110,7 @@ public class Translation {
 					JSONObject jsonAttachFile = new JSONObject();
 					jsonAttachFile.put("IssueId", attachFile.getIssueId());
 					jsonAttachFile.put("FileId", attachFile.getId());
-					jsonAttachFile.put("FileName", translateChar.TranslateJSONChar(attachFile.getName()));
+					jsonAttachFile.put("FileName", TranslateSpecialChar.translateJSONChar(attachFile.getName()));
 
 					// parse Dateformat as Gson Default DateFormat (TaskBoard
 					// page)
@@ -141,7 +139,6 @@ public class Translation {
 	}
 
 	public static String translateTaskToJson(TaskObject task) {
-		TranslateSpecialChar translateChar = new TranslateSpecialChar();
 		JSONObject responseText = new JSONObject();
 		try {
 			responseText.put("success", true);
@@ -149,22 +146,20 @@ public class Translation {
 
 			JSONObject jsonTask = new JSONObject();
 			jsonTask.put("Id", task.getId());
-			jsonTask.put("Name",
-					translateChar.TranslateJSONChar((task.getName())));
+			jsonTask.put("Name", TranslateSpecialChar.translateJSONChar((task.getName())));
 			jsonTask.put("Value", "");
 			jsonTask.put("Estimate", task.getEstimate());
 			jsonTask.put("Importance", "");
 			jsonTask.put("Tag", "");
 			jsonTask.put("Status", task.getStatusString());
-			jsonTask.put("Notes",
-					translateChar.TranslateJSONChar(task.getNotes()));
+			jsonTask.put("Notes", TranslateSpecialChar.translateJSONChar(task.getNotes()));
 			jsonTask.put("HowToDemo", "");
 			jsonTask.put("Link", "");
 			jsonTask.put("Release", "");
 			jsonTask.put("Sprint", "");
 			jsonTask.put("FilterType", "");
 
-			if (task.getAttachFiles().size() > 0) {
+			if (!task.getAttachFiles().isEmpty()) {
 				jsonTask.put("Attach", true);
 			} else {
 				jsonTask.put("Attach", false);
@@ -201,7 +196,6 @@ public class Translation {
 
 	// for Taskboard, CO data, include Handler + Partners
 	public static String translateTaskboardIssueToJson(IIssue issue) {
-		TranslateSpecialChar translateChar = new TranslateSpecialChar();
 		JSONObject responseText = new JSONObject();
 		try {
 			responseText.put("success", true);
@@ -209,10 +203,8 @@ public class Translation {
 			JSONObject jsonIssue = new JSONObject();
 			// 若需要其他欄位請再新增
 			jsonIssue.put("Id", issue.getIssueID());
-			jsonIssue.put("Link",
-					translateChar.TranslateJSONChar(issue.getIssueLink()));
-			jsonIssue.put("Name",
-					translateChar.TranslateJSONChar((issue.getSummary())));
+			jsonIssue.put("Link", TranslateSpecialChar.translateJSONChar(issue.getIssueLink()));
+			jsonIssue.put("Name", TranslateSpecialChar.translateJSONChar((issue.getSummary())));
 			jsonIssue.put("Handler", issue.getAssignto());
 			jsonIssue.put("Partners", issue.getPartners());
 			responseText.put("Issue", jsonIssue);
@@ -284,7 +276,6 @@ public class Translation {
 			String StoryChartUrl, String TaskChartUrl, boolean isCurrentSprint)
 			throws JSONException {
 
-		TranslateSpecialChar translateChar = new TranslateSpecialChar();
 		JSONObject responseText = new JSONObject();
 		responseText.put("success", true);
 		responseText.put("Total", 1);
@@ -293,8 +284,7 @@ public class Translation {
 		sprint.put(
 				"Name",
 				"Sprint #"
-						+ translateChar.TranslateJSONChar(String
-								.valueOf(currentSprintId)));
+						+ TranslateSpecialChar.translateJSONChar(String.valueOf(currentSprintId)));
 		sprint.put("InitialPoint", String.valueOf(InitialPoint));
 		sprint.put("CurrentPoint", String.valueOf(CurrentPoint));
 		sprint.put("InitialHours", String.valueOf(InitialHours));
@@ -302,9 +292,8 @@ public class Translation {
 		sprint.put(
 				"ReleaseID",
 				"Release #"
-						+ translateChar.HandleNullString(Long
-								.toString(releaseId)));
-		sprint.put("SprintGoal", translateChar.TranslateJSONChar(SprintGoal));
+						+ TranslateSpecialChar.HandleNullString(Long.toString(releaseId)));
+		sprint.put("SprintGoal", TranslateSpecialChar.translateJSONChar(SprintGoal));
 		sprint.put("StoryChartUrl", StoryChartUrl);
 		sprint.put("TaskChartUrl", TaskChartUrl);
 		sprint.put("IsCurrentSprint", isCurrentSprint);
@@ -319,8 +308,6 @@ public class Translation {
 			double currentPoint, double limitedPoint, double taskPoint,
 			long releaseId, String sprintGoal) {
 
-		TranslateSpecialChar translateChar = new TranslateSpecialChar();
-
 		JSONObject responseText = new JSONObject();
 		try {
 			responseText.put("success", true);
@@ -331,16 +318,14 @@ public class Translation {
 			sprint.put(
 					"Name",
 					"Sprint #"
-							+ translateChar.TranslateJSONChar(String
-									.valueOf(currentSprintId)));
+							+ TranslateSpecialChar.translateJSONChar(String.valueOf(currentSprintId)));
 			sprint.put("CurrentPoint", currentPoint);
 			sprint.put("LimitedPoint", limitedPoint);
 			sprint.put("TaskPoint", taskPoint);
 			sprint.put(
 					"ReleaseID",
 					"Release #"
-							+ translateChar.HandleNullString(Long
-									.toString(releaseId)));
+							+ TranslateSpecialChar.HandleNullString(Long.toString(releaseId)));
 			sprint.put("SprintGoal", sprintGoal);
 			responseText.put("Sprint", sprint);
 
@@ -350,22 +335,18 @@ public class Translation {
 
 				jsonStory.put("Id", story.getId());
 				jsonStory.put("Link", "");
-				jsonStory.put("Name",
-						translateChar.TranslateJSONChar(story.getName()));
+				jsonStory.put("Name", TranslateSpecialChar.translateJSONChar(story.getName()));
 				jsonStory.put("Value", story.getValue());
 				jsonStory.put("Importance", story.getImportance());
 				jsonStory.put("Estimate", story.getEstimate());
 				jsonStory.put("Status", story.getStatusString());
-				jsonStory.put("Notes",
-						translateChar.TranslateJSONChar(story.getNotes()));
-				jsonStory.put("Tag", translateChar.TranslateJSONChar(Join(
-						story.getTags(), ",")));
-				jsonStory.put("HowToDemo",
-						translateChar.TranslateJSONChar(story.getHowToDemo()));
+				jsonStory.put("Notes", TranslateSpecialChar.translateJSONChar(story.getNotes()));
+				jsonStory.put("Tag", TranslateSpecialChar.translateJSONChar(Join(story.getTags(), ",")));
+				jsonStory.put("HowToDemo", TranslateSpecialChar.translateJSONChar(story.getHowToDemo()));
 				jsonStory.put("Release", "");
 				jsonStory.put("Sprint", story.getSprintId());
 
-				if (story.getAttachFiles().size() == 0) {
+				if (story.getAttachFiles().isEmpty()) {
 					jsonStory.put("Attach", false);
 				} else {
 					jsonStory.put("Attach", true);
@@ -377,9 +358,8 @@ public class Translation {
 					JSONObject jsonFile = new JSONObject();
 					jsonFile.put("IssueId", file.getIssueId());
 					jsonFile.put("FileId", file.getId());
-					jsonFile.put("FileName", translateChar
-							.TranslateXMLChar(translateChar
-									.TranslateJSONChar(file.getName())));
+					jsonFile.put("FileName", TranslateSpecialChar.translateXMLChar(
+							TranslateSpecialChar.translateJSONChar(file.getName())));
 					jsonFile.put(
 							"DownloadPath",
 							"fileDownload.do?projectName="

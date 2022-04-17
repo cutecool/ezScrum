@@ -7,6 +7,7 @@ import java.util.List;
 
 import ntut.csie.ezScrum.issue.sql.service.core.IQueryValueSet;
 import ntut.csie.ezScrum.issue.sql.service.tool.IValue;
+import ntut.csie.ezScrum.util.DateUtil;
 
 public class MySQLQuerySet implements IQueryValueSet {
 
@@ -20,12 +21,12 @@ public class MySQLQuerySet implements IQueryValueSet {
 	String _orderDirection = ASC_ORDER;
 
 	public MySQLQuerySet() {
-		_list = new ArrayList<IValue>();
-		_conditionList = new ArrayList<String>();
-		_tableList = new ArrayList<String>();
-		_leftJoinList = new ArrayList<String>();
-		_crossJoinList = new ArrayList<String>();
-		_rowList = new ArrayList<String>();
+		_list = new ArrayList<>();
+		_conditionList = new ArrayList<>();
+		_tableList = new ArrayList<>();
+		_leftJoinList = new ArrayList<>();
+		_crossJoinList = new ArrayList<>();
+		_rowList = new ArrayList<>();
 	}
 
 	// 增加要搜尋的Row，如果都沒有的話，就會取出所有的Row
@@ -46,7 +47,7 @@ public class MySQLQuerySet implements IQueryValueSet {
 		Iterator<IValue> iter = _list.iterator();
 
 		// 判斷是否有元素要取得
-		if (_list.size() == 0) {
+		if (_list.isEmpty()) {
 			return columns.toString();
 		} else {
 			columns.append(iter.next().getName());
@@ -70,8 +71,8 @@ public class MySQLQuerySet implements IQueryValueSet {
 		addInsertValue(name, String.valueOf(value));
 	}
 	
-	public void addInsertValue(String name, Date value) {
-		addInsertValue(name, String.valueOf(value));
+	public void addInsertValue(String name, Date date) {
+		this.addInsertValue(new QueryValue(name, toDateTimeFormat(date)));
 	}
 
 	@Override
@@ -81,7 +82,7 @@ public class MySQLQuerySet implements IQueryValueSet {
 		Iterator<IValue> iter = _list.iterator();
 
 		// 判斷是否有元素要取得
-		if (_list.size() == 0) {
+		if (_list.isEmpty()) {
 			return columnValues.toString();
 		} else {
 			columnValues.append(iter.next().getValue());
@@ -162,7 +163,7 @@ public class MySQLQuerySet implements IQueryValueSet {
 		Iterator<String> iter = _conditionList.iterator();
 
 		// 判斷是否有元素要取得
-		if (_conditionList.size() == 0) {
+		if (_conditionList.isEmpty()) {
 			return conditions.toString();
 		} else {
 			conditions.append(iter.next());
@@ -193,7 +194,7 @@ public class MySQLQuerySet implements IQueryValueSet {
 		Iterator<String> iter = _tableList.iterator();
 
 		// 判斷是否有元素要取得
-		if (_tableList.size() == 0) {
+		if (_tableList.isEmpty()) {
 			return tableNames.toString();
 		} else {
 			tableNames.append(iter.next());
@@ -338,10 +339,15 @@ public class MySQLQuerySet implements IQueryValueSet {
 
 	private String format(String query) {
 		if (query == null) return query;
-		query = query.replaceAll("\\\\", "\\\\\\\\");
-		query = query.replaceAll("\"", "\\\"");
-		query = query.replaceAll("'", "\\\\\'");  //  ' -> \'
+		query = query.replace("\\\\", "\\\\\\\\");
+		query = query.replace("\"", "\\\"");
+		query = query.replace("'", "\\\\\'");  //  ' -> \'
 		return query;
+	}
+	
+	private String toDateTimeFormat(Date date) {
+		if (date == null) return "";
+		return DateUtil.converDateTimeToMySqlTime(date);
 	}
 
 	@Override

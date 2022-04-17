@@ -29,6 +29,7 @@ public class GetSprintBurndownChartDataAction extends Action {
 		String responseText = new TaskBoardHelper(project, sprintId).getSprintBurndownChartDataResponseText(type);
 
 		try {
+			logger.debug("@@@@@@@@@@ response: {}", responseText);
 			response.setContentType("text/html; charset=utf-8");
 			response.getWriter().write(responseText);
 			response.getWriter().close();

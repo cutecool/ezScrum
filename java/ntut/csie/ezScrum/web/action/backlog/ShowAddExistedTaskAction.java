@@ -44,7 +44,6 @@ public class ShowAddExistedTaskAction extends PermissionAction {
 		
 		// 封裝 Task 成 XML
     	StringBuilder sb = new StringBuilder();
-    	TranslateSpecialChar tsc = new TranslateSpecialChar(); 
 		sb.append("<Tasks>");
 		/**
 		 * 發現此兩個參數在前端並無用到，因此暫時註解，如果之後發現沒問題，即可刪除
@@ -59,13 +58,13 @@ public class ShowAddExistedTaskAction extends PermissionAction {
 				sb.append("<Task>")
 				  .append("<Id>").append(task.getId()).append("</Id>")
 				  .append("<Link>/ezScrum/showIssueInformation.do?issueID=").append(task.getId()).append("</Link>")
-				  .append("<Name>").append(tsc.TranslateXMLChar(task.getName())).append("</Name>")
+				  .append("<Name>").append(TranslateSpecialChar.translateXMLChar(task.getName())).append("</Name>")
 				  .append("<Status>").append(task.getStatusString()).append("</Status>")
 				  .append("<Estimate>").append(task.getEstimate()).append("</Estimate>")
 				  .append("<Actual>").append(task.getActual()).append("</Actual>")
 				  .append("<Handler>").append(handlerUsername).append("</Handler>")
 				  .append("<Partners>").append(task.getPartnersUsername()).append("</Partners>")
-				  .append("<Notes>").append(tsc.TranslateXMLChar(task.getNotes())).append("</Notes>")
+				  .append("<Notes>").append(TranslateSpecialChar.translateXMLChar(task.getNotes())).append("</Notes>")
 				.append("</Task>");
 			}
 		}

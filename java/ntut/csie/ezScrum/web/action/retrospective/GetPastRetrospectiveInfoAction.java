@@ -27,12 +27,9 @@ public class GetPastRetrospectiveInfoAction extends Action {
 	// --------------------------------------------------------- Methods
 	public ActionForward execute(ActionMapping mapping, ActionForm form, HttpServletRequest request, HttpServletResponse response) {
 		ProjectObject project = SessionManager.getProjectObject(request);
-
 		SprintPlanHelper sprintPlanHelper = new SprintPlanHelper(project);
 		List<SprintObject> sprints = sprintPlanHelper.getSprints();
-
 		StringBuilder stringBuilder = new StringBuilder();
-		TranslateSpecialChar translateSpecialChar = new TranslateSpecialChar();
 
 		if (sprints.isEmpty()) {
 			// default data for null sprint backlog
@@ -89,7 +86,7 @@ public class GetPastRetrospectiveInfoAction extends Action {
 				 *	加入Sprint Goal
 				-------------------------------------------------------------*/
 				stringBuilder.append("<Goal>");
-				stringBuilder.append(translateSpecialChar.TranslateXMLChar(sprint.getGoal()));
+				stringBuilder.append(TranslateSpecialChar.translateXMLChar(sprint.getGoal()));
 				stringBuilder.append("</Goal>");
 				stringBuilder.append("</Sprint>");
 			}

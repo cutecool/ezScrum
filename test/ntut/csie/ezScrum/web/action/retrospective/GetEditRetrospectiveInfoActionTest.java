@@ -1,7 +1,6 @@
 package ntut.csie.ezScrum.web.action.retrospective;
 
 import java.io.File;
-import java.io.IOException;
 
 import ntut.csie.ezScrum.issue.sql.service.core.Configuration;
 import ntut.csie.ezScrum.refactoring.manager.ProjectManager;
@@ -25,6 +24,7 @@ public class GetEditRetrospectiveInfoActionTest extends MockStrutsTestCase {
         super(testMethod);
     }
 	
+	@Override
 	protected void setUp() throws Exception {
 		mConfig = new Configuration();
 		mConfig.setTestMode(true);
@@ -48,7 +48,8 @@ public class GetEditRetrospectiveInfoActionTest extends MockStrutsTestCase {
 		ini = null;
 	}
 
-	protected void tearDown() throws IOException, Exception {
+	@Override
+	protected void tearDown() throws Exception {
 		InitialSQL ini = new InitialSQL(mConfig);
 		ini.exe(); // 初始化 SQL
 
@@ -330,15 +331,13 @@ public class GetEditRetrospectiveInfoActionTest extends MockStrutsTestCase {
 	
 	private String genXML(RetrospectiveObject retrospective) {
 		StringBuilder result = new StringBuilder("");
-		TranslateSpecialChar tsc = new TranslateSpecialChar();
-
 		result.append("<EditRetrospective><Result>true</Result><Retrospective>");
 		result.append("<Id>" + retrospective.getId() + "</Id>");
 		result.append("<Link>" + "/ezScrum/showIssueInformation.do?issueID=" + retrospective.getId() + "</Link>");
 		result.append("<SprintID>" + retrospective.getSprintId() + "</SprintID>");
-		result.append("<Name>" + tsc.TranslateXMLChar(retrospective.getName()) + "</Name>");
+		result.append("<Name>" + TranslateSpecialChar.translateXMLChar(retrospective.getName()) + "</Name>");
 		result.append("<Type>" + retrospective.getType() + "</Type>");
-		result.append("<Description>" + tsc.TranslateXMLChar(retrospective.getDescription()) + "</Description>");
+		result.append("<Description>" + TranslateSpecialChar.translateXMLChar(retrospective.getDescription()) + "</Description>");
 		result.append("<Status>" + retrospective.getStatus() + "</Status>");
 		result.append("</Retrospective></EditRetrospective>");
 

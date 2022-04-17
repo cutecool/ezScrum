@@ -3,6 +3,11 @@ package ntut.csie.ezScrum.web.action.plan;
 import javax.servlet.http.HttpServletRequest;
 import javax.servlet.http.HttpServletResponse;
 
+import org.apache.struts.action.ActionForm;
+import org.apache.struts.action.ActionMapping;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
+
 import ntut.csie.ezScrum.web.action.PermissionAction;
 import ntut.csie.ezScrum.web.dataInfo.ReleaseInfo;
 import ntut.csie.ezScrum.web.dataObject.ProjectObject;
@@ -10,13 +15,8 @@ import ntut.csie.ezScrum.web.helper.ReleasePlanHelper;
 import ntut.csie.ezScrum.web.support.SessionManager;
 import ntut.csie.ezScrum.web.support.TranslateSpecialChar;
 
-import org.apache.commons.logging.Log;
-import org.apache.commons.logging.LogFactory;
-import org.apache.struts.action.ActionForm;
-import org.apache.struts.action.ActionMapping;
-
 public class SaveReleasePlanAction extends PermissionAction {
-	private static Log log = LogFactory.getLog(SaveReleasePlanAction.class);
+	private static Logger logger = LoggerFactory.getLogger(SaveReleasePlanAction.class);
 	
 	@Override
 	public boolean isValidAction() {
@@ -30,20 +30,21 @@ public class SaveReleasePlanAction extends PermissionAction {
 	}
 	
 	@Override
-	public StringBuilder getResponse(ActionMapping mapping, ActionForm form,
-			HttpServletRequest request, HttpServletResponse response) {
+	public StringBuilder getResponse(ActionMapping mapping, ActionForm form, HttpServletRequest request,
+			HttpServletResponse response) {
+		
+		logger.info("Save release plan action.");
 		
 		// get session info
 		ProjectObject project = SessionManager.getProjectObject(request);
 		
-		TranslateSpecialChar translateSpecialChar = new TranslateSpecialChar();
 
 		// get parameter info
 		String releaseIdString = request.getParameter("Id");
-		String name = translateSpecialChar.TranslateXMLChar(request.getParameter("Name"));
+		String name = TranslateSpecialChar.translateXMLChar(request.getParameter("Name"));
 		String startDate = request.getParameter("StartDate");
 		String dueDate = request.getParameter("EndDate");
-		String description = translateSpecialChar.TranslateXMLChar(request.getParameter("Description"));
+		String description = TranslateSpecialChar.translateXMLChar(request.getParameter("Description"));
 		String action = request.getParameter("action");
 		if (action == null || action.isEmpty()) {
 			return null;

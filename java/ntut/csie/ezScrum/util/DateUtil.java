@@ -132,12 +132,18 @@ public class DateUtil {
 
 		return cal;
 	}
-public static String getCurrentTimeInMySqlTime()
-{
-	SimpleDateFormat sdf = new SimpleDateFormat(_16DIGIT_DATE_TIME_MYSQL);
 
-	return sdf.format(new Date());
+	public static String getCurrentTimeInMySqlTime() {
+		SimpleDateFormat sdf = new SimpleDateFormat(_16DIGIT_DATE_TIME_MYSQL);
+
+		return sdf.format(new Date());
 	}
+	
+	public static String converDateTimeToMySqlTime(Date date) {
+		SimpleDateFormat sdf = new SimpleDateFormat(_16DIGIT_DATE_TIME_MYSQL);
+		return sdf.format(date);
+	}
+
 	public static Date dayFilter(String text) {
 		SimpleDateFormat format = new SimpleDateFormat(_8DIGIT_DATE_1);
 		try {

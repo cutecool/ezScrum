@@ -79,14 +79,14 @@ public class EditUnplannedItemAction extends PermissionAction {
 		result.append("<EditUnplannedItem><Result>success</Result><UnplannedItem>")
 			  .append("<Id>").append(unplanned.getId()).append("</Id>")
 			  .append("<Link></Link>")
-			  .append("<Name>").append(TranslateSpecialChar.TranslateXMLChar(unplanned.getName())).append("</Name>")
+			  .append("<Name>").append(TranslateSpecialChar.translateXMLChar(unplanned.getName())).append("</Name>")
 			  .append("<SprintID>").append(unplanned.getSprintId()).append("</SprintID>")
 			  .append("<Estimate>").append(unplanned.getEstimate()).append("</Estimate>")
 			  .append("<Status>").append(unplanned.getStatusString()).append("</Status>")
 			  .append("<ActualHour>").append(unplanned.getActual()).append("</ActualHour>")
 			  .append("<Handler>").append(unplanned.getHandlerName()).append("</Handler>")
 			  .append("<Partners>").append(unplanned.getPartnersUsername()).append("</Partners>")
-			  .append("<Notes>").append(TranslateSpecialChar.TranslateXMLChar(unplanned.getNotes())).append("</Notes>")
+			  .append("<Notes>").append(TranslateSpecialChar.translateXMLChar(unplanned.getNotes())).append("</Notes>")
 			  .append("</UnplannedItem></EditUnplannedItem>");
 		result.toString();
 

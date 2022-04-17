@@ -9,10 +9,16 @@ import java.sql.Statement;
 
 import javax.sql.DataSource;
 
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
+
 import ntut.csie.ezScrum.issue.sql.service.core.Configuration;
 import ntut.csie.ezScrum.issue.sql.service.tool.ISQLControl;
 
 public class MySQLControl implements ISQLControl {
+	
+	private static Logger logger = LoggerFactory.getLogger(MySQLControl.class);
+	
 	String mHost;
 	String mPort;
 	String mDbName;
@@ -92,21 +98,22 @@ public class MySQLControl implements ISQLControl {
 
 	private void setKeys(Statement statement, String query) throws SQLException {
 		statement.execute(query, Statement.RETURN_GENERATED_KEYS);
-		ResultSet keys = statement.getGeneratedKeys();
-
-		if (keys.next()) {
-			ResultSetMetaData _metadata = keys.getMetaData();
-			int columnCount = _metadata.getColumnCount();
-			mKeys = new String[columnCount];
-			for (int i = 1; i <= columnCount; i++) {
-				mKeys[i - 1] = keys.getString(i);
+		try (ResultSet keys = statement.getGeneratedKeys()) {
+			if (keys.next()) {
+				ResultSetMetaData metadata = keys.getMetaData();
+				int columnCount = metadata.getColumnCount();
+				mKeys = new String[columnCount];
+				for (int i = 1; i <= columnCount; i++) {
+					mKeys[i - 1] = keys.getString(i);
+				}
+			} else {
+				mKeys = new String[0];
 			}
-		} else {
-			mKeys = new String[0];
 		}
 	}
 	
 	public Long executeInsert(String query) {
+		logger.info("query: {}", query);
 		execute(query, true);
 		return Long.parseLong(mKeys[0]);
 	}
@@ -116,15 +123,14 @@ public class MySQLControl implements ISQLControl {
 	}
 
 	public boolean execute(String query, boolean returnKeys) {
-		try {
-			Statement statement = mConnection.createStatement();
+		try (Statement statement = mConnection.createStatement()) {
 			if (returnKeys) {
 				setKeys(statement, query);
 			} else {
 				return statement.execute(query);
 			}
-		} catch (SQLException e) {
-			System.out.println(e.getMessage());
+		} catch (SQLException ex) {
+			logger.error("Fail to execute sql. ex: {}", ex.getMessage(), ex);
 		}
 		return false;
 	}
