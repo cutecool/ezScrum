@@ -90,7 +90,7 @@ public class ReleasePlanMapperTest {
 		assertEquals("TEST_RELEASE_NAME", release.getName());
 		assertEquals("TEST_RELEASE_DESCRIPTION", release.getDescription());
 		assertEquals("2015/06/10", release.getStartDateString());
-		assertEquals("2015/06/24", release.getDueDateString());
+		assertEquals("2015/06/24", release.getEndDateString());
 	}
 
 	
@@ -111,7 +111,7 @@ public class ReleasePlanMapperTest {
 		assertEquals("TEST_RELEASE_NAME_UPDATE", release.getName());
 		assertEquals("TEST_RELEASE_DESCRIPTION_UPDATE", release.getDescription());
 		assertEquals("2015/07/10", release.getStartDateString());
-		assertEquals("2015/07/24", release.getDueDateString());
+		assertEquals("2015/07/24", release.getEndDateString());
 	}
 
 	@Test

@@ -143,7 +143,7 @@ public class ReleasePlanHelperTest {
 		assertEquals(newName, editRelease.getName());
 		assertEquals(newDesc, editRelease.getDescription());
 		assertEquals(format.format(newStartDate).toString(), editRelease.getStartDateString());
-		assertEquals(format.format(newDueDate).toString(), editRelease.getDueDateString());
+		assertEquals(format.format(newDueDate).toString(), editRelease.getEndDateString());
 
 		// save 判斷式的測試
 		lastId++;
@@ -160,7 +160,7 @@ public class ReleasePlanHelperTest {
 		assertEquals("ReleaseName-New", saveRelease.getName());
 		assertEquals("ReleaseDesc-New", saveRelease.getDescription());
 		assertEquals(format.format(newStartDate).toString(), saveRelease.getStartDateString());
-		assertEquals(format.format(newDueDate).toString(), saveRelease.getDueDateString());
+		assertEquals(format.format(newDueDate).toString(), saveRelease.getEndDateString());
 
 		// default 除錯測試
 		mReleasePlanHelper.editRelease(releaseInfo);
@@ -169,7 +169,7 @@ public class ReleasePlanHelperTest {
 		assertEquals("ReleaseName-New", otherRelease.getName());
 		assertEquals("ReleaseDesc-New", otherRelease.getDescription());
 		assertEquals(format.format(newStartDate).toString(), otherRelease.getStartDateString());
-		assertEquals(format.format(newDueDate).toString(), otherRelease.getDueDateString());
+		assertEquals(format.format(newDueDate).toString(), otherRelease.getEndDateString());
 	}
 	
 	@Test

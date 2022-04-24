@@ -41,7 +41,6 @@ public class AjaxGetProjectDescriptionAction extends PermissionAction {
 	private class ProjectUI {
 		private String ID = "0";
 		private String ProjectName = "";
-		private String ProjectDisplayName = "";
 		private String Commnet = "";
 		private String ProjectManager = "";
 		private String AttachFileSize = "";
@@ -51,7 +50,6 @@ public class AjaxGetProjectDescriptionAction extends PermissionAction {
 			if (project != null) {
 				ID = String.valueOf(project.getId());
 				ProjectName = project.getName();
-				ProjectDisplayName = project.getDisplayName();
 				Commnet = project.getComment();
 				ProjectManager = project.getManager();
 				AttachFileSize = String.valueOf(project.getAttachFileSize());

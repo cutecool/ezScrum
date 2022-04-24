@@ -10,7 +10,7 @@ public class ReleaseFieldConsts {
 	public static final String NAME = "name";
 	public static final String DESCRIPTION = "description";
 	public static final String START_DATE = "start_date";
-	public static final String DEMO_DATE = "demo_date";
+	public static final String END_DATE = "end_date";
 	public static final String PROJECT_ID = "project_id";
 	public static final String CREATE_TIME = "create_time";
 	public static final String UPDATE_TIME = "update_time";

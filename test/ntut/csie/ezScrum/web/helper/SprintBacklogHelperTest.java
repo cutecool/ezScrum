@@ -314,9 +314,9 @@ public class SprintBacklogHelperTest {
 		List<StoryObject> existingStories = mSprintBacklogHelper
 				.getExistingStories();
 		assertEquals(3, existingStories.size());
-		assertEquals(storiesId.get(0), existingStories.get(0).getId());
-		assertEquals(storiesId.get(1), existingStories.get(1).getId());
-		assertEquals(storiesId.get(2), existingStories.get(2).getId());
+		assertEquals(storiesId.get(0).longValue(), existingStories.get(0).getId());
+		assertEquals(storiesId.get(1).longValue(), existingStories.get(1).getId());
+		assertEquals(storiesId.get(2).longValue(), existingStories.get(2).getId());
 	}
 
 	@Test

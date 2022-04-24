@@ -23,7 +23,7 @@ public class ReleaseObject implements IBaseObject {
 	private String mName = "";
 	private String mDescription = "";
 	private Date mStartDate = new Date();
-	private Date mDueDate = new Date();
+	private Date mEndDate = new Date();
 
 	private long mCreateTime = 0;
 	private long mUpdateTime = 0;
@@ -54,7 +54,7 @@ public class ReleaseObject implements IBaseObject {
 	}
 
 	public ReleaseObject setDueDate(String dueDateString) {
-		mDueDate = DateUtil.dayFilter(dueDateString);
+		mEndDate = DateUtil.dayFilter(dueDateString);
 		return this;
 	}
 
@@ -92,8 +92,8 @@ public class ReleaseObject implements IBaseObject {
 		return DateUtil.formatBySlashForm(mStartDate);
 	}
 
-	public String getDueDateString() {
-		return DateUtil.formatBySlashForm(mDueDate);
+	public String getEndDateString() {
+		return DateUtil.formatBySlashForm(mEndDate);
 	}
 
 	public long getCreateTime() {
@@ -141,8 +141,8 @@ public class ReleaseObject implements IBaseObject {
 		Date sprintDueDate = DateUtil.dayFilter(sprint.getDueDateString());
 		boolean isContains = sprintStartDate.after(mStartDate)
 				|| DateUtils.isSameDay(sprintStartDate, mStartDate);
-		isContains &= sprintDueDate.before(mDueDate)
-				|| DateUtils.isSameDay(sprintDueDate, mDueDate);
+		isContains &= sprintDueDate.before(mEndDate)
+				|| DateUtils.isSameDay(sprintDueDate, mEndDate);
 		return isContains;
 	}
 
@@ -193,7 +193,7 @@ public class ReleaseObject implements IBaseObject {
 	}
 	
 	public boolean contains(Date date) {
-		return date.after(mStartDate) && date.before(mDueDate);
+		return date.after(mStartDate) && date.before(mEndDate);
 	}
 
 	private void doCreate() {
@@ -214,7 +214,7 @@ public class ReleaseObject implements IBaseObject {
 		setName(release.getName());
 		setDescription(release.getDescription());
 		setStartDate(release.getStartDateString());
-		setDueDate(release.getDueDateString());
+		setDueDate(release.getEndDateString());
 		setCreateTime(release.getCreateTime());
 		setUpdateTime(release.getUpdateTime());
 	}
@@ -247,7 +247,7 @@ public class ReleaseObject implements IBaseObject {
 				   .put(ReleaseFieldConsts.NAME, mName)
 				   .put(ReleaseFieldConsts.DESCRIPTION, mDescription)
 				   .put(ReleaseFieldConsts.START_DATE, getStartDateString())
-				   .put(ReleaseFieldConsts.DEMO_DATE, getDueDateString())
+				   .put(ReleaseFieldConsts.END_DATE, getEndDateString())
 				   .put(ReleaseFieldConsts.CREATE_TIME, mCreateTime)
 				   .put(ReleaseFieldConsts.UPDATE_TIME, mUpdateTime)
 				   .put("sprints", sprintJsonArray);

@@ -52,13 +52,12 @@ public class ProjectObjectTest {
 	@Test
 	public void testCreateProject() {
 		String name = "testProject";
-		String displayName = "testDisplayName";
 		String comment = "comment";
 		String productOwner = "PO";
 		long attachFileSize = 2;
 
 		ProjectObject project = new ProjectObject(name);
-		project.setDisplayName(displayName).setComment(comment)
+		project.setComment(comment)
 				.setManager(productOwner).setAttachFileSize(attachFileSize)
 				.save();
 
@@ -68,13 +67,12 @@ public class ProjectObjectTest {
 	@Test
 	public void testDeleteProject() {
 		String name = "testProject";
-		String displayName = "testDisplayName";
 		String comment = "comment";
 		String productOwner = "PO";
 		long attachFileSize = 2;
 
 		ProjectObject project = new ProjectObject(name);
-		project.setDisplayName(displayName).setComment(comment)
+		project.setComment(comment)
 				.setManager(productOwner).setAttachFileSize(attachFileSize)
 				.save();
 		project.reload();
@@ -85,14 +83,13 @@ public class ProjectObjectTest {
 	@Test
 	public void testUpdateProject() {
 		String name = "testProject";
-		String displayName = "testDisplayName";
 		String comment = "comment";
 		String updateComment = "update comment";
 		String productOwner = "PO";
 		long attachFileSize = 2;
 
 		ProjectObject project = new ProjectObject(name);
-		project.setDisplayName(displayName).setComment(comment)
+		project.setComment(comment)
 				.setManager(productOwner).setAttachFileSize(attachFileSize)
 				.save();
 
@@ -106,14 +103,13 @@ public class ProjectObjectTest {
 	@Test
 	public void testGetProjectList() {
 		String name = "testProject";
-		String displayName = "testDisplayName";
 		String comment = "comment";
 		String updateComment = "update comment";
 		String productOwner = "PO";
 		long attachFileSize = 2;
 
 		ProjectObject project = new ProjectObject(name);
-		project.setDisplayName(displayName).setComment(comment)
+		project.setComment(comment)
 				.setManager(productOwner).setAttachFileSize(attachFileSize)
 				.save();
 
@@ -128,13 +124,12 @@ public class ProjectObjectTest {
 	@Test
 	public void testGetProject() {
 		String name = "testProject";
-		String displayName = "testDisplayName";
 		String comment = "comment";
 		String productOwner = "PO";
 		long attachFileSize = 2;
 
 		ProjectObject project = new ProjectObject(name);
-		project.setDisplayName(displayName).setComment(comment)
+		project.setComment(comment)
 				.setManager(productOwner).setAttachFileSize(attachFileSize)
 				.save();
 		project.reload();
@@ -147,20 +142,17 @@ public class ProjectObjectTest {
 	@Test
 	public void testGetProjectByName() {
 		String name = "testProject";
-		String displayName = "testDisplayName";
 		String comment = "comment";
 		String productOwner = "PO";
 		long attachFileSize = 2;
 
 		ProjectObject project = new ProjectObject(name);
-		project.setDisplayName(displayName).setComment(comment)
-				.setManager(productOwner).setAttachFileSize(attachFileSize)
+		project.setComment(comment).setManager(productOwner).setAttachFileSize(attachFileSize)
 				.save();
 
 		ProjectObject theProject = ProjectObject.get(name);
 
 		assertEquals(name, theProject.getName());
-		assertEquals(displayName, theProject.getDisplayName());
 		assertEquals(comment, theProject.getComment());
 		assertEquals(productOwner, theProject.getManager());
 		assertEquals(attachFileSize, theProject.getAttachFileSize());
@@ -172,7 +164,7 @@ public class ProjectObjectTest {
 		 * set up a project and a user
 		 */
 		ProjectObject project = new ProjectObject("name");
-		project.setDisplayName("name").setComment("comment")
+		project.setComment("comment")
 				.setManager("PO_YC").setAttachFileSize(2).save();
 		project.reload();
 		String userName = "account";
@@ -204,8 +196,7 @@ public class ProjectObjectTest {
 	public void testGetCurrentSprint_WithNoSprint() {
 		ProjectObject project = new ProjectObject(
 				"testGetCurrentSprint_WithNoSprint");
-		project.setDisplayName("testGetCurrentSprint_WithNoSprint")
-				.setAttachFileSize(2).save();
+		project.setAttachFileSize(2).save();
 
 		// 取得目前時間所在的 sprint
 		SprintObject sprint = project.getCurrentSprint();
@@ -217,8 +208,7 @@ public class ProjectObjectTest {
 		// create project
 		ProjectObject project = new ProjectObject(
 				"testGetCurrentSprint_WithThreeSprint");
-		project.setDisplayName("testGetCurrentSprint_WithThreeSprint")
-				.setAttachFileSize(2).save();
+		project.setAttachFileSize(2).save();
 
 		// sprint info
 		String sprintGoal = "TEST_SPRINT_GOAL";
@@ -271,8 +261,7 @@ public class ProjectObjectTest {
 		// create project
 		ProjectObject project = new ProjectObject(
 				"testGetCurrentSprint_NotInThreeSprints");
-		project.setDisplayName("testGetCurrentSprint_NotInThreeSprints")
-				.setAttachFileSize(2).save();
+		project.setAttachFileSize(2).save();
 
 		// sprint info
 		String sprintGoal = "TEST_SPRINT_GOAL";
@@ -323,8 +312,7 @@ public class ProjectObjectTest {
 	public void testGetLatestSprint_WithNoSprint() {
 		ProjectObject project = new ProjectObject(
 				"testGetLatestSprint_WithNoSprint");
-		project.setDisplayName("testGetLatestSprint_WithNoSprint")
-				.setAttachFileSize(2).save();
+		project.setAttachFileSize(2).save();
 
 		// 取得目前時間所在的 sprint
 		SprintObject sprint = project.getLatestSprint();
@@ -336,8 +324,7 @@ public class ProjectObjectTest {
 		// create project
 		ProjectObject project = new ProjectObject(
 				"testGetCurrentSprint_WithThreeSprint");
-		project.setDisplayName("testGetCurrentSprint_WithThreeSprint")
-				.setAttachFileSize(2).save();
+		project.setAttachFileSize(2).save();
 
 		// sprint info
 		String sprintGoal = "TEST_SPRINT_GOAL";
@@ -418,16 +405,16 @@ public class ProjectObjectTest {
 		assertEquals(release1.getId(), releases.get(0).getId());
 		assertEquals(release1.getName(), releases.get(0).getName());
 		assertEquals(release1.getStartDateString(), releases.get(0).getStartDateString());
-		assertEquals(release1.getDueDateString(), releases.get(0).getDueDateString());
+		assertEquals(release1.getEndDateString(), releases.get(0).getEndDateString());
 		// release 2
 		assertEquals(release2.getId(), releases.get(1).getId());
 		assertEquals(release2.getName(), releases.get(1).getName());
 		assertEquals(release2.getStartDateString(), releases.get(1).getStartDateString());
-		assertEquals(release2.getDueDateString(), releases.get(1).getDueDateString());
+		assertEquals(release2.getEndDateString(), releases.get(1).getEndDateString());
 		// release 3
 		assertEquals(release3.getId(), releases.get(2).getId());
 		assertEquals(release3.getName(), releases.get(2).getName());
 		assertEquals(release3.getStartDateString(), releases.get(2).getStartDateString());
-		assertEquals(release3.getDueDateString(), releases.get(2).getDueDateString());
+		assertEquals(release3.getEndDateString(), releases.get(2).getEndDateString());
 	}
 }

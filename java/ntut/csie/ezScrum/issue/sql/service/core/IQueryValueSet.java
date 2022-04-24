@@ -17,6 +17,8 @@ public interface IQueryValueSet {
 	
 	public void addInsertValue(String name, String value);
 	public void addInsertValue(String name, long value);
+	public void addInsertValue(String name, boolean value);
+	public void addInsertValue(String name, Boolean value);
 	public void addInsertValue(String name, Date value);
 	
 	// Left Join by Field

@@ -2,6 +2,8 @@ package ntut.csie.ezScrum.web.support;
 
 import java.io.File;
 
+import org.junit.Test;
+
 import ntut.csie.ezScrum.dao.ProjectDao;
 import ntut.csie.ezScrum.issue.sql.service.core.Configuration;
 import ntut.csie.ezScrum.pic.core.ScrumRole;
@@ -10,9 +12,6 @@ import ntut.csie.ezScrum.test.CreateData.InitialSQL;
 import ntut.csie.ezScrum.web.dataObject.AccountObject;
 import ntut.csie.ezScrum.web.dataObject.ProjectObject;
 import ntut.csie.ezScrum.web.databaseEnum.RoleEnum;
-
-import org.junit.Test;
-
 import servletunit.struts.MockStrutsTestCase;
 
 public class SessionManagerTest extends MockStrutsTestCase{
@@ -145,12 +144,10 @@ public class SessionManagerTest extends MockStrutsTestCase{
 	 */
 	private void createTestData(){
 		String projectName = "TEST_PROJECT_1";
-		String displayName = "TEST_DISPLAYNAME";
 		String manager = "TEST_PROJECT_MANAGER";
 		long attachFileMaxSize = 1024L;
 		
 		mProject = new ProjectObject(projectName);
-		mProject.setDisplayName(displayName);
 		mProject.setManager(manager);
 		mProject.setCreateTime(System.currentTimeMillis());
 		mProject.setAttachFileSize(attachFileMaxSize);

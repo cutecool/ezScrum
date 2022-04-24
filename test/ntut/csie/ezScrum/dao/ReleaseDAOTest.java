@@ -107,7 +107,7 @@ public class ReleaseDAOTest {
 		assertEquals(name, releaseFromDB.getName());
 		assertEquals(description, releaseFromDB.getDescription());
 		assertEquals(releaseStartDate, releaseFromDB.getStartDateString());
-		assertEquals(releaseDueDate, releaseFromDB.getDueDateString());
+		assertEquals(releaseDueDate, releaseFromDB.getEndDateString());
 	}
 
 	@Test
@@ -120,7 +120,7 @@ public class ReleaseDAOTest {
 		assertEquals("TEST_RELEASE_NAME", release.getName());
 		assertEquals("TEST_RELEASE_DESCRIPTION", release.getDescription());
 		assertEquals("2015/05/28", release.getStartDateString());
-		assertEquals("2015/06/11", release.getDueDateString());
+		assertEquals("2015/06/11", release.getEndDateString());
 	}
 
 	@Test
@@ -147,7 +147,7 @@ public class ReleaseDAOTest {
 		assertEquals(name, releaseFromDB.getName());
 		assertEquals(description, releaseFromDB.getDescription());
 		assertEquals(releaseStartDate, releaseFromDB.getStartDateString());
-		assertEquals(releaseDueDate, releaseFromDB.getDueDateString());
+		assertEquals(releaseDueDate, releaseFromDB.getEndDateString());
 	}
 
 	@Test
@@ -203,7 +203,7 @@ public class ReleaseDAOTest {
 			assertEquals(name + i, releases.get(i + 1).getName());
 			assertEquals(description + i, releases.get(i + 1).getDescription());
 			assertEquals(releaseStartDateStrings[i], releases.get(i + 1).getStartDateString());
-			assertEquals(releaseDueDateStrings[i], releases.get(i + 1).getDueDateString());
+			assertEquals(releaseDueDateStrings[i], releases.get(i + 1).getEndDateString());
 		}
 	}
 	

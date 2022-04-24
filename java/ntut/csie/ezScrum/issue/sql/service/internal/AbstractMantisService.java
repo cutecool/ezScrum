@@ -10,7 +10,7 @@ import ntut.csie.ezScrum.issue.sql.service.core.Configuration;
 import ntut.csie.ezScrum.issue.sql.service.core.IQueryValueSet;
 import ntut.csie.ezScrum.issue.sql.service.tool.ISQLControl;
 import ntut.csie.ezScrum.web.databaseEnum.AccountEnum;
-import ntut.csie.ezScrum.web.databaseEnum.ProjectEnum;
+import ntut.csie.ezScrum.web.databaseEnum.ProjectFieldsConsts;
 
 public abstract class AbstractMantisService {
 
@@ -141,15 +141,15 @@ public abstract class AbstractMantisService {
 
 	protected int getProjectId(String pid) {
 		IQueryValueSet valueSet = new MySQLQuerySet();
-		valueSet.addTableName(ProjectEnum.TABLE_NAME);
-		valueSet.addTextFieldEqualCondition(ProjectEnum.NAME, pid);
+		valueSet.addTableName(ProjectFieldsConsts.TABLE_NAME);
+		valueSet.addTextFieldEqualCondition(ProjectFieldsConsts.NAME, pid);
 		String query = valueSet.getSelectQuery();
 
 		ResultSet result = getControl().executeQuery(query);
 		int projectId = -1;
 		try {
 			if (result.next()) {
-				projectId = result.getInt(ProjectEnum.ID);
+				projectId = result.getInt(ProjectFieldsConsts.ID);
 			}
 		} catch (SQLException e) {
 			e.printStackTrace();

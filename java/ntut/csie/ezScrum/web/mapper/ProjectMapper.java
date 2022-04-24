@@ -42,7 +42,6 @@ public class ProjectMapper {
 	public long createProject(String name, ProjectInfo projectInfo) {
 		ProjectObject project = new ProjectObject(name);
 		project
-			.setDisplayName(projectInfo.displayName)
 			.setComment(projectInfo.common)
 			.setManager(projectInfo.manager)
 			.setAttachFileSize(projectInfo.attachFileSize)
@@ -86,7 +85,7 @@ public class ProjectMapper {
 	public void updateProject(long id, ProjectInfo projectInfo) {
 		ProjectObject project = ProjectObject.get(id);
 		if(project != null) {
-			project.setDisplayName(projectInfo.displayName).setComment(projectInfo.common)
+			project.setComment(projectInfo.common)
 			.setManager(projectInfo.manager).setAttachFileSize(projectInfo.attachFileSize)
 			.save();
 		}

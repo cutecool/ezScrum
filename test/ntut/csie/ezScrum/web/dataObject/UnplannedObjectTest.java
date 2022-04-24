@@ -81,14 +81,14 @@ public class UnplannedObjectTest {
 		ArrayList<Long> partnersId = UnplannedDAO.getInstance().getPartnersId(TEST_UNPLANNED_ID);
 		assertEquals(0, partnersId.size());
 		// set one partner
-		ArrayList<Long> testPartnersId = new ArrayList<Long>();
+		ArrayList<Long> testPartnersId = new ArrayList<>();
 		testPartnersId.add(1L);
 		unplanned.setPartnersId(testPartnersId);
 		// testSetPartnersId_withOnePartner
 		partnersId.clear();
 		partnersId = UnplannedDAO.getInstance().getPartnersId(TEST_UNPLANNED_ID);
 		assertEquals(1, partnersId.size());
-		assertEquals(1L, partnersId.get(0));
+		assertEquals(1L, partnersId.get(0).longValue());
 	}
 
 	@Test
@@ -102,7 +102,7 @@ public class UnplannedObjectTest {
 		ArrayList<Long> partnersId = UnplannedDAO.getInstance().getPartnersId(TEST_UNPLANNED_ID);
 		assertEquals(0, partnersId.size());
 		// set two partners
-		ArrayList<Long> testPartnersId = new ArrayList<Long>();
+		ArrayList<Long> testPartnersId = new ArrayList<>();
 		testPartnersId.add(1L);
 		testPartnersId.add(2L);
 		unplanned.setPartnersId(testPartnersId);
@@ -110,8 +110,8 @@ public class UnplannedObjectTest {
 		partnersId.clear();
 		partnersId = UnplannedDAO.getInstance().getPartnersId(TEST_UNPLANNED_ID);
 		assertEquals(2, partnersId.size());
-		assertEquals(1L, partnersId.get(0));
-		assertEquals(2L, partnersId.get(1));
+		assertEquals(1L, partnersId.get(0).longValue());
+		assertEquals(2L, partnersId.get(1).longValue());
 	}
 
 	@Test
@@ -122,12 +122,12 @@ public class UnplannedObjectTest {
 		unplanned.setName("TEST_NAME").setEstimate(10).setActual(0);
 		unplanned.save();
 		// set two partners
-		ArrayList<Long> oldPartnersId = new ArrayList<Long>();
+		ArrayList<Long> oldPartnersId = new ArrayList<>();
 		oldPartnersId.add(1L);
 		oldPartnersId.add(2L);
 		unplanned.setPartnersId(oldPartnersId);
 		// testSetPartnersId_withTwoPartnersAddOneAndRemoveOnePartner
-		ArrayList<Long> newPartnersId = new ArrayList<Long>();
+		ArrayList<Long> newPartnersId = new ArrayList<>();
 		newPartnersId.add(2L);
 		newPartnersId.add(3L);
 		unplanned.setPartnersId(newPartnersId);
@@ -135,8 +135,8 @@ public class UnplannedObjectTest {
 		partnersId.clear();
 		partnersId = UnplannedDAO.getInstance().getPartnersId(TEST_UNPLANNED_ID);
 		assertEquals(2, partnersId.size());
-		assertEquals(2L, partnersId.get(0));
-		assertEquals(3L, partnersId.get(1));
+		assertEquals(2L, partnersId.get(0).longValue());
+		assertEquals(3L, partnersId.get(1).longValue());
 	}
 
 	@Test
@@ -154,7 +154,7 @@ public class UnplannedObjectTest {
 		partnersId.clear();
 		partnersId = UnplannedDAO.getInstance().getPartnersId(TEST_UNPLANNED_ID);
 		assertEquals(1, partnersId.size());
-		assertEquals(1L, partnersId.get(0));
+		assertEquals(1L, partnersId.get(0).longValue());
 	}
 
 	@Test
@@ -168,13 +168,13 @@ public class UnplannedObjectTest {
 		// check status before test
 		ArrayList<Long> partnersId = UnplannedDAO.getInstance().getPartnersId(TEST_UNPLANNED_ID);
 		assertEquals(1, partnersId.size());
-		assertEquals(1L, partnersId.get(0));
+		assertEquals(1L, partnersId.get(0).longValue());
 		// testAddPartner_withExistPartner
 		unplanned.addPartner(1);
 		partnersId.clear();
 		partnersId = UnplannedDAO.getInstance().getPartnersId(TEST_UNPLANNED_ID);
 		assertEquals(1, partnersId.size());
-		assertEquals(1L, partnersId.get(0));
+		assertEquals(1L, partnersId.get(0).longValue());
 	}
 
 	@Test
@@ -189,7 +189,7 @@ public class UnplannedObjectTest {
 		// check status before test
 		ArrayList<Long> partnersId = UnplannedDAO.getInstance().getPartnersId(TEST_UNPLANNED_ID);
 		assertEquals(1, partnersId.size());
-		assertEquals(1L, partnersId.get(0));
+		assertEquals(1L, partnersId.get(0).longValue());
 		// testRemovePartner
 		unplanned.removePartner(1);
 		partnersId.clear();
@@ -210,14 +210,14 @@ public class UnplannedObjectTest {
 		// check status before test
 		ArrayList<Long> partnersId = UnplannedDAO.getInstance().getPartnersId(TEST_UNPLANNED_ID);
 		assertEquals(2, partnersId.size());
-		assertEquals(1L, partnersId.get(0));
-		assertEquals(2L, partnersId.get(1));
+		assertEquals(1L, partnersId.get(0).longValue());
+		assertEquals(2L, partnersId.get(1).longValue());
 		// testRemovePartner_withTwoPartners
 		unplanned.removePartner(1);
 		partnersId.clear();
 		partnersId = UnplannedDAO.getInstance().getPartnersId(TEST_UNPLANNED_ID);
 		assertEquals(1, partnersId.size());
-		assertEquals(2L, partnersId.get(0));
+		assertEquals(2L, partnersId.get(0).longValue());
 	}
 
 	@Test
@@ -264,7 +264,7 @@ public class UnplannedObjectTest {
 		partnersId.clear();
 		partnersId = unplanned.getPartnersId();
 		assertEquals(1, partnersId.size());
-		assertEquals(1L, partnersId.get(0));
+		assertEquals(1L, partnersId.get(0).longValue());
 	}
 
 	@Test
@@ -284,8 +284,8 @@ public class UnplannedObjectTest {
 		partnersId.clear();
 		partnersId = unplanned.getPartnersId();
 		assertEquals(2, partnersId.size());
-		assertEquals(1L, partnersId.get(0));
-		assertEquals(2L, partnersId.get(1));
+		assertEquals(1L, partnersId.get(0).longValue());
+		assertEquals(2L, partnersId.get(1).longValue());
 	}
 
 	@Test

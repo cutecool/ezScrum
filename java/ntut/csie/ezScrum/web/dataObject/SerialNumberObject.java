@@ -9,8 +9,6 @@ import org.codehaus.jettison.json.JSONException;
 import org.codehaus.jettison.json.JSONObject;
 
 /**
- * releaseId, sprintId, storyId, taskId, unplannedId, retrospectiveId
- * 預設為 0, 為當下物件的數量, 若要拿 serialId 必須加 1
  * @author cutecool
  */
 public class SerialNumberObject implements IBaseObject {

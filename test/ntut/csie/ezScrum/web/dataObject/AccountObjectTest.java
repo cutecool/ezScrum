@@ -9,6 +9,11 @@ import static org.junit.Assert.assertTrue;
 import java.security.MessageDigest;
 import java.sql.ResultSet;
 
+import org.codehaus.jettison.json.JSONObject;
+import org.junit.After;
+import org.junit.Before;
+import org.junit.Test;
+
 import ntut.csie.ezScrum.dao.AccountDAO;
 import ntut.csie.ezScrum.issue.sql.service.core.Configuration;
 import ntut.csie.ezScrum.issue.sql.service.core.IQueryValueSet;
@@ -18,11 +23,6 @@ import ntut.csie.ezScrum.refactoring.manager.ProjectManager;
 import ntut.csie.ezScrum.test.CreateData.InitialSQL;
 import ntut.csie.ezScrum.web.databaseEnum.AccountEnum;
 import ntut.csie.ezScrum.web.databaseEnum.RoleEnum;
-
-import org.codehaus.jettison.json.JSONObject;
-import org.junit.After;
-import org.junit.Before;
-import org.junit.Test;
 
 public class AccountObjectTest{
 	private MySQLControl mControl = null;
@@ -199,7 +199,7 @@ public class AccountObjectTest{
 		 * set up a project and a user
 		 */
 		ProjectObject project = new ProjectObject("name");
-		project.setDisplayName("name")
+		project
 			.setComment("comment")
 			.setManager("PO_YC")
 			.setAttachFileSize(2)
@@ -229,7 +229,7 @@ public class AccountObjectTest{
 		 * set up a project and a user
 		 */
 		ProjectObject project = new ProjectObject("name");
-		project.setDisplayName("name")
+		project
 			.setComment("comment")
 			.setManager("PO_YC")
 			.setAttachFileSize(2)

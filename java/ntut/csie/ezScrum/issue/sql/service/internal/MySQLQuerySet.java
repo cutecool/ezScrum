@@ -71,6 +71,14 @@ public class MySQLQuerySet implements IQueryValueSet {
 		addInsertValue(name, String.valueOf(value));
 	}
 	
+	public void addInsertValue(String name, boolean value) {
+		addInsertValue(name, String.valueOf(value ? 1 : 0));
+	}
+	
+	public void addInsertValue(String name, Boolean value) {
+		addInsertValue(name, value != null ? value.booleanValue() : false);
+	}
+	
 	public void addInsertValue(String name, Date date) {
 		this.addInsertValue(new QueryValue(name, toDateTimeFormat(date)));
 	}

@@ -139,7 +139,7 @@ public class ReleasePlanHelper {
 			stringBuilder.append(release.getStartDateString());
 			stringBuilder.append("\',");
 			stringBuilder.append("EndDate:\'");
-			stringBuilder.append(release.getDueDateString());
+			stringBuilder.append(release.getEndDateString());
 			stringBuilder.append("\',");
 			stringBuilder.append("Description:\'");
 			stringBuilder.append(TranslateSpecialChar.translateJSONChar(release.getDescription()));

@@ -290,7 +290,7 @@ public class TaskDAOTest {
 		partnersId.clear();
 		partnersId = TaskDAO.getInstance().getPartnersId(TEST_TASK_ID);
 		assertEquals(1, partnersId.size());
-		assertEquals(5, partnersId.get(0));
+		assertEquals(5, partnersId.get(0).longValue());
 	}
 	
 	@Test
@@ -326,8 +326,8 @@ public class TaskDAOTest {
 		partnersId.clear();
 		partnersId = TaskDAO.getInstance().getPartnersId(TEST_TASK_ID);
 		assertEquals(2, partnersId.size());
-		assertEquals(5, partnersId.get(0));
-		assertEquals(7, partnersId.get(1));
+		assertEquals(5, partnersId.get(0).longValue());
+		assertEquals(7, partnersId.get(1).longValue());
 	}
 	
 	@Test
@@ -368,7 +368,7 @@ public class TaskDAOTest {
 		}
 		// after add partner
 		assertEquals(1, partnerIdList.size());
-		assertEquals(5, partnerIdList.get(0));
+		assertEquals(5, partnerIdList.get(0).longValue());
 	}
 	
 	@Test

@@ -37,7 +37,7 @@ public class ReleaseBoard {
 	private void init() {
 		if (mRelease != null) {
 			Date startDate = DateUtil.dayFilter(mRelease.getStartDateString());
-			Date dueDate = DateUtil.dayFilter(mRelease.getDueDateString());
+			Date dueDate = DateUtil.dayFilter(mRelease.getEndDateString());
 			int totalDays = (int) ((dueDate.getTime() - startDate.getTime()) / OneDay);
 
 			// ============產生繪製story用的資料=======================
@@ -128,7 +128,7 @@ public class ReleaseBoard {
 	private synchronized void drawGraph(String type, String chartPath) {
 		// 設定圖表內容
 		Date startDate = DateUtil.dayFilter(mRelease.getStartDateString());
-		Date dueDate = DateUtil.dayFilter(mRelease.getDueDateString());
+		Date dueDate = DateUtil.dayFilter(mRelease.getEndDateString());
 		ChartUtil chartUtil = new ChartUtil(
 				"Stories Burndown Chart in Release Plan #"
 						+ mRelease.getId(),

@@ -33,7 +33,6 @@ public class ShowProjectInfoFormAction extends Action {
 	        StringBuilder sb = new StringBuilder();
 	        sb.append("<Root><ProjectInfo>");
 	        sb.append("<Name>" + project.getName() + "</Name>");
-	        sb.append("<DisplayName>" + project.getDisplayName()+ "</DisplayName>");
 	        sb.append("<AttachFileSize>" + attachFileSize + "</AttachFileSize>");
 	        sb.append("<Comment>" + project.getComment()+ "</Comment>");
 	        sb.append("<ProjectManager>" + project.getManager()+ "</ProjectManager>");

@@ -17,7 +17,7 @@ import ntut.csie.ezScrum.dao.TaskDAO;
 import ntut.csie.ezScrum.dao.UnplannedDAO;
 import ntut.csie.ezScrum.dao.exception.DaoCheckException;
 import ntut.csie.ezScrum.pic.core.ScrumRole;
-import ntut.csie.ezScrum.web.databaseEnum.ProjectEnum;
+import ntut.csie.ezScrum.web.databaseEnum.ProjectFieldsConsts;
 import ntut.csie.ezScrum.web.databaseEnum.RoleEnum;
 
 /**
@@ -35,33 +35,34 @@ public class ProjectObject implements IBaseObject {
 	private static final int DEFAULT_FILE_SIZE = 2;
 	private long mId = DEFAULT_VALUE;
 	private String mName = "";
-	private String mDisplayName = "";
 	private String mComment = "";
 	private String mManager = "";
 	private long mAttachFileSize = DEFAULT_FILE_SIZE;
 	private long mCreateTime = DEFAULT_VALUE;
 	private long mUpdateTime = DEFAULT_VALUE;
 	
+	
+	public ProjectObject() {
+	}
+	
+	@Deprecated
 	public ProjectObject(String name) {
 		mName = name;
 	}
 	
+	@Deprecated
 	public ProjectObject(long id, String name) {
 		mId = id;
 		mName = name;
 	}
 	
-	public String getName() {
-		return mName;
-	}
-
-	public ProjectObject setDisplayName(String displayName) {
-		mDisplayName = displayName;
+	public ProjectObject setName(String name) {
+		this.mName = name;
 		return this;
 	}
-
-	public String getDisplayName() {
-		return mDisplayName;
+	
+	public String getName() {
+		return mName;
 	}
 
 	public ProjectObject setComment(String comment) {
@@ -90,6 +91,11 @@ public class ProjectObject implements IBaseObject {
 	public long getAttachFileSize() {
 		return mAttachFileSize;
 	}
+	
+	public ProjectObject setId(long id) {
+		this.mId = id;
+		return this;
+	}
 
 	public long getId() {
 		return mId;
@@ -116,14 +122,13 @@ public class ProjectObject implements IBaseObject {
 	public JSONObject toJSON() throws JSONException {
 		JSONObject projectJson = new JSONObject();
 		projectJson
-		        .put(ProjectEnum.ID, mId)
-		        .put(ProjectEnum.NAME, mName)
-		        .put(ProjectEnum.DISPLAY_NAME, mDisplayName)
-		        .put(ProjectEnum.COMMENT, mComment)
-		        .put(ProjectEnum.PRODUCT_OWNER, mManager)
-		        .put(ProjectEnum.ATTATCH_MAX_SIZE, mAttachFileSize)
-		        .put(ProjectEnum.CREATE_TIME, mCreateTime)
-		        .put(ProjectEnum.UPDATE_TIME, mUpdateTime);
+		        .put(ProjectFieldsConsts.ID, mId)
+		        .put(ProjectFieldsConsts.NAME, mName)
+		        .put(ProjectFieldsConsts.COMMENT, mComment)
+		        .put(ProjectFieldsConsts.PRODUCT_OWNER, mManager)
+		        .put(ProjectFieldsConsts.ATTATCH_MAX_SIZE, mAttachFileSize)
+		        .put(ProjectFieldsConsts.CREATE_TIME, mCreateTime)
+		        .put(ProjectFieldsConsts.UPDATE_TIME, mUpdateTime);
 		return projectJson;
 	}
 	
@@ -281,7 +286,6 @@ public class ProjectObject implements IBaseObject {
 	private void resetData(ProjectObject project) {
 		mId = project.getId();
 		mName = project.getName();
-		mDisplayName = project.getDisplayName();
 		mComment = project.getComment();
 		mAttachFileSize = project.getAttachFileSize();
 		mManager = project.getManager();
@@ -291,9 +295,6 @@ public class ProjectObject implements IBaseObject {
 	
 	private void doCreate() {
 		mId = ProjectDao.getInstance().create(this);
-		SerialNumberObject serialNumber = new SerialNumberObject(mId
-				, 0, 0, 0, 0, 0, 0);
-		serialNumber.save();
         reload();
 	}
 	

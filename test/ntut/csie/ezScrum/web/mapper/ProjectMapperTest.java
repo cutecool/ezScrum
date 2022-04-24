@@ -24,7 +24,7 @@ import ntut.csie.ezScrum.web.dataInfo.ProjectInfo;
 import ntut.csie.ezScrum.web.dataObject.AccountObject;
 import ntut.csie.ezScrum.web.dataObject.ProjectObject;
 import ntut.csie.ezScrum.web.dataObject.SerialNumberObject;
-import ntut.csie.ezScrum.web.databaseEnum.ProjectEnum;
+import ntut.csie.ezScrum.web.databaseEnum.ProjectFieldsConsts;
 import ntut.csie.ezScrum.web.databaseEnum.RoleEnum;
 
 public class ProjectMapperTest{
@@ -85,14 +85,13 @@ public class ProjectMapperTest{
 		
 		// get project using query
 		IQueryValueSet valueSet = new MySQLQuerySet();
-		valueSet.addTableName(ProjectEnum.TABLE_NAME);
-		valueSet.addEqualCondition(ProjectEnum.ID, projectId);
+		valueSet.addTableName(ProjectFieldsConsts.TABLE_NAME);
+		valueSet.addEqualCondition(ProjectFieldsConsts.ID, projectId);
 		String query = valueSet.getSelectQuery();
 		ResultSet resultSet = mControl.executeQuery(query);
 		if (resultSet.next()) {
 			ProjectObject project= ProjectDao.getInstance().convertProject(resultSet);
 			assertEquals(projectInfo.name, project.getName());
-			assertEquals(projectInfo.displayName, project.getDisplayName());
 			assertEquals(projectInfo.common, project.getComment());
 			assertEquals(projectInfo.manager, project.getManager());
 			assertEquals(projectInfo.attachFileSize, project.getAttachFileSize());
@@ -113,13 +112,12 @@ public class ProjectMapperTest{
 		
 		// get project using query
 		IQueryValueSet valueSet = new MySQLQuerySet();
-		valueSet.addTableName(ProjectEnum.TABLE_NAME);
-		valueSet.addEqualCondition(ProjectEnum.ID, mProjectId);
+		valueSet.addTableName(ProjectFieldsConsts.TABLE_NAME);
+		valueSet.addEqualCondition(ProjectFieldsConsts.ID, mProjectId);
 		String query = valueSet.getSelectQuery();
 		ResultSet resultSet = mControl.executeQuery(query);
 		if (resultSet.next()) {
 			ProjectObject project = ProjectDao.getInstance().convertProject(resultSet);
-			assertEquals(newProjectInfo.displayName, project.getDisplayName());
 			assertEquals(newProjectInfo.common, project.getComment());
 			assertEquals(newProjectInfo.manager, project.getManager());
 			assertEquals(newProjectInfo.attachFileSize, project.getAttachFileSize());
@@ -133,8 +131,8 @@ public class ProjectMapperTest{
 		
 		// get project using query
 		IQueryValueSet valueSet = new MySQLQuerySet();
-		valueSet.addTableName(ProjectEnum.TABLE_NAME);
-		valueSet.addEqualCondition(ProjectEnum.ID, mProjectId);
+		valueSet.addTableName(ProjectFieldsConsts.TABLE_NAME);
+		valueSet.addEqualCondition(ProjectFieldsConsts.ID, mProjectId);
 		String query = valueSet.getSelectQuery();
 		ResultSet resultSet = mControl.executeQuery(query);
 		assertFalse(resultSet.first()); // 無此project
@@ -234,7 +232,6 @@ public class ProjectMapperTest{
 
 		ProjectObject project = new ProjectObject(projectInfo.name);
 		project
-			.setDisplayName(projectInfo.displayName)
 			.setComment(projectInfo.common)
 			.setManager(projectInfo.manager)
 			.setAttachFileSize(projectInfo.attachFileSize)

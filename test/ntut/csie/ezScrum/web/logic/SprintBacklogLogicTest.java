@@ -162,7 +162,7 @@ public class SprintBacklogLogicTest {
 		assertEquals(TaskObject.STATUS_CHECK, checkOutTask.getStatus());
 		assertEquals("assigned", checkOutTask.getStatusString());
 		assertEquals(2, checkOutTask.getHandlerId());
-		assertEquals(3, checkOutTask.getPartnersId().get(0));
+		assertEquals(3, checkOutTask.getPartnersId().get(0).longValue());
 		assertEquals(
 				DateUtil.dayFillter(CHECKOUT_TIME, DateUtil._16DIGIT_DATE_TIME)
 						.getTime(), checkOutTask.getUpdateTime());

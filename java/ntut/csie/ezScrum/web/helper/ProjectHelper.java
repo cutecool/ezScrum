@@ -58,7 +58,7 @@ public class ProjectHelper {
 			if (map.get(project.getName()) == Boolean.TRUE) {
 				sb.append("<Project>");
 				sb.append("<ID>").append(TranslateSpecialChar.translateXMLChar(project.getName())).append("</ID>");
-				sb.append("<Name>").append(TranslateSpecialChar.translateXMLChar(project.getDisplayName())).append("</Name>");
+				sb.append("<Name>").append(TranslateSpecialChar.translateXMLChar(project.getName())).append("</Name>");
 				sb.append("<Comment>").append(TranslateSpecialChar.translateXMLChar(project.getComment())).append("</Comment>");
 				sb.append("<ProjectManager>").append(TranslateSpecialChar.translateXMLChar(project.getManager())).append("</ProjectManager>");
 				sb.append("<CreateDate>").append(dateFormat.format(project.getCreateTime())).append("</CreateDate>");

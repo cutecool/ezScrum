@@ -112,9 +112,13 @@ public class MySQLControl implements ISQLControl {
 		}
 	}
 	
-	public Long executeInsert(String query) {
-		logger.info("query: {}", query);
-		execute(query, true);
+	public Long executeInsert(String sql) {
+		if (logger.isTraceEnabled())
+			logger.info("sql: {}", sql);
+		execute(sql, true);
+		
+		if (mKeys.length == 0)
+			return 0L;
 		return Long.parseLong(mKeys[0]);
 	}
  

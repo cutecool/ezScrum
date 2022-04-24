@@ -151,7 +151,6 @@ public class ViewProjectSummaryActionTest extends MockStrutsTestCase {
 		ProjectMapper projectMapper = new ProjectMapper();
 		ProjectObject project = projectMapper.getProject(projectName);
 		assertEquals(projectName, project.getName());
-		assertEquals(projectDisplayName, project.getDisplayName());
 		assertEquals(2, project.getAttachFileSize());
 		assertEquals(comment, project.getComment());
 		assertEquals(projectManager, project.getManager());
@@ -321,7 +320,6 @@ public class ViewProjectSummaryActionTest extends MockStrutsTestCase {
 		DateFormat dateFormat = new SimpleDateFormat("yyyy/MM/dd HH:mm:ss");
 		long expectedProjectId = project.getId();
 		String expectedName = project.getName();
-		String expectedDisplayName = project.getDisplayName();
 		String expectedComment = project.getComment();
 		String expectedManager = project.getManager();
 		String expectedCreateDate = dateFormat.format(project.getCreateTime());
@@ -331,7 +329,7 @@ public class ViewProjectSummaryActionTest extends MockStrutsTestCase {
 		expectedResponse.setLength(0); // clear builder
 		expectedResponse.append("<Projects>").append("<Project>")
 				.append("<ID>").append(expectedName).append("</ID>")
-				.append("<Name>").append(expectedDisplayName).append("</Name>")
+				.append("<Name>").append(expectedName).append("</Name>")
 				.append("<Comment>").append(expectedComment)
 				.append("</Comment>").append("<ProjectManager>")
 				.append(expectedManager).append("</ProjectManager>")
@@ -374,7 +372,7 @@ public class ViewProjectSummaryActionTest extends MockStrutsTestCase {
 				.append(expectedProjectId).append("\",")
 				.append("\"ProjectName\":\"").append(expectedName)
 				.append("\",").append("\"ProjectDisplayName\":\"")
-				.append(expectedDisplayName).append("\",")
+				.append(expectedName).append("\",")
 				.append("\"Commnet\":\"").append(expectedComment).append("\",")
 				.append("\"ProjectManager\":\"").append(expectedManager)
 				.append("\",").append("\"AttachFileSize\":\"")

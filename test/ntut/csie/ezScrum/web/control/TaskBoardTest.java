@@ -223,8 +223,7 @@ public class TaskBoardTest {
 		
 		// Create a project
 		ProjectObject project = new ProjectObject(projectName);
-		project.setDisplayName(projectName)
-		       .save();
+		project.save();
 		
 		// Create a sprint
 		SprintObject sprint = new SprintObject(project.getId());

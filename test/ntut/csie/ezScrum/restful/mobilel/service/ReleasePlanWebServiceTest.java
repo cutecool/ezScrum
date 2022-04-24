@@ -136,7 +136,7 @@ public class ReleasePlanWebServiceTest {
 			assertEquals(releases.get(i).getId(), releaseJson.get(ReleaseFieldConsts.ID));
 			assertEquals(releases.get(i).getName(), releaseJson.get(ReleaseFieldConsts.NAME));
 			assertEquals(releases.get(i).getStartDateString(), releaseJson.get(ReleaseFieldConsts.START_DATE));
-			assertEquals(releases.get(i).getDueDateString(), releaseJson.get(ReleaseFieldConsts.DEMO_DATE));
+			assertEquals(releases.get(i).getEndDateString(), releaseJson.get(ReleaseFieldConsts.END_DATE));
 			assertEquals(releases.get(i).getDescription(), releaseJson.get(ReleaseFieldConsts.DESCRIPTION));
 		}
 	}

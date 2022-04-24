@@ -90,7 +90,6 @@ public class ModifyProjectActionTest extends MockStrutsTestCase{
 		ProjectMapper projectMapper = new ProjectMapper();
 		ProjectObject actualProject = projectMapper.getProject(projectName);
 		assertEquals(projectName, actualProject.getName());
-		assertEquals(expectProjectDisplayName, actualProject.getDisplayName());
 		assertEquals(expectProjectAttachFileSize, actualProject.getAttachFileSize());
 		assertEquals(expectProjectComment, actualProject.getComment());
 		assertEquals(expectProjectManager, actualProject.getManager());

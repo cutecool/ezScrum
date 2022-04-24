@@ -134,7 +134,7 @@ public class SprintBacklogMapperTest {
 	@Test
 	public void testGetStoriesInSprint_WithNullSprint() {
 		ProjectObject project = new ProjectObject("testProject");
-		project.setComment("testComment").setDisplayName("testDisplayName")
+		project.setComment("testComment")
 		.setManager("testManager").setAttachFileSize(2).save();
 		SprintBacklogMapper sprintBacklogMapper = new SprintBacklogMapper(project);
 		List<StoryObject> stories = sprintBacklogMapper.getStoriesInSprint();
@@ -413,8 +413,8 @@ public class SprintBacklogMapperTest {
 		assertEquals(6, newTask.getActual());
 		assertEquals("NEW_TEST_TASK_NOTES", newTask.getNotes());
 		assertEquals(2, newTask.getPartnersId().size());
-		assertEquals(1, newTask.getPartnersId().get(0));
-		assertEquals(2, newTask.getPartnersId().get(1));
+		assertEquals(1, newTask.getPartnersId().get(0).longValue());
+		assertEquals(2, newTask.getPartnersId().get(1).longValue());
 	}
 
 	@Test
@@ -771,7 +771,7 @@ public class SprintBacklogMapperTest {
 		assertEquals(CHECKOUT_NOTE, checkoutTask.getNotes());
 		assertEquals(TaskObject.STATUS_CHECK, checkoutTask.getStatus());
 		assertEquals(1L, checkoutTask.getHandlerId());
-		assertEquals(1L, checkoutTask.getPartnersId().get(0));
+		assertEquals(1L, checkoutTask.getPartnersId().get(0).longValue());
 		assertEquals(SPECIFIC_DATE.getTime(), checkoutTask.getUpdateTime());
 	}
 

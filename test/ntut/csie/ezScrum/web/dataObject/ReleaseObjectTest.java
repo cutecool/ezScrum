@@ -105,7 +105,7 @@ public class ReleaseObjectTest {
 		assertEquals(releaseName, releaseCreated.getName());
 		assertEquals(releaseDescription, releaseCreated.getDescription());
 		assertEquals(releaseStartDate, releaseCreated.getStartDateString());
-		assertEquals(releaseDueDate, releaseCreated.getDueDateString());
+		assertEquals(releaseDueDate, releaseCreated.getEndDateString());
 	}
 
 	@Test
@@ -127,7 +127,7 @@ public class ReleaseObjectTest {
 		assertEquals(releaseName, release.getName());
 		assertEquals(releaseDescription, release.getDescription());
 		assertEquals(releaseStartDate, release.getStartDateString());
-		assertEquals(releaseDueDate, release.getDueDateString());
+		assertEquals(releaseDueDate, release.getEndDateString());
 	}
 
 	@Test
@@ -366,7 +366,7 @@ public class ReleaseObjectTest {
 		assertEquals(releaseName, release.getName());
 		assertEquals(releaseDescription, release.getDescription());
 		assertEquals(releaseStartDate, release.getStartDateString());
-		assertEquals(releaseDueDate, release.getDueDateString());
+		assertEquals(releaseDueDate, release.getEndDateString());
 		return release;
 	}
 

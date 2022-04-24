@@ -337,7 +337,7 @@ public class AddUserActionTest extends MockStrutsTestCase {
 		viewProjectListExpectedResponseText.append("<Projects>")
 				.append("<Project>").append("<ID>")
 				.append(expectedProject.getName()).append("</ID>")
-				.append("<Name>").append(expectedProject.getDisplayName())
+				.append("<Name>").append(expectedProject.getName())
 				.append("</Name>").append("<Comment>")
 				.append(expectedProject.getComment()).append("</Comment>")
 				.append("<ProjectManager>")

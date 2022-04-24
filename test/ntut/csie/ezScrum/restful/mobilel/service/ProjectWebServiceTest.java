@@ -4,6 +4,13 @@ import static org.junit.Assert.assertEquals;
 
 import java.util.ArrayList;
 
+import org.codehaus.jettison.json.JSONArray;
+import org.codehaus.jettison.json.JSONException;
+import org.codehaus.jettison.json.JSONObject;
+import org.junit.After;
+import org.junit.Before;
+import org.junit.Test;
+
 import ntut.csie.ezScrum.issue.sql.service.core.Configuration;
 import ntut.csie.ezScrum.refactoring.manager.ProjectManager;
 import ntut.csie.ezScrum.restful.mobile.service.ProjectWebService;
@@ -11,13 +18,6 @@ import ntut.csie.ezScrum.test.CreateData.CreateProject;
 import ntut.csie.ezScrum.test.CreateData.InitialSQL;
 import ntut.csie.ezScrum.web.dataObject.ProjectObject;
 import ntut.csie.jcis.account.core.LogonException;
-
-import org.codehaus.jettison.json.JSONArray;
-import org.codehaus.jettison.json.JSONException;
-import org.codehaus.jettison.json.JSONObject;
-import org.junit.After;
-import org.junit.Before;
-import org.junit.Test;
 
 public class ProjectWebServiceTest {
 	private Configuration mConfig;
@@ -93,8 +93,6 @@ public class ProjectWebServiceTest {
 			JSONObject actualInfo = actualInfos.getJSONObject(i).getJSONObject(
 					"Project");
 			assertEquals(projects.get(i).getName(), actualInfo.getString("id"));
-			assertEquals(projects.get(i).getDisplayName(),
-					actualInfo.getString("Name"));
 			assertEquals(projects.get(i).getComment(),
 					actualInfo.getString("Comment"));
 			assertEquals(projects.get(i).getManager(),

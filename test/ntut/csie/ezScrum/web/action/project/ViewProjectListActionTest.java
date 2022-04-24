@@ -79,7 +79,7 @@ public class ViewProjectListActionTest extends MockStrutsTestCase{
 			"<Projects>" +
 				"<Project>" +
 					"<ID>" + projectOne.getName() + "</ID>" +
-					"<Name>" + projectOne.getDisplayName() + "</Name>" +
+					"<Name>" + projectOne.getName() + "</Name>" +
 					"<Comment>This is Test Project - 1</Comment>" +
 					"<ProjectManager>Project_Manager_1</ProjectManager>" +
 					"<CreateDate>" + dateFormat.format(projectOne.getCreateTime()) + "</CreateDate>" +
@@ -87,7 +87,7 @@ public class ViewProjectListActionTest extends MockStrutsTestCase{
 				"</Project>" +
 				"<Project>" +
 					"<ID>" + projectTwo.getName() + "</ID>" +
-					"<Name>" + projectTwo.getDisplayName() + "</Name>" +
+					"<Name>" + projectTwo.getName() + "</Name>" +
 					"<Comment>This is Test Project - 2</Comment>" +
 					"<ProjectManager>Project_Manager_2</ProjectManager>" +
 					"<CreateDate>" + dateFormat.format(projectTwo.getCreateTime()) + "</CreateDate>" +

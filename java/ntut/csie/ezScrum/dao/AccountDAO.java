@@ -18,10 +18,10 @@ import ntut.csie.ezScrum.web.dataObject.AccountObject;
 import ntut.csie.ezScrum.web.dataObject.ProjectObject;
 import ntut.csie.ezScrum.web.dataObject.ProjectRole;
 import ntut.csie.ezScrum.web.databaseEnum.AccountEnum;
-import ntut.csie.ezScrum.web.databaseEnum.ProjectEnum;
+import ntut.csie.ezScrum.web.databaseEnum.ProjectFieldsConsts;
 import ntut.csie.ezScrum.web.databaseEnum.ProjectRoleEnum;
 import ntut.csie.ezScrum.web.databaseEnum.RoleEnum;
-import ntut.csie.ezScrum.web.databaseEnum.ScrumRoleEnum;
+import ntut.csie.ezScrum.web.databaseEnum.ScrumRoleFieldConsts;
 import ntut.csie.ezScrum.web.databaseEnum.SystemEnum;
 
 public class AccountDAO extends AbstractDAO<AccountObject, AccountObject> {
@@ -120,14 +120,14 @@ public class AccountDAO extends AbstractDAO<AccountObject, AccountObject> {
 		StringBuilder query = new StringBuilder();
 		query.append("select * from ").append(ProjectRoleEnum.TABLE_NAME)
 				.append(" as pr").append(" cross join ")
-				.append(ProjectEnum.TABLE_NAME).append(" as p on ")
+				.append(ProjectFieldsConsts.TABLE_NAME).append(" as p on ")
 				.append(ProjectRoleEnum.PROJECT_ID).append(" = p.")
-				.append(ProjectEnum.ID).append(" cross join ")
-				.append(ScrumRoleEnum.TABLE_NAME).append(" as sr on")
+				.append(ProjectFieldsConsts.ID).append(" cross join ")
+				.append(ScrumRoleFieldConsts.TABLE_NAME).append(" as sr on")
 				.append(" pr.").append(ProjectRoleEnum.PROJECT_ID)
-				.append(" = sr.").append(ScrumRoleEnum.PROJECT_ID)
+				.append(" = sr.").append(ScrumRoleFieldConsts.PROJECT_ID)
 				.append(" and pr.").append(ProjectRoleEnum.ROLE)
-				.append(" = sr.").append(ScrumRoleEnum.ROLE).append(" where ")
+				.append(" = sr.").append(ScrumRoleFieldConsts.ROLE).append(" where ")
 				.append(ProjectRoleEnum.ACCOUNT_ID).append(" = ")
 				.append(accountId);
 
@@ -141,7 +141,7 @@ public class AccountDAO extends AbstractDAO<AccountObject, AccountObject> {
 				map.put("system", systemRole);
 			}
 			while (result.next()) {
-				map.put(result.getString(ProjectEnum.NAME), getProjectWithScrumRole(result));
+				map.put(result.getString(ProjectFieldsConsts.NAME), getProjectWithScrumRole(result));
 			}
 		} catch (SQLException ex) {
 			logger.error("ex: {}", ex.getMessage(), ex);
@@ -203,7 +203,7 @@ public class AccountDAO extends AbstractDAO<AccountObject, AccountObject> {
 		try (ResultSet result = mControl.executeQuery(query)) {
 			if (result.next()) {
 				ProjectObject project = new ProjectObject(0, "system");
-				project.setDisplayName("system").setComment("system")
+				project.setComment("system")
 						.setManager("admin").setAttachFileSize(0)
 						.setCreateTime(0);
 				ScrumRole scrumRole = new ScrumRole("system", "admin");
@@ -235,22 +235,22 @@ public class AccountDAO extends AbstractDAO<AccountObject, AccountObject> {
 		ScrumRole scrumRole = new ScrumRole(projectName, role);
 		scrumRole.setisGuest(RoleEnum.Guest == RoleEnum.valueOf(role));
 		scrumRole.setAccessProductBacklog(result
-				.getBoolean(ScrumRoleEnum.ACCESS_PRODUCT_BACKLOG));
+				.getBoolean(ScrumRoleFieldConsts.ACCESS_PRODUCT_BACKLOG));
 		scrumRole.setAccessReleasePlan(result
-				.getBoolean(ScrumRoleEnum.ACCESS_RELEASE_PLAN));
-		scrumRole.setReadReport(result.getBoolean(ScrumRoleEnum.ACCESS_REPORT));
+				.getBoolean(ScrumRoleFieldConsts.ACCESS_RELEASE_PLAN));
+		scrumRole.setReadReport(result.getBoolean(ScrumRoleFieldConsts.ACCESS_REPORT));
 		scrumRole.setAccessRetrospective(result
-				.getBoolean(ScrumRoleEnum.ACCESS_RETROSPECTIVE));
+				.getBoolean(ScrumRoleFieldConsts.ACCESS_RETROSPECTIVE));
 		scrumRole.setAccessSprintBacklog(result
-				.getBoolean(ScrumRoleEnum.ACCESS_SPRINT_BACKLOG));
+				.getBoolean(ScrumRoleFieldConsts.ACCESS_SPRINT_BACKLOG));
 		scrumRole.setAccessSprintPlan(result
-				.getBoolean(ScrumRoleEnum.ACCESS_SPRINT_PLAN));
+				.getBoolean(ScrumRoleFieldConsts.ACCESS_SPRINT_PLAN));
 		scrumRole.setAccessUnplannedItem(result
-				.getBoolean(ScrumRoleEnum.ACCESS_UNPLANNED));
+				.getBoolean(ScrumRoleFieldConsts.ACCESS_UNPLANNED));
 		scrumRole.setAccessTaskBoard(result
-				.getBoolean(ScrumRoleEnum.ACCESS_TASKBOARD));
+				.getBoolean(ScrumRoleFieldConsts.ACCESS_TASKBOARD));
 		scrumRole.setEditProject(result
-				.getBoolean(ScrumRoleEnum.ACCESS_EDIT_PROJECT));
+				.getBoolean(ScrumRoleFieldConsts.ACCESS_EDIT_PROJECT));
 		return scrumRole;
 	}
 

@@ -4,15 +4,7 @@ import static org.junit.Assert.assertEquals;
 
 import java.io.ByteArrayInputStream;
 import java.io.IOException;
-import java.util.ArrayList;
 import java.util.List;
-
-import ntut.csie.ezScrum.issue.sql.service.core.Configuration;
-import ntut.csie.ezScrum.refactoring.manager.ProjectManager;
-import ntut.csie.ezScrum.test.CreateData.CreateProject;
-import ntut.csie.ezScrum.test.CreateData.InitialSQL;
-import ntut.csie.ezScrum.web.dataObject.ProjectObject;
-import ntut.csie.ezScrum.web.dataObject.TokenObject;
 
 import org.apache.http.HttpResponse;
 import org.apache.http.client.ClientProtocolException;
@@ -32,6 +24,13 @@ import org.junit.Test;
 
 import com.sun.jersey.api.container.httpserver.HttpServerFactory;
 import com.sun.net.httpserver.HttpServer;
+
+import ntut.csie.ezScrum.issue.sql.service.core.Configuration;
+import ntut.csie.ezScrum.refactoring.manager.ProjectManager;
+import ntut.csie.ezScrum.test.CreateData.CreateProject;
+import ntut.csie.ezScrum.test.CreateData.InitialSQL;
+import ntut.csie.ezScrum.web.dataObject.ProjectObject;
+import ntut.csie.ezScrum.web.dataObject.TokenObject;
 
 public class ProjectApiTest extends TestableApi {
 	private static String SERVER_URL = "http://127.0.0.1:8080/ezScrum/api";
@@ -109,7 +108,6 @@ public class ProjectApiTest extends TestableApi {
 		JSONObject projectJson = new JSONObject(response);
 		assertEquals(project.getId(), projectJson.getLong("id"));
 		assertEquals(project.getName(), projectJson.getString("name"));
-		assertEquals(project.getDisplayName(), projectJson.getString("display_name"));
 		assertEquals(project.getComment(), projectJson.getString("comment"));
 		assertEquals(project.getManager(), projectJson.getString("product_owner"));
 		assertEquals(project.getAttachFileSize(), projectJson.getLong("attach_max_size"));
@@ -138,7 +136,6 @@ public class ProjectApiTest extends TestableApi {
 					.getJSONObject(i);
 			assertEquals(project.getId(), projectJson.getLong("id"));
 			assertEquals(project.getName(), projectJson.getString("name"));
-			assertEquals(project.getDisplayName(), projectJson.getString("display_name"));
 			assertEquals(project.getComment(), projectJson.getString("comment"));
 			assertEquals(project.getManager(), projectJson.getString("product_owner"));
 			assertEquals(project.getAttachFileSize(), projectJson.getLong("attach_max_size"));

@@ -78,7 +78,7 @@ public class Configuration {
 	 * save changes to ini file
 	 */
 	public void save() {
-		List<String> list = new ArrayList<String>();
+		List<String> list = new ArrayList<>();
 		BufferedReader bufferedReader = null;
 		BufferedWriter bufferedWriter = null;
 		try {

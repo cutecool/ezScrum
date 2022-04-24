@@ -786,8 +786,7 @@ public class ProductBacklogHelperTest {
 
 		Map<Long, List<StoryObject>> sprintMap = mProductBacklogHelper1.getSprintHashMap();
 		assertEquals(1, sprintMap.get(1L).size());
-		assertEquals(mCPB.getStoryIds().get(0), sprintMap.get(1L).get(0)
-				.getId());
+		assertEquals(mCPB.getStoryIds().get(0).longValue(), sprintMap.get(1L).get(0).getId());
 	}
 
 	@Test

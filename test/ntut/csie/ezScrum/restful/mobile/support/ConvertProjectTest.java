@@ -81,7 +81,6 @@ public class ConvertProjectTest {
 					"Project");
 			ProjectObject projectObject = mProjects.get(i);
 			assertEquals(projectObject.getName(), project.get("id"));
-			assertEquals(projectObject.getDisplayName(), project.get("Name"));
 			assertEquals(projectObject.getComment(), project.get("Comment"));
 			assertEquals(projectObject.getManager(),
 					project.get("ProjectManager"));

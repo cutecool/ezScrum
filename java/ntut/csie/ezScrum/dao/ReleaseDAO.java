@@ -40,8 +40,8 @@ public class ReleaseDAO extends AbstractDAO<ReleaseObject, ReleaseObject> {
 				release.getDescription());
 		valueSet.addInsertValue(ReleaseFieldConsts.START_DATE,
 				release.getStartDateString());
-		valueSet.addInsertValue(ReleaseFieldConsts.DEMO_DATE,
-				release.getDueDateString());
+		valueSet.addInsertValue(ReleaseFieldConsts.END_DATE,
+				release.getEndDateString());
 		valueSet.addInsertValue(ReleaseFieldConsts.PROJECT_ID, release.getProjectId());
 		valueSet.addInsertValue(ReleaseFieldConsts.CREATE_TIME, currentTime);
 		valueSet.addInsertValue(ReleaseFieldConsts.UPDATE_TIME, currentTime);
@@ -84,7 +84,7 @@ public class ReleaseDAO extends AbstractDAO<ReleaseObject, ReleaseObject> {
 		valueSet.addInsertValue(ReleaseFieldConsts.NAME, release.getName());
 		valueSet.addInsertValue(ReleaseFieldConsts.DESCRIPTION, release.getDescription());
 		valueSet.addInsertValue(ReleaseFieldConsts.START_DATE, release.getStartDateString());
-		valueSet.addInsertValue(ReleaseFieldConsts.DEMO_DATE, release.getDueDateString());
+		valueSet.addInsertValue(ReleaseFieldConsts.END_DATE, release.getEndDateString());
 		valueSet.addInsertValue(ReleaseFieldConsts.UPDATE_TIME, release.getUpdateTime());
 		valueSet.addEqualCondition(ReleaseFieldConsts.ID, release.getId());
 		String query = valueSet.getUpdateQuery();
@@ -132,7 +132,7 @@ public class ReleaseDAO extends AbstractDAO<ReleaseObject, ReleaseObject> {
 		release.setName(result.getString(ReleaseFieldConsts.NAME))
 				.setDescription(result.getString(ReleaseFieldConsts.DESCRIPTION))
 				.setStartDate(new SimpleDateFormat(DateUtil._8DIGIT_DATE_1).format(result.getDate(ReleaseFieldConsts.START_DATE)))
-				.setDueDate(new SimpleDateFormat(DateUtil._8DIGIT_DATE_1).format(result.getDate(ReleaseFieldConsts.DEMO_DATE)))
+				.setDueDate(new SimpleDateFormat(DateUtil._8DIGIT_DATE_1).format(result.getDate(ReleaseFieldConsts.END_DATE)))
 				.setCreateTime(result.getLong(ReleaseFieldConsts.CREATE_TIME))
 				.setUpdateTime(result.getLong(ReleaseFieldConsts.UPDATE_TIME));
 		return release;

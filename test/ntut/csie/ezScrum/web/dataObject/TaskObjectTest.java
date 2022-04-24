@@ -7,6 +7,12 @@ import java.util.ArrayList;
 import java.util.Date;
 import java.util.List;
 
+import org.codehaus.jettison.json.JSONException;
+import org.codehaus.jettison.json.JSONObject;
+import org.junit.After;
+import org.junit.Before;
+import org.junit.Test;
+
 import ntut.csie.ezScrum.dao.AttachFileDAO;
 import ntut.csie.ezScrum.dao.TaskDAO;
 import ntut.csie.ezScrum.issue.sql.service.core.Configuration;
@@ -17,12 +23,6 @@ import ntut.csie.ezScrum.web.databaseEnum.AccountEnum;
 import ntut.csie.ezScrum.web.databaseEnum.IssueTypeEnum;
 import ntut.csie.ezScrum.web.databaseEnum.TaskFieldConsts;
 import ntut.csie.jcis.core.util.DateUtil;
-
-import org.codehaus.jettison.json.JSONException;
-import org.codehaus.jettison.json.JSONObject;
-import org.junit.After;
-import org.junit.Before;
-import org.junit.Test;
 
 /**
  * @author samhuang 2014/12/23
@@ -77,14 +77,14 @@ public class TaskObjectTest {
 		List<Long> partnersId = TaskDAO.getInstance().getPartnersId(TEST_TASK_ID);
 		assertEquals(0, partnersId.size());
 		// set one partner
-		ArrayList<Long> testPartnersId = new ArrayList<Long>();
+		ArrayList<Long> testPartnersId = new ArrayList<>();
 		testPartnersId.add(1L);
 		task.setPartnersId(testPartnersId);
 		// testSetPartnersId_withOnePartner
 		partnersId.clear();
 		partnersId = TaskDAO.getInstance().getPartnersId(TEST_TASK_ID);
 		assertEquals(1, partnersId.size());
-		assertEquals(1L, partnersId.get(0));
+		assertEquals(1L, partnersId.get(0).longValue());
 	}
 
 	@Test
@@ -98,7 +98,7 @@ public class TaskObjectTest {
 		List<Long> partnersId = TaskDAO.getInstance().getPartnersId(TEST_TASK_ID);
 		assertEquals(0, partnersId.size());
 		// set two partners
-		ArrayList<Long> testPartnersId = new ArrayList<Long>();
+		ArrayList<Long> testPartnersId = new ArrayList<>();
 		testPartnersId.add(1L);
 		testPartnersId.add(2L);
 		task.setPartnersId(testPartnersId);
@@ -106,8 +106,8 @@ public class TaskObjectTest {
 		partnersId.clear();
 		partnersId = TaskDAO.getInstance().getPartnersId(TEST_TASK_ID);
 		assertEquals(2, partnersId.size());
-		assertEquals(1L, partnersId.get(0));
-		assertEquals(2L, partnersId.get(1));
+		assertEquals(1L, partnersId.get(0).longValue());
+		assertEquals(2L, partnersId.get(1).longValue());
 	}
 
 	@Test
@@ -118,12 +118,12 @@ public class TaskObjectTest {
 		task.setName("TEST_NAME").setEstimate(10).setActual(0);
 		task.save();
 		// set two partners
-		ArrayList<Long> oldPartnersId = new ArrayList<Long>();
+		ArrayList<Long> oldPartnersId = new ArrayList<>();
 		oldPartnersId.add(1L);
 		oldPartnersId.add(2L);
 		task.setPartnersId(oldPartnersId);
 		// testSetPartnersId_withTwoPartnersAddOneAndRemoveOnePartner
-		ArrayList<Long> newPartnersId = new ArrayList<Long>();
+		ArrayList<Long> newPartnersId = new ArrayList<>();
 		newPartnersId.add(2L);
 		newPartnersId.add(3L);
 		task.setPartnersId(newPartnersId);
@@ -131,8 +131,8 @@ public class TaskObjectTest {
 		partnersId.clear();
 		partnersId = TaskDAO.getInstance().getPartnersId(TEST_TASK_ID);
 		assertEquals(2, partnersId.size());
-		assertEquals(2L, partnersId.get(0));
-		assertEquals(3L, partnersId.get(1));
+		assertEquals(2L, partnersId.get(0).longValue());
+		assertEquals(3L, partnersId.get(1).longValue());
 	}
 
 	@Test
@@ -150,7 +150,7 @@ public class TaskObjectTest {
 		partnersId.clear();
 		partnersId = TaskDAO.getInstance().getPartnersId(TEST_TASK_ID);
 		assertEquals(1, partnersId.size());
-		assertEquals(1L, partnersId.get(0));
+		assertEquals(1L, partnersId.get(0).longValue());
 	}
 
 	@Test
@@ -164,13 +164,13 @@ public class TaskObjectTest {
 		// check status before test
 		List<Long> partnersId = TaskDAO.getInstance().getPartnersId(TEST_TASK_ID);
 		assertEquals(1, partnersId.size());
-		assertEquals(1L, partnersId.get(0));
+		assertEquals(1L, partnersId.get(0).longValue());
 		// testAddPartner_withExistPartner
 		task.addPartner(1);
 		partnersId.clear();
 		partnersId = TaskDAO.getInstance().getPartnersId(TEST_TASK_ID);
 		assertEquals(1, partnersId.size());
-		assertEquals(1L, partnersId.get(0));
+		assertEquals(1L, partnersId.get(0).longValue());
 	}
 
 	@Test
@@ -185,7 +185,7 @@ public class TaskObjectTest {
 		// check status before test
 		List<Long> partnersId = TaskDAO.getInstance().getPartnersId(TEST_TASK_ID);
 		assertEquals(1, partnersId.size());
-		assertEquals(1L, partnersId.get(0));
+		assertEquals(1L, partnersId.get(0).longValue());
 		// testRemovePartner
 		task.removePartner(1);
 		partnersId.clear();
@@ -206,14 +206,14 @@ public class TaskObjectTest {
 		// check status before test
 		List<Long> partnersId = TaskDAO.getInstance().getPartnersId(TEST_TASK_ID);
 		assertEquals(2, partnersId.size());
-		assertEquals(1L, partnersId.get(0));
-		assertEquals(2L, partnersId.get(1));
+		assertEquals(1L, partnersId.get(0).longValue());
+		assertEquals(2L, partnersId.get(1).longValue());
 		// testRemovePartner_withTwoPartners
 		task.removePartner(1);
 		partnersId.clear();
 		partnersId = TaskDAO.getInstance().getPartnersId(TEST_TASK_ID);
 		assertEquals(1, partnersId.size());
-		assertEquals(2L, partnersId.get(0));
+		assertEquals(2L, partnersId.get(0).longValue());
 	}
 
 	@Test
@@ -260,7 +260,7 @@ public class TaskObjectTest {
 		partnersId.clear();
 		partnersId = task.getPartnersId();
 		assertEquals(1, partnersId.size());
-		assertEquals(1L, partnersId.get(0));
+		assertEquals(1L, partnersId.get(0).longValue());
 	}
 
 	@Test
@@ -280,8 +280,8 @@ public class TaskObjectTest {
 		partnersId.clear();
 		partnersId = task.getPartnersId();
 		assertEquals(2, partnersId.size());
-		assertEquals(1L, partnersId.get(0));
-		assertEquals(2L, partnersId.get(1));
+		assertEquals(1L, partnersId.get(0).longValue());
+		assertEquals(2L, partnersId.get(1).longValue());
 	}
 
 	@Test

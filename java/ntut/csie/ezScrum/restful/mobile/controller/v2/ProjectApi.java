@@ -8,12 +8,12 @@ import javax.ws.rs.Path;
 import javax.ws.rs.core.Response;
 import javax.ws.rs.core.UriInfo;
 
-import ntut.csie.ezScrum.web.dataObject.AccountObject;
-import ntut.csie.ezScrum.web.dataObject.ProjectObject;
-import ntut.csie.ezScrum.web.databaseEnum.ProjectEnum;
-
 import org.codehaus.jettison.json.JSONArray;
 import org.codehaus.jettison.json.JSONObject;
+
+import ntut.csie.ezScrum.web.dataObject.AccountObject;
+import ntut.csie.ezScrum.web.dataObject.ProjectObject;
+import ntut.csie.ezScrum.web.databaseEnum.ProjectFieldsConsts;
 
 @Path("/projects")
 public class ProjectApi extends BaseAuthApi {
@@ -55,12 +55,11 @@ public class ProjectApi extends BaseAuthApi {
 	@Override
 	protected Response post(String entity) throws Exception {
 		JSONObject jsonEntity  = new JSONObject(entity);
-		ProjectObject project = new ProjectObject(jsonEntity.getString(ProjectEnum.NAME));
+		ProjectObject project = new ProjectObject(jsonEntity.getString(ProjectFieldsConsts.NAME));
 		project
-			.setDisplayName(jsonEntity.getString(ProjectEnum.DISPLAY_NAME))
-			.setComment(jsonEntity.getString(ProjectEnum.COMMENT))
-			.setManager(jsonEntity.getString(ProjectEnum.PRODUCT_OWNER))
-			.setAttachFileSize(jsonEntity.getInt(ProjectEnum.ATTATCH_MAX_SIZE))
+			.setComment(jsonEntity.getString(ProjectFieldsConsts.COMMENT))
+			.setManager(jsonEntity.getString(ProjectFieldsConsts.PRODUCT_OWNER))
+			.setAttachFileSize(jsonEntity.getInt(ProjectFieldsConsts.ATTATCH_MAX_SIZE))
 			.save();
 		
 		if (project.getId() > 0) {
@@ -74,10 +73,9 @@ public class ProjectApi extends BaseAuthApi {
 		JSONObject jsonEntity  = new JSONObject(entity);
 		ProjectObject project = ProjectObject.get(resourceId);
 		project
-			.setDisplayName(jsonEntity.getString(ProjectEnum.DISPLAY_NAME))
-			.setComment(jsonEntity.getString(ProjectEnum.COMMENT))
-			.setManager(jsonEntity.getString(ProjectEnum.PRODUCT_OWNER))
-			.setAttachFileSize(jsonEntity.getInt(ProjectEnum.ATTATCH_MAX_SIZE))
+			.setComment(jsonEntity.getString(ProjectFieldsConsts.COMMENT))
+			.setManager(jsonEntity.getString(ProjectFieldsConsts.PRODUCT_OWNER))
+			.setAttachFileSize(jsonEntity.getInt(ProjectFieldsConsts.ATTATCH_MAX_SIZE))
 			.save();
 		
 		return responseOK();

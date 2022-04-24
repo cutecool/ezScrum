@@ -31,7 +31,7 @@ public class ConvertProject {
 
 		// TODO: 此 ID 為 PID，因前端還未修改所以先不動 (待改!!!)
 		projectJson.put(CommonUtil.TAG_ID, project.getName());
-		projectJson.put(CommonUtil.TAG_NAME, project.getDisplayName());
+		projectJson.put(CommonUtil.TAG_NAME, project.getName());
 		projectJson.put(ProjectUtil.TAG_COMMENT, project.getComment());
 		projectJson.put(ProjectUtil.TAG_MANAGER, project.getManager());
 		projectJson.put(ProjectUtil.TAG_CREATEDATE, createTime);

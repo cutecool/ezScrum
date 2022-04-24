@@ -1,6 +1,9 @@
 package ntut.csie.ezScrum.web.databaseEnum;
 
-public class ScrumRoleEnum {
+public class ScrumRoleFieldConsts {
+	
+	private ScrumRoleFieldConsts() {}
+	
     public static final String TABLE_NAME = "scrum_role";
     public static final String ID = "id";
     public static final String ACCESS_PRODUCT_BACKLOG = "access_productBacklog";
