@@ -1,6 +1,9 @@
 package ntut.csie.ezScrum.web.databaseEnum;
 
-public interface AccountEnum {
+public class AccountFieldsConsts {
+	
+	private AccountFieldsConsts() {}
+	
     public static final String TABLE_NAME = "account";
     public static final String ID = "id";
     public static final String ACCOUNT = "account";

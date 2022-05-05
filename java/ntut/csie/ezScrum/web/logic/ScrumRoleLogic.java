@@ -12,7 +12,7 @@ public class ScrumRoleLogic {
 
 	public ScrumRole getScrumRole(IProject project, AccountObject account) {
 		synchronized (this) {
-			Map<String, ProjectRole> roles = account.getRoles();
+			Map<String, ProjectRole> roles = account.getProjectRolesMap();
 			ScrumRole scrumRole = null;
 			ProjectRole role = roles.get("system");
 			if (role != null) {
@@ -29,7 +29,7 @@ public class ScrumRoleLogic {
 	
 	public ScrumRole getScrumRole(ProjectObject project, AccountObject account) {
 		synchronized (this) {
-			Map<String, ProjectRole> roles = account.getRoles();
+			Map<String, ProjectRole> roles = account.getProjectRolesMap();
 			ScrumRole scrumRole = null;
 			ProjectRole role = roles.get("system");
 			if (role != null) {

@@ -19,7 +19,7 @@ import ntut.csie.ezScrum.test.CreateData.CreateProject;
 import ntut.csie.ezScrum.test.CreateData.CreateSprint;
 import ntut.csie.ezScrum.test.CreateData.InitialSQL;
 import ntut.csie.ezScrum.web.databasEnum.UnplannedEnum;
-import ntut.csie.ezScrum.web.databaseEnum.AccountEnum;
+import ntut.csie.ezScrum.web.databaseEnum.AccountFieldsConsts;
 
 /**
  * @author AllenHuang 2015/08/21
@@ -456,16 +456,16 @@ public class UnplannedObjectTest {
 		assertEquals(TEST_SPRINT_ID, json.getInt(UnplannedEnum.SPRINT_ID));
 
 		JSONObject handlerJson = json.getJSONObject(UnplannedEnum.HANDLER);
-		assertEquals(handler.getId(), handlerJson.getLong(AccountEnum.ID));
-		assertEquals(handler.getUsername(), handlerJson.getString(AccountEnum.ACCOUNT));
-		assertEquals(handler.getEmail(), handlerJson.getString(AccountEnum.EMAIL));
-		assertEquals(handler.getNickName(), handlerJson.getString(AccountEnum.NICK_NAME));
+		assertEquals(handler.getId(), handlerJson.getLong(AccountFieldsConsts.ID));
+		assertEquals(handler.getUsername(), handlerJson.getString(AccountFieldsConsts.ACCOUNT));
+		assertEquals(handler.getEmail(), handlerJson.getString(AccountFieldsConsts.EMAIL));
+		assertEquals(handler.getNickName(), handlerJson.getString(AccountFieldsConsts.NICK_NAME));
 
 		JSONObject partnerJosn = json.getJSONArray("partners").getJSONObject(0);
-		assertEquals(partner.getId(), partnerJosn.getLong(AccountEnum.ID));
-		assertEquals(partner.getUsername(), partnerJosn.getString(AccountEnum.ACCOUNT));
-		assertEquals(partner.getEmail(), partnerJosn.getString(AccountEnum.EMAIL));
-		assertEquals(partner.getNickName(), partnerJosn.getString(AccountEnum.NICK_NAME));
+		assertEquals(partner.getId(), partnerJosn.getLong(AccountFieldsConsts.ID));
+		assertEquals(partner.getUsername(), partnerJosn.getString(AccountFieldsConsts.ACCOUNT));
+		assertEquals(partner.getEmail(), partnerJosn.getString(AccountFieldsConsts.EMAIL));
+		assertEquals(partner.getNickName(), partnerJosn.getString(AccountFieldsConsts.NICK_NAME));
 	}
 
 	/**

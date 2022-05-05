@@ -1,6 +1,6 @@
 package ntut.csie.ezScrum.test;
 
-import ntut.csie.ezScrum.dao.AccountDAOTest;
+import ntut.csie.ezScrum.dao.AccountDaoTest;
 import ntut.csie.ezScrum.dao.HistoryDAOTest;
 import ntut.csie.ezScrum.dao.ProjectDaoTest;
 import ntut.csie.ezScrum.dao.SerialNumberDAOTest;
@@ -18,7 +18,7 @@ import org.junit.runners.Suite.SuiteClasses;
 @RunWith(Suite.class)
 @SuiteClasses({
 	// dao
-	AccountDAOTest.class, 
+	AccountDaoTest.class, 
 	HistoryDAOTest.class,
 	ProjectDaoTest.class,
 	SerialNumberDAOTest.class,

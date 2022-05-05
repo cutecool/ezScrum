@@ -265,7 +265,7 @@ public class ViewProjectSummaryActionTest extends MockStrutsTestCase {
 		assertEquals(expectedEnable, actualAccount.getEnable());
 
 		// 測試 Role 是否正確
-		Map<String, ProjectRole> roleMap = actualAccount.getRoles();
+		Map<String, ProjectRole> roleMap = actualAccount.getProjectRolesMap();
 		boolean isExisted = false;
 		for (Entry<String, ProjectRole> role : roleMap.entrySet()) {
 			if (scrumRole.equals(role.getValue().getScrumRole().getRoleName())) {

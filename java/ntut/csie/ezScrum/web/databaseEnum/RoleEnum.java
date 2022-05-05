@@ -7,4 +7,8 @@ public enum RoleEnum {
     Stakeholder,
     Guest,
     DISABLE;
+	
+	public static RoleEnum getRoleByIndex(int index) {
+		return RoleEnum.values()[index];
+	}
 }

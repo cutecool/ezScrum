@@ -3,7 +3,7 @@ package ntut.csie.ezScrum.web.usecase.handler.impl;
 import java.util.List;
 import java.util.stream.Collectors;
 
-import ntut.csie.ezScrum.dao.AccountDAO;
+import ntut.csie.ezScrum.dao.AccountDao;
 import ntut.csie.ezScrum.web.dataObject.AccountObject;
 import ntut.csie.ezScrum.web.usecase.UsecaseException;
 import ntut.csie.ezScrum.web.usecase.handler.GetHandlersInput;
@@ -12,9 +12,9 @@ import ntut.csie.ezScrum.web.usecase.handler.GetHandlersOutput;
 
 public class GetHandlersInteractorImpl implements GetHandlersInteractor {
 	
-	private final AccountDAO accountDao;
+	private final AccountDao accountDao;
 	
-	public GetHandlersInteractorImpl(AccountDAO accountDao) {
+	public GetHandlersInteractorImpl(AccountDao accountDao) {
 		this.accountDao = accountDao;
 	}
 

@@ -7,7 +7,7 @@ import org.codehaus.jettison.json.JSONObject;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
-import ntut.csie.ezScrum.dao.AccountDAO;
+import ntut.csie.ezScrum.dao.AccountDao;
 import ntut.csie.ezScrum.dao.ProjectDao;
 import ntut.csie.ezScrum.dao.ReleaseDAO;
 import ntut.csie.ezScrum.dao.SprintDAO;
@@ -165,11 +165,11 @@ public class ProjectObject implements IBaseObject {
 	}
 	
 	public List<AccountObject> getProjectMembers() {
-		return AccountDAO.getInstance().getProjectMembers(mId);
+		return AccountDao.getInstance().getProjectMembers(mId);
 	}
 	
 	public List<AccountObject> getProjectWorkers() {
-		return AccountDAO.getInstance().getProjectWorkers(mId);
+		return AccountDao.getInstance().getProjectWorkers(mId);
 	}
 	
 	public List<StoryObject> getStoriesWithNoParent() {

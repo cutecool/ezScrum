@@ -113,7 +113,7 @@ public class RemoveUserActionTest extends MockStrutsTestCase {
 		mAUTR.exe_PO();
 
 		AccountObject account = mCA.getAccountList().get(0);
-		Map<String, ProjectRole> roleMap = account.getRoles();
+		Map<String, ProjectRole> roleMap = account.getProjectRolesMap();
 
 		assertEquals(1, roleMap.size());
 
@@ -151,7 +151,7 @@ public class RemoveUserActionTest extends MockStrutsTestCase {
 		assertEquals(mCA.getAccount_Mail(1), account.getEmail());
 
 		// 測試 Role 是否正確被移除
-		roleMap = account.getRoles();
+		roleMap = account.getProjectRolesMap();
 		assertEquals(0, roleMap.size());
 	}
 
@@ -176,7 +176,7 @@ public class RemoveUserActionTest extends MockStrutsTestCase {
 		actionPerform();
 
 		AccountObject account = mAccountMapper.getAccount(accountId);
-		Map<String, ProjectRole> roleMap = account.getRoles();
+		Map<String, ProjectRole> roleMap = account.getProjectRolesMap();
 
 		// 測試是否正確移除 System 角色
 		assertEquals(0, roleMap.size());
@@ -209,7 +209,7 @@ public class RemoveUserActionTest extends MockStrutsTestCase {
 
 		// 測試是否正確移除此角色，但是沒有移除掉 Admin 權限
 		AccountObject account = mAccountMapper.getAccount(id);
-		Map<String, ProjectRole> roleMap = account.getRoles();
+		Map<String, ProjectRole> roleMap = account.getProjectRolesMap();
 
 		// 測試是否正確移除 System 角色
 		assertEquals(1, roleMap.size());
@@ -244,7 +244,7 @@ public class RemoveUserActionTest extends MockStrutsTestCase {
 
 		// 測試是否正確移除此角色，但是沒有移除掉 Admin 權限
 		AccountObject account = mAccountMapper.getAccount(accountId);
-		Map<String, ProjectRole> roleMap = account.getRoles();
+		Map<String, ProjectRole> roleMap = account.getProjectRolesMap();
 
 		// 測試是否正確移除 System 角色
 		assertEquals(1, roleMap.size());
@@ -293,7 +293,7 @@ public class RemoveUserActionTest extends MockStrutsTestCase {
 
 		// 測試是否正確移除此角色，但是沒有移除掉 Admin 權限
 		AccountObject actualAccount = mAccountMapper.getAccount(username);
-		Map<String, ProjectRole> roleMap = actualAccount.getRoles();
+		Map<String, ProjectRole> roleMap = actualAccount.getProjectRolesMap();
 
 		// 測試是否正確移除 System 角色
 		assertEquals(0, roleMap.size());

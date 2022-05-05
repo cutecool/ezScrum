@@ -29,13 +29,13 @@ public class ProjectApi extends BaseAuthApi {
 
 	@Override
 	protected Response getList(UriInfo uriInfo) throws Exception {
-		List<ProjectObject> projects = new ArrayList<ProjectObject>();
+		List<ProjectObject> projects = new ArrayList<>();
 		// get user attend project's name
 		AccountObject user = getUser();
 		if (user.isAdmin()) {
 			projects = ProjectObject.getAllProjects();
 		} else {
-			Set<String> projectsName = user.getProjectRoleMap().keySet();
+			Set<String> projectsName = user.getProjectRolesMap().keySet();
 			for (String projectName : projectsName) {
 				ProjectObject project = ProjectObject.get(projectName);
 				projects.add(project);
@@ -55,8 +55,9 @@ public class ProjectApi extends BaseAuthApi {
 	@Override
 	protected Response post(String entity) throws Exception {
 		JSONObject jsonEntity  = new JSONObject(entity);
-		ProjectObject project = new ProjectObject(jsonEntity.getString(ProjectFieldsConsts.NAME));
+		ProjectObject project = new ProjectObject();
 		project
+			.setName(jsonEntity.getString(ProjectFieldsConsts.NAME))
 			.setComment(jsonEntity.getString(ProjectFieldsConsts.COMMENT))
 			.setManager(jsonEntity.getString(ProjectFieldsConsts.PRODUCT_OWNER))
 			.setAttachFileSize(jsonEntity.getInt(ProjectFieldsConsts.ATTATCH_MAX_SIZE))

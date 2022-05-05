@@ -8,7 +8,7 @@ import org.codehaus.jettison.json.JSONArray;
 import org.codehaus.jettison.json.JSONException;
 import org.codehaus.jettison.json.JSONObject;
 
-import ntut.csie.ezScrum.dao.AccountDAO;
+import ntut.csie.ezScrum.dao.AccountDao;
 import ntut.csie.ezScrum.dao.HistoryDAO;
 import ntut.csie.ezScrum.dao.UnplannedDAO;
 import ntut.csie.ezScrum.web.databasEnum.UnplannedEnum;
@@ -142,7 +142,7 @@ public class UnplannedObject implements IBaseObject {
 	}
 
 	public AccountObject getHandler() {
-		return AccountDAO.getInstance().get(mHandlerId);
+		return AccountDao.getInstance().get(mHandlerId);
 	}
 	
 	public String getHandlerName() {
@@ -205,7 +205,7 @@ public class UnplannedObject implements IBaseObject {
 		List<AccountObject> partners = new ArrayList<>();
 		List<Long> partnersId = getPartnersId();
 		for (long partnerId : partnersId) {
-			AccountObject partner = AccountDAO.getInstance().get(partnerId);
+			AccountObject partner = AccountDao.getInstance().get(partnerId);
 			if (partner != null) {
 				partners.add(partner);
 			}

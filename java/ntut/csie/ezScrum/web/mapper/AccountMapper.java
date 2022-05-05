@@ -12,9 +12,10 @@ import ntut.csie.jcis.account.core.LogonException;
 public class AccountMapper {
 
 	public AccountObject createAccount(AccountInfo accountInfo) {
-		AccountObject account = new AccountObject(accountInfo.username);
-		account.setEmail(accountInfo.email).setPassword(accountInfo.password)
-				.setNickName(accountInfo.nickName).setEnable(true).save();
+		AccountObject account = new AccountObject();
+		account.setUsername(accountInfo.username).setEmail(accountInfo.email)
+				.setPassword(accountInfo.password).setNickName(accountInfo.nickName)
+				.setEnable(true).save();
 		return account;
 	}
 
@@ -103,7 +104,7 @@ public class AccountMapper {
 	 */
 	public Map<String, ProjectRole> getProjectRoleList(long id) {
 		AccountObject account = AccountObject.get(id);
-		return account.getProjectRoleMap();
+		return account.getProjectRolesMap();
 	}
 
 	/**

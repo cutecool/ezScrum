@@ -1,7 +1,11 @@
 package ntut.csie.ezScrum.web.databaseEnum;
 
-public class ProjectRoleEnum {
+public class ProjectRoleFieldConsts {
+	
+	private ProjectRoleFieldConsts() {}
+	
     public static final String TABLE_NAME = "project_role";
+    
     public static final String ID = "id";
     public static final String PROJECT_ID = "project_id";
     public static final String ACCOUNT_ID = "account_id";

@@ -147,7 +147,7 @@ public class AccountHelper {
 
 	public String getManagementView(AccountObject account) {
 		String result = "";
-		if (account.getRoles().get(SYSTEM) != null) {
+		if (account.getProjectRolesMap().get(SYSTEM) != null) {
 			result = "Admin_ManagementView";
 		} else {
 			result = "User_ManagementView";
@@ -169,7 +169,7 @@ public class AccountHelper {
 				stringBuilder.append("<Account>").append(account.getUsername()).append("</Account>");
 				stringBuilder.append("<Name>").append(account.getNickName()).append("</Name>");
 				stringBuilder.append("<Mail>").append(account.getEmail()).append("</Mail>");
-				stringBuilder.append("<Roles>").append(TranslateUtil.getRolesString(account.getRoles())).append("</Roles>");
+				stringBuilder.append("<Roles>").append(TranslateUtil.getRolesString(account.getProjectRolesMap())).append("</Roles>");
 				stringBuilder.append("<Enable>").append(account.getEnable()).append("</Enable>");
 				stringBuilder.append("</AccountInfo>");
 			}

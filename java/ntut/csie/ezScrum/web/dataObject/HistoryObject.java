@@ -7,7 +7,7 @@ import java.util.HashMap;
 import org.codehaus.jettison.json.JSONException;
 import org.codehaus.jettison.json.JSONObject;
 
-import ntut.csie.ezScrum.dao.AccountDAO;
+import ntut.csie.ezScrum.dao.AccountDao;
 import ntut.csie.ezScrum.dao.HistoryDAO;
 import ntut.csie.ezScrum.web.databaseEnum.HistoryFieldConsts;
 import ntut.csie.ezScrum.web.databaseEnum.IssueTypeEnum;
@@ -230,20 +230,20 @@ public class HistoryObject implements IBaseObject {
 
 	private String getHandlerDesc() {
 		if (mOldValue.equals("-1") && !mNewValue.equals("-1")) {
-			String newUsername = AccountDAO.getInstance()
+			String newUsername = AccountDao.getInstance()
 			        .get(Long.parseLong(mNewValue)).getUsername();
 			return newUsername;
 		}
 
 		if (!mOldValue.equals("-1") && mNewValue.equals("-1")) {
-			String newUsername = AccountDAO.getInstance()
+			String newUsername = AccountDao.getInstance()
 			        .get(Long.parseLong(mOldValue)).getUsername();
 			return "Remove handler " + newUsername;
 		}
 
 		if (!mOldValue.equals("-1") && !mNewValue.equals("-1")) {
-			AccountObject oldUser = AccountDAO.getInstance().get(Long.parseLong(mOldValue));
-			AccountObject newUser = AccountDAO.getInstance().get(Long.parseLong(mNewValue));
+			AccountObject oldUser = AccountDao.getInstance().get(Long.parseLong(mOldValue));
+			AccountObject newUser = AccountDao.getInstance().get(Long.parseLong(mNewValue));
 			String oldUsername = "";
 			String newUsername = "";
 			if (oldUser != null) {

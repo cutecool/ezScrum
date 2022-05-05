@@ -7,12 +7,17 @@ import java.util.Map;
 import org.codehaus.jettison.json.JSONException;
 import org.codehaus.jettison.json.JSONObject;
 
-import ntut.csie.ezScrum.dao.AccountDAO;
-import ntut.csie.ezScrum.web.databaseEnum.AccountEnum;
+import com.google.appengine.repackaged.com.google.common.base.Strings;
+
+import ntut.csie.ezScrum.dao.AccountDao;
+import ntut.csie.ezScrum.dao.ProjectDao;
+import ntut.csie.ezScrum.pic.core.ScrumRole;
+import ntut.csie.ezScrum.util.EncryptUtil;
+import ntut.csie.ezScrum.web.databaseEnum.AccountFieldsConsts;
 import ntut.csie.ezScrum.web.databaseEnum.RoleEnum;
 
 public class AccountObject implements IBaseObject {
-	private final static int DEFAULT_VALUE = -1;
+	private static final int DEFAULT_VALUE = -1;
 
 	private long mId = DEFAULT_VALUE;
 	private String mUsername = "";
@@ -23,13 +28,17 @@ public class AccountObject implements IBaseObject {
 	private long mCreateTime = DEFAULT_VALUE;
 	private long mUpdateTime = DEFAULT_VALUE;
 
+	public AccountObject() {}
+	
+	@Deprecated
 	public AccountObject(long id, String username) {
 		mUsername = username;
 		mId = id;
 	}
 
+	@Deprecated
 	public AccountObject(String username) {
-		if (username != null && username != "") {
+		if (!Strings.isNullOrEmpty(username)) {
 			mUsername = username;
 		} else {
 			throw new RuntimeException();
@@ -37,12 +46,8 @@ public class AccountObject implements IBaseObject {
 	}
 	
 	public boolean isAdmin() {
-		ProjectRole projectRole = getSystemRole();
-		if (projectRole != null && projectRole.getProject().getName()
-				.equals("system")) {
-			return true;
-		}
-		return false;
+		SystemRole systemRole = getSystemRole();
+		return systemRole != null && systemRole.getRole().contains("admin");
 	}
 
 	public String toString() {
@@ -55,6 +60,11 @@ public class AccountObject implements IBaseObject {
 
 	public long getId() {
 		return mId;
+	}
+	
+	public AccountObject setId(long id) {
+		mId = id;
+		return this;
 	}
 
 	public long getCreateTime() {
@@ -87,6 +97,11 @@ public class AccountObject implements IBaseObject {
 	public String getUsername() {
 		return mUsername;
 	}
+	
+	public AccountObject setUsername(String username) {
+		mUsername = username;
+		return this;
+	}
 
 	public String getEmail() {
 		return mEmail;
@@ -115,119 +130,64 @@ public class AccountObject implements IBaseObject {
 		return this;
 	}
 
-	public Map<String, ProjectRole> getRoles() {
-		Map<String, ProjectRole> roles = AccountDAO.getInstance().getProjectRoleMap(mId);
-		if (roles == null) {
-			roles = new HashMap<>();
+	public Map<String, ProjectRole> getProjectRolesMap() {
+		List<ProjectRole> projectRoles = AccountDao.getInstance().getProjectRoles(mId);
+		Map<String, ProjectRole> roles = new HashMap<>();
+		for (ProjectRole role: projectRoles) {
+			ProjectObject project = ProjectDao.getInstance().get(role.getProjectId());
+			ScrumRole scrumRole = project.getScrumRole(role.getRole());
+			role.setProject(project);
+			role.setScrumRole(scrumRole);
+			roles.put(project.getName(), role);
 		}
 		return roles;
 	}
 
-	/**
-	 * Get account by account id
-	 * 
-	 * @param id account id
-	 * @return AccountObject
-	 */
 	public static AccountObject get(long id) {
-		return AccountDAO.getInstance().get(id);
+		return AccountDao.getInstance().get(id);
 	}
 
-	/**
-	 * Get account by account user name
-	 * 
-	 * @param username account user name
-	 * @return AccountObject
-	 */
 	public static AccountObject get(String username) {
-		return AccountDAO.getInstance().get(username);
+		return AccountDao.getInstance().get(username);
 	}
 
-	/**
-	 * get accounts in ezScrum
-	 * 
-	 * @return AccountObject list
-	 */
 	public static List<AccountObject> getAllAccounts() {
-		return AccountDAO.getInstance().getAllAccounts();
+		return AccountDao.getInstance().getAllAccounts();
 	}
 
-	/**
-	 * Create map about user and role in each attend project
-	 * 
-	 * @param projectId
-	 * @param role
-	 * @return isCreateSuccess
-	 */
 	public boolean createProjectRole(long projectId, RoleEnum role) {
-		return AccountDAO.getInstance().createProjectRole(projectId, mId, role);
+		Long roleId = AccountDao.getInstance().createProjectRole(projectId, mId, role);
+		return roleId != null;
 	}
 
-	/**
-	 * Get account access mapping each attend project
-	 * 
-	 * @return account access map <"Project name", "Project role">
-	 */
-	public Map<String, ProjectRole> getProjectRoleMap() {
-		return AccountDAO.getInstance().getProjectRoleMap(mId);
-	}
-
-	/**
-	 * Delete account's role in project
-	 * 
-	 * @param projectId
-	 * @param role
-	 * @return isDeleteSuccess
-	 */
 	public boolean deleteProjectRole(long projectId, RoleEnum role) {
-		return AccountDAO.getInstance().deleteProjectRole(projectId, mId, role);
+		return AccountDao.getInstance().deleteProjectRole(projectId, mId, role);
 	}
 
-	/**
-	 * Create project system role
-	 * 
-	 * @return isCreateSuccess
-	 */
 	public boolean createSystemRole() {
-		return AccountDAO.getInstance().createSystemRole(mId);
+		Long id = AccountDao.getInstance().createSystemRole(mId, true);
+		return id != null;
 	}
 
-	/**
-	 * 藉由 account id 判斷是否取出專案下的管理者帳號
-	 * 
-	 * @return admin account's project role
-	 */
-	public ProjectRole getSystemRole() {
-		return AccountDAO.getInstance().getSystemRole(mId);
+	public SystemRole getSystemRole() {
+		return AccountDao.getInstance().getSystemRole(mId);
 	}
 
-	/**
-	 * Delete account's system role in project
-	 * 
-	 * @return isDeleteSuccess
-	 */
 	public boolean deleteSystemRole() {
-		return AccountDAO.getInstance().deleteSystemRole(mId);
+		return AccountDao.getInstance().deleteSystemRole(mId);
 	}
 
-	/**
-	 * Use username and password to get account
-	 * 
-	 * @param username
-	 * @param password
-	 * @return AccountObject
-	 */
 	public static AccountObject confirmAccount(String username, String password) {
 		// 從資料庫拿出來的密碼會是加密過的，所以這邊用長度判斷是否已經經過 MD5 加密，如果長度不符合 32 就用 MD5 hash 過一次
 		if (password.length() != 32) {
-			password = AccountDAO.getInstance().getMd5(password);
+			password = EncryptUtil.getMd5(password);
 		}
-		return AccountDAO.getInstance().confirmAccount(username, password);
+		return AccountDao.getInstance().confirmAccount(username, password);
 	}
 
 	@Override
 	public boolean delete() {
-		boolean success = AccountDAO.getInstance().delete(mId);
+		boolean success = AccountDao.getInstance().delete(mId);
 		if (success) {
 			mId = DEFAULT_VALUE;
 		}
@@ -246,13 +206,13 @@ public class AccountObject implements IBaseObject {
 	@Override
 	public void reload() {
 		if (exists()) {
-			AccountObject account = AccountDAO.getInstance().get(mId);
+			AccountObject account = AccountDao.getInstance().get(mId);
 			resetData(account);
 		}
 	}
 
 	private boolean exists() {
-		AccountObject account = AccountDAO.getInstance().get(mId);
+		AccountObject account = AccountDao.getInstance().get(mId);
 		return account != null;
 	}
 
@@ -268,26 +228,26 @@ public class AccountObject implements IBaseObject {
 	}
 
 	private void doCreate() {
-		mId = AccountDAO.getInstance().create(this);
+		mId = AccountDao.getInstance().create(this);
 		reload();
 	}
 
 	private void doUpdate() {
 		mUpdateTime = System.currentTimeMillis();
-		AccountDAO.getInstance().update(this);
+		AccountDao.getInstance().update(this);
 	}
 
 	@Override
 	public JSONObject toJSON() throws JSONException {
 		JSONObject account = new JSONObject();
 
-		account.put(AccountEnum.ID, mId)
-		        .put(AccountEnum.ACCOUNT, mUsername)
-		        .put(AccountEnum.NICK_NAME, mNickName)
-		        .put(AccountEnum.EMAIL, mEmail)
-		        .put(AccountEnum.ENABLE, mEnable)
-		        .put(AccountEnum.CREATE_TIME, mCreateTime)
-		        .put(AccountEnum.UPDATE_TIME, mUpdateTime);
+		account.put(AccountFieldsConsts.ID, mId)
+		        .put(AccountFieldsConsts.ACCOUNT, mUsername)
+		        .put(AccountFieldsConsts.NICK_NAME, mNickName)
+		        .put(AccountFieldsConsts.EMAIL, mEmail)
+		        .put(AccountFieldsConsts.ENABLE, mEnable)
+		        .put(AccountFieldsConsts.CREATE_TIME, mCreateTime)
+		        .put(AccountFieldsConsts.UPDATE_TIME, mUpdateTime);
 		return account;
 	}
 }

@@ -138,7 +138,7 @@ public class AddUserActionTest extends MockStrutsTestCase {
 		assertEquals(mCA.getAccount_Mail(1), account.getEmail());
 
 		// 測試 Role 是否正確
-		Map<String, ProjectRole> roleMap = account.getRoles();
+		Map<String, ProjectRole> roleMap = account.getProjectRolesMap();
 		boolean isExisted = false;
 		for (Entry<String, ProjectRole> role : roleMap.entrySet()) {
 			if (roleName.equals(role.getValue().getScrumRole().getRoleName())) {
@@ -189,7 +189,7 @@ public class AddUserActionTest extends MockStrutsTestCase {
 		assertEquals(account.getEmail(), "example@ezScrum.tw");
 
 		// Role verify
-		Map<String, ProjectRole> roleMap = account.getRoles();
+		Map<String, ProjectRole> roleMap = account.getProjectRolesMap();
 
 		assertEquals(roleMap.size(), 2); // PO and admin
 
@@ -268,7 +268,7 @@ public class AddUserActionTest extends MockStrutsTestCase {
 
 		// assert database information
 		AccountObject actualAccount = mAccountMapper.getAccount(accountId);
-		Map<String, ProjectRole> roleMap = actualAccount.getRoles();
+		Map<String, ProjectRole> roleMap = actualAccount.getProjectRolesMap();
 		assertNotNull(account);
 		assertEquals(expectedUserId, actualAccount.getId());
 		assertEquals(expectedUserAccount, actualAccount.getUsername());
@@ -411,7 +411,7 @@ public class AddUserActionTest extends MockStrutsTestCase {
 		// ================ assert ========================
 		verifyNoActionMessages();
 
-		Map<String, ProjectRole> roles = account.getRoles();
+		Map<String, ProjectRole> roles = account.getProjectRolesMap();
 		assertEquals(roles.size(), 0);
 	}
 
@@ -448,7 +448,7 @@ public class AddUserActionTest extends MockStrutsTestCase {
 
 		// assert database information
 		// 測試 Role 是否正確
-		Map<String, ProjectRole> roles = account.getRoles();
+		Map<String, ProjectRole> roles = account.getProjectRolesMap();
 		assertEquals(roles.size(), 0);
 	}
 
@@ -490,7 +490,7 @@ public class AddUserActionTest extends MockStrutsTestCase {
 
 		// assert database information
 		// 測試 Role 是否正確
-		Map<String, ProjectRole> roles = account.getRoles();
+		Map<String, ProjectRole> roles = account.getProjectRolesMap();
 		assertEquals(roles.size(), 0);
 	}
 
@@ -549,7 +549,7 @@ public class AddUserActionTest extends MockStrutsTestCase {
 		actionPerform();
 
 		// 測試沒有正確寫入
-		Map<String, ProjectRole> roles = account.getRoles();
+		Map<String, ProjectRole> roles = account.getProjectRolesMap();
 		assertEquals(roles.size(), 0);
 	}
 
@@ -577,7 +577,7 @@ public class AddUserActionTest extends MockStrutsTestCase {
 		actionPerform();
 
 		// 測試沒有正確寫入
-		Map<String, ProjectRole> roles = account.getRoles();
+		Map<String, ProjectRole> roles = account.getProjectRolesMap();
 		assertEquals(roles.size(), 0);
 	}
 }

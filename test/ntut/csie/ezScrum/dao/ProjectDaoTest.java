@@ -73,7 +73,7 @@ public class ProjectDaoTest {
 	}
 
 	@Test
-	public void Should_SuccessToInitProjectData_When_CreateProject() {
+	public void Should_CreateSuccessAndInitData_When_CreateProject() {
 		// Given
 		final String NAME = "TEST_PROJECT_1";
 		final String COMMENT = "TEST_COMMON_1";
@@ -99,8 +99,8 @@ public class ProjectDaoTest {
 		assertEquals(COMMENT, actualProject.getComment());
 		assertEquals(MANAGER, actualProject.getManager());
 		assertEquals(ATTACH_FILE_SIZE, actualProject.getAttachFileSize());
-		assertNotNull(actualProject.getCreateTime());
-		assertNotNull(actualProject.getUpdateTime());
+		assertTrue(actualProject.getCreateTime() > 0);
+		assertTrue(actualProject.getUpdateTime() > 0);
 		
 		// Then assert scrum role info
 		List<ScrumRole> scrumRoles = getScrumRoleByPid(projectId, NAME);
@@ -268,8 +268,8 @@ public class ProjectDaoTest {
 		assertEquals("TEST_COMMON_2", project.getComment());
 		assertEquals("TEST_MANAGER", project.getManager());
 		assertEquals(2, project.getAttachFileSize());
-		assertNotNull(project.getCreateTime());
-		assertNotNull(project.getUpdateTime());
+		assertTrue(project.getCreateTime() > 0);
+		assertTrue(project.getUpdateTime() > 0);
 	}
 	
 	@Test
@@ -293,8 +293,8 @@ public class ProjectDaoTest {
 		assertEquals("TEST_COMMON_3", project.getComment());
 		assertEquals("TEST_MANAGER", project.getManager());
 		assertEquals(2, project.getAttachFileSize());
-		assertNotNull(project.getCreateTime());
-		assertNotNull(project.getUpdateTime());
+		assertTrue(project.getCreateTime() > 0);
+		assertTrue(project.getUpdateTime() > 0);
 	}
 	
 	@Test

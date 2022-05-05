@@ -8,7 +8,7 @@ import org.apache.struts.action.ActionMapping;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
-import ntut.csie.ezScrum.dao.AccountDAO;
+import ntut.csie.ezScrum.dao.AccountDao;
 import ntut.csie.ezScrum.web.action.PermissionAction;
 import ntut.csie.ezScrum.web.dataObject.ProjectObject;
 import ntut.csie.ezScrum.web.support.SessionManager;
@@ -40,7 +40,7 @@ public class AjaxGetHandlerListWithAllAction extends PermissionAction {
 		GetHandlersInput input = new GetHandlersInput();
 		input.setPrijectId(project.getId());
 		GetHandlersPresenter output = new GetHandlersPresenter();
-		GetHandlersInteractor interactor = new GetHandlersInteractorImpl(AccountDAO.getInstance());
+		GetHandlersInteractor interactor = new GetHandlersInteractorImpl(AccountDao.getInstance());
 		
 		try {
 			interactor.execute(input, output);

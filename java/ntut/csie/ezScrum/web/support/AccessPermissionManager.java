@@ -17,7 +17,7 @@ public class AccessPermissionManager {
 		// ezScrum v1.8
         //check create project permission
         AccountObject account = userSession.getAccount();
-        Map<String, ProjectRole> roleMap = account.getRoles();
+        Map<String, ProjectRole> roleMap = account.getProjectRolesMap();
         ProjectRole role = roleMap.get("system");
         Boolean isAdmin = false;
         if (role != null) isAdmin = true;

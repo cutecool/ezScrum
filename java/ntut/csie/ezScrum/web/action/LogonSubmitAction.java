@@ -89,7 +89,7 @@ public class LogonSubmitAction extends Action {
 	}
 
 	private Person getPerson(AccountObject account) {
-		if (account.getRoles().get("system") != null) {
+		if (account.getProjectRolesMap().get("system") != null) {
 			return new ezScrumAdmin();
 		} else {
 			return new User();

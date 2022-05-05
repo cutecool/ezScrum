@@ -4,7 +4,6 @@ import java.io.IOException;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.nio.file.Paths;
-import java.sql.Connection;
 import java.sql.ResultSet;
 import java.sql.SQLException;
 import java.util.Arrays;
@@ -65,6 +64,12 @@ public class InitialSQL {
 				"TRUNCATE `project`;",
 				"TRUNCATE `scrum_role`;",
 				"TRUNCATE `sequence`;");
+		dbHelper.doSQL(sqlStats);
+	}
+	
+	public void clearAccountData() throws SQLException {
+		logger.info(">>> Start to clear project data...");
+		List<String> sqlStats = Arrays.asList("TRUNCATE `account`;");
 		dbHelper.doSQL(sqlStats);
 	}
 	

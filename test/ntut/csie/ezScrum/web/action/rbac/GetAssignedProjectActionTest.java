@@ -121,7 +121,7 @@ public class GetAssignedProjectActionTest extends MockStrutsTestCase {
 		assertNotNull(account);
 
 		// role
-		Map<String, ProjectRole> roleMap = account.getRoles();
+		Map<String, ProjectRole> roleMap = account.getProjectRolesMap();
 
 		assertEquals(1, roleMap.size()); // PO
 		assertEquals(ScrumEnum.SCRUMROLE_PRODUCTOWNER, roleMap.get(projectName)

@@ -79,16 +79,17 @@ public class AjaxGetRetrospectivePermissionActionTest extends MockStrutsTestCase
 		// Get Project
 		ProjectObject project = mCP.getAllProjects().get(0);
 		// Create Account
-		AccountObject account = new AccountObject("TEST_ACCOUNT_NAME");
-		account.setEnable(true)
+		AccountObject account = new AccountObject();
+		account.setUsername("TEST_ACCOUNT_NAME")
+			   .setEnable(true)
 		       .setNickName("TEST_ACCOUNT_NICK_NAME")
 		       .setPassword("TEST_ACCOUNT_PASSWORD")
 		       .save();
 		// Add Project Role
 		account.createProjectRole(project.getId(), RoleEnum.ScrumTeam);
 		// Get Roles
-		Map<String, ProjectRole> roles = account.getProjectRoleMap();
-		Map<String, ScrumRole> scrumRoles = new HashMap<String, ScrumRole>();
+		Map<String, ProjectRole> roles = account.getProjectRolesMap();
+		Map<String, ScrumRole> scrumRoles = new HashMap<>();
 		
 		for(int i =0; i < roles.size(); i++){
 			scrumRoles.put(project.getName(), roles.get(project.getName()).getScrumRole());
@@ -134,7 +135,7 @@ public class AjaxGetRetrospectivePermissionActionTest extends MockStrutsTestCase
 		// Add Project Role
 		account.createProjectRole(project.getId(), RoleEnum.Guest);
 		// Get Roles
-		Map<String, ProjectRole> roles = account.getProjectRoleMap();
+		Map<String, ProjectRole> roles = account.getProjectRolesMap();
 		Map<String, ScrumRole> scrumRoles = new HashMap<>();
 		
 		for(int i =0; i < roles.size(); i++){

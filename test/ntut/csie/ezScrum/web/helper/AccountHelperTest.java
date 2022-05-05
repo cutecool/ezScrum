@@ -81,7 +81,7 @@ public class AccountHelperTest {
 	@Test
 	public void testGetAssignedProject() {
 		AccountObject account = mCA.getAccountList().get(0);
-		Map<String, ProjectRole> rolesMap = account.getProjectRoleMap();
+		Map<String, ProjectRole> rolesMap = account.getProjectRolesMap();
 		String projectXML = mAccountHelper.getAssignedProject(account.getId());
 		
 		StringBuilder expectStringBuilder = new StringBuilder();
@@ -130,9 +130,9 @@ public class AccountHelperTest {
 		mAccountHelper.addAssignedRole(account3.getId(), project.getId(), "ScrumTeam");
 		
 		// get Role
-		Map<String, ProjectRole> role1 = account1.getRoles();
-		Map<String, ProjectRole> role2 = account2.getRoles();
-		Map<String, ProjectRole> role3 = account3.getRoles();
+		Map<String, ProjectRole> role1 = account1.getProjectRolesMap();
+		Map<String, ProjectRole> role2 = account2.getProjectRolesMap();
+		Map<String, ProjectRole> role3 = account3.getProjectRolesMap();
 		
 		// assert
 		assertEquals("ProductOwner", role1.get(project.getName()).getScrumRole().getRoleName());
@@ -158,9 +158,9 @@ public class AccountHelperTest {
 		mAccountHelper.removeAssignRole(account3.getId(), project.getId(), "ScrumTeam");
 		
 		// get Role
-		Map<String, ProjectRole> role1 = account1.getRoles();
-		Map<String, ProjectRole> role2 = account2.getRoles();
-		Map<String, ProjectRole> role3 = account3.getRoles();
+		Map<String, ProjectRole> role1 = account1.getProjectRolesMap();
+		Map<String, ProjectRole> role2 = account2.getProjectRolesMap();
+		Map<String, ProjectRole> role3 = account3.getProjectRolesMap();
 		
 		// assert
 		assertNull(role1.get(project.getName()));
