@@ -28,20 +28,16 @@ public class ReleaseDAO extends AbstractDAO<ReleaseObject, ReleaseObject> {
 		long currentTime = System.currentTimeMillis();
 
 		IQueryValueSet valueSet = new MySQLQuerySet();
-		SerialNumberObject serialNumber = SerialNumberDAO.getInstance().get(
-				release.getProjectId());
+		SerialNumberObject serialNumber = SerialNumberDAO.getInstance().get(release.getProjectId());
 
 		long releaseSerialId = serialNumber.getReleaseId() + 1;
 
 		valueSet.addTableName(ReleaseFieldConsts.TABLE_NAME);
 		valueSet.addInsertValue(ReleaseFieldConsts.RELEASE_ID, releaseSerialId);
 		valueSet.addInsertValue(ReleaseFieldConsts.NAME, release.getName());
-		valueSet.addInsertValue(ReleaseFieldConsts.DESCRIPTION,
-				release.getDescription());
-		valueSet.addInsertValue(ReleaseFieldConsts.START_DATE,
-				release.getStartDateString());
-		valueSet.addInsertValue(ReleaseFieldConsts.END_DATE,
-				release.getEndDateString());
+		valueSet.addInsertValue(ReleaseFieldConsts.DESCRIPTION, release.getDescription());
+		valueSet.addInsertValue(ReleaseFieldConsts.START_DATE, release.getStartDateString());
+		valueSet.addInsertValue(ReleaseFieldConsts.END_DATE, release.getEndDateString());
 		valueSet.addInsertValue(ReleaseFieldConsts.PROJECT_ID, release.getProjectId());
 		valueSet.addInsertValue(ReleaseFieldConsts.CREATE_TIME, currentTime);
 		valueSet.addInsertValue(ReleaseFieldConsts.UPDATE_TIME, currentTime);

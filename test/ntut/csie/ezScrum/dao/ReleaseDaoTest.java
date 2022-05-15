@@ -23,7 +23,7 @@ import org.junit.After;
 import org.junit.Before;
 import org.junit.Test;
 
-public class ReleaseDAOTest {
+public class ReleaseDaoTest {
 	private MySQLControl mControl = null;
 	private Configuration mConfig;
 	private CreateProject mCP;
