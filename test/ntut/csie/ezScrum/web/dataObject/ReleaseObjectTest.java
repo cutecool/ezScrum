@@ -15,7 +15,8 @@ import org.junit.After;
 import org.junit.Before;
 import org.junit.Test;
 
-import ntut.csie.ezScrum.dao.ReleaseDAO;
+import ntut.csie.ezScrum.dao.ReleaseDao;
+import ntut.csie.ezScrum.dao.exception.DaoCheckException;
 import ntut.csie.ezScrum.issue.sql.service.core.Configuration;
 import ntut.csie.ezScrum.issue.sql.service.core.IQueryValueSet;
 import ntut.csie.ezScrum.issue.sql.service.internal.MySQLQuerySet;
@@ -35,7 +36,7 @@ public class ReleaseObjectTest {
 	private ProjectObject mProject = null;
 
 	@Before
-	public void setUp() {
+	public void setUp() throws DaoCheckException {
 		mConfig = new Configuration();
 		mConfig.setTestMode(true);
 		mConfig.save();
@@ -72,7 +73,7 @@ public class ReleaseObjectTest {
 	}
 
 	@Test
-	public void testSaveCreateNewRelease() throws SQLException {
+	public void testSaveCreateNewRelease() throws SQLException, DaoCheckException {
 		// Test Data
 		String releaseName = "TEST_RELEASE_NAME";
 		String releaseDescription = "TEST_RELEASE_DESCRIPTION";
@@ -94,7 +95,7 @@ public class ReleaseObjectTest {
 		ResultSet result = mControl.executeQuery(query);
 		ReleaseObject releaseCreated = null;
 		if (result.next()) {
-			releaseCreated = ReleaseDAO.convert(result);
+			releaseCreated = ReleaseDao.convert(result);
 		}
 		// Close result set
 		closeResultSet(result);
@@ -109,7 +110,7 @@ public class ReleaseObjectTest {
 	}
 
 	@Test
-	public void testSaveUpdateRelease() {
+	public void testSaveUpdateRelease() throws DaoCheckException {
 		// Test Data
 		String releaseName = "TEST_RELEASE_NAME_NEW";
 		String releaseDescription = "TEST_RELEASE_DESCRIPTION_NEW";
@@ -148,7 +149,7 @@ public class ReleaseObjectTest {
 	}
 
 	@Test
-	public void testContainsSprint() {
+	public void testContainsSprint() throws DaoCheckException {
 		ReleaseObject release = new ReleaseObject(mProject.getId());
 		release.setName("TEST_RELEASE").setStartDate("2015/08/01")
 				.setDueDate("2015/08/31").save();
@@ -168,7 +169,7 @@ public class ReleaseObjectTest {
 	}
 
 	@Test
-	public void testGetSprints() {
+	public void testGetSprints() throws DaoCheckException {
 		ReleaseObject release = new ReleaseObject(mProject.getId());
 		release.setName("TEST_RELEASE").setStartDate("2015/08/01")
 				.setDueDate("2015/08/31").save();
@@ -330,7 +331,7 @@ public class ReleaseObjectTest {
 	}
 	
 	@Test
-	public void testContains() {
+	public void testContains() throws DaoCheckException {
 		ReleaseObject release = new ReleaseObject(mProject.getId());
 		release.setStartDate("2015/08/24");
 		release.setDueDate("2015/08/31");
@@ -347,7 +348,7 @@ public class ReleaseObjectTest {
 		assertFalse(release.contains(DateUtil.dayFilter("2015/09/01")));
 	}
 
-	private ReleaseObject createRelease() {
+	private ReleaseObject createRelease() throws DaoCheckException {
 		// Test Data
 		String releaseName = "TEST_RELEASE_NAME";
 		String releaseDescription = "TEST_RELEASE_DESCRIPTION";

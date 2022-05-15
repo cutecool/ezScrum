@@ -7,69 +7,34 @@ import static org.junit.Assert.assertNotSame;
 import static org.junit.Assert.assertNull;
 import static org.junit.Assert.assertTrue;
 
-import java.sql.ResultSet;
 import java.sql.SQLException;
-import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.List;
 import java.util.Objects;
-import java.util.Optional;
 
-import org.junit.AfterClass;
 import org.junit.Before;
-import org.junit.BeforeClass;
 import org.junit.Rule;
 import org.junit.Test;
 import org.junit.rules.TestName;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
-import ntut.csie.ezScrum.issue.sql.service.core.Configuration;
-import ntut.csie.ezScrum.issue.sql.service.core.IQueryValueSet;
-import ntut.csie.ezScrum.issue.sql.service.internal.MySQLQuerySet;
 import ntut.csie.ezScrum.pic.core.ScrumRole;
-import ntut.csie.ezScrum.test.CreateData.InitialSQL;
 import ntut.csie.ezScrum.web.dataObject.ProjectObject;
 import ntut.csie.ezScrum.web.dataObject.SequenceObject;
-import ntut.csie.ezScrum.web.databaseEnum.ProjectFieldsConsts;
 import ntut.csie.ezScrum.web.databaseEnum.RoleEnum;
-import ntut.csie.ezScrum.web.databaseEnum.ScrumRoleFieldConsts;
-import ntut.csie.ezScrum.web.databaseEnum.SequenceFieldConsts;
 
-public class ProjectDaoTest {
+public class ProjectDaoTest extends BaseDaoTest {
 	
 	private static Logger logger = LoggerFactory.getLogger(ProjectDaoTest.class);
 	
 	@Rule
 	public TestName testname = new TestName();
 	
-	private static Configuration mConfig;
-	private static InitialSQL initialSql;
-
-	@BeforeClass
-	public static void beforeClass() {
-		mConfig = new Configuration();
-		mConfig.setTestMode(true);
-		mConfig.setDBName("unit_test");
-		mConfig.save();
-		
-		initialSql = new InitialSQL(mConfig);
-		initialSql.exe();
-	}
-	
-	@AfterClass
-	public static void afterClass() {
-		if (mConfig != null) {
-			mConfig.setTestMode(false);
-			mConfig.setDBName("test");
-			mConfig.save();
-		}
-	}
-	
 	@Before
 	public void setUp() throws SQLException {
-		logger.debug(">>>>>>>>>>>>>> test: {}", testname.getMethodName());
-		initialSql.clearProjectData();
+		logger.debug("[test] ==> {}", testname.getMethodName());
+		initialSql.clearAllData();
 	}
 
 	@Test
@@ -171,92 +136,17 @@ public class ProjectDaoTest {
 		Objects.requireNonNull(actualSequence);
 		assertEquals(projectId, actualSequence.getProjectId());
 		assertEquals(0, actualSequence.getReleaseIndex());
-		assertEquals(0, actualSequence.getReleaseIndex());
 		assertEquals(0, actualSequence.getSprintIndex());
 		assertEquals(0, actualSequence.getIssueIndex());
 		assertEquals(0, actualSequence.getTagIndex());
 		assertEquals(1, actualSequence.getIncrement());
 	}
 	
-	private ProjectObject getProjectByName(String name) {
-		List<ProjectObject> projects = new ArrayList<>();
-		IQueryValueSet valueSet = new MySQLQuerySet();
-		valueSet.addTableName(ProjectFieldsConsts.TABLE_NAME);
-		String query = valueSet.getSelectQuery();
-		try (ResultSet result = initialSql.doSqlQuery(query)) {
-			while (result.next()) {
-				projects.add(convertProject(result));
-			}
-		} catch (SQLException ex) {
-			logger.error("Failed to get project data. ex: {}", ex.getMessage(), ex);
-		}
-		
-		Optional<ProjectObject> projectOpt = 
-				projects.stream()
-						.filter(p -> p.getName().equals(name))
-						.findAny();
-		
-		return projectOpt.orElse(null);
-	}
-	
-	private ProjectObject convertProject(ResultSet result) throws SQLException {
-		ProjectObject project = new ProjectObject();
-		project.setId(result.getLong(ProjectFieldsConsts.ID))
-				.setName(result.getString(ProjectFieldsConsts.NAME))
-				.setComment(result.getString(ProjectFieldsConsts.COMMENT))
-		        .setManager(result.getString(ProjectFieldsConsts.PRODUCT_OWNER))
-		        .setAttachFileSize(result.getLong(ProjectFieldsConsts.ATTATCH_MAX_SIZE))
-		        .setCreateTime(result.getLong(ProjectFieldsConsts.CREATE_TIME))
-		        .setUpdateTime(result.getLong(ProjectFieldsConsts.UPDATE_TIME));
-		return project;
-	}
-
-	private List<ScrumRole> getScrumRoleByPid(long pid, String projectName) {
-		List<ScrumRole> scrumRoles = new ArrayList<>();
-		IQueryValueSet valueSet = new MySQLQuerySet();
-		valueSet.addTableName(ScrumRoleFieldConsts.TABLE_NAME);
-		valueSet.addEqualCondition(ScrumRoleFieldConsts.PROJECT_ID, pid);
-		String query = valueSet.getSelectQuery();
-		try (ResultSet result = initialSql.doSqlQuery(query)) {
-			for (RoleEnum role : RoleEnum.values()) {
-				if (result.next()) {
-					scrumRoles.add(convertScrumRole(projectName, role.name(), result));
-				}
-			}
-		} catch (SQLException ex) {
-			logger.error("Failed to get scrum role data. ex: {}", ex.getMessage(), ex);
-		}
-		
-		return scrumRoles;
-	}
-	
-	private SequenceObject getSequenceByPid(long pid) {
-		List<SequenceObject> sequences = new ArrayList<>();
-		IQueryValueSet valueSet = new MySQLQuerySet();
-		valueSet.addTableName(SequenceFieldConsts.TABLE_NAME);
-		valueSet.addEqualCondition(SequenceFieldConsts.PROJECT_ID, pid);
-		String query = valueSet.getSelectQuery();
-		try (ResultSet result = initialSql.doSqlQuery(query)) {
-			while (result.next()) {
-				sequences.add(convertSequence(result));
-			}
-		} catch (SQLException ex) {
-			logger.error("Failed to get sequence data. ex: {}", ex.getMessage(), ex);
-		}
-		
-		return sequences.get(0);
-	}
-	
 	@Test
 	public void Should_GetOneProject_When_GetProjectById() throws SQLException {
 		// Given
 		final long PROJECT_ID = 2;
-		List<String> sqlStats = 
-		Arrays.asList(
-				"INSERT INTO `project` VALUES(1, 'TEST_PROJECT_1', 'TEST_COMMON_1', 'TEST_MANAGER', 2, 1650806920883, 1650806920883);",
-				"INSERT INTO `project` VALUES(2, 'TEST_PROJECT_2', 'TEST_COMMON_2', 'TEST_MANAGER', 2, 1650806920884, 1650806920884);",
-				"INSERT INTO `project` VALUES(3, 'TEST_PROJECT_3', 'TEST_COMMON_3', 'TEST_MANAGER', 2, 1650806920885, 1650806920885);");
-		initialSql.insertDataToDB(sqlStats);
+		initialSql.createProjectData();
 
 		// When
 		ProjectObject project = ProjectDao.getInstance().get(PROJECT_ID);
@@ -276,12 +166,7 @@ public class ProjectDaoTest {
 	public void Should_GetOneProject_When_GetProjectByName() throws SQLException {
 		// Given
 		final String PROJECT_NAME = "TEST_PROJECT_3";
-		List<String> sqlStats = 
-		Arrays.asList(
-				"INSERT INTO `project` VALUES(1, 'TEST_PROJECT_1', 'TEST_COMMON_1', 'TEST_MANAGER', 2, 1650806920883, 1650806920883);",
-				"INSERT INTO `project` VALUES(2, 'TEST_PROJECT_2', 'TEST_COMMON_2', 'TEST_MANAGER', 2, 1650806920884, 1650806920884);",
-				"INSERT INTO `project` VALUES(3, 'TEST_PROJECT_3', 'TEST_COMMON_3', 'TEST_MANAGER', 2, 1650806920885, 1650806920885);");
-		initialSql.insertDataToDB(sqlStats);
+		initialSql.createProjectData();
 
 		// When
 		ProjectObject project = ProjectDao.getInstance().get(PROJECT_NAME);
@@ -300,12 +185,7 @@ public class ProjectDaoTest {
 	@Test
 	public void Should_GetThreeProjects_When_GetAllProjects() throws SQLException {
 		// Given
-		List<String> sqlStats = 
-		Arrays.asList(
-				"INSERT INTO `project` VALUES(1, 'TEST_PROJECT_1', 'TEST_COMMON_1', 'TEST_MANAGER', 2, 1650806920883, 1650806920883);",
-				"INSERT INTO `project` VALUES(2, 'TEST_PROJECT_2', 'TEST_COMMON_2', 'TEST_MANAGER', 2, 1650806920884, 1650806920884);",
-				"INSERT INTO `project` VALUES(3, 'TEST_PROJECT_3', 'TEST_COMMON_3', 'TEST_MANAGER', 2, 1650806920885, 1650806920885);");
-		initialSql.insertDataToDB(sqlStats);
+		initialSql.createProjectData();
 
 		// When
 		List<ProjectObject> projects = ProjectDao.getInstance().getAllProjects();
@@ -317,12 +197,7 @@ public class ProjectDaoTest {
 	@Test
 	public void Should_UpdateSuccess_When_UpdateThirdProject() throws SQLException, InterruptedException {
 		// Given
-		List<String> sqlStats = 
-		Arrays.asList(
-				"INSERT INTO `project` VALUES(1, 'TEST_PROJECT_1', 'TEST_COMMON_1', 'TEST_MANAGER', 2, 1650806920883, 1650806920883);",
-				"INSERT INTO `project` VALUES(2, 'TEST_PROJECT_2', 'TEST_COMMON_2', 'TEST_MANAGER', 2, 1650806920884, 1650806920884);",
-				"INSERT INTO `project` VALUES(3, 'TEST_PROJECT_3', 'TEST_COMMON_3', 'TEST_MANAGER', 2, 1650806920885, 1650806920885);");
-		initialSql.insertDataToDB(sqlStats);
+		initialSql.createProjectData();
 		
 		// When
 		ProjectObject project = ProjectDao.getInstance().get(3);
@@ -331,7 +206,7 @@ public class ProjectDaoTest {
 		        .setManager("QAQ")
 		        .setAttachFileSize(3);
 		boolean result = ProjectDao.getInstance().update(project);
-		assertEquals(true, result);
+		assertTrue(result);
 
 		// Then
 		ProjectObject actualProject = getProjectByName("TEST_PROJECT_3");
@@ -348,18 +223,13 @@ public class ProjectDaoTest {
 	@Test
 	public void Should_DeleteSuccess_When_DeleteOneProject() throws SQLException {
 		// Given
-		List<String> sqlStats = 
-		Arrays.asList(
-				"INSERT INTO `project` VALUES(1, 'TEST_PROJECT_1', 'TEST_COMMON_1', 'TEST_MANAGER', 2, 1650806920883, 1650806920883);",
-				"INSERT INTO `project` VALUES(2, 'TEST_PROJECT_2', 'TEST_COMMON_2', 'TEST_MANAGER', 2, 1650806920884, 1650806920884);",
-				"INSERT INTO `project` VALUES(3, 'TEST_PROJECT_3', 'TEST_COMMON_3', 'TEST_MANAGER', 2, 1650806920885, 1650806920885);");
-		initialSql.insertDataToDB(sqlStats);
+		initialSql.createProjectData();
 
 		// When
-		boolean success = ProjectDao.getInstance().delete(2);
+		boolean result = ProjectDao.getInstance().delete(2);
 		
 		// Then
-		assertEquals(true, success);
+		assertTrue(result);
 		ProjectObject project = ProjectDao.getInstance().get(2);
 		assertNull(project);
 		List<ProjectObject> projects = ProjectDao.getInstance().getAllProjects();
@@ -446,31 +316,4 @@ public class ProjectDaoTest {
 		assertFalse(role.getReadReport());
 	}
 
-	private ScrumRole convertScrumRole(String projectName, String role, ResultSet result) throws SQLException {
-		ScrumRole scrumRole = new ScrumRole();
-		scrumRole.setProjectName(projectName);
-		scrumRole.setRoleName(role);
-		scrumRole.setisGuest(RoleEnum.Guest == RoleEnum.valueOf(role));
-		scrumRole.setAccessProductBacklog(result.getBoolean(ScrumRoleFieldConsts.ACCESS_PRODUCT_BACKLOG));
-		scrumRole.setAccessReleasePlan(result.getBoolean(ScrumRoleFieldConsts.ACCESS_RELEASE_PLAN));
-		scrumRole.setReadReport(result.getBoolean(ScrumRoleFieldConsts.ACCESS_REPORT));
-		scrumRole.setAccessRetrospective(result.getBoolean(ScrumRoleFieldConsts.ACCESS_RETROSPECTIVE));
-		scrumRole.setAccessSprintBacklog(result.getBoolean(ScrumRoleFieldConsts.ACCESS_SPRINT_BACKLOG));
-		scrumRole.setAccessSprintPlan(result.getBoolean(ScrumRoleFieldConsts.ACCESS_SPRINT_PLAN));
-		scrumRole.setAccessUnplannedItem(result.getBoolean(ScrumRoleFieldConsts.ACCESS_UNPLANNED));
-		scrumRole.setAccessTaskBoard(result.getBoolean(ScrumRoleFieldConsts.ACCESS_TASKBOARD));
-		scrumRole.setEditProject(result.getBoolean(ScrumRoleFieldConsts.ACCESS_EDIT_PROJECT));
-		return scrumRole;
-	}
-
-	private SequenceObject convertSequence(ResultSet result) throws SQLException {
-		SequenceObject sequence = new SequenceObject();
-		sequence.setProjectId(result.getLong(SequenceFieldConsts.PROJECT_ID));
-		sequence.setReleaseIndex(result.getLong(SequenceFieldConsts.RELEASE_ID));
-		sequence.setSprintIndex(result.getLong(SequenceFieldConsts.SPRINT_ID));
-		sequence.setIssueIndex(result.getLong(SequenceFieldConsts.ISSUE_ID));
-		sequence.setTagIndex(result.getLong(SequenceFieldConsts.TAG_ID));
-		sequence.setIncrement(result.getLong(SequenceFieldConsts.INCREMENT));
-		return sequence;
-	}
 }

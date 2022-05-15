@@ -3,6 +3,7 @@ package ntut.csie.ezScrum.dao;
 import java.sql.ResultSet;
 import java.sql.SQLException;
 
+import ntut.csie.ezScrum.dao.exception.DaoCheckException;
 import ntut.csie.ezScrum.issue.sql.service.core.Configuration;
 import ntut.csie.ezScrum.issue.sql.service.tool.internal.MySQLControl;
 
@@ -27,16 +28,16 @@ public abstract class AbstractDao<T, K> {
 	}
 
 	// create
-	abstract public long create(K infoObject);
+	public abstract long create(K infoObject) throws DaoCheckException;
 
 	// read
-	abstract public T get(long id);
+	public abstract T get(long id) throws DaoCheckException;
 
 	// update
-	abstract public boolean update(T dataObject);
+	public abstract boolean update(T dataObject) throws DaoCheckException;
 
 	// delete
-	abstract public boolean delete(long id);
+	public abstract boolean delete(long id) throws DaoCheckException;
 	
 	protected void closeResultSet(ResultSet result) {
 		if (result != null) {
@@ -47,5 +48,5 @@ public abstract class AbstractDao<T, K> {
 			}			
 		}
 	}
-		
+
 }

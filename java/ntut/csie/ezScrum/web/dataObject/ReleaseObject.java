@@ -9,16 +9,17 @@ import org.codehaus.jettison.json.JSONArray;
 import org.codehaus.jettison.json.JSONException;
 import org.codehaus.jettison.json.JSONObject;
 
-import ntut.csie.ezScrum.dao.ReleaseDAO;
+import ntut.csie.ezScrum.dao.ReleaseDao;
+import ntut.csie.ezScrum.dao.exception.DaoCheckException;
+import ntut.csie.ezScrum.util.DateUtil;
 import ntut.csie.ezScrum.web.databaseEnum.ReleaseFieldConsts;
-import ntut.csie.jcis.core.util.DateUtil;
 
 public class ReleaseObject implements IBaseObject {
 	private static final int DEFAULT_VALUE = -1;
 
-	private long mId = DEFAULT_VALUE;
-	private long mSerialId = DEFAULT_VALUE;
-	private long mProjectId = DEFAULT_VALUE;
+	private long id = DEFAULT_VALUE;
+	private long releaseId;
+	private long projectId = DEFAULT_VALUE;
 
 	private String mName = "";
 	private String mDescription = "";
@@ -28,14 +29,26 @@ public class ReleaseObject implements IBaseObject {
 	private long mCreateTime = 0;
 	private long mUpdateTime = 0;
 
+	public ReleaseObject() {}
+	
+	@Deprecated
 	public ReleaseObject(long projectId) {
-		mProjectId = projectId;
+		this.projectId = projectId;
 	}
 
-	public ReleaseObject(long id, Long serialId, long projectId) {
-		mId = id;
-		mSerialId = serialId;
-		mProjectId = projectId;
+	public ReleaseObject setId(long id) {
+		this.id = id;
+		return this;
+	}
+	
+	public ReleaseObject setReleaseId(long releaseId) {
+		this.releaseId = releaseId;
+		return this;
+	}
+	
+	public ReleaseObject setProjectId(long projectId) {
+		this.projectId = projectId;
+		return this;
 	}
 
 	public ReleaseObject setName(String name) {
@@ -69,15 +82,15 @@ public class ReleaseObject implements IBaseObject {
 	}
 
 	public long getId() {
-		return mId;
+		return id;
 	}
 
-	public long getSerialId() {
-		return mSerialId;
+	public long getReleaseId() {
+		return releaseId;
 	}
 
 	public long getProjectId() {
-		return mProjectId;
+		return projectId;
 	}
 
 	public String getName() {
@@ -89,11 +102,11 @@ public class ReleaseObject implements IBaseObject {
 	}
 
 	public String getStartDateString() {
-		return DateUtil.formatBySlashForm(mStartDate);
+		return DateUtil.dateToString(mStartDate);
 	}
 
 	public String getEndDateString() {
-		return DateUtil.formatBySlashForm(mEndDate);
+		return DateUtil.dateToString(mEndDate);
 	}
 
 	public long getCreateTime() {
@@ -105,11 +118,16 @@ public class ReleaseObject implements IBaseObject {
 	}
 
 	public static ReleaseObject get(long id) {
-		return ReleaseDAO.getInstance().get(id);
+		try {
+			return ReleaseDao.getInstance().get(id);
+		} catch (DaoCheckException e) {
+			e.printStackTrace();
+			return null;
+		}
 	}
 
 	@Override
-	public void save() {
+	public void save() throws DaoCheckException {
 		if (exists()) {
 			doUpdate();
 		} else {
@@ -120,18 +138,22 @@ public class ReleaseObject implements IBaseObject {
 	@Override
 	public void reload() {
 		if (exists()) {
-			ReleaseObject sprint = ReleaseDAO.getInstance().get(mId);
-			resetData(sprint);
+			try {
+				ReleaseObject release = ReleaseDao.getInstance().get(id);
+				resetData(release);
+			} catch (DaoCheckException e) {
+				e.printStackTrace();
+			}
 		}
 	}
 
 	@Override
 	public boolean delete() {
-		boolean success = ReleaseDAO.getInstance().delete(mId);
+		boolean success = ReleaseDao.getInstance().delete(id);
 		if (success) {
-			mId = DEFAULT_VALUE;
-			mSerialId = DEFAULT_VALUE;
-			mProjectId = DEFAULT_VALUE;
+			id = DEFAULT_VALUE;
+			releaseId = DEFAULT_VALUE;
+			projectId = DEFAULT_VALUE;
 		}
 		return success;
 	}
@@ -148,7 +170,7 @@ public class ReleaseObject implements IBaseObject {
 
 	public List<SprintObject> getSprintsByRelease() {
 		List<SprintObject> sprints = new ArrayList<>();
-		ProjectObject project = ProjectObject.get(mProjectId);
+		ProjectObject project = ProjectObject.get(projectId);
 		List<SprintObject> allSprints = project.getSprints();
 		for (SprintObject sprint : allSprints) {
 			if (containsSprint(sprint)) {
@@ -196,20 +218,19 @@ public class ReleaseObject implements IBaseObject {
 		return date.after(mStartDate) && date.before(mEndDate);
 	}
 
-	private void doCreate() {
-		mId = ReleaseDAO.getInstance().create(this);
+	private void doCreate() throws DaoCheckException {
+		id = ReleaseDao.getInstance().create(this);
 		reload();
 	}
 
 	private void doUpdate() {
-		mUpdateTime = System.currentTimeMillis();
-		ReleaseDAO.getInstance().update(this);
+		ReleaseDao.getInstance().update(this);
 	}
 
 	private void resetData(ReleaseObject release) {
-		mId = release.getId();
-		mProjectId = release.getProjectId();
-		mSerialId = release.getSerialId();
+		id = release.getId();
+		projectId = release.getProjectId();
+		releaseId = release.getReleaseId();
 
 		setName(release.getName());
 		setDescription(release.getDescription());
@@ -220,8 +241,13 @@ public class ReleaseObject implements IBaseObject {
 	}
 
 	private boolean exists() {
-		ReleaseObject release = ReleaseDAO.getInstance().get(mId);
-		return release != null;
+		try {
+			ReleaseObject release = ReleaseDao.getInstance().get(id);
+			return release != null;
+		} catch (DaoCheckException e) {
+			e.printStackTrace();
+			return false;
+		}
 	}
 
 	public String toString() {
@@ -241,9 +267,9 @@ public class ReleaseObject implements IBaseObject {
 			sprintJsonArray.put(sprint.toJSON());
 		}
 		
-		releaseJson.put(ReleaseFieldConsts.ID, mId)
-				   .put(ReleaseFieldConsts.RELEASE_ID, mSerialId)
-				   .put(ReleaseFieldConsts.PROJECT_ID, mProjectId)
+		releaseJson.put(ReleaseFieldConsts.ID, id)
+				   .put(ReleaseFieldConsts.RELEASE_ID, releaseId)
+				   .put(ReleaseFieldConsts.PROJECT_ID, projectId)
 				   .put(ReleaseFieldConsts.NAME, mName)
 				   .put(ReleaseFieldConsts.DESCRIPTION, mDescription)
 				   .put(ReleaseFieldConsts.START_DATE, getStartDateString())

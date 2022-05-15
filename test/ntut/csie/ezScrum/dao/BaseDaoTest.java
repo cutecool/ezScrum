@@ -1,0 +1,259 @@
+package ntut.csie.ezScrum.dao;
+
+import java.sql.ResultSet;
+import java.sql.SQLException;
+import java.util.ArrayList;
+import java.util.List;
+import java.util.Optional;
+
+import org.junit.AfterClass;
+import org.junit.BeforeClass;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
+
+import ntut.csie.ezScrum.issue.sql.service.core.Configuration;
+import ntut.csie.ezScrum.issue.sql.service.core.IQueryValueSet;
+import ntut.csie.ezScrum.issue.sql.service.internal.MySQLQuerySet;
+import ntut.csie.ezScrum.pic.core.ScrumRole;
+import ntut.csie.ezScrum.test.CreateData.InitialSQL;
+import ntut.csie.ezScrum.util.DateUtil;
+import ntut.csie.ezScrum.web.dataObject.AccountObject;
+import ntut.csie.ezScrum.web.dataObject.ProjectObject;
+import ntut.csie.ezScrum.web.dataObject.ProjectRole;
+import ntut.csie.ezScrum.web.dataObject.ReleaseObject;
+import ntut.csie.ezScrum.web.dataObject.SequenceObject;
+import ntut.csie.ezScrum.web.dataObject.SystemRole;
+import ntut.csie.ezScrum.web.databaseEnum.AccountFieldsConsts;
+import ntut.csie.ezScrum.web.databaseEnum.ProjectFieldsConsts;
+import ntut.csie.ezScrum.web.databaseEnum.ProjectRoleFieldConsts;
+import ntut.csie.ezScrum.web.databaseEnum.ReleaseFieldConsts;
+import ntut.csie.ezScrum.web.databaseEnum.RoleEnum;
+import ntut.csie.ezScrum.web.databaseEnum.ScrumRoleFieldConsts;
+import ntut.csie.ezScrum.web.databaseEnum.SequenceFieldConsts;
+import ntut.csie.ezScrum.web.databaseEnum.SystemFieldConsts;
+
+public class BaseDaoTest {
+	
+	private static Logger logger = LoggerFactory.getLogger(BaseDaoTest.class);
+
+	protected static Configuration mConfig;
+	protected static InitialSQL initialSql;
+	
+	@BeforeClass
+	public static void beforeClass() {
+		mConfig = new Configuration();
+		mConfig.setTestMode(true);
+		mConfig.setDBName("unit_test");
+		mConfig.save();
+		
+		initialSql = new InitialSQL(mConfig);
+		initialSql.exe();
+	}
+	
+	@AfterClass
+	public static void afterClass() {
+		if (mConfig != null) {
+			mConfig.setTestMode(false);
+			mConfig.setDBName("test");
+			mConfig.save();
+		}
+	}
+	
+	protected AccountObject getAccountById(long id) {
+		IQueryValueSet valueSet = new MySQLQuerySet();
+		valueSet.addTableName(AccountFieldsConsts.TABLE_NAME);
+		valueSet.addEqualCondition(AccountFieldsConsts.ID, id);
+		String query = valueSet.getSelectQuery();
+		
+		AccountObject account = new AccountObject();
+		try (ResultSet result = initialSql.doSqlQuery(query)) {
+			while (result.next()) {
+				account.setId(result.getLong(AccountFieldsConsts.ID))
+						.setUsername(result.getString(AccountFieldsConsts.ACCOUNT))
+						.setNickName(result.getString(AccountFieldsConsts.NICK_NAME))
+						.setEmail(result.getString(AccountFieldsConsts.EMAIL))
+						.setPassword(result.getString(AccountFieldsConsts.PASSWORD))
+						.setEnable(result.getBoolean(AccountFieldsConsts.ENABLE))
+						.setCreateTime(result.getLong(AccountFieldsConsts.CREATE_TIME))
+						.setUpdateTime(result.getLong(AccountFieldsConsts.UPDATE_TIME));
+			}
+		} catch (SQLException ex) {
+			logger.error("Failed to get account data. ex: {}", ex.getMessage(), ex);
+		}
+		
+		return account;
+	}
+	
+	protected ProjectObject getProjectByName(String name) {
+		List<ProjectObject> projects = new ArrayList<>();
+		IQueryValueSet valueSet = new MySQLQuerySet();
+		valueSet.addTableName(ProjectFieldsConsts.TABLE_NAME);
+		String query = valueSet.getSelectQuery();
+		try (ResultSet result = initialSql.doSqlQuery(query)) {
+			while (result.next()) {
+				projects.add(convertProject(result));
+			}
+		} catch (SQLException ex) {
+			logger.error("Failed to get project data. ex: {}", ex.getMessage(), ex);
+		}
+		
+		Optional<ProjectObject> projectOpt = 
+				projects.stream()
+						.filter(p -> p.getName().equals(name))
+						.findAny();
+		
+		return projectOpt.orElse(null);
+	}
+	
+	private ProjectObject convertProject(ResultSet result) throws SQLException {
+		ProjectObject project = new ProjectObject();
+		project.setId(result.getLong(ProjectFieldsConsts.ID))
+				.setName(result.getString(ProjectFieldsConsts.NAME))
+				.setComment(result.getString(ProjectFieldsConsts.COMMENT))
+		        .setManager(result.getString(ProjectFieldsConsts.PRODUCT_OWNER))
+		        .setAttachFileSize(result.getLong(ProjectFieldsConsts.ATTATCH_MAX_SIZE))
+		        .setCreateTime(result.getLong(ProjectFieldsConsts.CREATE_TIME))
+		        .setUpdateTime(result.getLong(ProjectFieldsConsts.UPDATE_TIME));
+		return project;
+	}
+	
+	protected ProjectRole getProjectRoleById(long roleId) {
+		IQueryValueSet valueSet = new MySQLQuerySet();
+		valueSet.addTableName(ProjectRoleFieldConsts.TABLE_NAME);
+		valueSet.addEqualCondition(ProjectRoleFieldConsts.ID, roleId);
+		String query = valueSet.getSelectQuery();
+		
+		ProjectRole projectRole = new ProjectRole();
+		try (ResultSet result = initialSql.doSqlQuery(query)) {
+			while (result.next()) {
+				projectRole.setId(result.getLong(ProjectRoleFieldConsts.ID));
+				projectRole.setProjectId(result.getLong(ProjectRoleFieldConsts.PROJECT_ID));
+				projectRole.setAccountId(result.getLong(ProjectRoleFieldConsts.ACCOUNT_ID));
+				int role = result.getInt(ProjectRoleFieldConsts.ROLE);
+				projectRole.setRole(RoleEnum.getRoleByIndex(role));
+				projectRole.setCreateTime(result.getLong(ProjectRoleFieldConsts.CREATE_TIME));
+				projectRole.setUpdateTime(result.getLong(ProjectRoleFieldConsts.UPDATE_TIME));
+			}
+		} catch (SQLException ex) {
+			logger.error("Failed to get project role data. ex: {}", ex.getMessage(), ex);
+		}
+		
+		return projectRole;
+	}
+	
+	protected SystemRole getSystemRoleById(long id) {
+		IQueryValueSet valueSet = new MySQLQuerySet();
+		valueSet.addTableName(SystemFieldConsts.TABLE_NAME);
+		valueSet.addEqualCondition(SystemFieldConsts.ID, id);
+		String query = valueSet.getSelectQuery();
+		
+		SystemRole role = new SystemRole();
+		try (ResultSet result = initialSql.doSqlQuery(query)) {
+			while (result.next()) {
+				role.setId(result.getLong(SystemFieldConsts.ID));
+				role.setAccountId(result.getLong(SystemFieldConsts.ACCOUNT_ID));
+				role.setRole(result.getString(SystemFieldConsts.ROLE));
+			}
+		} catch (SQLException ex) {
+			logger.error("Failed to get system role data. ex: {}", ex.getMessage(), ex);
+		}
+		
+		return role;
+	}
+	
+	protected List<ScrumRole> getScrumRoleByPid(long pid, String projectName) {
+		List<ScrumRole> scrumRoles = new ArrayList<>();
+		IQueryValueSet valueSet = new MySQLQuerySet();
+		valueSet.addTableName(ScrumRoleFieldConsts.TABLE_NAME);
+		valueSet.addEqualCondition(ScrumRoleFieldConsts.PROJECT_ID, pid);
+		String query = valueSet.getSelectQuery();
+		try (ResultSet result = initialSql.doSqlQuery(query)) {
+			for (RoleEnum role : RoleEnum.values()) {
+				if (result.next()) {
+					scrumRoles.add(convertScrumRole(projectName, role.name(), result));
+				}
+			}
+		} catch (SQLException ex) {
+			logger.error("Failed to get scrum role data. ex: {}", ex.getMessage(), ex);
+		}
+		
+		return scrumRoles;
+	}
+	
+	private ScrumRole convertScrumRole(String projectName, String role, ResultSet result) throws SQLException {
+		ScrumRole scrumRole = new ScrumRole();
+		scrumRole.setProjectName(projectName);
+		scrumRole.setRoleName(role);
+		scrumRole.setisGuest(RoleEnum.Guest == RoleEnum.valueOf(role));
+		scrumRole.setAccessProductBacklog(result.getBoolean(ScrumRoleFieldConsts.ACCESS_PRODUCT_BACKLOG));
+		scrumRole.setAccessReleasePlan(result.getBoolean(ScrumRoleFieldConsts.ACCESS_RELEASE_PLAN));
+		scrumRole.setReadReport(result.getBoolean(ScrumRoleFieldConsts.ACCESS_REPORT));
+		scrumRole.setAccessRetrospective(result.getBoolean(ScrumRoleFieldConsts.ACCESS_RETROSPECTIVE));
+		scrumRole.setAccessSprintBacklog(result.getBoolean(ScrumRoleFieldConsts.ACCESS_SPRINT_BACKLOG));
+		scrumRole.setAccessSprintPlan(result.getBoolean(ScrumRoleFieldConsts.ACCESS_SPRINT_PLAN));
+		scrumRole.setAccessUnplannedItem(result.getBoolean(ScrumRoleFieldConsts.ACCESS_UNPLANNED));
+		scrumRole.setAccessTaskBoard(result.getBoolean(ScrumRoleFieldConsts.ACCESS_TASKBOARD));
+		scrumRole.setEditProject(result.getBoolean(ScrumRoleFieldConsts.ACCESS_EDIT_PROJECT));
+		return scrumRole;
+	}
+	
+	protected SequenceObject getSequenceByPid(long pid) {
+		List<SequenceObject> sequences = new ArrayList<>();
+		IQueryValueSet valueSet = new MySQLQuerySet();
+		valueSet.addTableName(SequenceFieldConsts.TABLE_NAME);
+		valueSet.addEqualCondition(SequenceFieldConsts.PROJECT_ID, pid);
+		String query = valueSet.getSelectQuery();
+		try (ResultSet result = initialSql.doSqlQuery(query)) {
+			while (result.next()) {
+				sequences.add(convertSequence(result));
+			}
+		} catch (SQLException ex) {
+			logger.error("Failed to get sequence data. ex: {}", ex.getMessage(), ex);
+		}
+		
+		return sequences.get(0);
+	}
+	
+	private SequenceObject convertSequence(ResultSet result) throws SQLException {
+		SequenceObject sequence = new SequenceObject();
+		sequence.setProjectId(result.getLong(SequenceFieldConsts.PROJECT_ID));
+		sequence.setReleaseIndex(result.getLong(SequenceFieldConsts.RELEASE_ID));
+		sequence.setSprintIndex(result.getLong(SequenceFieldConsts.SPRINT_ID));
+		sequence.setIssueIndex(result.getLong(SequenceFieldConsts.ISSUE_ID));
+		sequence.setTagIndex(result.getLong(SequenceFieldConsts.TAG_ID));
+		sequence.setIncrement(result.getLong(SequenceFieldConsts.INCREMENT));
+		return sequence;
+	}
+	
+	protected ReleaseObject getReleaseById(long id) {
+		IQueryValueSet valueSet = new MySQLQuerySet();
+		valueSet.addTableName(ReleaseFieldConsts.TABLE_NAME);
+		valueSet.addEqualCondition(ReleaseFieldConsts.ID, id);
+
+		String query = valueSet.getSelectQuery();
+		ReleaseObject releaseFromDB = null;
+		try (ResultSet result = initialSql.doSqlQuery(query)) {
+			if (result.next()) {
+				releaseFromDB = convert(result);
+			}
+		} catch (SQLException ex) {
+			logger.error("Failed to get release data. ex: {}", ex.getMessage(), ex);
+		}
+		
+		return releaseFromDB;
+	}
+	
+	private ReleaseObject convert(ResultSet result) throws SQLException {
+		ReleaseObject release = new ReleaseObject();
+		release.setId(result.getLong(ReleaseFieldConsts.ID))
+				.setReleaseId(result.getLong(ReleaseFieldConsts.RELEASE_ID))
+				.setProjectId(result.getLong(ReleaseFieldConsts.PROJECT_ID))
+				.setName(result.getString(ReleaseFieldConsts.NAME))
+				.setDescription(result.getString(ReleaseFieldConsts.DESCRIPTION))
+				.setStartDate(DateUtil.dateToString(result.getDate(ReleaseFieldConsts.START_DATE)))
+				.setDueDate(DateUtil.dateToString(result.getDate(ReleaseFieldConsts.END_DATE)))
+				.setCreateTime(result.getLong(ReleaseFieldConsts.CREATE_TIME))
+				.setUpdateTime(result.getLong(ReleaseFieldConsts.UPDATE_TIME));
+		return release;
+	}
+}

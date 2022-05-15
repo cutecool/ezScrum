@@ -7,9 +7,10 @@ import org.codehaus.jettison.json.JSONObject;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
+import edu.emory.mathcs.backport.java.util.Collections;
 import ntut.csie.ezScrum.dao.AccountDao;
 import ntut.csie.ezScrum.dao.ProjectDao;
-import ntut.csie.ezScrum.dao.ReleaseDAO;
+import ntut.csie.ezScrum.dao.ReleaseDao;
 import ntut.csie.ezScrum.dao.SprintDAO;
 import ntut.csie.ezScrum.dao.StoryDAO;
 import ntut.csie.ezScrum.dao.TagDAO;
@@ -248,7 +249,12 @@ public class ProjectObject implements IBaseObject {
 	}
 	
 	public List<ReleaseObject> getReleases() {
-		return ReleaseDAO.getInstance().getReleasesByProjectId(mId);
+		try {
+			return ReleaseDao.getInstance().getReleasesByProjectId(mId);
+		} catch (DaoCheckException e) {
+			e.printStackTrace();
+			return Collections.emptyList();
+		}
 	}
 	
 	@Override

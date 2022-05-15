@@ -1,0 +1,93 @@
+package ntut.csie.ezScrum.dao;
+
+import java.sql.ResultSet;
+import java.sql.SQLException;
+
+import ntut.csie.ezScrum.dao.exception.DaoCheckException;
+import ntut.csie.ezScrum.issue.sql.service.core.IQueryValueSet;
+import ntut.csie.ezScrum.issue.sql.service.internal.MySQLQuerySet;
+import ntut.csie.ezScrum.web.dataObject.SequenceObject;
+import ntut.csie.ezScrum.web.databaseEnum.SequenceFieldConsts;
+
+public class SequenceDao extends AbstractDao<SequenceObject, SequenceObject> {
+	
+	private static SequenceDao sInstance = null;
+
+	public static SequenceDao getInstance() {
+		if (sInstance == null) {
+			sInstance = new SequenceDao();
+		}
+		return sInstance;
+	}
+	
+	
+	@Override
+	public long create(SequenceObject infoObject) throws DaoCheckException {
+		throw new DaoCheckException("Function not support");
+	}
+	
+	@Override
+	public SequenceObject get(long projectId) throws DaoCheckException {
+		IQueryValueSet valueSet = new MySQLQuerySet();
+		valueSet.addTableName(SequenceFieldConsts.TABLE_NAME);
+		valueSet.addEqualCondition(SequenceFieldConsts.PROJECT_ID, projectId);
+		
+		String query = valueSet.getSelectQuery();
+		SequenceObject sequence = null;
+		try (ResultSet result = mControl.executeQuery(query)) {
+			if (result.next()) {
+				sequence = new SequenceObject();
+				sequence.setProjectId(result.getLong(SequenceFieldConsts.PROJECT_ID));
+				sequence.setReleaseIndex(result.getLong(SequenceFieldConsts.RELEASE_ID));
+				sequence.setSprintIndex(result.getLong(SequenceFieldConsts.SPRINT_ID));
+				sequence.setIssueIndex(result.getLong(SequenceFieldConsts.ISSUE_ID));
+				sequence.setTagIndex(result.getLong(SequenceFieldConsts.TAG_ID));
+				sequence.setIncrement(result.getLong(SequenceFieldConsts.INCREMENT));
+			}
+		} catch (SQLException ex) {
+			throw new DaoCheckException(ex);
+		}
+		return sequence;
+	}
+
+	public long getCurrentReleaseId(long projectId) throws DaoCheckException {
+		String query = String.format("select currval_issue_id(%d);", projectId);
+		
+		long releaseId = 0;
+		try (ResultSet result = mControl.executeQuery(query)) {
+			if (result.next()) {
+				releaseId = result.getLong(1);
+			}
+		} catch (SQLException ex) {
+			throw new DaoCheckException(ex);
+		}
+		
+		return releaseId;
+	}
+	
+	public long increaseReleaseId(long projectId) throws DaoCheckException {
+		String query = String.format("select nextval_release_id(%d);", projectId);
+		
+		long releaseId = 0;
+		try (ResultSet result = mControl.executeQuery(query)) {
+			if (result.next()) {
+				releaseId = result.getLong(1);
+			}
+		} catch (SQLException ex) {
+			throw new DaoCheckException(ex);
+		}
+		
+		return releaseId;
+	}
+	
+	@Override
+	public boolean update(SequenceObject dataObject) throws DaoCheckException {
+		throw new DaoCheckException("Function not support");
+	}
+
+	@Override
+	public boolean delete(long id) throws DaoCheckException {
+		throw new DaoCheckException("Function not support");
+	}
+
+}
