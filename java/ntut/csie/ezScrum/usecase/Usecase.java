@@ -1,4 +1,4 @@
-package ntut.csie.ezScrum.web.usecase;
+package ntut.csie.ezScrum.usecase;
 
 public interface Usecase<I extends Input, O extends Output, E extends UsecaseException> {
 

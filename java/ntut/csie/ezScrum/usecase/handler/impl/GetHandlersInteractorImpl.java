@@ -1,14 +1,14 @@
-package ntut.csie.ezScrum.web.usecase.handler.impl;
+package ntut.csie.ezScrum.usecase.handler.impl;
 
 import java.util.List;
 import java.util.stream.Collectors;
 
 import ntut.csie.ezScrum.dao.AccountDao;
+import ntut.csie.ezScrum.usecase.UsecaseException;
+import ntut.csie.ezScrum.usecase.handler.GetHandlersInput;
+import ntut.csie.ezScrum.usecase.handler.GetHandlersInteractor;
+import ntut.csie.ezScrum.usecase.handler.GetHandlersOutput;
 import ntut.csie.ezScrum.web.dataObject.AccountObject;
-import ntut.csie.ezScrum.web.usecase.UsecaseException;
-import ntut.csie.ezScrum.web.usecase.handler.GetHandlersInput;
-import ntut.csie.ezScrum.web.usecase.handler.GetHandlersInteractor;
-import ntut.csie.ezScrum.web.usecase.handler.GetHandlersOutput;
 
 public class GetHandlersInteractorImpl implements GetHandlersInteractor {
 	

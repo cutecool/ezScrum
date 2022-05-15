@@ -2,8 +2,8 @@ package ntut.csie.ezScrum.web.action.handler;
 
 import java.util.List;
 
+import ntut.csie.ezScrum.usecase.handler.GetHandlersOutput;
 import ntut.csie.ezScrum.web.dataObject.AccountObject;
-import ntut.csie.ezScrum.web.usecase.handler.GetHandlersOutput;
 
 public class GetHandlersPresenter implements GetHandlersOutput {
 

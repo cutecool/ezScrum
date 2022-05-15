@@ -1,9 +1,9 @@
-package ntut.csie.ezScrum.web.usecase.handler;
+package ntut.csie.ezScrum.usecase.handler;
 
 import java.util.List;
 
+import ntut.csie.ezScrum.usecase.Output;
 import ntut.csie.ezScrum.web.dataObject.AccountObject;
-import ntut.csie.ezScrum.web.usecase.Output;
 
 public interface GetHandlersOutput extends Output {
 
