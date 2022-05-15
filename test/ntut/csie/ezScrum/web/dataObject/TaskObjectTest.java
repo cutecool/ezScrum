@@ -13,7 +13,7 @@ import org.junit.After;
 import org.junit.Before;
 import org.junit.Test;
 
-import ntut.csie.ezScrum.dao.AttachFileDAO;
+import ntut.csie.ezScrum.dao.AttachFileDao;
 import ntut.csie.ezScrum.dao.TaskDAO;
 import ntut.csie.ezScrum.issue.sql.service.core.Configuration;
 import ntut.csie.ezScrum.refactoring.manager.ProjectManager;
@@ -463,7 +463,7 @@ public class TaskObjectTest {
 				.setIssueType(IssueTypeEnum.TYPE_TASK).setName(TEST_FILE_NAME)
 				.setPath(TEST_FILE_PATH).setCreateTime(TEST_CREATE_TIME);
 		AttachFileObject attachFile = builder.build();
-		AttachFileDAO.getInstance().create(attachFile);
+		AttachFileDao.getInstance().create(attachFile);
 
 		assertEquals(1, task.getAttachFiles().size());
 	}
@@ -496,7 +496,7 @@ public class TaskObjectTest {
 				.setIssueType(IssueTypeEnum.TYPE_TASK).setName(TEST_FILE_NAME)
 				.setPath(TEST_FILE_PATH).setCreateTime(TEST_CREATE_TIME);
 		AttachFileObject attachFile = builder.build();
-		AttachFileDAO.getInstance().create(attachFile);
+		AttachFileDao.getInstance().create(attachFile);
 
 		String TEST_FILE2_NAME = "TEST_FILE_NAME";
 		String TEST_FILE2_PATH = "/TEST_PATH";
@@ -509,7 +509,7 @@ public class TaskObjectTest {
 				.setName(TEST_FILE2_NAME).setPath(TEST_FILE2_PATH)
 				.setCreateTime(TEST_CREATE_TIME);
 		AttachFileObject attachFile2 = builder2.build();
-		AttachFileDAO.getInstance().create(attachFile2);
+		AttachFileDao.getInstance().create(attachFile2);
 
 		assertEquals(2, task.getAttachFiles().size());
 	}

@@ -11,7 +11,7 @@ import ntut.csie.ezScrum.web.dataObject.SerialNumberObject;
 import ntut.csie.ezScrum.web.databaseEnum.RetrospectiveEnum;
 
 public class RetrospectiveDAO extends
-		AbstractDAO<RetrospectiveObject, RetrospectiveObject> {
+		AbstractDao<RetrospectiveObject, RetrospectiveObject> {
 
 	private static RetrospectiveDAO sInstance = null;
 

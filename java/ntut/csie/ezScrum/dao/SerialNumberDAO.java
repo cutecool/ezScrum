@@ -9,7 +9,7 @@ import ntut.csie.ezScrum.web.dataObject.SerialNumberObject;
 import ntut.csie.ezScrum.web.databaseEnum.SerialNumberEnum;
 
 public class SerialNumberDAO extends
-		AbstractDAO<SerialNumberObject, SerialNumberObject> {
+		AbstractDao<SerialNumberObject, SerialNumberObject> {
 
 	private static SerialNumberDAO sInstance = null;
 

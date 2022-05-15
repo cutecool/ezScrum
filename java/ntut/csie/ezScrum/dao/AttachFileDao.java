@@ -10,13 +10,13 @@ import ntut.csie.ezScrum.web.dataObject.AttachFileObject;
 import ntut.csie.ezScrum.web.databaseEnum.AttachFileEnum;
 import ntut.csie.ezScrum.web.databaseEnum.IssueTypeEnum;
 
-public class AttachFileDAO extends AbstractDAO<AttachFileObject, AttachFileObject>{
+public class AttachFileDao extends AbstractDao<AttachFileObject, AttachFileObject>{
 
-	private static AttachFileDAO sInstance = null;
+	private static AttachFileDao sInstance = null;
 	
-	public static AttachFileDAO getInstance() {
+	public static AttachFileDao getInstance() {
 		if (sInstance == null) {
-			sInstance = new AttachFileDAO();
+			sInstance = new AttachFileDao();
 		}
 		return sInstance;
 	}

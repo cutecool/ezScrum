@@ -17,7 +17,7 @@ import ntut.csie.ezScrum.util.DateUtil;
 import ntut.csie.ezScrum.web.dataObject.SprintObject;
 import ntut.csie.ezScrum.web.databaseEnum.SprintFieldConsts;
 
-public class SprintDAO extends AbstractDAO<SprintObject, SprintObject> {
+public class SprintDAO extends AbstractDao<SprintObject, SprintObject> {
 
 	private static Logger logger = LoggerFactory.getLogger(SprintDAO.class);
 	private static SprintDAO sInstance = null;

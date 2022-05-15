@@ -9,7 +9,7 @@ import ntut.csie.ezScrum.issue.sql.service.internal.MySQLQuerySet;
 import ntut.csie.ezScrum.web.dataObject.TokenObject;
 import ntut.csie.ezScrum.web.databaseEnum.TokenEnum;
 
-public class TokenDAO extends AbstractDAO<TokenObject, TokenObject> {
+public class TokenDAO extends AbstractDao<TokenObject, TokenObject> {
 	
 	private static TokenDAO sInstance = null;
 

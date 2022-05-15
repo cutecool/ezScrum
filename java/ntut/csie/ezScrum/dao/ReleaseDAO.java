@@ -12,7 +12,7 @@ import ntut.csie.ezScrum.web.dataObject.SerialNumberObject;
 import ntut.csie.ezScrum.web.databaseEnum.ReleaseFieldConsts;
 import ntut.csie.jcis.core.util.DateUtil;
 
-public class ReleaseDAO extends AbstractDAO<ReleaseObject, ReleaseObject> {
+public class ReleaseDAO extends AbstractDao<ReleaseObject, ReleaseObject> {
 
 	private static ReleaseDAO sInstance = null;
 

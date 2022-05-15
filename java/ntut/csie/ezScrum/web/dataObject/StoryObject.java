@@ -11,7 +11,7 @@ import org.codehaus.jettison.json.JSONArray;
 import org.codehaus.jettison.json.JSONException;
 import org.codehaus.jettison.json.JSONObject;
 
-import ntut.csie.ezScrum.dao.AttachFileDAO;
+import ntut.csie.ezScrum.dao.AttachFileDao;
 import ntut.csie.ezScrum.dao.HistoryDAO;
 import ntut.csie.ezScrum.dao.StoryDAO;
 import ntut.csie.ezScrum.dao.TagDAO;
@@ -221,7 +221,7 @@ public class StoryObject implements IBaseObject {
 	}
 	
 	public List<AttachFileObject> getAttachFiles() {
-		return AttachFileDAO.getInstance().getAttachFilesByStoryId(mId);
+		return AttachFileDao.getInstance().getAttachFilesByStoryId(mId);
 	}
 	
 	public List<TagObject> getTags() {

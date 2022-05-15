@@ -17,7 +17,7 @@ import ntut.csie.ezScrum.web.databaseEnum.RoleEnum;
 import ntut.csie.ezScrum.web.databaseEnum.ScrumRoleFieldConsts;
 import ntut.csie.ezScrum.web.databaseEnum.SequenceFieldConsts;
 
-public class ProjectDao extends AbstractDAO<ProjectObject, ProjectObject> {
+public class ProjectDao extends AbstractDao<ProjectObject, ProjectObject> {
 
 	private static Logger logger = LoggerFactory.getLogger(ProjectDao.class);
 	private static ProjectDao sInstance = null;

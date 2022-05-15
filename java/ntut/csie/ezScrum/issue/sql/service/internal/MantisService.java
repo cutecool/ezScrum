@@ -17,7 +17,7 @@ import org.jdom.JDOMException;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
-import ntut.csie.ezScrum.dao.AttachFileDAO;
+import ntut.csie.ezScrum.dao.AttachFileDao;
 import ntut.csie.ezScrum.dao.HistoryDAO;
 import ntut.csie.ezScrum.dao.TagDAO;
 import ntut.csie.ezScrum.dao.TaskDAO;
@@ -1235,7 +1235,7 @@ public class MantisService extends AbstractMantisService implements IITSService 
 		
 		// create AttachFileObject
 		AttachFileObject attachFile = attachFileBuilder.build();
-		long newAttachFileId = AttachFileDAO.getInstance().create(attachFile);
+		long newAttachFileId = AttachFileDao.getInstance().create(attachFile);
 		return newAttachFileId;
 	}
 	
@@ -1243,11 +1243,11 @@ public class MantisService extends AbstractMantisService implements IITSService 
 	 * for ezScrum v1.8
 	 */
 	public void deleteAttachFile(long fileId) {
-		AttachFileDAO.getInstance().delete(fileId);
+		AttachFileDao.getInstance().delete(fileId);
 	}
 	
 	public AttachFileObject getAttachFile(long fileId) {
-		return AttachFileDAO.getInstance().get(fileId);
+		return AttachFileDao.getInstance().get(fileId);
 	}
 	
 	@Override

@@ -16,7 +16,7 @@ import ntut.csie.ezScrum.web.databaseEnum.IssuePartnerRelationEnum;
 import ntut.csie.ezScrum.web.databaseEnum.IssueTypeEnum;
 import ntut.csie.ezScrum.web.databaseEnum.TaskFieldConsts;
 
-public class TaskDAO extends AbstractDAO<TaskObject, TaskObject> {
+public class TaskDAO extends AbstractDao<TaskObject, TaskObject> {
 
 	private static Logger logger = LoggerFactory.getLogger(TaskDAO.class);
 	private static TaskDAO sInstance = null;

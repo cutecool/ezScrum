@@ -10,7 +10,7 @@ import ntut.csie.ezScrum.web.dataObject.TagObject;
 import ntut.csie.ezScrum.web.databaseEnum.StoryTagRelationEnum;
 import ntut.csie.ezScrum.web.databaseEnum.TagEnum;
 
-public class TagDAO extends AbstractDAO<TagObject, TagObject>{
+public class TagDAO extends AbstractDao<TagObject, TagObject>{
 	private static TagDAO sInstance = null;
 	
 	public static TagDAO getInstance(){

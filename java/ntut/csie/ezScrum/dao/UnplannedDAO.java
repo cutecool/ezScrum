@@ -16,7 +16,7 @@ import ntut.csie.ezScrum.web.databaseEnum.IssueTypeEnum;
  * @author AllenHuang 2015/08/21
  */
 
-public class UnplannedDAO extends AbstractDAO<UnplannedObject, UnplannedObject> {
+public class UnplannedDAO extends AbstractDao<UnplannedObject, UnplannedObject> {
 
 	private static UnplannedDAO sInstance = null;
 	

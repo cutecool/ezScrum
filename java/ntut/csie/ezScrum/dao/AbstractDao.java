@@ -16,11 +16,11 @@ import ntut.csie.ezScrum.issue.sql.service.tool.internal.MySQLControl;
  * @param <K>
  *            Add 時要傳入的資料型態 ex: HistoryObject, TaskInfo
  */
-public abstract class AbstractDAO<T, K> {
+public abstract class AbstractDao<T, K> {
 	protected Configuration mConfig;
 	protected MySQLControl mControl;
 
-	protected AbstractDAO() {
+	protected AbstractDao() {
 		mConfig = new Configuration();
 		mControl = new MySQLControl(mConfig);
 		mControl.connect();

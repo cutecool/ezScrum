@@ -14,7 +14,7 @@ import ntut.csie.ezScrum.web.dataObject.SerialNumberObject;
 import ntut.csie.ezScrum.web.dataObject.StoryObject;
 import ntut.csie.ezScrum.web.databaseEnum.StoryFieldConsts;
 
-public class StoryDAO extends AbstractDAO<StoryObject, StoryObject> {
+public class StoryDAO extends AbstractDao<StoryObject, StoryObject> {
 	
 	private static Logger logger = LoggerFactory.getLogger(StoryDAO.class);
 	private static StoryDAO sInstance = null;

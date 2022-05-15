@@ -13,7 +13,7 @@ import ntut.csie.ezScrum.issue.sql.service.internal.MySQLQuerySet;
 import ntut.csie.ezScrum.web.dataObject.HistoryObject;
 import ntut.csie.ezScrum.web.databaseEnum.HistoryFieldConsts;
 
-public class HistoryDAO extends AbstractDAO<HistoryObject, HistoryObject> {
+public class HistoryDAO extends AbstractDao<HistoryObject, HistoryObject> {
 
 	private static Logger logger = LoggerFactory.getLogger(HistoryDAO.class);
 	private static HistoryDAO sInstance = null;

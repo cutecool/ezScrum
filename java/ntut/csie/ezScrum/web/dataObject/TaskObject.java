@@ -11,7 +11,7 @@ import org.codehaus.jettison.json.JSONException;
 import org.codehaus.jettison.json.JSONObject;
 
 import ntut.csie.ezScrum.dao.AccountDao;
-import ntut.csie.ezScrum.dao.AttachFileDAO;
+import ntut.csie.ezScrum.dao.AttachFileDao;
 import ntut.csie.ezScrum.dao.HistoryDAO;
 import ntut.csie.ezScrum.dao.TaskDAO;
 import ntut.csie.ezScrum.web.databaseEnum.IssueTypeEnum;
@@ -322,7 +322,7 @@ public class TaskObject implements IBaseObject {
 	}
 
 	public List<AttachFileObject> getAttachFiles() {
-		return AttachFileDAO.getInstance().getAttachFilesByTaskId(mId);
+		return AttachFileDao.getInstance().getAttachFilesByTaskId(mId);
 	}
 
 	@Override
