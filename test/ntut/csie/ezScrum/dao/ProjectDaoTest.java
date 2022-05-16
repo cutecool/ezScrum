@@ -19,6 +19,7 @@ import org.junit.rules.TestName;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
+import ntut.csie.ezScrum.dao.exception.DaoCheckException;
 import ntut.csie.ezScrum.pic.core.ScrumRole;
 import ntut.csie.ezScrum.web.dataObject.ProjectObject;
 import ntut.csie.ezScrum.web.dataObject.SequenceObject;
@@ -38,7 +39,7 @@ public class ProjectDaoTest extends BaseDaoTest {
 	}
 
 	@Test
-	public void Should_CreateSuccessAndInitData_When_CreateProject() {
+	public void Should_CreateSuccessAndInitData_When_CreateProject() throws DaoCheckException {
 		// Given
 		final String NAME = "TEST_PROJECT_1";
 		final String COMMENT = "TEST_COMMON_1";

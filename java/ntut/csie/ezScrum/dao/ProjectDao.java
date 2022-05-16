@@ -8,14 +8,15 @@ import java.util.List;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
+import ntut.csie.ezScrum.dao.exception.DaoCheckException;
 import ntut.csie.ezScrum.issue.sql.service.core.IQueryValueSet;
 import ntut.csie.ezScrum.issue.sql.service.internal.MySQLQuerySet;
 import ntut.csie.ezScrum.pic.core.ScrumRole;
 import ntut.csie.ezScrum.web.dataObject.ProjectObject;
+import ntut.csie.ezScrum.web.dataObject.SequenceObject;
 import ntut.csie.ezScrum.web.databaseEnum.ProjectFieldsConsts;
 import ntut.csie.ezScrum.web.databaseEnum.RoleEnum;
 import ntut.csie.ezScrum.web.databaseEnum.ScrumRoleFieldConsts;
-import ntut.csie.ezScrum.web.databaseEnum.SequenceFieldConsts;
 
 public class ProjectDao extends AbstractDao<ProjectObject, ProjectObject> {
 
@@ -30,7 +31,7 @@ public class ProjectDao extends AbstractDao<ProjectObject, ProjectObject> {
 	}
 
 	@Override
-	public long create(ProjectObject project) {
+	public long create(ProjectObject project) throws DaoCheckException {
 		long pid = createProjectData(project);
 		createDefaultRole(pid);
 		createSequenceData(pid);
@@ -61,17 +62,15 @@ public class ProjectDao extends AbstractDao<ProjectObject, ProjectObject> {
 		}
 	}
 	
-	private void createSequenceData(long pid) {
-		IQueryValueSet valueSet = new MySQLQuerySet();
-		valueSet.addTableName(SequenceFieldConsts.TABLE_NAME);
-		valueSet.addInsertValue(SequenceFieldConsts.PROJECT_ID, pid);
-		valueSet.addInsertValue(SequenceFieldConsts.RELEASE_ID, 0);
-		valueSet.addInsertValue(SequenceFieldConsts.SPRINT_ID, 0);
-		valueSet.addInsertValue(SequenceFieldConsts.ISSUE_ID, 0);
-		valueSet.addInsertValue(SequenceFieldConsts.TAG_ID, 0);
-		valueSet.addInsertValue(SequenceFieldConsts.INCREMENT, 1);
-		String query = valueSet.getInsertQuery();
-		mControl.executeInsert(query);
+	private void createSequenceData(long pid) throws DaoCheckException {
+		SequenceObject sequence = new SequenceObject();
+		sequence.setProjectId(pid);
+		sequence.setReleaseIndex(0);
+		sequence.setSprintIndex(0);
+		sequence.setIssueIndex(0);
+		sequence.setTagIndex(0);
+		sequence.setIncrement(1);
+		SequenceDao.getInstance().create(sequence);
 	}
 
 	public long createScrumRole(long projectId, RoleEnum role, ScrumRole scrumRole) {

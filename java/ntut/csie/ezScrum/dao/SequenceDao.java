@@ -23,7 +23,16 @@ public class SequenceDao extends AbstractDao<SequenceObject, SequenceObject> {
 	
 	@Override
 	public long create(SequenceObject infoObject) throws DaoCheckException {
-		throw new DaoCheckException("Function not support");
+		IQueryValueSet valueSet = new MySQLQuerySet();
+		valueSet.addTableName(SequenceFieldConsts.TABLE_NAME);
+		valueSet.addInsertValue(SequenceFieldConsts.PROJECT_ID, infoObject.getProjectId());
+		valueSet.addInsertValue(SequenceFieldConsts.RELEASE_ID, infoObject.getReleaseIndex());
+		valueSet.addInsertValue(SequenceFieldConsts.SPRINT_ID, infoObject.getSprintIndex());
+		valueSet.addInsertValue(SequenceFieldConsts.ISSUE_ID, infoObject.getIssueIndex());
+		valueSet.addInsertValue(SequenceFieldConsts.TAG_ID, infoObject.getTagIndex());
+		valueSet.addInsertValue(SequenceFieldConsts.INCREMENT, infoObject.getIncrement());
+		String query = valueSet.getInsertQuery();
+		return mControl.executeInsert(query);
 	}
 	
 	@Override

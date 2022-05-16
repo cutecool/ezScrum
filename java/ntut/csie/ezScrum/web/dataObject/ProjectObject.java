@@ -262,7 +262,11 @@ public class ProjectObject implements IBaseObject {
 		if (exists()) {
 			doUpdate();			
 		} else {
-			doCreate();
+			try {
+				doCreate();
+			} catch (DaoCheckException ex) {
+				ex.printStackTrace();
+			}
 		}
     }
 
@@ -299,7 +303,7 @@ public class ProjectObject implements IBaseObject {
 		mUpdateTime = project.getUpdateTime();
 	}
 	
-	private void doCreate() {
+	private void doCreate() throws DaoCheckException {
 		mId = ProjectDao.getInstance().create(this);
         reload();
 	}
