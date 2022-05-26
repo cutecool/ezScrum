@@ -84,7 +84,7 @@ public class ReleaseDaoTest extends BaseDaoTest {
 		// When
 		ReleaseObject release = ReleaseDao.getInstance().get(ID);
 
-		// assert
+		// Then
 		assertNotNull(release);
 		assertEquals(ID, release.getId());
 		assertEquals(222, release.getReleaseId());

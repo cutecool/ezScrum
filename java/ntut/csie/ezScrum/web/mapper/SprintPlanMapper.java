@@ -1,12 +1,10 @@
 package ntut.csie.ezScrum.web.mapper;
 
-import java.util.Date;
 import java.util.List;
 
 import ntut.csie.ezScrum.util.DateUtil;
 import ntut.csie.ezScrum.web.dataInfo.SprintInfo;
 import ntut.csie.ezScrum.web.dataObject.ProjectObject;
-import ntut.csie.ezScrum.web.dataObject.SerialNumberObject;
 import ntut.csie.ezScrum.web.dataObject.SprintObject;
 import ntut.csie.ezScrum.web.dataObject.StoryObject;
 
@@ -21,8 +19,9 @@ public class SprintPlanMapper {
 	 * Add New SprintPlan
 	 */
 	public long addSprint(SprintInfo sprintInfo) {
-		SprintObject sprint = new SprintObject(mProject.getId());
-		sprint.setInterval(sprintInfo.interval)
+		SprintObject sprint = new SprintObject();
+		sprint.setProjectId(mProject.getId())
+				.setInterval(sprintInfo.interval)
 		        .setMembers(sprintInfo.teamSize)
 		        .setAvailableHours(sprintInfo.hoursCanCommit)
 		        .setFocusFactor(sprintInfo.focusFactor)
@@ -31,7 +30,7 @@ public class SprintPlanMapper {
 		        .setDemoDate(DateUtil.stringToDate(sprintInfo.demoDate))
 		        .setDemoPlace(sprintInfo.demoPlace)
 		        .setDailyInfo(sprintInfo.dailyInfo)
-		        .setDueDate(DateUtil.stringToDate(sprintInfo.dueDate))
+		        .setEndDate(DateUtil.stringToDate(sprintInfo.dueDate))
 		        .save();
 		return sprint.getId();
 	}
@@ -78,7 +77,7 @@ public class SprintPlanMapper {
 		        .setDemoDate(DateUtil.stringToDate(sprintInfo.demoDate))
 		        .setDemoPlace(sprintInfo.demoPlace)
 		        .setDailyInfo(sprintInfo.dailyInfo)
-		        .setDueDate(DateUtil.stringToDate(sprintInfo.dueDate))
+		        .setEndDate(DateUtil.stringToDate(sprintInfo.dueDate))
 		        .save();
 	}
 
@@ -103,8 +102,8 @@ public class SprintPlanMapper {
 		if (oldSprint == null || newSprint == null) {
 			return;
 		}
-		oldSprint.updateSerialId(newId);
-		newSprint.updateSerialId(oldId);
+		oldSprint.updateSprintId(newId);
+		newSprint.updateSprintId(oldId);
 	}
 	
 	public SprintObject getCurrentSprint() {
@@ -112,14 +111,6 @@ public class SprintPlanMapper {
 	}
 	
 	public SprintObject getLatestSprint() {
-		SprintObject sprint = mProject.getLatestSprint();
-		if (sprint == null) {
-			long sprintId = SprintObject.getNextSprintId() - 1;
-			SerialNumberObject serialNumber = SerialNumberObject.get(mProject.getId());
-			long sprintSerialId = serialNumber.getSprintId();
-			sprint = new SprintObject(sprintId, sprintSerialId, mProject.getId());
-			sprint.setStartDate(new Date()).setInterval(2);
-		}
-		return sprint;
+		return mProject.getLatestSprint();
 	}
 }

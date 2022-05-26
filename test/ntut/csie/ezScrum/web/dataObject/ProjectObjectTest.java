@@ -227,7 +227,7 @@ public class ProjectObjectTest {
 		sprint1.setInterval(sprintInterval).setMembers(membersNumbre)
 				.setAvailableHours(hoursCanCommit).setFocusFactor(focusFactor)
 				.setGoal(sprintGoal).setStartDate(getDate(today, -1))
-				.setDueDate(getDate(today, 12)).setDailyInfo(sprintDailyInfo)
+				.setEndDate(getDate(today, 12)).setDailyInfo(sprintDailyInfo)
 				.setDemoDate(getDate(today, 12)).setDemoPlace(sprintDemoPlace)
 				.save();
 		// create sprint 2
@@ -235,7 +235,7 @@ public class ProjectObjectTest {
 		sprint2.setInterval(sprintInterval).setMembers(membersNumbre)
 				.setAvailableHours(hoursCanCommit).setFocusFactor(focusFactor)
 				.setGoal(sprintGoal).setStartDate(getDate(today, -15))
-				.setDueDate(getDate(today, -2)).setDailyInfo(sprintDailyInfo)
+				.setEndDate(getDate(today, -2)).setDailyInfo(sprintDailyInfo)
 				.setDemoDate(getDate(today, -2)).setDemoPlace(sprintDemoPlace)
 				.save();
 		// create sprint 3
@@ -243,7 +243,7 @@ public class ProjectObjectTest {
 		sprint3.setInterval(sprintInterval).setMembers(membersNumbre)
 				.setAvailableHours(hoursCanCommit).setFocusFactor(focusFactor)
 				.setGoal(sprintGoal).setStartDate(getDate(today, -29))
-				.setDueDate(getDate(today, -16)).setDailyInfo(sprintDailyInfo)
+				.setEndDate(getDate(today, -16)).setDailyInfo(sprintDailyInfo)
 				.setDemoDate(getDate(today, -16)).setDemoPlace(sprintDemoPlace)
 				.save();
 		// 取得目前時間所在的 sprint
@@ -252,7 +252,7 @@ public class ProjectObjectTest {
 		assertFalse(sprint3.isBetweenCurrentDate(today));
 		SprintObject sprint = project.getCurrentSprint();
 		assertEquals(getDate(today, -1), DateUtil.dateToString(sprint.getStartDate()));
-		assertEquals(getDate(today, 12), DateUtil.dateToString(sprint.getDueDate()));
+		assertEquals(getDate(today, 12), DateUtil.dateToString(sprint.getEndDate()));
 		assertEquals(getDate(today, 12), DateUtil.dateToString(sprint.getDemoDate()));
 		assertTrue(sprint.isBetweenCurrentDate(today));
 	}
@@ -280,7 +280,7 @@ public class ProjectObjectTest {
 		sprint1.setInterval(sprintInterval).setMembers(membersNumbre)
 				.setAvailableHours(hoursCanCommit).setFocusFactor(focusFactor)
 				.setGoal(sprintGoal).setStartDate(getDate(today, 1))
-				.setDueDate(getDate(today, 14)).setDailyInfo(sprintDailyInfo)
+				.setEndDate(getDate(today, 14)).setDailyInfo(sprintDailyInfo)
 				.setDemoDate(getDate(today, 14)).setDemoPlace(sprintDemoPlace)
 				.save();
 		// create sprint 2
@@ -288,7 +288,7 @@ public class ProjectObjectTest {
 		sprint2.setInterval(sprintInterval).setMembers(membersNumbre)
 				.setAvailableHours(hoursCanCommit).setFocusFactor(focusFactor)
 				.setGoal(sprintGoal).setStartDate(getDate(today, 15))
-				.setDueDate(getDate(today, 28)).setDailyInfo(sprintDailyInfo)
+				.setEndDate(getDate(today, 28)).setDailyInfo(sprintDailyInfo)
 				.setDemoDate(getDate(today, 28)).setDemoPlace(sprintDemoPlace)
 				.save();
 		// create sprint 3
@@ -296,7 +296,7 @@ public class ProjectObjectTest {
 		sprint3.setInterval(sprintInterval).setMembers(membersNumbre)
 				.setAvailableHours(hoursCanCommit).setFocusFactor(focusFactor)
 				.setGoal(sprintGoal).setStartDate(getDate(today, 29))
-				.setDueDate(getDate(today, 42)).setDailyInfo(sprintDailyInfo)
+				.setEndDate(getDate(today, 42)).setDailyInfo(sprintDailyInfo)
 				.setDemoDate(getDate(today, 42)).setDemoPlace(sprintDemoPlace)
 				.save();
 		// 取得目前時間所在的 sprint
@@ -305,7 +305,7 @@ public class ProjectObjectTest {
 		assertFalse(sprint3.isBetweenCurrentDate(today));
 		SprintObject sprint = project.getCurrentSprint();
 		assertEquals(getDate(today, 29), sprint.getStartDate());
-		assertEquals(getDate(today, 42), sprint.getDueDate());
+		assertEquals(getDate(today, 42), sprint.getEndDate());
 		assertEquals(getDate(today, 42), sprint.getDemoDate());
 	}
 
@@ -343,7 +343,7 @@ public class ProjectObjectTest {
 		sprint1.setInterval(sprintInterval).setMembers(membersNumbre)
 				.setAvailableHours(hoursCanCommit).setFocusFactor(focusFactor)
 				.setGoal(sprintGoal).setStartDate(getDate(today, -1))
-				.setDueDate(getDate(today, 12)).setDailyInfo(sprintDailyInfo)
+				.setEndDate(getDate(today, 12)).setDailyInfo(sprintDailyInfo)
 				.setDemoDate(getDate(today, 12)).setDemoPlace(sprintDemoPlace)
 				.save();
 		// create sprint 2
@@ -351,7 +351,7 @@ public class ProjectObjectTest {
 		sprint2.setInterval(sprintInterval).setMembers(membersNumbre)
 				.setAvailableHours(hoursCanCommit).setFocusFactor(focusFactor)
 				.setGoal(sprintGoal).setStartDate(getDate(today, -15))
-				.setDueDate(getDate(today, -2)).setDailyInfo(sprintDailyInfo)
+				.setEndDate(getDate(today, -2)).setDailyInfo(sprintDailyInfo)
 				.setDemoDate(getDate(today, -2)).setDemoPlace(sprintDemoPlace)
 				.save();
 		// create sprint 3
@@ -359,13 +359,13 @@ public class ProjectObjectTest {
 		sprint3.setInterval(sprintInterval).setMembers(membersNumbre)
 				.setAvailableHours(hoursCanCommit).setFocusFactor(focusFactor)
 				.setGoal(sprintGoal).setStartDate(getDate(today, -29))
-				.setDueDate(getDate(today, -16)).setDailyInfo(sprintDailyInfo)
+				.setEndDate(getDate(today, -16)).setDailyInfo(sprintDailyInfo)
 				.setDemoDate(getDate(today, -16)).setDemoPlace(sprintDemoPlace)
 				.save();
 		// 取得目前時間所在的 sprint
 		SprintObject sprint = project.getLatestSprint();
 		assertEquals(sprint3.getStartDate(), sprint.getStartDate());
-		assertEquals(sprint3.getDueDate(), sprint.getDueDate());
+		assertEquals(sprint3.getEndDate(), sprint.getEndDate());
 		assertEquals(sprint3.getDemoDate(), sprint.getDemoDate());
 		assertEquals(sprint3.getId(), sprint.getId());
 	}

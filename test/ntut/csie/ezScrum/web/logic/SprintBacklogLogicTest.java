@@ -264,7 +264,7 @@ public class SprintBacklogLogicTest {
 	public void testGetSprintStartWorkDate() {
 		SprintObject sprint = mCS.getSprints().get(0);
 		sprint.setStartDate(DateUtil.stringToDate("2015/07/08"))
-			.setDueDate(DateUtil.stringToDate("2015/07/21"))
+			.setEndDate(DateUtil.stringToDate("2015/07/21"))
 			.setDemoDate(DateUtil.stringToDate("2015/07/21"))
 			.save();
 		ProjectObject project = mCP.getAllProjects().get(0);
@@ -277,7 +277,7 @@ public class SprintBacklogLogicTest {
 	public void testGetSprintStartWorkDate_WithSprintOfFiveDays() {
 		SprintObject sprint = mCS.getSprints().get(0);
 		sprint.setStartDate(DateUtil.stringToDate("2015/07/13"))
-			.setDueDate(DateUtil.stringToDate("2015/07/17"))
+			.setEndDate(DateUtil.stringToDate("2015/07/17"))
 			.setDemoDate(DateUtil.stringToDate("2015/07/17"))
 			.save();
 		ProjectObject project = mCP.getAllProjects().get(0);
@@ -290,7 +290,7 @@ public class SprintBacklogLogicTest {
 	public void testGetSprintEndWorkDate() {
 		SprintObject sprint = mCS.getSprints().get(0);
 		sprint.setStartDate(DateUtil.stringToDate("2015/07/08"))
-			.setDueDate(DateUtil.stringToDate("2015/07/21"))
+			.setEndDate(DateUtil.stringToDate("2015/07/21"))
 			.setDemoDate(DateUtil.stringToDate("2015/07/21"))
 			.save();
 		ProjectObject project = mCP.getAllProjects().get(0);
@@ -303,7 +303,7 @@ public class SprintBacklogLogicTest {
 	public void testGetSprintEndWorkDate_WithSprintOfFiveDays() {
 		SprintObject sprint = mCS.getSprints().get(0);
 		sprint.setStartDate(DateUtil.stringToDate("2015/07/13"))
-			.setDueDate(DateUtil.stringToDate("2015/07/17"))
+			.setEndDate(DateUtil.stringToDate("2015/07/17"))
 			.setDemoDate(DateUtil.stringToDate("2015/07/17"))
 			.save();
 		ProjectObject project = mCP.getAllProjects().get(0);
@@ -316,7 +316,7 @@ public class SprintBacklogLogicTest {
 	public void testGetSprintWorkDays() {
 		SprintObject sprint = mCS.getSprints().get(0);
 		sprint.setStartDate(DateUtil.stringToDate("2015/07/08"))
-			.setDueDate(DateUtil.stringToDate("2015/07/21"))
+			.setEndDate(DateUtil.stringToDate("2015/07/21"))
 			.setDemoDate(DateUtil.stringToDate("2015/07/21"))
 			.save();
 		ProjectObject project = mCP.getAllProjects().get(0);
@@ -329,7 +329,7 @@ public class SprintBacklogLogicTest {
 	public void testGetSprintWorkDays_WithSprintOfFiveDays() {
 		SprintObject sprint = mCS.getSprints().get(0);
 		sprint.setStartDate(DateUtil.stringToDate("2015/07/13"))
-			.setDueDate(DateUtil.stringToDate("2015/07/17"))
+			.setEndDate(DateUtil.stringToDate("2015/07/17"))
 			.setDemoDate(DateUtil.stringToDate("2015/07/17"))
 			.save();
 		ProjectObject project = mCP.getAllProjects().get(0);
@@ -342,7 +342,7 @@ public class SprintBacklogLogicTest {
 	public void testIsOutOfSprint() {
 		SprintObject sprint = mCS.getSprints().get(0);
 		assertTrue(!mSprintBacklogLogic.isOutOfSprint());
-		sprint.setDueDate(getDate(new Date(), -1)).save();
+		sprint.setEndDate(getDate(new Date(), -1)).save();
 		mSprintBacklogLogic = new SprintBacklogLogic(mProject, sprint.getId());
 		assertTrue(mSprintBacklogLogic.isOutOfSprint());
 	}

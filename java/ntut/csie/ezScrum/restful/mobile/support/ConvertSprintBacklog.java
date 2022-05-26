@@ -33,7 +33,7 @@ public class ConvertSprintBacklog {
 		sprintJson.put(SprintPlanUtil.TAG_SPRINT_GOAL, sprint.getGoal());
 		sprintJson.put(SprintPlanUtil.TAG_START_DATE, DateUtil.dateToString(sprint.getStartDate()));
 		sprintJson.put(SprintPlanUtil.TAG_DEMO_DATE, DateUtil.dateToString(sprint.getDemoDate()));
-		sprintJson.put(SprintPlanUtil.TAG_DUE_DATE, DateUtil.dateToString(sprint.getDueDate()));
+		sprintJson.put(SprintPlanUtil.TAG_DUE_DATE, DateUtil.dateToString(sprint.getEndDate()));
 		sprintJson.put(SprintPlanUtil.TAG_INTERVAL, sprint.getInterval());
 		sprintJson.put(SprintPlanUtil.TAG_MEMBERS, sprint.getMembers());
 		sprintJson.put(SprintPlanUtil.TAG_HOURS_CAN_COMMIT, sprint.getAvailableHours());
@@ -60,7 +60,7 @@ public class ConvertSprintBacklog {
 			sprintJson.put(SprintPlanUtil.TAG_SPRINT_GOAL, sprint.getGoal());
 			sprintJson.put(SprintPlanUtil.TAG_START_DATE,  DateUtil.dateToString(sprint.getStartDate()));
 			sprintJson.put(SprintPlanUtil.TAG_DEMO_DATE, DateUtil.dateToString(sprint.getDemoDate()));
-			sprintJson.put(SprintPlanUtil.TAG_DUE_DATE, DateUtil.dateToString(sprint.getDueDate()));
+			sprintJson.put(SprintPlanUtil.TAG_DUE_DATE, DateUtil.dateToString(sprint.getEndDate()));
 			sprintJson.put(SprintPlanUtil.TAG_INTERVAL, sprint.getInterval());
 			sprintJson.put(SprintPlanUtil.TAG_MEMBERS, sprint.getMembers());
 			sprintJson.put(SprintPlanUtil.TAG_HOURS_CAN_COMMIT, sprint.getAvailableHours());

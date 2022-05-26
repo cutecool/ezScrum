@@ -4,7 +4,7 @@ import ntut.csie.ezScrum.dao.AccountDaoTest;
 import ntut.csie.ezScrum.dao.HistoryDAOTest;
 import ntut.csie.ezScrum.dao.ProjectDaoTest;
 import ntut.csie.ezScrum.dao.SerialNumberDAOTest;
-import ntut.csie.ezScrum.dao.SprintDAOTest;
+import ntut.csie.ezScrum.dao.SprintDaoTest;
 import ntut.csie.ezScrum.dao.StoryDAOTest;
 import ntut.csie.ezScrum.dao.TagDAOTest;
 import ntut.csie.ezScrum.dao.TaskDAOTest;
@@ -22,7 +22,7 @@ import org.junit.runners.Suite.SuiteClasses;
 	HistoryDAOTest.class,
 	ProjectDaoTest.class,
 	SerialNumberDAOTest.class,
-	SprintDAOTest.class,
+	SprintDaoTest.class,
 	StoryDAOTest.class,
 	TagDAOTest.class,
 	TaskDAOTest.class

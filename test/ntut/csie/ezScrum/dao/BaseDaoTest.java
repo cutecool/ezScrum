@@ -22,6 +22,7 @@ import ntut.csie.ezScrum.web.dataObject.ProjectObject;
 import ntut.csie.ezScrum.web.dataObject.ProjectRole;
 import ntut.csie.ezScrum.web.dataObject.ReleaseObject;
 import ntut.csie.ezScrum.web.dataObject.SequenceObject;
+import ntut.csie.ezScrum.web.dataObject.SprintObject;
 import ntut.csie.ezScrum.web.dataObject.SystemRole;
 import ntut.csie.ezScrum.web.databaseEnum.AccountFieldsConsts;
 import ntut.csie.ezScrum.web.databaseEnum.ProjectFieldsConsts;
@@ -30,6 +31,7 @@ import ntut.csie.ezScrum.web.databaseEnum.ReleaseFieldConsts;
 import ntut.csie.ezScrum.web.databaseEnum.RoleEnum;
 import ntut.csie.ezScrum.web.databaseEnum.ScrumRoleFieldConsts;
 import ntut.csie.ezScrum.web.databaseEnum.SequenceFieldConsts;
+import ntut.csie.ezScrum.web.databaseEnum.SprintFieldConsts;
 import ntut.csie.ezScrum.web.databaseEnum.SystemFieldConsts;
 
 public class BaseDaoTest {
@@ -256,4 +258,38 @@ public class BaseDaoTest {
 				.setUpdateTime(result.getLong(ReleaseFieldConsts.UPDATE_TIME));
 		return release;
 	}
+	
+	protected SprintObject getSprintById(long id) {
+		IQueryValueSet valueSet = new MySQLQuerySet();
+		valueSet.addTableName(SprintFieldConsts.TABLE_NAME);
+		valueSet.addEqualCondition(SprintFieldConsts.ID, id);
+
+		String query = valueSet.getSelectQuery();
+		SprintObject sprintFromDB = null;
+		try (ResultSet result = initialSql.doSqlQuery(query)) {
+			if (result.next()) {
+				sprintFromDB = new SprintObject();
+				sprintFromDB.setId(result.getLong(SprintFieldConsts.ID))
+							.setProjectId(result.getLong(SprintFieldConsts.PROJECT_ID))
+							.setSprintId(result.getLong(SprintFieldConsts.SPRINT_ID))
+							.setGoal(result.getString(SprintFieldConsts.GOAL))
+					        .setInterval(result.getInt(SprintFieldConsts.INTERVAL))
+					        .setMembers(result.getInt(SprintFieldConsts.MEMBERS))
+					        .setAvailableHours(result.getInt(SprintFieldConsts.AVAILABLE_HOURS))
+					        .setFocusFactor(result.getInt(SprintFieldConsts.FOCUS_FACTOR))
+					        .setStartDate(DateUtil.convertDBDateToJavaDate(result.getDate(SprintFieldConsts.START_DATE)))
+					        .setEndDate(DateUtil.convertDBDateToJavaDate(result.getDate(SprintFieldConsts.END_DATE)))
+					        .setDemoDate(DateUtil.convertDBDateToJavaDate(result.getDate(SprintFieldConsts.DEMO_DATE)))
+					        .setDemoPlace(result.getString(SprintFieldConsts.DEMO_PLACE))
+					        .setDailyInfo(result.getString(SprintFieldConsts.DAILY_INFO))
+					        .setCreateTime(result.getLong(SprintFieldConsts.CREATE_TIME))
+					        .setUpdateTime(result.getLong(SprintFieldConsts.UPDATE_TIME));
+			}
+		} catch (SQLException ex) {
+			logger.error("Failed to get sprint data. ex: {}", ex.getMessage(), ex);
+		}
+		
+		return sprintFromDB;
+	}
+	
 }

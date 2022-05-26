@@ -160,7 +160,7 @@ public class ReleaseObject implements IBaseObject {
 
 	public boolean containsSprint(SprintObject sprint) {
 		Date sprintStartDate = DateUtil.dayFilter(sprint.getStartDateString());
-		Date sprintDueDate = DateUtil.dayFilter(sprint.getDueDateString());
+		Date sprintDueDate = DateUtil.dayFilter(sprint.getEndDateString());
 		boolean isContains = sprintStartDate.after(mStartDate)
 				|| DateUtils.isSameDay(sprintStartDate, mStartDate);
 		isContains &= sprintDueDate.before(mEndDate)

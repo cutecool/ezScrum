@@ -156,7 +156,7 @@ public class GetOneSprintPlanActionTest extends MockStrutsTestCase {
 		expectedResponseText.append("\"DailyScrum\":\"TEST_SPRINTDAILYINFO_2\",");
 		expectedResponseText.append("\"DemoDate\":\"" + DateUtil.dateToString(lastSprint.getDemoDate()) + "\",");
 		expectedResponseText.append("\"DemoPlace\":\"Lab1321\",");
-		expectedResponseText.append("\"DueDate\":\"" + DateUtil.dateToString(lastSprint.getDueDate()) + "\"");
+		expectedResponseText.append("\"DueDate\":\"" + DateUtil.dateToString(lastSprint.getEndDate()) + "\"");
 		expectedResponseText.append("}]}");
 		String actualResponseText = response.getWriterBuffer().toString();
 		assertEquals(expectedResponseText.toString(), actualResponseText);

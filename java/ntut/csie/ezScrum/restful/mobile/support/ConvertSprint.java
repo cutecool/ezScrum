@@ -28,7 +28,7 @@ public class ConvertSprint {
 							.put(SprintUtil.TAG_START_DATE, DateUtil.dateToString(sprint.getStartDate()))
 							.put(SprintUtil.TAG_INTERVAL, sprint.getInterval())
 							.put(SprintUtil.TAG_TEAM_SIZE, sprint.getMembers())
-							.put(SprintUtil.TAG_SERIAL_ID, sprint.getSerialId())
+							.put(SprintUtil.TAG_SERIAL_ID, sprint.getSprintId())
 							.put(SprintUtil.TAG_SPRINT_GOAL, sprint.getGoal())
 							.put(SprintUtil.TAG_HOURS_CAN_COMMIT, sprint.getAvailableHours())
 							.put(SprintUtil.TAG_FOCUS_FACTOR, sprint.getFocusFactor())
@@ -50,14 +50,14 @@ public class ConvertSprint {
 		        .put(SprintUtil.TAG_START_DATE, DateUtil.dateToString(sprint.getStartDate()))
 		        .put(SprintUtil.TAG_INTERVAL, sprint.getInterval())
 		        .put(SprintUtil.TAG_TEAM_SIZE, sprint.getMembers())
-		        .put(SprintUtil.TAG_SERIAL_ID, sprint.getSerialId())
+		        .put(SprintUtil.TAG_SERIAL_ID, sprint.getSprintId())
 		        .put(SprintUtil.TAG_SPRINT_GOAL, sprint.getGoal())
 		        .put(SprintUtil.TAG_HOURS_CAN_COMMIT, sprint.getAvailableHours())
 		        .put(SprintUtil.TAG_FOCUS_FACTOR, sprint.getFocusFactor())
 		        .put(SprintUtil.TAG_DEMO_DATE, DateUtil.dateToString(sprint.getDemoDate()))
 		        .put(SprintUtil.TAG_DEMO_PLACE, sprint.getDemoPlace())
 		        .put(SprintUtil.TAG_DAILY_MEETING, sprint.getDailyInfo())
-				.put(SprintUtil.TAG_DUE_DATE, DateUtil.dateToString(sprint.getDueDate()));
+				.put(SprintUtil.TAG_DUE_DATE, DateUtil.dateToString(sprint.getEndDate()));
 		
 		JSONArray storiesArray = new JSONArray();
 		for(StoryObject story : sprint.getStories()){
@@ -78,7 +78,7 @@ public class ConvertSprint {
 					.put(SprintUtil.TAG_START_DATE, DateUtil.dateToString(sprint.getStartDate()))
 					.put(SprintUtil.TAG_INTERVAL, sprint.getInterval())
 					.put(SprintUtil.TAG_TEAM_SIZE, sprint.getMembers())
-					.put(SprintUtil.TAG_SERIAL_ID, sprint.getSerialId())
+					.put(SprintUtil.TAG_SERIAL_ID, sprint.getSprintId())
 					.put(SprintUtil.TAG_SPRINT_GOAL, sprint.getGoal())
 					.put(SprintUtil.TAG_HOURS_CAN_COMMIT, sprint.getAvailableHours())
 					.put(SprintUtil.TAG_FOCUS_FACTOR, sprint.getFocusFactor())

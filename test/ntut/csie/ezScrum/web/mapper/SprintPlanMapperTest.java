@@ -224,8 +224,8 @@ public class SprintPlanMapperTest {
 		SprintObject defaultSprint = SprintObject.get(mCS.getSprintsId().get(0));
 
 		// record serialId
-		long sprintSerialId1 = defaultSprint.getSerialId();
-		long sprintSerialId2 = sprint.getSerialId();
+		long sprintSerialId1 = defaultSprint.getSprintId();
+		long sprintSerialId2 = sprint.getSprintId();
 
 		// move sprint
 		mSprintPlanMapper.moveSprint(sprint.getId(), defaultSprint.getId());
@@ -233,8 +233,8 @@ public class SprintPlanMapperTest {
 		sprint.reload();
 
 		// assert
-		assertEquals(sprintSerialId2, defaultSprint.getSerialId());
-		assertEquals(sprintSerialId1, sprint.getSerialId());
+		assertEquals(sprintSerialId2, defaultSprint.getSprintId());
+		assertEquals(sprintSerialId1, sprint.getSprintId());
 	}
 
 	private SprintObject createSprint() {

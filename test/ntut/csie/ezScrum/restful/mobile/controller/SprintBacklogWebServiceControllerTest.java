@@ -187,14 +187,14 @@ public class SprintBacklogWebServiceControllerTest {
 		assertEquals(DateUtil.dateToString(currentSprint.getStartDate()), wholeJson.getString(SprintUtil.TAG_START_DATE));
 		assertEquals(currentSprint.getInterval(), wholeJson.getLong(SprintUtil.TAG_INTERVAL));
 		assertEquals(currentSprint.getMembers(), wholeJson.getLong(SprintUtil.TAG_TEAM_SIZE));
-		assertEquals(currentSprint.getSerialId(), wholeJson.getLong(SprintUtil.TAG_SERIAL_ID));
+		assertEquals(currentSprint.getSprintId(), wholeJson.getLong(SprintUtil.TAG_SERIAL_ID));
 		assertEquals(currentSprint.getGoal(), wholeJson.getString(SprintUtil.TAG_SPRINT_GOAL));
 		assertEquals(currentSprint.getAvailableHours(), wholeJson.getLong(SprintUtil.TAG_HOURS_CAN_COMMIT));
 		assertEquals(currentSprint.getFocusFactor(), wholeJson.getLong(SprintUtil.TAG_FOCUS_FACTOR));
 		assertEquals(DateUtil.dateToString(currentSprint.getDemoDate()), wholeJson.getString(SprintUtil.TAG_DEMO_DATE));
 		assertEquals(currentSprint.getDemoPlace(), wholeJson.getString(SprintUtil.TAG_DEMO_PLACE));
 		assertEquals(currentSprint.getDailyInfo(), wholeJson.getString(SprintUtil.TAG_DAILY_MEETING));
-		assertEquals(currentSprint.getDueDate(), wholeJson.getString(SprintUtil.TAG_DUE_DATE));
+		assertEquals(currentSprint.getEndDate(), wholeJson.getString(SprintUtil.TAG_DUE_DATE));
 		assertEquals(3, storyArray.length());
 		// assert story1 info
 		JSONObject story1Json = storyArray.getJSONObject(0);

@@ -63,7 +63,7 @@ public class GetAddNewRetrospectiveInfoAction extends Action {
 				/*------------------------------------------------------------
 				 *  判斷此Sprint是否已過期，是否可以編輯
 				 -------------------------------------------------------------*/
-				String dueDateString = sprint.getDueDateString(); // 取得日期為轉換成字串的日期
+				String dueDateString = sprint.getEndDateString(); // 取得日期為轉換成字串的日期
 																	// yyyy/mm/dd
 				Date endDate = DateUtil.dayFilter(dueDateString);
 				SimpleDateFormat format = new SimpleDateFormat("yyyy/MM/dd");

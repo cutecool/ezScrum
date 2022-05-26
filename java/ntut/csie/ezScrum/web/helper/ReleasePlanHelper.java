@@ -339,7 +339,7 @@ public class ReleasePlanHelper {
 				stringBuilder.append(sprint.getStartDateString());
 				stringBuilder.append("\',");
 				stringBuilder.append("EndDate:\'");
-				stringBuilder.append(sprint.getDueDateString());
+				stringBuilder.append(sprint.getEndDateString());
 				stringBuilder.append("\',");
 				stringBuilder.append("Interval:\'");
 				stringBuilder.append(sprint.getInterval());

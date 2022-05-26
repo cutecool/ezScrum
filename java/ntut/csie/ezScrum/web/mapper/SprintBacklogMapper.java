@@ -8,7 +8,7 @@ import java.util.List;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
-import ntut.csie.ezScrum.dao.SprintDAO;
+import ntut.csie.ezScrum.dao.SprintDao;
 import ntut.csie.ezScrum.dao.exception.DaoCheckException;
 import ntut.csie.ezScrum.web.dataInfo.TaskInfo;
 import ntut.csie.ezScrum.web.dataObject.ProjectObject;
@@ -56,8 +56,7 @@ public class SprintBacklogMapper {
 	
 	public SprintObject getCurrentSprint() {
 		try {
-			
-			SprintObject currentSprint = SprintDAO.getInstance().getCurrentSprintByProjectId(mProject.getId());
+			SprintObject currentSprint = SprintDao.getInstance().getCurrentSprintByProjectId(mProject.getId(), new Date());
 			if (currentSprint != null)
 				return currentSprint;
 		} catch (DaoCheckException ex) {
@@ -69,7 +68,7 @@ public class SprintBacklogMapper {
 	
 	private SprintObject getLatestSprint() {
 		try {
-			return SprintDAO.getInstance().getLatestSprintByProjectId(mProject.getId());
+			return SprintDao.getInstance().getLatestSprintByProjectId(mProject.getId());
 		} catch (DaoCheckException ex) {
 			logger.error("Failed to get latest sprint.");
 		}
@@ -236,7 +235,7 @@ public class SprintBacklogMapper {
 		if (mSprint == null) {
 			return null;
 		}
-		return mSprint.getDueDate();
+		return mSprint.getEndDate();
 	}
 
 	public String getSprintGoal() {

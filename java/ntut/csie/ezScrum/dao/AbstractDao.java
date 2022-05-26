@@ -2,10 +2,13 @@ package ntut.csie.ezScrum.dao;
 
 import java.sql.ResultSet;
 import java.sql.SQLException;
+import java.sql.Timestamp;
+import java.util.Date;
 
 import ntut.csie.ezScrum.dao.exception.DaoCheckException;
 import ntut.csie.ezScrum.issue.sql.service.core.Configuration;
 import ntut.csie.ezScrum.issue.sql.service.tool.internal.MySQLControl;
+import ntut.csie.ezScrum.util.DateUtil;
 
 /**
  * The abstract base DAO class could be extended by any concrete DAO class.
@@ -48,5 +51,17 @@ public abstract class AbstractDao<T, K> {
 			}			
 		}
 	}
+	
+	protected Date toDate(java.sql.Date dbDate) {
+		return DateUtil.convertDBDateToJavaDate(dbDate);
+	}
 
+	protected Date toDate(Timestamp timestamp) {
+		return new Date(timestamp.getTime());
+	}
+	
+	protected String toDateString(Timestamp timestamp) {
+		Date date = new Date(timestamp.getTime());
+		return DateUtil.dateToString(date);
+	}
 }

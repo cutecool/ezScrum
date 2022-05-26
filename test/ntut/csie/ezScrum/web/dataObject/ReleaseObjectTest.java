@@ -9,13 +9,14 @@ import static org.junit.Assert.assertTrue;
 
 import java.sql.ResultSet;
 import java.sql.SQLException;
+import java.sql.Timestamp;
+import java.util.Date;
 import java.util.List;
 
 import org.junit.After;
 import org.junit.Before;
 import org.junit.Test;
 
-import ntut.csie.ezScrum.dao.ReleaseDao;
 import ntut.csie.ezScrum.dao.exception.DaoCheckException;
 import ntut.csie.ezScrum.issue.sql.service.core.Configuration;
 import ntut.csie.ezScrum.issue.sql.service.core.IQueryValueSet;
@@ -81,9 +82,10 @@ public class ReleaseObjectTest {
 		String releaseDueDate = "2015/10/31";
 
 		// Create release object
-		ReleaseObject release = new ReleaseObject(mProject.getId());
+		ReleaseObject release = new ReleaseObject();
 		release.setName(releaseName).setDescription(releaseDescription)
 				.setStartDate(releaseStartDate).setDueDate(releaseDueDate)
+				.setProjectId(mProject.getId())
 				.save();
 
 		// 從資料庫撈出 Release
@@ -95,12 +97,13 @@ public class ReleaseObjectTest {
 		ResultSet result = mControl.executeQuery(query);
 		ReleaseObject releaseCreated = null;
 		if (result.next()) {
-			releaseCreated = ReleaseDao.convert(result);
+			releaseCreated = convert(result);
 		}
 		// Close result set
 		closeResultSet(result);
 
 		// assert
+		assertNotNull(releaseCreated);
 		assertEquals(release.getId(), releaseCreated.getId());
 		assertEquals(release.getProjectId(), releaseCreated.getProjectId());
 		assertEquals(releaseName, releaseCreated.getName());
@@ -150,18 +153,18 @@ public class ReleaseObjectTest {
 
 	@Test
 	public void testContainsSprint() throws DaoCheckException {
-		ReleaseObject release = new ReleaseObject(mProject.getId());
+		ReleaseObject release = new ReleaseObject();
 		release.setName("TEST_RELEASE").setStartDate("2015/08/01")
-				.setDueDate("2015/08/31").save();
-		SprintObject sprint1 = new SprintObject(mProject.getId());
+				.setDueDate("2015/08/31").setProjectId(mProject.getId()).save();
+		SprintObject sprint1 = new SprintObject();
 		sprint1.setGoal("TEST_SPRINT_GOAL_1").setStartDate(DateUtil.stringToDate("2015/07/24"))
-				.setDueDate(DateUtil.stringToDate("2015/08/01")).save();
-		SprintObject sprint2 = new SprintObject(mProject.getId());
+				.setEndDate(DateUtil.stringToDate("2015/08/01")).setProjectId(mProject.getId()).save();
+		SprintObject sprint2 = new SprintObject();
 		sprint2.setGoal("TEST_SPRINT_GOAL_2").setStartDate(DateUtil.stringToDate("2015/08/31"))
-				.setDueDate(DateUtil.stringToDate("2015/09/06")).save();
-		SprintObject sprint3 = new SprintObject(mProject.getId());
+				.setEndDate(DateUtil.stringToDate("2015/09/06")).setProjectId(mProject.getId()).save();
+		SprintObject sprint3 = new SprintObject();
 		sprint3.setGoal("TEST_SPRINT_GOAL_3").setStartDate(DateUtil.stringToDate("2015/08/15"))
-				.setDueDate(DateUtil.stringToDate("2015/08/21")).save();
+				.setEndDate(DateUtil.stringToDate("2015/08/21")).setProjectId(mProject.getId()).save();
 		// assert
 		assertFalse(release.containsSprint(sprint1));
 		assertFalse(release.containsSprint(sprint2));
@@ -170,18 +173,18 @@ public class ReleaseObjectTest {
 
 	@Test
 	public void testGetSprints() throws DaoCheckException {
-		ReleaseObject release = new ReleaseObject(mProject.getId());
+		ReleaseObject release = new ReleaseObject();
 		release.setName("TEST_RELEASE").setStartDate("2015/08/01")
-				.setDueDate("2015/08/31").save();
-		SprintObject sprint1 = new SprintObject(mProject.getId());
+				.setDueDate("2015/08/31").setProjectId(mProject.getId()).save();
+		SprintObject sprint1 = new SprintObject();
 		sprint1.setGoal("TEST_SPRINT_GOAL_1").setStartDate(DateUtil.stringToDate("2015/08/01"))
-				.setDueDate(DateUtil.stringToDate("2015/08/07")).save();
-		SprintObject sprint2 = new SprintObject(mProject.getId());
+				.setEndDate(DateUtil.stringToDate("2015/08/07")).setProjectId(mProject.getId()).save();
+		SprintObject sprint2 = new SprintObject();
 		sprint2.setGoal("TEST_SPRINT_GOAL_2").setStartDate(DateUtil.stringToDate("2015/08/08"))
-				.setDueDate(DateUtil.stringToDate("2015/08/14")).save();
-		SprintObject sprint3 = new SprintObject(mProject.getId());
+				.setEndDate(DateUtil.stringToDate("2015/08/14")).setProjectId(mProject.getId()).save();
+		SprintObject sprint3 = new SprintObject();
 		sprint3.setGoal("TEST_SPRINT_GOAL_3").setStartDate(DateUtil.stringToDate("2015/08/15"))
-				.setDueDate(DateUtil.stringToDate("2015/08/21")).save();
+				.setEndDate(DateUtil.stringToDate("2015/08/21")).setProjectId(mProject.getId()).save();
 		// assert sprint count
 		assertEquals(3, release.getSprintsByRelease().size());
 		// assert sprint 1
@@ -190,24 +193,24 @@ public class ReleaseObjectTest {
 				.getGoal());
 		assertEquals(sprint1.getStartDateString(), release.getSprintsByRelease().get(0)
 				.getStartDateString());
-		assertEquals(sprint1.getDueDateString(), release.getSprintsByRelease().get(0)
-				.getDueDateString());
+		assertEquals(sprint1.getEndDateString(), release.getSprintsByRelease().get(0)
+				.getEndDateString());
 		// assert sprint 2
 		assertEquals(sprint2.getId(), release.getSprintsByRelease().get(1).getId());
 		assertEquals(sprint2.getGoal(), release.getSprintsByRelease().get(1)
 				.getGoal());
 		assertEquals(sprint2.getStartDateString(), release.getSprintsByRelease().get(1)
 				.getStartDateString());
-		assertEquals(sprint2.getDueDateString(), release.getSprintsByRelease().get(1)
-				.getDueDateString());
+		assertEquals(sprint2.getEndDateString(), release.getSprintsByRelease().get(1)
+				.getEndDateString());
 		// assert sprint 3
 		assertEquals(sprint3.getId(), release.getSprintsByRelease().get(2).getId());
 		assertEquals(sprint3.getGoal(), release.getSprintsByRelease().get(2)
 				.getGoal());
 		assertEquals(sprint3.getStartDateString(), release.getSprintsByRelease().get(2)
 				.getStartDateString());
-		assertEquals(sprint3.getDueDateString(), release.getSprintsByRelease().get(2)
-				.getDueDateString());
+		assertEquals(sprint3.getEndDateString(), release.getSprintsByRelease().get(2)
+				.getEndDateString());
 	}
 
 	@Test
@@ -220,13 +223,14 @@ public class ReleaseObjectTest {
 		int storyImportance = 96;
 
 		// Create Sprint
-		SprintObject sprint = new SprintObject(mProject.getId());
+		SprintObject sprint = new SprintObject();
 		sprint.setInterval(2).setAvailableHours(100).setMembers(4)
 				.setGoal("TEST_SPRINT_GOAL")
 				.setDailyInfo("TEST_SPRINT_DAILY_INFO")
 				.setStartDate(DateUtil.stringToDate("2015/08/03"))
 				.setDemoDate(DateUtil.stringToDate("2015/08/17"))
-				.setDueDate(DateUtil.stringToDate("2015/08/17"))
+				.setEndDate(DateUtil.stringToDate("2015/08/17"))
+				.setProjectId(mProject.getId())
 				.save();
 
 		// Create Story 1
@@ -281,13 +285,14 @@ public class ReleaseObjectTest {
 		int storyImportance = 96;
 
 		// Create Sprint
-		SprintObject sprint = new SprintObject(mProject.getId());
+		SprintObject sprint = new SprintObject();
 		sprint.setInterval(2).setAvailableHours(100).setMembers(4)
 				.setGoal("TEST_SPRINT_GOAL")
 				.setDailyInfo("TEST_SPRINT_DAILY_INFO")
 				.setStartDate(DateUtil.stringToDate("2015/08/03"))
 				.setDemoDate(DateUtil.stringToDate("2015/08/17"))
-				.setDueDate(DateUtil.stringToDate("2015/08/17"))
+				.setEndDate(DateUtil.stringToDate("2015/08/17"))
+				.setProjectId(mProject.getId())
 				.save();
 
 		// Create Story 1
@@ -332,9 +337,10 @@ public class ReleaseObjectTest {
 	
 	@Test
 	public void testContains() throws DaoCheckException {
-		ReleaseObject release = new ReleaseObject(mProject.getId());
+		ReleaseObject release = new ReleaseObject();
 		release.setStartDate("2015/08/24");
 		release.setDueDate("2015/08/31");
+		release.setProjectId(mProject.getId());
 		release.save();
 		assertFalse(release.contains(DateUtil.dayFilter("2015/08/23")));
 		assertTrue(release.contains(DateUtil.dayFilter("2015/08/24")));
@@ -356,10 +362,10 @@ public class ReleaseObjectTest {
 		String releaseDueDate = "2015/10/31";
 
 		// Create release object
-		ReleaseObject release = new ReleaseObject(mProject.getId());
+		ReleaseObject release = new ReleaseObject();
 		release.setName(releaseName).setDescription(releaseDescription)
 				.setStartDate(releaseStartDate).setDueDate(releaseDueDate)
-				.save();
+				.setProjectId(mProject.getId()).save();
 
 		// assert
 		assertNotSame(-1, release.getId());
@@ -379,5 +385,24 @@ public class ReleaseObjectTest {
 				e.printStackTrace();
 			}
 		}
+	}
+	
+	private ReleaseObject convert(ResultSet result) throws SQLException {
+		ReleaseObject release = new ReleaseObject();
+		release.setId(result.getLong(ReleaseFieldConsts.ID))
+				.setReleaseId(result.getLong(ReleaseFieldConsts.RELEASE_ID))
+				.setProjectId(result.getLong(ReleaseFieldConsts.PROJECT_ID))
+				.setName(result.getString(ReleaseFieldConsts.NAME))
+				.setDescription(result.getString(ReleaseFieldConsts.DESCRIPTION))
+				.setStartDate(toDateString(result.getTimestamp(ReleaseFieldConsts.START_DATE)))
+				.setDueDate(toDateString(result.getTimestamp(ReleaseFieldConsts.END_DATE)))
+				.setCreateTime(result.getLong(ReleaseFieldConsts.CREATE_TIME))
+				.setUpdateTime(result.getLong(ReleaseFieldConsts.UPDATE_TIME));
+		return release;
+	}
+	
+	private String toDateString(Timestamp timestamp) {
+		Date date = new Date(timestamp.getTime());
+		return DateUtil.dateToString(date);
 	}
 }

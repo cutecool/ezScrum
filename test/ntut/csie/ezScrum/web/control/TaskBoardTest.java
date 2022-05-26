@@ -233,7 +233,7 @@ public class TaskBoardTest {
 		      .setFocusFactor(focusFactor)
 		      .setGoal(sprintGoal)
 		      .setDemoDate(endDay)
-		      .setDueDate(endDay)
+		      .setEndDate(endDay)
 		      .save();
 		
 		// Create a story

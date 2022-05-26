@@ -108,7 +108,7 @@ public class GetPastRetrospectiveInfoActionTest extends MockStrutsTestCase {
 		// Create 3 Sprints
 		SprintObject sprint1 = new SprintObject(mProject.getId());
 		sprint1.setStartDate(DateUtil.stringToDate("2015/8/1"))
-		       .setDueDate(DateUtil.stringToDate("2015/8/14"))
+		       .setEndDate(DateUtil.stringToDate("2015/8/14"))
 		       .setGoal("Sprint# 1")
 		       .save();
 		
@@ -116,7 +116,7 @@ public class GetPastRetrospectiveInfoActionTest extends MockStrutsTestCase {
 		SprintObject sprint2 = new SprintObject(mProject.getId());
 		sprint2.setStartDate(calendar.getTime());
 		calendar.add(Calendar.DAY_OF_YEAR, 14);
-		sprint2.setDueDate(calendar.getTime())
+		sprint2.setEndDate(calendar.getTime())
 			   .setGoal("Sprint# 2")       
 		       .save();
 		
@@ -124,7 +124,7 @@ public class GetPastRetrospectiveInfoActionTest extends MockStrutsTestCase {
 		SprintObject sprint3 = new SprintObject(mProject.getId());
 		sprint3.setStartDate(calendar.getTime());
 		calendar.add(Calendar.DAY_OF_YEAR, 14);
-		sprint3.setDueDate(calendar.getTime())
+		sprint3.setEndDate(calendar.getTime())
 	           .setGoal("Sprint# 3")   
 	           .save();
 		

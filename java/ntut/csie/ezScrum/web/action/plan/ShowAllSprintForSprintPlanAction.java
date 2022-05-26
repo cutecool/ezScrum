@@ -54,7 +54,8 @@ public class ShowAllSprintForSprintPlanAction extends PermissionAction {
 			if (latestSprint != null) {
 				sprints.add(latestSprint);
 			} else {
-				sprints.add(new SprintObject(project.getId()));	// empty
+				sprints = null;
+//				sprints.add(new SprintObject().setProjectId(project.getId()));	// empty
 			}
 		} else {
 			sprints = sprintPlanHelper.getSprints();

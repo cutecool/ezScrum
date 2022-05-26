@@ -80,7 +80,7 @@ public class SprintPlanHelperTest {
 		// Modify first sprint
 		SprintObject firstSprint = SprintObject.get(mCS.getSprintsId().get(0));
 		firstSprint.setStartDate(DateUtil.stringToDate("2015/06/01"))
-					.setDueDate(DateUtil.stringToDate("2015/06/15"))
+					.setEndDate(DateUtil.stringToDate("2015/06/15"))
 					.setDemoDate(DateUtil.stringToDate("2015/06/15"))
 					.save();
 		// Call GetNextDemoDate
@@ -96,19 +96,19 @@ public class SprintPlanHelperTest {
 		// Modify first sprint
 		SprintObject firstSprint = SprintObject.get(mCS.getSprintsId().get(0));
 		firstSprint.setStartDate(DateUtil.stringToDate("2015/06/01"))
-					.setDueDate(DateUtil.stringToDate("2015/06/15"))
+					.setEndDate(DateUtil.stringToDate("2015/06/15"))
 					.setDemoDate(DateUtil.stringToDate("2015/06/15"))
 					.save();
 		// Modify second sprint
 		SprintObject secondSprint = SprintObject.get(mCS.getSprintsId().get(1));
 		secondSprint.setStartDate(DateUtil.stringToDate("2015/06/16"))
-					.setDueDate(DateUtil.stringToDate("2015/06/30"))
+					.setEndDate(DateUtil.stringToDate("2015/06/30"))
 					.setDemoDate(DateUtil.stringToDate("2015/06/30"))
 					.save();
 		// Modify third sprint
 		SprintObject thirdSprint = SprintObject.get(mCS.getSprintsId().get(2));
 		thirdSprint.setStartDate(DateUtil.stringToDate("2015/07/01"))
-					.setDueDate(DateUtil.stringToDate("2015/07/15"))
+					.setEndDate(DateUtil.stringToDate("2015/07/15"))
 					.setDemoDate(DateUtil.stringToDate("2015/07/15"))
 					.save();
 		// Call GetNextDemoDate

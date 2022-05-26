@@ -1,5 +1,7 @@
 package ntut.csie.ezScrum.web.dataObject;
 
+import java.util.ArrayList;
+import java.util.Date;
 import java.util.List;
 
 import org.codehaus.jettison.json.JSONException;
@@ -7,11 +9,10 @@ import org.codehaus.jettison.json.JSONObject;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
-import edu.emory.mathcs.backport.java.util.Collections;
 import ntut.csie.ezScrum.dao.AccountDao;
 import ntut.csie.ezScrum.dao.ProjectDao;
 import ntut.csie.ezScrum.dao.ReleaseDao;
-import ntut.csie.ezScrum.dao.SprintDAO;
+import ntut.csie.ezScrum.dao.SprintDao;
 import ntut.csie.ezScrum.dao.StoryDAO;
 import ntut.csie.ezScrum.dao.TagDAO;
 import ntut.csie.ezScrum.dao.TaskDAO;
@@ -192,7 +193,12 @@ public class ProjectObject implements IBaseObject {
 	}
 
 	public List<SprintObject> getSprints() {
-		return SprintDAO.getInstance().getSprintsByProjectId(mId);
+		try {
+			return SprintDao.getInstance().getSprintsByProjectId(mId);
+		} catch (DaoCheckException e) {
+			e.printStackTrace();
+			return new ArrayList<>();
+		}
 	}
 	
 	/**
@@ -201,7 +207,7 @@ public class ProjectObject implements IBaseObject {
 	 */
 	public SprintObject getCurrentSprint() {
 		try {
-			SprintObject sprint = SprintDAO.getInstance().getCurrentSprintByProjectId(mId);
+			SprintObject sprint = SprintDao.getInstance().getCurrentSprintByProjectId(mId, new Date());
 			if (sprint != null)
 				return sprint;
 		} catch (DaoCheckException ex) {
@@ -210,15 +216,9 @@ public class ProjectObject implements IBaseObject {
 		return getLatestSprint();
 	}
 	
-	/**
-	 * 取得最新的 sprint (目前的時間點可能沒有 sprint)
-	 * @return
-	 */
 	public SprintObject getLatestSprint() {
 		try {
-			SprintObject sprint = SprintDAO.getInstance().getLatestSprintByProjectId(mId);
-			if (sprint != null)
-				return sprint;
+			return SprintDao.getInstance().getLatestSprintByProjectId(mId);
 		} catch (DaoCheckException ex) {
 			logger.error("Failed to get latest sprint with pid: {}. ex: {}", mId, ex.getMessage(), ex);
 		}
@@ -253,7 +253,7 @@ public class ProjectObject implements IBaseObject {
 			return ReleaseDao.getInstance().getReleasesByProjectId(mId);
 		} catch (DaoCheckException e) {
 			e.printStackTrace();
-			return Collections.emptyList();
+			return new ArrayList<>();
 		}
 	}
 	

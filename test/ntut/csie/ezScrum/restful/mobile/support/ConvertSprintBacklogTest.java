@@ -97,7 +97,7 @@ public class ConvertSprintBacklogTest {
 		assertEquals(sprint.getGoal(), responseJson.getString("sprintGoal"));
 		assertEquals(DateUtil.dateToString(sprint.getStartDate()), responseJson.getString("startDate"));
 		assertEquals(DateUtil.dateToString(sprint.getDemoDate()), responseJson.getString("demoDate"));
-		assertEquals(DateUtil.dateToString(sprint.getDueDate()), responseJson.getString("dueDate"));
+		assertEquals(DateUtil.dateToString(sprint.getEndDate()), responseJson.getString("dueDate"));
 		assertEquals(sprint.getInterval(), responseJson.getInt("interval"));
 		assertEquals(sprint.getMembers(), responseJson.getInt("members"));
 		assertEquals(sprint.getAvailableHours(), responseJson.getInt("hoursCanCommit"));
@@ -128,7 +128,7 @@ public class ConvertSprintBacklogTest {
 			assertEquals(sprint.getGoal(), sprintJson.getString("sprintGoal"));
 			assertEquals(DateUtil.dateToString(sprint.getStartDate()), sprintJson.getString("startDate"));
 			assertEquals(DateUtil.dateToString(sprint.getDemoDate()), sprintJson.getString("demoDate"));
-			assertEquals(DateUtil.dateToString(sprint.getDueDate()), sprintJson.getString("dueDate"));
+			assertEquals(DateUtil.dateToString(sprint.getEndDate()), sprintJson.getString("dueDate"));
 			assertEquals(sprint.getInterval(), sprintJson.getInt("interval"));
 			assertEquals(sprint.getMembers(), sprintJson.getInt("members"));
 			assertEquals(sprint.getAvailableHours(), sprintJson.getInt("hoursCanCommit"));

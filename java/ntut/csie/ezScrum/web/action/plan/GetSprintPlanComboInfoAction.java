@@ -90,7 +90,7 @@ public class GetSprintPlanComboInfoAction extends PermissionAction {
 		public SprintPlanItem(SprintObject sprint) {
 			Date endDate;
 			if (sprint != null) {
-				endDate = DateUtil.dayFilter(sprint.getDueDateString());
+				endDate = DateUtil.dayFilter(sprint.getEndDateString());
 				this.Id = String.valueOf(sprint.getId());
 				this.Info = "Sprint #" + String.valueOf(sprint.getId());
 				if (isOverSprint(endDate)) {

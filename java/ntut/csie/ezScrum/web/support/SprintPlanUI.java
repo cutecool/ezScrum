@@ -40,7 +40,7 @@ public class SprintPlanUI {
 			this.Goal = sprint.getGoal();
 			this.StartDate = sprint.getStartDateString();
 			this.Interval = String.valueOf(sprint.getInterval());
-			this.DueDate = sprint.getDueDateString();
+			this.DueDate = sprint.getEndDateString();
 			this.Members = String.valueOf(sprint.getMembers());
 			this.AvaliableDays = sprint.getAvailableHours() + " hours";
 			this.FocusFactor = String.valueOf(sprint.getFocusFactor());

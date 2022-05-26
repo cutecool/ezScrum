@@ -155,7 +155,7 @@ public class GetAddNewRetrospectiveInfoActionTest extends MockStrutsTestCase {
 			/*------------------------------------------------------------
 			 *  判斷此Sprint是否已過期，是否可以編輯
 			 -------------------------------------------------------------*/
-			String dueDateString = sprint.getDueDateString();
+			String dueDateString = sprint.getEndDateString();
 			
 			Date endDate = DateUtil.dayFilter(dueDateString);
 			SimpleDateFormat format = new SimpleDateFormat("yyyy/MM/dd");

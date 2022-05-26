@@ -150,8 +150,9 @@ public class MySQLControl implements ISQLControl {
 	 * for insert, update, delete
 	 */
 	public boolean executeUpdate(String query, boolean returnKeys) {
-		try {
-			Statement statement = mConnection.createStatement();
+		loggerQuerySql(query);
+		
+		try (Statement statement = mConnection.createStatement()) {
 			if (returnKeys) {
 				setKeys(statement, query);
 			} else {
@@ -161,21 +162,21 @@ public class MySQLControl implements ISQLControl {
 				return false;
 			}
 		} catch (SQLException e) {
-			System.out.println(e.getMessage());
+			logger.error(e.getMessage());
 		}
 		return false;
 	}
 
 	public ResultSet executeQuery(String query) {
+		loggerQuerySql(query);
+		
 		ResultSet result = null;
 		
 		// 進行 MySQL connection 測試
-		try {
-			Statement statement = mConnection.createStatement();
+		try (Statement statement = mConnection.createStatement()) {
 			statement.execute("Select 1;");
-			statement.close();
 		} catch (SQLException e) {
-			System.out.println(e.getMessage());
+			logger.error(e.getMessage());
 			reconnect();
 		}
 		
@@ -183,7 +184,7 @@ public class MySQLControl implements ISQLControl {
 			Statement statement = mConnection.createStatement();
 			result = statement.executeQuery(query);
 		} catch (SQLException e) {
-			System.out.println(e.getMessage());
+			logger.error(e.getMessage());
 			return null;
 		}
 		return result;
@@ -218,4 +219,9 @@ public class MySQLControl implements ISQLControl {
 		return mConnection;
 	}
 
+	private void loggerQuerySql(String sql) {
+//		if (logger.isTraceEnabled()) {
+			logger.debug("query: {}", sql);
+//		}
+	}
 }

@@ -8,7 +8,6 @@ import java.util.List;
 import ntut.csie.ezScrum.dao.exception.DaoCheckException;
 import ntut.csie.ezScrum.issue.sql.service.core.IQueryValueSet;
 import ntut.csie.ezScrum.issue.sql.service.internal.MySQLQuerySet;
-import ntut.csie.ezScrum.util.DateUtil;
 import ntut.csie.ezScrum.web.dataObject.ReleaseObject;
 import ntut.csie.ezScrum.web.databaseEnum.ReleaseFieldConsts;
 
@@ -64,6 +63,7 @@ public class ReleaseDao extends AbstractDao<ReleaseObject, ReleaseObject> {
 	@Override
 	public boolean update(ReleaseObject release) {
 		long updateTime = System.currentTimeMillis();
+		
 		IQueryValueSet valueSet = new MySQLQuerySet();
 		valueSet.addTableName(ReleaseFieldConsts.TABLE_NAME);
 		valueSet.addInsertValue(ReleaseFieldConsts.NAME, release.getName());
@@ -72,8 +72,8 @@ public class ReleaseDao extends AbstractDao<ReleaseObject, ReleaseObject> {
 		valueSet.addInsertValue(ReleaseFieldConsts.END_DATE, release.getEndDateString());
 		valueSet.addInsertValue(ReleaseFieldConsts.UPDATE_TIME, updateTime);
 		valueSet.addEqualCondition(ReleaseFieldConsts.ID, release.getId());
-		String query = valueSet.getUpdateQuery();
 		
+		String query = valueSet.getUpdateQuery();
 		return mControl.executeUpdate(query);
 	}
 
@@ -104,15 +104,15 @@ public class ReleaseDao extends AbstractDao<ReleaseObject, ReleaseObject> {
 		return releases;
 	}
 
-	public static ReleaseObject convert(ResultSet result) throws SQLException {
+	private ReleaseObject convert(ResultSet result) throws SQLException {
 		ReleaseObject release = new ReleaseObject();
 		release.setId(result.getLong(ReleaseFieldConsts.ID))
 				.setReleaseId(result.getLong(ReleaseFieldConsts.RELEASE_ID))
 				.setProjectId(result.getLong(ReleaseFieldConsts.PROJECT_ID))
 				.setName(result.getString(ReleaseFieldConsts.NAME))
 				.setDescription(result.getString(ReleaseFieldConsts.DESCRIPTION))
-				.setStartDate(DateUtil.dateToString(result.getDate(ReleaseFieldConsts.START_DATE)))
-				.setDueDate(DateUtil.dateToString(result.getDate(ReleaseFieldConsts.END_DATE)))
+				.setStartDate(toDateString(result.getTimestamp(ReleaseFieldConsts.START_DATE)))
+				.setDueDate(toDateString(result.getTimestamp(ReleaseFieldConsts.END_DATE)))
 				.setCreateTime(result.getLong(ReleaseFieldConsts.CREATE_TIME))
 				.setUpdateTime(result.getLong(ReleaseFieldConsts.UPDATE_TIME));
 		return release;

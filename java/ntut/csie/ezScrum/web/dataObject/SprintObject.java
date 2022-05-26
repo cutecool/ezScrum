@@ -9,45 +9,57 @@ import org.codehaus.jettison.json.JSONException;
 import org.codehaus.jettison.json.JSONObject;
 
 import ntut.csie.ezScrum.dao.RetrospectiveDAO;
-import ntut.csie.ezScrum.dao.SprintDAO;
+import ntut.csie.ezScrum.dao.SprintDao;
 import ntut.csie.ezScrum.dao.StoryDAO;
 import ntut.csie.ezScrum.dao.UnplannedDAO;
+import ntut.csie.ezScrum.dao.exception.DaoCheckException;
 import ntut.csie.ezScrum.util.DateUtil;
 import ntut.csie.ezScrum.web.databaseEnum.SprintFieldConsts;
 
 public class SprintObject implements IBaseObject {
-	private static final int DEFAULT_VALUE = -1;
+	
+	private long id;
+	private long sprintId;
+	private long projectId;
 
-	private long mId = DEFAULT_VALUE;
-	private long mSerialId = DEFAULT_VALUE;
-	private long mProjectId = DEFAULT_VALUE;
-
-	private int mInterval = 0;
+	private int interval = 0;
 	private int members = 0;
-	private int mAvailableHours = 0;
-	private int mFocusFactor = 0;
-	private String mGoal = "";
+	private int availableHours = 0;
+	private int focusFactor = 0;
+	private String goal = "";
 	private Date startDate = new Date();
 	private Date demoDate = new Date();
-	private Date dueDate = new Date();
-	private String mDemoPlace = "";
-	private String mDailyInfo = "";
+	private Date endDate = new Date();
+	private String demoPlace = "";
+	private String dailyInfo = "";
 
-	private long mCreateTime = 0;
-	private long mUpdateTime = 0;
+	private long createTime = 0;
+	private long updateTime = 0;
 
+	public SprintObject() {}
+	
+	@Deprecated
 	public SprintObject(long projectId) {
-		mProjectId = projectId;
+		this.projectId = projectId;
 	}
 
-	public SprintObject(long id, Long serialId, long projectId) {
-		mId = id;
-		mSerialId = serialId;
-		mProjectId = projectId;
+	public SprintObject setId(long id) {
+		this.id = id;
+		return this;
+	}
+
+	public SprintObject setSprintId(long sprintId) {
+		this.sprintId = sprintId;
+		return this;
+	}
+
+	public SprintObject setProjectId(long projectId) {
+		this.projectId = projectId;
+		return this;
 	}
 
 	public SprintObject setInterval(int interval) {
-		mInterval = interval;
+		this.interval = interval;
 		return this;
 	}
 
@@ -57,17 +69,17 @@ public class SprintObject implements IBaseObject {
 	}
 
 	public SprintObject setAvailableHours(int availableHours) {
-		mAvailableHours = availableHours;
+		this.availableHours = availableHours;
 		return this;
 	}
 
 	public SprintObject setFocusFactor(int focusFactor) {
-		mFocusFactor = focusFactor;
+		this.focusFactor = focusFactor;
 		return this;
 	}
 
 	public SprintObject setGoal(String goal) {
-		mGoal = goal;
+		this.goal = goal;
 		return this;
 	}
 
@@ -76,8 +88,8 @@ public class SprintObject implements IBaseObject {
 		return this;
 	}
 
-	public SprintObject setDueDate(Date dueDate) {
-		this.dueDate = dueDate;
+	public SprintObject setEndDate(Date endDate) {
+		this.endDate = endDate;
 		return this;
 	}
 
@@ -87,39 +99,39 @@ public class SprintObject implements IBaseObject {
 	}
 
 	public SprintObject setDemoPlace(String demoPlace) {
-		mDemoPlace = demoPlace;
+		this.demoPlace = demoPlace;
 		return this;
 	}
 
 	public SprintObject setDailyInfo(String dailyInfo) {
-		mDailyInfo = dailyInfo;
+		this.dailyInfo = dailyInfo;
 		return this;
 	}
 
 	public SprintObject setCreateTime(long createTime) {
-		mCreateTime = createTime;
+		this.createTime = createTime;
 		return this;
 	}
 
 	public SprintObject setUpdateTime(long updateTime) {
-		mUpdateTime = updateTime;
+		this.updateTime = updateTime;
 		return this;
 	}
 
 	public long getId() {
-		return mId;
+		return id;
 	}
 
-	public long getSerialId() {
-		return mSerialId;
+	public long getSprintId() {
+		return sprintId;
 	}
 
 	public long getProjectId() {
-		return mProjectId;
+		return projectId;
 	}
 
 	public int getInterval() {
-		return mInterval;
+		return interval;
 	}
 
 	public int getMembers() {
@@ -127,23 +139,23 @@ public class SprintObject implements IBaseObject {
 	}
 
 	public int getAvailableHours() {
-		return mAvailableHours;
+		return availableHours;
 	}
 
 	public int getFocusFactor() {
-		return mFocusFactor;
+		return focusFactor;
 	}
 
 	public String getGoal() {
-		return mGoal;
+		return goal;
 	}
 
 	public Date getStartDate() {
 		return startDate;
 	}
 
-	public Date getDueDate() {
-		return dueDate;
+	public Date getEndDate() {
+		return endDate;
 	}
 
 	public Date getDemoDate() {
@@ -154,8 +166,8 @@ public class SprintObject implements IBaseObject {
 		return DateUtil.dateToString(startDate);
 	}
 
-	public String getDueDateString() {
-		return DateUtil.dateToString(dueDate);
+	public String getEndDateString() {
+		return DateUtil.dateToString(endDate);
 	}
 
 	public String getDemoDateString() {
@@ -163,27 +175,32 @@ public class SprintObject implements IBaseObject {
 	}
 
 	public String getDemoPlace() {
-		return mDemoPlace;
+		return demoPlace;
 	}
 
 	public String getDailyInfo() {
-		return mDailyInfo;
+		return dailyInfo;
 	}
 
 	public long getCreateTime() {
-		return mCreateTime;
+		return createTime;
 	}
 
 	public long getUpdateTime() {
-		return mUpdateTime;
+		return updateTime;
 	}
 
 	public static SprintObject get(long id) {
-		return SprintDAO.getInstance().get(id);
+		try {
+			return SprintDao.getInstance().get(id);
+		} catch (DaoCheckException e) {
+			e.printStackTrace();
+			return null;
+		}
 	}
 
 	public List<StoryObject> getStories() {
-		return StoryDAO.getInstance().getStoriesBySprintId(mId);
+		return StoryDAO.getInstance().getStoriesBySprintId(id);
 	}
 	
 	public List<RetrospectiveObject> getRetrospectiveByType(String type) {
@@ -198,11 +215,11 @@ public class SprintObject implements IBaseObject {
 	}
 	
 	private ArrayList<RetrospectiveObject> getRetrospectives() {
-		return RetrospectiveDAO.getInstance().getRetrospectivesBySprintId(mId);
+		return RetrospectiveDAO.getInstance().getRetrospectivesBySprintId(id);
 	}
 
     public List<UnplannedObject> getUnplanneds() {
-		return UnplannedDAO.getInstance().getUnplannedBySprintId(mId);
+		return UnplannedDAO.getInstance().getUnplannedBySprintId(id);
 	}
 
 	@Override
@@ -210,48 +227,48 @@ public class SprintObject implements IBaseObject {
 		if (exists()) {
 			doUpdate();
 		} else {
-			doCreate();
+			try {
+				doCreate();
+			} catch (DaoCheckException ex) {
+				ex.printStackTrace();
+			}
 		}
 	}
 
 	@Override
 	public void reload() {
-		if (exists()) {
-			SprintObject sprint = SprintDAO.getInstance().get(mId);
+		try {
+			SprintObject sprint = SprintDao.getInstance().get(id);
 			resetData(sprint);
+		} catch (DaoCheckException e) {
+			e.printStackTrace();
 		}
 	}
 
 	@Override
 	public boolean delete() {
-		boolean success = SprintDAO.getInstance().delete(mId);
-		if (success) {
-			mId = DEFAULT_VALUE;
-			mSerialId = DEFAULT_VALUE;
-			mProjectId = DEFAULT_VALUE;
-		}
-		return success;
+		return SprintDao.getInstance().delete(id);
 	}
 
-	private void doCreate() {
-		mId = SprintDAO.getInstance().create(this);
+	private void doCreate() throws DaoCheckException {
+		id = SprintDao.getInstance().create(this);
 		reload();
 	}
 
 	private void doUpdate() {
-		mUpdateTime = System.currentTimeMillis();
-		SprintDAO.getInstance().update(this);
+		updateTime = System.currentTimeMillis();
+		SprintDao.getInstance().update(this);
 	}
 
-	public void updateSerialId(long newSerialId) {
-		mSerialId = newSerialId;
-		SprintDAO.getInstance().updateSerialId(mId, newSerialId);
+	public void updateSprintId(long newSprintId) {
+		sprintId = newSprintId;
+		SprintDao.getInstance().updateSprintId(id, newSprintId);
 	}
 
 	private void resetData(SprintObject sprint) {
-		mId = sprint.getId();
-		mProjectId = sprint.getProjectId();
-		mSerialId = sprint.getSerialId();
+		id = sprint.getId();
+		projectId = sprint.getProjectId();
+		sprintId = sprint.getSprintId();
 
 		setInterval(sprint.getInterval());
 		setMembers(sprint.getMembers());
@@ -267,12 +284,17 @@ public class SprintObject implements IBaseObject {
 	}
 
 	private boolean exists() {
-		SprintObject sprint = SprintDAO.getInstance().get(mId);
-		return sprint != null;
+		try {
+			SprintObject sprint = SprintDao.getInstance().get(id);
+			return sprint != null;
+		} catch (DaoCheckException e) {
+			e.printStackTrace();
+		}
+		return false;
 	}
 
 	public boolean isBetweenCurrentDate(Date date) {
-		return (date.after(startDate) && date.before(dueDate));
+		return (date.after(startDate) && date.before(endDate));
 	}
 
 	public boolean containsStory(StoryObject story) {
@@ -297,14 +319,10 @@ public class SprintObject implements IBaseObject {
 		return isContainsTask;
 	}
 	
-	public static long getNextSprintId() {
-		return SprintDAO.getInstance().getNextSprintId();
-	}
-	
 	public double getLimitedPoint() {
 		// 將判斷 aDay:hours can commit 為 0 時, 計算 sprint 天數 * focus factor
 		// 的機制移除改為只計算 aDay:hours can commit * focus factor
-		return mAvailableHours* mFocusFactor * 0.01;
+		return availableHours* focusFactor * 0.01;
 	}
 	
 	public double getTotalStoryPoints() {
@@ -347,22 +365,22 @@ public class SprintObject implements IBaseObject {
 	}
 	
 	public Date getSprintStartWorkDate() {
-		if (startDate == null || dueDate == null) {
+		if (startDate == null || endDate == null) {
 			return null;
 		}
 		Date workDate = DateUtil.nearWorkDate(startDate, DateUtil.BACK_DIRECTION);
-		if (workDate.getTime() > dueDate.getTime())
+		if (workDate.getTime() > endDate.getTime())
 			return startDate;
 		return workDate;
 	}
 	
 	public Date getSprintEndWorkDate() {
-		if (startDate == null || dueDate == null) {
+		if (startDate == null || endDate == null) {
 			return null;
 		}
-		Date workDate = DateUtil.nearWorkDate(dueDate, DateUtil.FRONT_DIRECTION);
+		Date workDate = DateUtil.nearWorkDate(endDate, DateUtil.FRONT_DIRECTION);
 		if (workDate.before(startDate))
-			return dueDate;
+			return endDate;
 		return workDate;
 	}
 
@@ -384,21 +402,22 @@ public class SprintObject implements IBaseObject {
 			storyJsonArray.put(story.toJSON());
 		}
 
-		sprintJson.put(SprintFieldConsts.ID, mId).put(SprintFieldConsts.PROJECT_ID, mProjectId)
-				.put(SprintFieldConsts.SPRINT_ID, mSerialId)
+		sprintJson.put(SprintFieldConsts.ID, id)
+				.put(SprintFieldConsts.PROJECT_ID, projectId)
+				.put(SprintFieldConsts.SPRINT_ID, sprintId)
 				.put(SprintFieldConsts.START_DATE, getStartDate())
-//				.put(SprintFieldConsts.DUE_DATE, getDueDateString())
-				.put(SprintFieldConsts.INTERVAL, mInterval)
+				.put(SprintFieldConsts.END_DATE, getEndDateString())
+				.put(SprintFieldConsts.INTERVAL, interval)
 				.put(SprintFieldConsts.MEMBERS, members)
-				.put(SprintFieldConsts.SPRINT_ID, mSerialId)
-				.put(SprintFieldConsts.GOAL, mGoal)
-				.put(SprintFieldConsts.AVAILABLE_HOURS, mAvailableHours)
-				.put(SprintFieldConsts.FOCUS_FACTOR, mFocusFactor)
+				.put(SprintFieldConsts.SPRINT_ID, sprintId)
+				.put(SprintFieldConsts.GOAL, goal)
+				.put(SprintFieldConsts.AVAILABLE_HOURS, availableHours)
+				.put(SprintFieldConsts.FOCUS_FACTOR, focusFactor)
 				.put(SprintFieldConsts.DEMO_DATE, getDemoDate())
-				.put(SprintFieldConsts.DEMO_PLACE, mDemoPlace)
-				.put(SprintFieldConsts.DAILY_INFO, mDailyInfo)
-				.put(SprintFieldConsts.CREATE_TIME, mCreateTime)
-				.put(SprintFieldConsts.UPDATE_TIME, mUpdateTime)
+				.put(SprintFieldConsts.DEMO_PLACE, demoPlace)
+				.put(SprintFieldConsts.DAILY_INFO, dailyInfo)
+				.put(SprintFieldConsts.CREATE_TIME, createTime)
+				.put(SprintFieldConsts.UPDATE_TIME, updateTime)
 				.put("totalStoryPoint", getTotalStoryPoints())
 				.put("stories", storyJsonArray);
 		return sprintJson;

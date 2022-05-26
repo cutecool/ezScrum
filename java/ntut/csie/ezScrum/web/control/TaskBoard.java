@@ -94,7 +94,7 @@ public class TaskBoard {
 			// Sprint的起始與結束日期資訊
 			Date sprintStartWorkDate = currentSprint.getSprintStartWorkDate();
 			Date sprintEndWorkDate = currentSprint.getSprintEndWorkDate();
-			Date sprintEndDate = currentSprint.getDueDate();
+			Date sprintEndDate = currentSprint.getEndDate();
 			
 			if (sprintStartWorkDate == null || sprintEndWorkDate == null || sprintEndDate == null) {
 				return;

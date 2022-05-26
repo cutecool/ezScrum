@@ -60,7 +60,7 @@ public class SequenceDao extends AbstractDao<SequenceObject, SequenceObject> {
 	}
 
 	public long getCurrentReleaseId(long projectId) throws DaoCheckException {
-		String query = String.format("select currval_issue_id(%d);", projectId);
+		String query = String.format("select currval_release_id(%d);", projectId);
 		
 		long releaseId = 0;
 		try (ResultSet result = mControl.executeQuery(query)) {
@@ -87,6 +87,36 @@ public class SequenceDao extends AbstractDao<SequenceObject, SequenceObject> {
 		}
 		
 		return releaseId;
+	}
+	
+	public long getCurrentSprintId(long projectId) throws DaoCheckException {
+		String query = String.format("select currval_sprint_id(%d);", projectId);
+		
+		long sprintId = 0;
+		try (ResultSet result = mControl.executeQuery(query)) {
+			if (result.next()) {
+				sprintId = result.getLong(1);
+			}
+		} catch (SQLException ex) {
+			throw new DaoCheckException(ex);
+		}
+		
+		return sprintId;
+	}
+	
+	public long increaseSprintId(long projectId) throws DaoCheckException {
+		String query = String.format("select nextval_sprint_id(%d);", projectId);
+		
+		long sprintId = 0;
+		try (ResultSet result = mControl.executeQuery(query)) {
+			if (result.next()) {
+				sprintId = result.getLong(1);
+			}
+		} catch (SQLException ex) {
+			throw new DaoCheckException(ex);
+		}
+		
+		return sprintId;
 	}
 	
 	@Override
