@@ -23,6 +23,7 @@ import ntut.csie.ezScrum.web.dataObject.ProjectRole;
 import ntut.csie.ezScrum.web.dataObject.ReleaseObject;
 import ntut.csie.ezScrum.web.dataObject.SequenceObject;
 import ntut.csie.ezScrum.web.dataObject.SprintObject;
+import ntut.csie.ezScrum.web.dataObject.StoryObject;
 import ntut.csie.ezScrum.web.dataObject.SystemRole;
 import ntut.csie.ezScrum.web.databaseEnum.AccountFieldsConsts;
 import ntut.csie.ezScrum.web.databaseEnum.ProjectFieldsConsts;
@@ -32,6 +33,7 @@ import ntut.csie.ezScrum.web.databaseEnum.RoleEnum;
 import ntut.csie.ezScrum.web.databaseEnum.ScrumRoleFieldConsts;
 import ntut.csie.ezScrum.web.databaseEnum.SequenceFieldConsts;
 import ntut.csie.ezScrum.web.databaseEnum.SprintFieldConsts;
+import ntut.csie.ezScrum.web.databaseEnum.StoryFieldConsts;
 import ntut.csie.ezScrum.web.databaseEnum.SystemFieldConsts;
 
 public class BaseDaoTest {
@@ -292,4 +294,34 @@ public class BaseDaoTest {
 		return sprintFromDB;
 	}
 	
+	protected StoryObject getStoryById(long id) {
+		IQueryValueSet valueSet = new MySQLQuerySet();
+		valueSet.addTableName(StoryFieldConsts.TABLE_NAME);
+		valueSet.addEqualCondition(StoryFieldConsts.ID, id);
+		
+		String query = valueSet.getSelectQuery();
+		StoryObject storyFromDB = null;
+		try (ResultSet result = initialSql.doSqlQuery(query)) {
+			if (result.next()) {
+				storyFromDB = new StoryObject();
+				storyFromDB.setId(result.getLong(StoryFieldConsts.ID))
+						.setStoryId(result.getLong(StoryFieldConsts.STORY_ID))
+						.setProjectId(result.getLong(StoryFieldConsts.PROJECT_ID))
+						.setName(result.getString(StoryFieldConsts.NAME))
+				        .setStatus(result.getInt(StoryFieldConsts.STATUS))
+				        .setEstimate(result.getInt(StoryFieldConsts.ESTIMATION))
+				        .setImportance(result.getInt(StoryFieldConsts.IMPORTANCE))
+				        .setValue(result.getInt(StoryFieldConsts.VALUE))
+				        .setNotes(result.getString(StoryFieldConsts.NOTES))
+				        .setHowToDemo(result.getString(StoryFieldConsts.HOW_TO_DEMO))
+				        .setSprintId(result.getLong(StoryFieldConsts.SPRINT_ID))
+				        .setCreateTime(result.getLong(StoryFieldConsts.CREATE_TIME))
+				        .setUpdateTime(result.getLong(StoryFieldConsts.UPDATE_TIME));
+			}
+		} catch (SQLException ex) {
+			logger.error("Failed to get story data. ex: {}", ex.getMessage(), ex);
+		}
+		
+		return storyFromDB;
+	}
 }

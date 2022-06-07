@@ -2,8 +2,6 @@ package ntut.csie.ezScrum.web.dataObject;
 
 import static org.junit.Assert.assertEquals;
 import static org.junit.Assert.assertFalse;
-import static org.junit.Assert.assertNotNull;
-import static org.junit.Assert.assertNull;
 import static org.junit.Assert.assertTrue;
 
 import java.security.MessageDigest;
@@ -66,7 +64,8 @@ public class AccountObjectTest{
 		String email = "TEST_ACCOUNT_EMAIL";
 		boolean enable = true;
 		
-		AccountObject account = new AccountObject(userName);
+		AccountObject account = new AccountObject();
+		account.setUsername(userName);
 		account.setNickName(nickName);
 		account.setPassword(password);
 		account.setEmail(email);
@@ -98,7 +97,8 @@ public class AccountObjectTest{
 		String email = "TEST_ACCOUNT_EMAIL";
 		boolean enable = true;
 		
-		AccountObject account = new AccountObject(userName);
+		AccountObject account = new AccountObject();
+		account.setUsername(userName);
 		account.setNickName(nickName);
 		account.setPassword(password);
 		account.setEmail(email);
@@ -111,11 +111,13 @@ public class AccountObjectTest{
 		String newPassword = "TEST_ACCOUNT_PASSWORD_NEW";
 		String newEmail = "TEST_ACCOUNT_EMAIL_NEW";
 		
-		AccountObject newAccount = new AccountObject(account.getId(), newUserName);
-		newAccount.setNickName(newNickName)
-		          .setEmail(newEmail)
-		          .setPassword(newPassword)
-		          .save();
+		AccountObject newAccount = new AccountObject();
+		newAccount.setId(account.getId())
+					.setUsername(newUserName)
+					.setNickName(newNickName)
+					.setEmail(newEmail)
+					.setPassword(newPassword)
+					.save();
 		newAccount.reload();
 		
 		// Query
@@ -143,7 +145,8 @@ public class AccountObjectTest{
 		String email = "TEST_ACCOUNT_EMAIL";
 		boolean enable = true;
 
-		AccountObject account = new AccountObject(userName);
+		AccountObject account = new AccountObject();
+		account.setUsername(userName);
 		account.setNickName(nickName);
 		account.setPassword(password);
 		account.setEmail(email);
@@ -171,7 +174,8 @@ public class AccountObjectTest{
 		String email = "TEST_ACCOUNT_EMAIL";
 		boolean enable = true;
 
-		AccountObject account = new AccountObject(userName);
+		AccountObject account = new AccountObject();
+		account.setUsername(userName);
 		account.setNickName(nickName);
 		account.setPassword(password);
 		account.setEmail(email);
@@ -198,8 +202,9 @@ public class AccountObjectTest{
 		/**
 		 * set up a project and a user
 		 */
-		ProjectObject project = new ProjectObject("name");
+		ProjectObject project = new ProjectObject();
 		project
+			.setName("name")
 			.setComment("comment")
 			.setManager("PO_YC")
 			.setAttachFileSize(2)
@@ -211,7 +216,8 @@ public class AccountObjectTest{
 		String email = "email";
 		boolean enable = true;
 		// create account
-		AccountObject account = new AccountObject(userName);
+		AccountObject account = new AccountObject();
+		account.setUsername(userName);
 		account.setNickName(nickName);
 		account.setPassword(password);
 		account.setEmail(email);
@@ -228,8 +234,9 @@ public class AccountObjectTest{
 		/**
 		 * set up a project and a user
 		 */
-		ProjectObject project = new ProjectObject("name");
+		ProjectObject project = new ProjectObject();
 		project
+			.setName("name")
 			.setComment("comment")
 			.setManager("PO_YC")
 			.setAttachFileSize(2)
@@ -241,7 +248,8 @@ public class AccountObjectTest{
 		String email = "email";
 		boolean enable = true;
 		// create account
-		AccountObject account = new AccountObject(userName);
+		AccountObject account = new AccountObject();
+		account.setUsername(userName);
 		account.setNickName(nickName);
 		account.setPassword(password);
 		account.setEmail(email);

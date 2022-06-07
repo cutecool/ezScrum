@@ -1,6 +1,7 @@
 package ntut.csie.ezScrum.web.dataObject;
 
 import java.util.ArrayList;
+import java.util.Collections;
 import java.util.Date;
 import java.util.List;
 
@@ -10,7 +11,7 @@ import org.codehaus.jettison.json.JSONObject;
 
 import ntut.csie.ezScrum.dao.RetrospectiveDAO;
 import ntut.csie.ezScrum.dao.SprintDao;
-import ntut.csie.ezScrum.dao.StoryDAO;
+import ntut.csie.ezScrum.dao.StoryDao;
 import ntut.csie.ezScrum.dao.UnplannedDAO;
 import ntut.csie.ezScrum.dao.exception.DaoCheckException;
 import ntut.csie.ezScrum.util.DateUtil;
@@ -200,7 +201,12 @@ public class SprintObject implements IBaseObject {
 	}
 
 	public List<StoryObject> getStories() {
-		return StoryDAO.getInstance().getStoriesBySprintId(id);
+		try {
+			return StoryDao.getInstance().getStoriesBySprintId(id);
+		} catch (DaoCheckException ex) {
+			ex.printStackTrace();
+		}
+		return Collections.emptyList();
 	}
 	
 	public List<RetrospectiveObject> getRetrospectiveByType(String type) {

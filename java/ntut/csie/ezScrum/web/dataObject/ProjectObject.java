@@ -1,6 +1,7 @@
 package ntut.csie.ezScrum.web.dataObject;
 
 import java.util.ArrayList;
+import java.util.Collections;
 import java.util.Date;
 import java.util.List;
 
@@ -13,7 +14,7 @@ import ntut.csie.ezScrum.dao.AccountDao;
 import ntut.csie.ezScrum.dao.ProjectDao;
 import ntut.csie.ezScrum.dao.ReleaseDao;
 import ntut.csie.ezScrum.dao.SprintDao;
-import ntut.csie.ezScrum.dao.StoryDAO;
+import ntut.csie.ezScrum.dao.StoryDao;
 import ntut.csie.ezScrum.dao.TagDAO;
 import ntut.csie.ezScrum.dao.TaskDAO;
 import ntut.csie.ezScrum.dao.UnplannedDAO;
@@ -175,12 +176,22 @@ public class ProjectObject implements IBaseObject {
 	}
 	
 	public List<StoryObject> getStoriesWithNoParent() {
-		return StoryDAO.getInstance().getStoriesWithNoParent(mId);
+		try {
+			return StoryDao.getInstance().getStoriesWithoutSprint(mId);
+		} catch (DaoCheckException e) {
+			e.printStackTrace();
+		}
+		return Collections.emptyList();
 	}
 	
 	// get all stories
 	public List<StoryObject> getStories() {
-		return StoryDAO.getInstance().getStoriesByProjectId(mId);
+		try {
+			return StoryDao.getInstance().getStoriesByProjectId(mId);
+		} catch (DaoCheckException e) {
+			e.printStackTrace();
+		}
+		return Collections.emptyList();
 	}
 	
 	//get all unplanneds

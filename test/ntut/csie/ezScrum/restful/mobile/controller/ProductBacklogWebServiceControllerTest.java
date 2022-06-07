@@ -25,7 +25,7 @@ import org.junit.Test;
 import com.sun.jersey.api.container.httpserver.HttpServerFactory;
 import com.sun.net.httpserver.HttpServer;
 
-import ntut.csie.ezScrum.dao.StoryDAO;
+import ntut.csie.ezScrum.dao.StoryDao;
 import ntut.csie.ezScrum.dao.TagDAO;
 import ntut.csie.ezScrum.issue.sql.service.core.Configuration;
 import ntut.csie.ezScrum.refactoring.manager.ProjectManager;
@@ -131,7 +131,7 @@ public class ProductBacklogWebServiceControllerTest {
 			assertEquals(story.getValue(), storyJson.getInt("value"));
 			assertEquals(story.getEstimate(), storyJson.getInt("estimate"));
 			assertEquals(story.getStatus(), storyJson.getInt("status"));
-			assertEquals(story.getSprintId(), storyJson.getLong("sprint_id"));
+			assertEquals(story.getSprintId().longValue(), storyJson.getLong("sprint_id"));
 		}
 	}
 	
@@ -153,7 +153,7 @@ public class ProductBacklogWebServiceControllerTest {
 		assertEquals(story.getValue(), storyJson.getInt("value"));
 		assertEquals(story.getEstimate(), storyJson.getInt("estimate"));
 		assertEquals(story.getStatus(), storyJson.getInt("status"));
-		assertEquals(story.getSprintId(), storyJson.getLong("sprint_id"));
+		assertEquals(story.getSprintId().longValue(), storyJson.getLong("sprint_id"));
 	}
 	
 	@Test
@@ -226,7 +226,7 @@ public class ProductBacklogWebServiceControllerTest {
 		JSONObject responseJson = new JSONObject(response);
 		assertEquals("SUCCESS", responseJson.getString("status"));
 		
-		StoryObject story = StoryDAO.getInstance().get(1);
+		StoryObject story = StoryDao.getInstance().get(1);
 		assertEquals(story.getId(), storyJson.getLong("id"));
 		assertEquals(story.getName(), storyJson.getString("name"));
 		assertEquals(story.getNotes(), storyJson.getString("notes"));
@@ -235,7 +235,7 @@ public class ProductBacklogWebServiceControllerTest {
 		assertEquals(story.getValue(), storyJson.getInt("value"));
 		assertEquals(story.getEstimate(), storyJson.getInt("estimate"));
 		assertEquals(story.getStatus(), storyJson.getInt("status"));
-		assertEquals(story.getSprintId(), storyJson.getLong("sprint_id"));
+		assertEquals(story.getSprintId().longValue(), storyJson.getLong("sprint_id"));
 		
 		// reset story again, and then update it again
 		storyJson
@@ -258,7 +258,7 @@ public class ProductBacklogWebServiceControllerTest {
 		response = EntityUtils.toString(httpResponse.getEntity(), "utf-8");
 		
 		// assert second time, make sure update successfully
-		story = StoryDAO.getInstance().get(1);
+		story = StoryDao.getInstance().get(1);
 		assertEquals(story.getId(), storyJson.getLong("id"));
 		assertEquals(story.getName(), storyJson.getString("name"));
 		assertEquals(story.getNotes(), storyJson.getString("notes"));
@@ -267,7 +267,7 @@ public class ProductBacklogWebServiceControllerTest {
 		assertEquals(story.getValue(), storyJson.getInt("value"));
 		assertEquals(story.getEstimate(), storyJson.getInt("estimate"));
 		assertEquals(story.getStatus(), storyJson.getInt("status"));
-		assertEquals(story.getSprintId(), storyJson.getLong("sprint_id"));
+		assertEquals(story.getSprintId().longValue(), storyJson.getLong("sprint_id"));
 	}
 	
 	@Test
@@ -281,7 +281,7 @@ public class ProductBacklogWebServiceControllerTest {
 		JSONObject responseJson = new JSONObject(response);
 		assertEquals("SUCCESS", responseJson.getString("status"));
 		
-		story = StoryDAO.getInstance().get(story.getId());
+		story = StoryDao.getInstance().get(story.getId());
 		assertEquals(null, story);
 	}
 	

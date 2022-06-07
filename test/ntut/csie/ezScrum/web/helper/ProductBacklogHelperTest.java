@@ -781,7 +781,7 @@ public class ProductBacklogHelperTest {
 
 		ArrayList<StoryObject> stories = mCPB.getStories();
 		for (StoryObject story : stories) {
-			story.setSprintId(1).save();
+			story.setSprintId(1L).save();
 		}
 
 		Map<Long, List<StoryObject>> sprintMap = mProductBacklogHelper1.getSprintHashMap();
@@ -796,9 +796,9 @@ public class ProductBacklogHelperTest {
 		mCPB.exe();
 
 		StoryObject story = mCPB.getStories().get(0);
-		assertEquals(-1, story.getSprintId());
+		assertNull(story.getSprintId());
 
-		long sprintId = mCS.getSprintsId().get(0);
+		Long sprintId = mCS.getSprintsId().get(0);
 		mProductBacklogHelper1.moveStory(story.getId(), sprintId);
 
 		story.reload();

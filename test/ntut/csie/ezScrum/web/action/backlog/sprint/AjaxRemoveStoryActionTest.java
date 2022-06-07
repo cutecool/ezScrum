@@ -126,10 +126,10 @@ public class AjaxRemoveStoryActionTest extends MockStrutsTestCase {
 		stories = productBacklogLogic.getStories();
 		for (StoryObject story : stories) {
 			if (story.getId() == 1) {
-				assertEquals(0, story.getSprintId());
+				assertEquals(0, story.getSprintId().longValue());
 			} else {
 				// 因為1個 sprint 有1個 story 所以 id 是對應的，因此拿來確認 story 所對應 sprint 有無錯誤
-				assertEquals(story.getId(), story.getSprintId());
+				assertEquals(story.getId(), story.getSprintId().longValue());
 			}
 		}
 	}

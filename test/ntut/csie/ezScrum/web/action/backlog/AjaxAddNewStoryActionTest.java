@@ -107,6 +107,6 @@ public class AjaxAddNewStoryActionTest extends MockStrutsTestCase {
 		List<StoryObject> stories = (new ProductBacklogLogic(project)).getStories();
 		assertEquals(1, stories.size());
 		StoryObject story = stories.get(0);
-		assertEquals(1, story.getSprintId());
+		assertEquals(Long.valueOf(1), story.getSprintId());
 	}
 }

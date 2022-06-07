@@ -3,7 +3,6 @@ package ntut.csie.ezScrum.restful.mobilel.service;
 import static org.junit.Assert.assertEquals;
 import static org.junit.Assert.assertTrue;
 
-import java.util.ArrayList;
 import java.util.List;
 
 import org.codehaus.jettison.json.JSONArray;
@@ -151,7 +150,7 @@ public class ProductBacklogWebServiceTest {
 		assertEquals(story.getValue(), storyJson.getInt("value"));
 		assertEquals(story.getEstimate(), storyJson.getInt("estimate"));
 		assertEquals(story.getStatus(), storyJson.getInt("status"));
-		assertEquals(story.getSprintId(), storyJson.getLong("sprint_id"));
+		assertEquals(story.getSprintId().longValue(), storyJson.getLong("sprint_id"));
 	}
 	
 	@Test
@@ -186,7 +185,7 @@ public class ProductBacklogWebServiceTest {
 			assertEquals(story.getValue(), storyJson.getInt("value"));
 			assertEquals(story.getEstimate(), storyJson.getInt("estimate"));
 			assertEquals(story.getStatus(), storyJson.getInt("status"));
-			assertEquals(story.getSprintId(), storyJson.getLong("sprint_id"));
+			assertEquals(story.getSprintId().longValue(), storyJson.getLong("sprint_id"));
 		}
 	}
 
@@ -268,8 +267,7 @@ public class ProductBacklogWebServiceTest {
 		
 		// get History
 		HistoryDAO historyDAO = HistoryDAO.getInstance();
-		List<HistoryObject> histories = new ArrayList<>();
-		histories = historyDAO.getHistoriesByIssue(mCPB.getStoryIds().get(0), IssueTypeEnum.TYPE_STORY);
+		List<HistoryObject> histories = historyDAO.getHistoriesByIssue(mCPB.getStoryIds().get(0), IssueTypeEnum.TYPE_STORY);
 
 		// assert
 		assertEquals(histories.size(), 0);

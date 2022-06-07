@@ -24,6 +24,7 @@ public interface IQueryValueSet {
 	// Left Join by Field
 	public void addLeftJoin(String tableName, String name1, String name2);
 	public void addNotNullCondition(String name);
+	public void addNullCondition(String name);
 	public void addEqualCondition(String name, String value);//欄位與數值
 	public void addEqualCondition(String name, long value);//欄位與數值
 	public void addLessCondition(String name, String value);//欄位與數值

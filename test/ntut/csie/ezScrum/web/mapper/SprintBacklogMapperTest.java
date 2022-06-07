@@ -1,6 +1,7 @@
 package ntut.csie.ezScrum.web.mapper;
 
 import static org.junit.Assert.assertEquals;
+import static org.junit.Assert.assertNull;
 
 import java.util.ArrayList;
 import java.util.Date;
@@ -133,8 +134,8 @@ public class SprintBacklogMapperTest {
 
 	@Test
 	public void testGetStoriesInSprint_WithNullSprint() {
-		ProjectObject project = new ProjectObject("testProject");
-		project.setComment("testComment")
+		ProjectObject project = new ProjectObject();
+		project.setName("testProject").setComment("testComment")
 		.setManager("testManager").setAttachFileSize(2).save();
 		SprintBacklogMapper sprintBacklogMapper = new SprintBacklogMapper(project);
 		List<StoryObject> stories = sprintBacklogMapper.getStoriesInSprint();
@@ -226,21 +227,20 @@ public class SprintBacklogMapperTest {
 		List<StoryObject> existedStories = mSprintBacklogMapper.getStoriesWithNoParent();
 		assertEquals(0, existedStories.size());
 		List<StoryObject> storiesInSprint = mSprintBacklogMapper.getStoriesInSprint();
-		assertEquals(1, storiesInSprint.get(0).getSprintId());
-		assertEquals(1, storiesInSprint.get(1).getSprintId());
-		assertEquals(1, storiesInSprint.get(2).getSprintId());
+		assertEquals(1, storiesInSprint.get(0).getSprintId().longValue());
+		assertEquals(1, storiesInSprint.get(1).getSprintId().longValue());
+		assertEquals(1, storiesInSprint.get(2).getSprintId().longValue());
 
 		// remove story#1 from sprint
-		storiesInSprint.get(0).setSprintId(StoryObject.DEFAULT_VALUE).save();
+		storiesInSprint.get(0).setSprintId(null).save();
 
 		// check dropped stories after add a dropped story
 		existedStories = mSprintBacklogMapper.getStoriesWithNoParent();
 		storiesInSprint = mSprintBacklogMapper.getStoriesInSprint();
 
-		assertEquals(StoryObject.DEFAULT_VALUE, existedStories.get(0)
-				.getSprintId());
-		assertEquals(1, storiesInSprint.get(0).getSprintId());
-		assertEquals(1, storiesInSprint.get(1).getSprintId());
+		assertNull(existedStories.get(0).getSprintId());
+		assertEquals(1, storiesInSprint.get(0).getSprintId().longValue());
+		assertEquals(1, storiesInSprint.get(1).getSprintId().longValue());
 		assertEquals(1, existedStories.size());
 		assertEquals(2, storiesInSprint.size());
 	}
@@ -794,16 +794,16 @@ public class SprintBacklogMapperTest {
 	
 	@Test
 	public void testGetSprintId() {
-		ProjectObject project = new ProjectObject("testGetSprintId");
-		project.setAttachFileSize(2).save();
+		ProjectObject project = new ProjectObject();
+		project.setName("testGetSprintId").setAttachFileSize(2).save();
 		SprintBacklogMapper sprintBacklogMapper = new SprintBacklogMapper(project);
 		assertEquals(-1, sprintBacklogMapper.getSprintId());
 	}
 	
 	@Test
 	public void testGetSprintGoal() {
-		ProjectObject project = new ProjectObject("testGetSprintId");
-		project.setAttachFileSize(2).save();
+		ProjectObject project = new ProjectObject();
+		project.setName("testGetSprintId").setAttachFileSize(2).save();
 		SprintBacklogMapper sprintBacklogMapper = new SprintBacklogMapper(project);
 		assertEquals("", sprintBacklogMapper.getSprintGoal());
 	}
@@ -813,7 +813,7 @@ public class SprintBacklogMapperTest {
 		StoryObject story = mASTS.getStories().get(0);
 		
 		assertEquals("TEST_STORY_1", story.getName());
-		assertEquals(1, story.getSprintId());
+		assertEquals(1, story.getSprintId().longValue());
 		assertEquals(100, story.getImportance());
 		assertEquals(5, story.getEstimate());
 		
@@ -821,7 +821,7 @@ public class SprintBacklogMapperTest {
 		
 		story.reload();
 		assertEquals("TEST_STORY_1", story.getName());
-		assertEquals(1, story.getSprintId());
+		assertEquals(1, story.getSprintId().longValue());
 		assertEquals(10, story.getImportance());
 		assertEquals(5, story.getEstimate());
 	}

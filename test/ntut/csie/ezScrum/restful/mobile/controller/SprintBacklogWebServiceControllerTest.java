@@ -206,7 +206,7 @@ public class SprintBacklogWebServiceControllerTest {
 		assertEquals(story1.getValue(), story1Json.getInt(StoryFieldConsts.VALUE));
 		assertEquals(story1.getEstimate(), story1Json.getInt(StoryFieldConsts.ESTIMATION));
 		assertEquals(story1.getStatus(), story1Json.getInt(StoryFieldConsts.STATUS));
-		assertEquals(story1.getSprintId(), story1Json.getLong(StoryFieldConsts.SPRINT_ID));
+		assertEquals(story1.getSprintId().longValue(), story1Json.getLong(StoryFieldConsts.SPRINT_ID));
 		JSONArray taskArray1 = story1Json.getJSONArray("tasks");
 		JSONArray historyArray1 = story1Json.getJSONArray("histories");
 		JSONArray tagArray1 = story1Json.getJSONArray("tags");
@@ -224,7 +224,7 @@ public class SprintBacklogWebServiceControllerTest {
 		assertEquals(story2.getValue(), story2Json.getInt(StoryFieldConsts.VALUE));
 		assertEquals(story2.getEstimate(), story2Json.getInt(StoryFieldConsts.ESTIMATION));
 		assertEquals(story2.getStatus(), story2Json.getInt(StoryFieldConsts.STATUS));
-		assertEquals(story2.getSprintId(), story2Json.getLong(StoryFieldConsts.SPRINT_ID));
+		assertEquals(story2.getSprintId().longValue(), story2Json.getLong(StoryFieldConsts.SPRINT_ID));
 		JSONArray taskArray2 = story2Json.getJSONArray("tasks");
 		JSONArray historyArray2 = story2Json.getJSONArray("histories");
 		JSONArray tagArray2 = story2Json.getJSONArray("tags");
@@ -242,7 +242,7 @@ public class SprintBacklogWebServiceControllerTest {
 		assertEquals(story3.getValue(), story3Json.getInt(StoryFieldConsts.VALUE));
 		assertEquals(story3.getEstimate(), story3Json.getInt(StoryFieldConsts.ESTIMATION));
 		assertEquals(story3.getStatus(), story3Json.getInt(StoryFieldConsts.STATUS));
-		assertEquals(story3.getSprintId(), story3Json.getLong(StoryFieldConsts.SPRINT_ID));
+		assertEquals(story3.getSprintId().longValue(), story3Json.getLong(StoryFieldConsts.SPRINT_ID));
 		JSONArray taskArray3 = story3Json.getJSONArray("tasks");
 		JSONArray historyArray3 = story3Json.getJSONArray("histories");
 		JSONArray tagArray3 = story3Json.getJSONArray("tags");
@@ -290,9 +290,10 @@ public class SprintBacklogWebServiceControllerTest {
 
 	@Test
 	public void testGetTasksId() throws Exception {
-		SprintObject sprint = new SprintObject(mProject.getId());
-		sprint.save();
-		StoryObject story = new StoryObject(mProject.getId());
+		SprintObject sprint = new SprintObject();
+		sprint.setProjectId(mProject.getId()).save();
+		StoryObject story = new StoryObject();
+		story.setProjectId(mProject.getId());
 		story.setSprintId(sprint.getId());
 		story.save();
 		TaskObject task1 = new TaskObject(mProject.getId());
@@ -333,9 +334,10 @@ public class SprintBacklogWebServiceControllerTest {
 
 	@Test
 	public void testGetTasksId_WithInvalidSprintId() throws Exception {
-		SprintObject sprint = new SprintObject(mProject.getId());
-		sprint.save();
-		StoryObject story = new StoryObject(mProject.getId());
+		SprintObject sprint = new SprintObject();
+		sprint.setProjectId(mProject.getId()).save();
+		StoryObject story = new StoryObject();
+		story.setProjectId(mProject.getId());
 		story.setSprintId(sprint.getId());
 		story.save();
 		ArrayList<Long> tasksId = new ArrayList<>();
@@ -359,7 +361,7 @@ public class SprintBacklogWebServiceControllerTest {
 		tasksId.add(task3.getId());
 		String storyId = String.valueOf(story.getId());
 		// create invalid sprint
-		SprintObject invalidSprint = new SprintObject(mProject.getId());
+		SprintObject invalidSprint = new SprintObject().setProjectId(mProject.getId());
 		// Assemble URL
 		String URL = String.format(API_URL, mProjectName, invalidSprint.getId() + "/" + storyId + "/task-id-list",
 				mUsername, mPassword);
@@ -374,9 +376,10 @@ public class SprintBacklogWebServiceControllerTest {
 
 	@Test
 	public void testGetTaskHistory() throws Exception {
-		SprintObject sprint = new SprintObject(mProject.getId());
-		sprint.save();
-		StoryObject story = new StoryObject(mProject.getId());
+		SprintObject sprint = new SprintObject();
+		sprint.setProjectId(mProject.getId()).save();
+		StoryObject story = new StoryObject();
+		story.setProjectId(mProject.getId());
 		story.setSprintId(sprint.getId());
 		story.save();
 		TaskObject task = new TaskObject(mProject.getId());
@@ -427,10 +430,11 @@ public class SprintBacklogWebServiceControllerTest {
 	}
 
 	@Test
-	public void testGetTaskHistory_WithInvalidSprint() throws Exception {
-		SprintObject sprint = new SprintObject(mProject.getId());
-		sprint.save();
-		StoryObject story = new StoryObject(mProject.getId());
+	public void testGetTaskHistory_WithInvalidSprint() throws ParseException, ClientProtocolException, IOException {
+		SprintObject sprint = new SprintObject();
+		sprint.setProjectId(mProject.getId()).save();
+		StoryObject story = new StoryObject();
+		story.setProjectId(mProject.getId());
 		story.setSprintId(sprint.getId());
 		story.save();
 		TaskObject task = new TaskObject(mProject.getId());
@@ -438,8 +442,8 @@ public class SprintBacklogWebServiceControllerTest {
 				.setStatus(TaskObject.STATUS_UNCHECK).setEstimate(13)
 				.setRemains(8).setActual(10).setNotes("Test_Task_Notes");
 		task.save();
-		SprintObject invalidSprint = new SprintObject(mProject.getId());
-		invalidSprint.save();
+		SprintObject invalidSprint = new SprintObject();
+		invalidSprint.setProjectId(mProject.getId()).save();
 		String invalidSprintId = String.valueOf(invalidSprint.getId());
 		String taskId = String.valueOf(task.getId());
 		// Assemble URL
@@ -455,9 +459,10 @@ public class SprintBacklogWebServiceControllerTest {
 
 	@Test
 	public void testGetTaskInformation() throws Exception {
-		SprintObject sprint = new SprintObject(mProject.getId());
-		sprint.save();
-		StoryObject story = new StoryObject(mProject.getId());
+		SprintObject sprint = new SprintObject();
+		sprint.setProjectId(mProject.getId()).save();
+		StoryObject story = new StoryObject();
+		story.setProjectId(mProject.getId());
 		story.setSprintId(sprint.getId());
 		story.save();
 		TaskObject task = new TaskObject(mProject.getId());
@@ -494,10 +499,10 @@ public class SprintBacklogWebServiceControllerTest {
 
 	@Test
 	public void testGetTaskInformation_WithInvalidTask() throws Exception {
-		SprintObject sprint = new SprintObject(mProject.getId());
-		sprint.save();
-		StoryObject story = new StoryObject(mProject.getId());
-		story.save();
+		SprintObject sprint = new SprintObject();
+		sprint.setProjectId(mProject.getId()).save();
+		StoryObject story = new StoryObject();
+		story.setProjectId(mProject.getId()).save();
 		TaskObject task = new TaskObject(mProject.getId());
 		task.setName("Test_Task_Name").setStatus(TaskObject.STATUS_UNCHECK)
 				.setEstimate(13).setRemains(8).setActual(10)

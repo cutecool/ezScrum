@@ -1,5 +1,6 @@
 package ntut.csie.ezScrum.dao;
 
+import java.math.BigInteger;
 import java.sql.ResultSet;
 import java.sql.SQLException;
 import java.sql.Timestamp;
@@ -50,6 +51,12 @@ public abstract class AbstractDao<T, K> {
 				e.printStackTrace();
 			}			
 		}
+	}
+	
+	protected Long toLong(BigInteger value) {
+		if (value == null)
+			return null;
+		return value.longValue();
 	}
 	
 	protected Date toDate(java.sql.Date dbDate) {

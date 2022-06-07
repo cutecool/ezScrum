@@ -234,24 +234,30 @@ public class ReleaseObjectTest {
 				.save();
 
 		// Create Story 1
-		StoryObject story1 = new StoryObject(mProject.getId());
-		story1.setSprintId(sprint.getId()).setName(storyName + 1)
+		StoryObject story1 = new StoryObject();
+		story1.setSprintId(sprint.getId())
+				.setProjectId(mProject.getId())
+				.setName(storyName + 1)
 				.setEstimate(storyEstimate)
 				.setStatus(StoryObject.STATUS_UNCHECK).setNotes(storyNotes + 1)
 				.setImportance(storyImportance)
 				.setHowToDemo(storyHowtodemo + 1).save();
 
 		// Create Story 2
-		StoryObject story2 = new StoryObject(mProject.getId());
-		story2.setSprintId(sprint.getId()).setName(storyName + 2)
+		StoryObject story2 = new StoryObject();
+		story2.setSprintId(sprint.getId())
+				.setName(storyName + 2)
+				.setProjectId(mProject.getId())
 				.setEstimate(storyEstimate)
 				.setStatus(StoryObject.STATUS_UNCHECK).setNotes(storyNotes + 2)
 				.setImportance(storyImportance)
 				.setHowToDemo(storyHowtodemo + 2).save();
 
 		// Create Story 3
-		StoryObject story3 = new StoryObject(mProject.getId());
-		story3.setSprintId(sprint.getId()).setName(storyName + 3)
+		StoryObject story3 = new StoryObject();
+		story3.setSprintId(sprint.getId())
+				.setName(storyName + 3)
+				.setProjectId(mProject.getId())
 				.setEstimate(storyEstimate)
 				.setStatus(StoryObject.STATUS_UNCHECK).setNotes(storyNotes + 3)
 				.setImportance(storyImportance)
@@ -271,7 +277,7 @@ public class ReleaseObjectTest {
 			assertEquals(storyEstimate, stories.get(i).getEstimate());
 			assertEquals(storyImportance, stories.get(i).getImportance());
 			assertEquals(StoryObject.STATUS_UNCHECK, stories.get(i).getStatus());
-			assertEquals(sprint.getId(), stories.get(i).getSprintId());
+			assertEquals(sprint.getId(), stories.get(i).getSprintId().longValue());
 		}
 	}
 
@@ -296,24 +302,30 @@ public class ReleaseObjectTest {
 				.save();
 
 		// Create Story 1
-		StoryObject story1 = new StoryObject(mProject.getId());
-		story1.setSprintId(sprint.getId()).setName(storyName + 1)
+		StoryObject story1 = new StoryObject();
+		story1.setSprintId(sprint.getId())
+				.setName(storyName + 1)
+				.setProjectId(mProject.getId())
 				.setEstimate(storyEstimate)
 				.setStatus(StoryObject.STATUS_UNCHECK).setNotes(storyNotes + 1)
 				.setImportance(storyImportance)
 				.setHowToDemo(storyHowtodemo + 1).save();
 
 		// Create Story 2
-		StoryObject story2 = new StoryObject(mProject.getId());
-		story2.setSprintId(sprint.getId()).setName(storyName + 2)
+		StoryObject story2 = new StoryObject();
+		story2.setSprintId(sprint.getId())
+				.setName(storyName + 2)
+				.setProjectId(mProject.getId())
 				.setEstimate(storyEstimate)
 				.setStatus(StoryObject.STATUS_UNCHECK).setNotes(storyNotes + 2)
 				.setImportance(storyImportance)
 				.setHowToDemo(storyHowtodemo + 2).save();
 
 		// Create Story 3
-		StoryObject story3 = new StoryObject(mProject.getId());
-		story3.setSprintId(sprint.getId()).setName(storyName + 3)
+		StoryObject story3 = new StoryObject();
+		story3.setSprintId(sprint.getId())
+				.setName(storyName + 3)
+				.setProjectId(mProject.getId())
 				.setEstimate(storyEstimate)
 				.setStatus(StoryObject.STATUS_UNCHECK).setNotes(storyNotes + 3)
 				.setImportance(storyImportance)

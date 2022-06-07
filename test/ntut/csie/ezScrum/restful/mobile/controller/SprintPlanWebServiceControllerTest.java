@@ -305,7 +305,7 @@ public class SprintPlanWebServiceControllerTest {
 			assertEquals(sprint.getStories().get(i).getValue(), storiesJSONArray.getJSONObject(i).getInt(StoryFieldConsts.VALUE));
 			assertEquals(sprint.getStories().get(i).getEstimate(), storiesJSONArray.getJSONObject(i).getInt(StoryFieldConsts.ESTIMATION));
 			assertEquals(sprint.getStories().get(i).getStatus(), storiesJSONArray.getJSONObject(i).getInt(StoryFieldConsts.STATUS));
-			assertEquals(sprint.getStories().get(i).getSprintId(), storiesJSONArray.getJSONObject(i).getLong(StoryFieldConsts.SPRINT_ID));
+			assertEquals(sprint.getStories().get(i).getSprintId().longValue(), storiesJSONArray.getJSONObject(i).getLong(StoryFieldConsts.SPRINT_ID));
 		}
 	}
 }

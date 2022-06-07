@@ -119,7 +119,7 @@ public class AjaxMoveStorySprintActionTest extends MockStrutsTestCase {
 		-------------------------------------------------------------*/
 		stories = productBacklogLogic.getStories();
 		for (StoryObject story : stories) {
-			assertEquals(1L, story.getSprintId());
+			assertEquals(Long.valueOf(1), story.getSprintId());
 		}
 	}
 }

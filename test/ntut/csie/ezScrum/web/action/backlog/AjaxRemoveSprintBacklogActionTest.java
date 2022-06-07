@@ -2,6 +2,10 @@ package ntut.csie.ezScrum.web.action.backlog;
 
 import java.io.File;
 
+import org.junit.After;
+import org.junit.Before;
+import org.junit.Test;
+
 import ntut.csie.ezScrum.issue.sql.service.core.Configuration;
 import ntut.csie.ezScrum.refactoring.manager.ProjectManager;
 import ntut.csie.ezScrum.test.CreateData.AddStoryToSprint;
@@ -11,11 +15,6 @@ import ntut.csie.ezScrum.test.CreateData.CreateSprint;
 import ntut.csie.ezScrum.test.CreateData.InitialSQL;
 import ntut.csie.ezScrum.web.dataObject.ProjectObject;
 import ntut.csie.ezScrum.web.dataObject.StoryObject;
-
-import org.junit.After;
-import org.junit.Before;
-import org.junit.Test;
-
 import servletunit.struts.MockStrutsTestCase;
 
 public class AjaxRemoveSprintBacklogActionTest extends MockStrutsTestCase{
@@ -91,7 +90,7 @@ public class AjaxRemoveSprintBacklogActionTest extends MockStrutsTestCase{
 		StoryObject story = mASTS.getStories().get(0);
 		
 		// assert sprintId
-		assertEquals(mCS.getSprintsId().get(0).longValue(), story.getSprintId());
+		assertEquals(mCS.getSprintsId().get(0), story.getSprintId());
 		
 		// ================== set parameter info ====================
 		addRequestParameter("issueID", String.valueOf(story.getId()));
@@ -112,6 +111,6 @@ public class AjaxRemoveSprintBacklogActionTest extends MockStrutsTestCase{
 		story.reload();
 		
 		// assert
-		assertEquals(-1, story.getSprintId());
+		assertNull(story.getSprintId());
 	}
 }

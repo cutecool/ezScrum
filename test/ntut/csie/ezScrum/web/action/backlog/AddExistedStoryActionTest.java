@@ -2,6 +2,10 @@ package ntut.csie.ezScrum.web.action.backlog;
 
 import java.io.File;
 
+import org.junit.After;
+import org.junit.Before;
+import org.junit.Test;
+
 import ntut.csie.ezScrum.issue.sql.service.core.Configuration;
 import ntut.csie.ezScrum.refactoring.manager.ProjectManager;
 import ntut.csie.ezScrum.test.CreateData.CreateProductBacklog;
@@ -12,11 +16,6 @@ import ntut.csie.ezScrum.web.dataObject.ProjectObject;
 import ntut.csie.ezScrum.web.dataObject.SprintObject;
 import ntut.csie.ezScrum.web.dataObject.StoryObject;
 import ntut.csie.ezScrum.web.logic.SprintBacklogLogic;
-
-import org.junit.After;
-import org.junit.Before;
-import org.junit.Test;
-
 import servletunit.struts.MockStrutsTestCase;
 
 public class AddExistedStoryActionTest extends MockStrutsTestCase {
@@ -93,7 +92,7 @@ public class AddExistedStoryActionTest extends MockStrutsTestCase {
 	 */
 	@Test
 	public void testAddExistedStory1() {
-		long sprintId = mCS.getSprintsId().get(0);
+		Long sprintId = mCS.getSprintsId().get(0);
 		String[] storiesId = new String[mStoriesCount];
 
 		for (int i = 0; i < mStoriesCount; i++) {
@@ -169,7 +168,7 @@ public class AddExistedStoryActionTest extends MockStrutsTestCase {
 	 */
 	@Test
 	public void testAddExistedStory3() {
-		long sprintId = 2;
+		Long sprintId = 2L;
 		String[] storiesId = new String[mStoriesCount];
 
 		for (int i = 0; i < mStoriesCount; i++) {
@@ -202,7 +201,7 @@ public class AddExistedStoryActionTest extends MockStrutsTestCase {
 		SprintBacklogLogic sprintBacklogLogic = new SprintBacklogLogic(mProject, sprintId);
 		assertNull(sprintBacklogLogic.getSprintBacklogMapper());
 		for (StoryObject story : mCPB.getStories()) {
-			assertEquals(-1, story.getSprintId());
+			assertNull(story.getSprintId());
 		}
 	 }
 	
@@ -241,7 +240,7 @@ public class AddExistedStoryActionTest extends MockStrutsTestCase {
 		verifyNoActionErrors();
 
 		for (StoryObject story : mCPB.getStories()) {
-			assertEquals(-1, story.getSprintId());
+			assertNull(story.getSprintId());
 		}
 	 }
 }

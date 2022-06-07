@@ -119,6 +119,36 @@ public class SequenceDao extends AbstractDao<SequenceObject, SequenceObject> {
 		return sprintId;
 	}
 	
+	public long getCurrentIssueId(long projectId) throws DaoCheckException {
+		String query = String.format("select currval_issue_id(%d);", projectId);
+		
+		long issueId = 0;
+		try (ResultSet result = mControl.executeQuery(query)) {
+			if (result.next()) {
+				issueId = result.getLong(1);
+			}
+		} catch (SQLException ex) {
+			throw new DaoCheckException(ex);
+		}
+		
+		return issueId;
+	}
+	
+	public long increaseIssueId(long projectId) throws DaoCheckException {
+		String query = String.format("select nextval_issue_id(%d);", projectId);
+		
+		long issueId = 0;
+		try (ResultSet result = mControl.executeQuery(query)) {
+			if (result.next()) {
+				issueId = result.getLong(1);
+			}
+		} catch (SQLException ex) {
+			throw new DaoCheckException(ex);
+		}
+		
+		return issueId;
+	}
+	
 	@Override
 	public boolean update(SequenceObject dataObject) throws DaoCheckException {
 		throw new DaoCheckException("Function not support");

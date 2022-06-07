@@ -13,8 +13,9 @@ import org.junit.Before;
 import org.junit.Test;
 
 import ntut.csie.ezScrum.dao.AttachFileDao;
-import ntut.csie.ezScrum.dao.StoryDAO;
+import ntut.csie.ezScrum.dao.StoryDao;
 import ntut.csie.ezScrum.dao.TagDAO;
+import ntut.csie.ezScrum.dao.exception.DaoCheckException;
 import ntut.csie.ezScrum.issue.sql.service.core.Configuration;
 import ntut.csie.ezScrum.refactoring.manager.ProjectManager;
 import ntut.csie.ezScrum.test.CreateData.CreateProject;
@@ -65,10 +66,10 @@ public class StoryObjectTest {
 	}
 
 	@Test
-	public void testSave_Create_New_Story() {
+	public void testSave_Create_New_Story() throws DaoCheckException {
 		StoryObject story = createStory();
 
-		story = StoryDAO.getInstance().get(story.getId());
+		story = StoryDao.getInstance().get(story.getId());
 		assertEquals(1, story.getId());
 		assertEquals("TEST_NAME", story.getName());
 		assertEquals("TEST_NOTE", story.getNotes());
@@ -77,7 +78,7 @@ public class StoryObjectTest {
 		assertEquals(2, story.getValue());
 		assertEquals(3, story.getEstimate());
 		assertEquals(StoryObject.STATUS_DONE, story.getStatus());
-		assertEquals(1, story.getSprintId());
+		assertEquals(1, story.getSprintId().longValue());
 	}
 
 	@Test
@@ -87,7 +88,7 @@ public class StoryObjectTest {
 		story.setName("TEST_NAME2").setNotes("TEST_NOTE2")
 				.setHowToDemo("TEST_HOW_TO_DEMO2").setImportance(2).setValue(3)
 				.setEstimate(4).setStatus(StoryObject.STATUS_UNCHECK)
-				.setSprintId(2).save();
+				.setSprintId(2L).save();
 
 		story = StoryObject.get(story.getId());
 
@@ -99,7 +100,7 @@ public class StoryObjectTest {
 		assertEquals(3, story.getValue());
 		assertEquals(4, story.getEstimate());
 		assertEquals(StoryObject.STATUS_UNCHECK, story.getStatus());
-		assertEquals(2, story.getSprintId());
+		assertEquals(2, story.getSprintId().longValue());
 	}
 
 	@Test
@@ -109,7 +110,7 @@ public class StoryObjectTest {
 		story.setName("TEST_NAME2").setNotes("TEST_NOTE2")
 				.setHowToDemo("TEST_HOW_TO_DEMO2").setImportance(2).setValue(3)
 				.setEstimate(4).setStatus(StoryObject.STATUS_UNCHECK)
-				.setSprintId(2).save();
+				.setSprintId(2L).save();
 
 		assertEquals(1, story.getId());
 		assertEquals("TEST_NAME2", story.getName());
@@ -119,7 +120,7 @@ public class StoryObjectTest {
 		assertEquals(3, story.getValue());
 		assertEquals(4, story.getEstimate());
 		assertEquals(StoryObject.STATUS_UNCHECK, story.getStatus());
-		assertEquals(2, story.getSprintId());
+		assertEquals(2, story.getSprintId().longValue());
 
 		List<HistoryObject> histories = story.getHistories();
 		assertEquals(11, histories.size());
@@ -392,11 +393,11 @@ public class StoryObjectTest {
 
 		assertNull(story);
 
-		story = new StoryObject(mProjectId);
-		story.setName("TEST_NAME").setNotes("TEST_NOTE")
+		story = new StoryObject();
+		story.setName("TEST_NAME").setNotes("TEST_NOTE").setProjectId(mProjectId)
 				.setHowToDemo("TEST_HOW_TO_DEMO").setImportance(1).setValue(2)
 				.setEstimate(3).setStatus(StoryObject.STATUS_DONE)
-				.setSprintId(1).save();
+				.setSprintId(1L).save();
 		story = StoryObject.get(story.getId());
 		assertEquals(1, story.getId());
 		assertEquals("TEST_NAME", story.getName());
@@ -406,15 +407,15 @@ public class StoryObjectTest {
 		assertEquals(2, story.getValue());
 		assertEquals(3, story.getEstimate());
 		assertEquals(StoryObject.STATUS_DONE, story.getStatus());
-		assertEquals(1, story.getSprintId());
+		assertEquals(1, story.getSprintId().longValue());
 		
 		return story;
 	}
 	
 	@Test
 	public void testGetTotalTaskPoints() {
-		StoryObject story = new StoryObject(mProjectId);
-		story.save();
+		StoryObject story = new StoryObject();
+		story.setProjectId(mProjectId).save();
 		
 		TaskObject task1 = new TaskObject(mProjectId);
 		task1.setStoryId(story.getId())
@@ -437,8 +438,8 @@ public class StoryObjectTest {
 	
 	@Test
 	public void testGetTaskRemainsPoints() {
-		StoryObject story = new StoryObject(mProjectId);
-		story.save();
+		StoryObject story = new StoryObject();
+		story.setProjectId(mProjectId).save();
 		
 		TaskObject task1 = new TaskObject(mProjectId);
 		task1.setStoryId(story.getId())
@@ -460,22 +461,21 @@ public class StoryObjectTest {
 	
 	@Test
 	public void testGetLimitedPoint() {
-		ProjectObject project = new ProjectObject("testGetLimitedPoint");
-		project.setAttachFileSize(2)
-		       .save();
-		SprintObject sprint = new SprintObject(project.getId());
-		sprint.save();
+		ProjectObject project = new ProjectObject();
+		project.setName("testGetLimitedPoint").setAttachFileSize(2).save();
+		SprintObject sprint = new SprintObject();
+		sprint.setProjectId(project.getId()).save();
 		assertEquals(0, sprint.getLimitedPoint());
 	}
 	
 	@Test
 	public void testGetLimitedPoint_WithCurrentSprint() {
-		ProjectObject project = new ProjectObject("testGetLimitedPoint");
-		project.setAttachFileSize(2)
-		       .save();
-		SprintObject sprint = new SprintObject(project.getId());
+		ProjectObject project = new ProjectObject();
+		project.setName("testGetLimitedPoint").setAttachFileSize(2).save();
+		SprintObject sprint = new SprintObject();
 		sprint.setAvailableHours(80)
 		      .setFocusFactor(25)
+		      .setProjectId(project.getId())
 		      .save();
 		assertEquals(20, sprint.getLimitedPoint());
 	}

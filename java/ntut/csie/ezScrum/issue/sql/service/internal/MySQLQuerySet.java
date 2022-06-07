@@ -125,13 +125,18 @@ public class MySQLQuerySet implements IQueryValueSet {
 
 	public void addNotNullCondition(String name) {
 		if (name.contains(".")) name = name.replace(".", "`.`");
-		this._conditionList.add("`" + name + "` IS NOT NULL");
+		this._conditionList.add(String.format("`%s` IS NOT NULL", name));
+	}
+	
+	public void addNullCondition(String name) {
+		if (name.contains(".")) name = name.replace(".", "`.`");
+		this._conditionList.add(String.format("`%s` is null or `%s` = ''", name, name));
 	}
 
 	@Override
 	public void addEqualCondition(String name, String value) {
 		if (name.contains(".")) name = name.replace(".", "`.`");
-		this._conditionList.add("`" + name + "` = " + value);
+		this._conditionList.add(String.format("`%s` = %s", name, value));
 	}
 	
 	public void addEqualCondition(String name, long value) {

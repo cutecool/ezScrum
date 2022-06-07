@@ -96,7 +96,7 @@ public class ProductBacklogLogic {
 	 */
 	public void dropStoryFromSprint(long storyId) {
 		StoryObject story = mProductBacklogMapper.getStory(storyId);
-		story.setSprintId(-1);
+		story.setSprintId(null);
 		story.save();
 	}
 

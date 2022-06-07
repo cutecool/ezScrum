@@ -163,8 +163,8 @@ public class SprintBacklogHelperTest {
 		taskInfo.actual = task.getActual();
 		taskInfo.notes = task.getNotes();
 		// create handler
-		AccountObject handler = new AccountObject("account_handler");
-		handler.save();
+		AccountObject handler = new AccountObject();
+		handler.setUsername("account_handler").save();
 		// update task
 		mSprintBacklogHelper.updateTask(taskInfo, "account_handler", "");
 		// reload task after update
@@ -194,14 +194,14 @@ public class SprintBacklogHelperTest {
 		taskInfo.actual = task.getActual();
 		taskInfo.notes = task.getNotes();
 		// create handler
-		AccountObject handler = new AccountObject("account_handler");
-		handler.save();
+		AccountObject handler = new AccountObject();
+		handler.setUsername("account_handler").save();
 		// create partner1
-		AccountObject partner1 = new AccountObject("account_partner1");
-		partner1.save();
+		AccountObject partner1 = new AccountObject();
+		partner1.setUsername("account_partner1").save();
 		// create partner2
-		AccountObject partner2 = new AccountObject("account_partner2");
-		partner2.save();
+		AccountObject partner2 = new AccountObject();
+		partner2.setUsername("account_partner2").save();
 		// update task
 		mSprintBacklogHelper.updateTask(taskInfo, "account_handler",
 				"account_partner1;account_partner2");
@@ -285,10 +285,10 @@ public class SprintBacklogHelperTest {
 	@Test
 	public void testAddExistingStory() {
 		long projectId = mCP.getAllProjects().get(0).getId();
-		ArrayList<Long> storiesId = new ArrayList<Long>();
+		ArrayList<Long> storiesId = new ArrayList<>();
 		for (int i = 0; i < 3; i++) {
-			StoryObject story = new StoryObject(projectId);
-			story.setName("QAQ").setNotes("QWQ").setHowToDemo("QOQ")
+			StoryObject story = new StoryObject();
+			story.setProjectId(projectId).setName("QAQ").setNotes("QWQ").setHowToDemo("QOQ")
 					.setStatus(StoryObject.STATUS_UNCHECK).save();
 			storiesId.add(story.getId());
 		}
@@ -296,17 +296,17 @@ public class SprintBacklogHelperTest {
 		mSprintBacklogHelper.addExistingStory(storiesId);
 		for (long storyId : storiesId) {
 			StoryObject story = StoryObject.get(storyId);
-			assertEquals(story.getSprintId(), 1);
+			assertEquals(story.getSprintId().longValue(), 1);
 		}
 	}
 
 	@Test
 	public void testGetExistingStories() {
 		long projectId = mCP.getAllProjects().get(0).getId();
-		ArrayList<Long> storiesId = new ArrayList<Long>();
+		ArrayList<Long> storiesId = new ArrayList<>();
 		for (int i = 0; i < 3; i++) {
-			StoryObject story = new StoryObject(projectId);
-			story.setName("QAQ").setNotes("QWQ").setHowToDemo("QOQ")
+			StoryObject story = new StoryObject();
+			story.setProjectId(projectId).setName("QAQ").setNotes("QWQ").setHowToDemo("QOQ")
 					.setStatus(StoryObject.STATUS_UNCHECK).save();
 			storiesId.add(story.getId());
 		}

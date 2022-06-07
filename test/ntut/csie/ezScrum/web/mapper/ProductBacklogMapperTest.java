@@ -16,9 +16,10 @@ import org.junit.Assert;
 import org.junit.Before;
 import org.junit.Test;
 
-import ntut.csie.ezScrum.dao.StoryDAO;
+import ntut.csie.ezScrum.dao.StoryDao;
 import ntut.csie.ezScrum.dao.TagDAO;
 import ntut.csie.ezScrum.dao.TaskDAO;
+import ntut.csie.ezScrum.dao.exception.DaoCheckException;
 import ntut.csie.ezScrum.issue.sql.service.core.Configuration;
 import ntut.csie.ezScrum.refactoring.manager.ProjectManager;
 import ntut.csie.ezScrum.test.CreateData.AddSprintToRelease;
@@ -115,7 +116,8 @@ public class ProductBacklogMapperTest {
 		
 		// add 5 unclosed stories,
 		for (int i = 0; i< 5; i++) {
-			StoryObject story = new StoryObject(projectId);
+			StoryObject story = new StoryObject();
+			story.setProjectId(projectId);
 			story.setName("Story_" + i);
 			story.setStatus(StoryObject.STATUS_UNCHECK);
 			story.save();
@@ -123,7 +125,8 @@ public class ProductBacklogMapperTest {
 		
 		// add 3 closed stories,
 		for (int i = 0; i< 3; i++) {
-			StoryObject story = new StoryObject(projectId);
+			StoryObject story = new StoryObject();
+			story.setProjectId(projectId);
 			story.setName("Story_" + i);
 			story.setStatus(StoryObject.STATUS_DONE);
 			story.save();
@@ -139,7 +142,7 @@ public class ProductBacklogMapperTest {
 		StoryObject story = mCPB.getStories().get(0);
 		
 		assertEquals("TEST_STORY_1", story.getName());
-		assertEquals(StoryObject.DEFAULT_VALUE, story.getSprintId());
+		assertNull(story.getSprintId());
 		assertEquals(100, story.getImportance());
 		assertEquals(2, story.getEstimate());
 		
@@ -147,7 +150,7 @@ public class ProductBacklogMapperTest {
 		
 		story.reload();
 		assertEquals("TEST_STORY_1", story.getName());
-		assertEquals(1, story.getSprintId());
+		assertEquals(1, story.getSprintId().longValue());
 		assertEquals(10, story.getImportance());
 		assertEquals(5, story.getEstimate());
 	}
@@ -178,7 +181,7 @@ public class ProductBacklogMapperTest {
 		assertEquals("TEST_STORY_1", story.getName());
 		assertEquals("TEST_STORY_NOTE_1", story.getNotes());
 		assertEquals("TEST_STORY_DEMO_1", story.getHowToDemo());
-		assertEquals(StoryObject.DEFAULT_VALUE, story.getSprintId());
+		assertNull(story.getSprintId());
 		assertEquals(100, story.getImportance());
 		assertEquals(2, story.getEstimate());
 		assertEquals(50, story.getValue());
@@ -199,7 +202,7 @@ public class ProductBacklogMapperTest {
 		assertEquals("NEW_STORY_1", story.getName());
 		assertEquals("NEW_NOTE_1", story.getNotes());
 		assertEquals("NEW_DEMO_1", story.getHowToDemo());
-		assertEquals(1, story.getSprintId());
+		assertEquals(1, story.getSprintId().longValue());
 		assertEquals(0, story.getImportance());
 		assertEquals(13, story.getEstimate());
 		assertEquals(100, story.getValue());
@@ -226,8 +229,8 @@ public class ProductBacklogMapperTest {
 		assertEquals(storyInfo.importance, story.getImportance());
 		assertEquals(storyInfo.value, story.getValue());
 		assertEquals(StoryObject.STATUS_UNCHECK, story.getStatus());
-		assertEquals(3, story.getSerialId());
-		assertEquals(StoryObject.DEFAULT_VALUE, story.getSprintId());
+		assertEquals(3, story.getStoryId());
+		assertNull(story.getSprintId());
 		assertEquals(1, story.getHistories().size());
 	}
 	
@@ -310,13 +313,13 @@ public class ProductBacklogMapperTest {
 	}
 	
 	@Test
-	public void testDeleteStory_Existing() throws SQLException {
+	public void testDeleteStory_Existing() throws DaoCheckException {
 		// get story
 		StoryObject story = mCPB.getStories().get(0);
 		
 		// delete story
 		mProductBacklogMapper.deleteStory(story.getId());
-		StoryObject storyObject = StoryDAO.getInstance().get(story.getId());
+		StoryObject storyObject = StoryDao.getInstance().get(story.getId());
 		assertNull(storyObject);
 	}
 	

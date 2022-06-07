@@ -27,7 +27,7 @@ import org.junit.Test;
 import com.sun.jersey.api.container.httpserver.HttpServerFactory;
 import com.sun.net.httpserver.HttpServer;
 
-import ntut.csie.ezScrum.dao.StoryDAO;
+import ntut.csie.ezScrum.dao.StoryDao;
 import ntut.csie.ezScrum.issue.sql.service.core.Configuration;
 import ntut.csie.ezScrum.refactoring.manager.ProjectManager;
 import ntut.csie.ezScrum.test.CreateData.AddUserToRole;
@@ -220,7 +220,7 @@ public class StoryApiTest extends TestableApi {
 		assertEquals(story.getValue(), storyJson.getInt("value"));
 		assertEquals(story.getEstimate(), storyJson.getInt("estimate"));
 		assertEquals(story.getStatus(), storyJson.getInt("status"));
-		assertEquals(story.getSprintId(), storyJson.getLong("sprint_id"));
+		assertEquals(story.getSprintId().longValue(), storyJson.getLong("sprint_id"));
 	}
 
 	@Test
@@ -249,13 +249,12 @@ public class StoryApiTest extends TestableApi {
 			assertEquals(story.getValue(), storyJson.getInt("value"));
 			assertEquals(story.getEstimate(), storyJson.getInt("estimate"));
 			assertEquals(story.getStatus(), storyJson.getInt("status"));
-			assertEquals(story.getSprintId(), storyJson.getLong("sprint_id"));
+			assertEquals(story.getSprintId().longValue(), storyJson.getLong("sprint_id"));
 		}
 	}
 
 	@Test
-	public void testDelete() throws ParseException, ClientProtocolException,
-			IOException, JSONException {
+	public void testDelete() throws Exception {
 		StoryObject story = mCPB.getStories().get(0);
 		HttpDelete httpDelete = new HttpDelete(API_URL + "/" + story.getId()
 				+ "?project_name=" + mProject.getName());
@@ -264,7 +263,7 @@ public class StoryApiTest extends TestableApi {
 		
 		assertEquals(200, httpResponse.getStatusLine().getStatusCode());
 
-		story = StoryDAO.getInstance().get(story.getId());
+		story = StoryDao.getInstance().get(story.getId());
 		assertEquals(null, story);
 	}
 }
