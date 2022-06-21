@@ -20,8 +20,8 @@ import ntut.csie.ezScrum.test.CreateData.CreateSprint;
 import ntut.csie.ezScrum.test.CreateData.InitialSQL;
 import ntut.csie.ezScrum.web.dataObject.UnplannedObject;
 import ntut.csie.ezScrum.web.databasEnum.UnplannedEnum;
-import ntut.csie.ezScrum.web.databaseEnum.IssuePartnerRelationEnum;
-import ntut.csie.ezScrum.web.databaseEnum.IssueTypeEnum;
+import ntut.csie.ezScrum.web.databaseEnum.IssuePartnerRelationConsts;
+import ntut.csie.ezScrum.web.databaseEnum.IssueType;
 
 import org.junit.After;
 import org.junit.Before;
@@ -278,12 +278,12 @@ public class UnplannedDAOTest {
 		assertEquals(0, partnersId.size());
 		// create add partner query
 		IQueryValueSet addPartnerValueSet = new MySQLQuerySet();
-		addPartnerValueSet.addTableName(IssuePartnerRelationEnum.TABLE_NAME);
-		addPartnerValueSet.addInsertValue(IssuePartnerRelationEnum.ISSUE_ID, TEST_UNPLANNED_ID);
-		addPartnerValueSet.addInsertValue(IssuePartnerRelationEnum.ACCOUNT_ID,
+		addPartnerValueSet.addTableName(IssuePartnerRelationConsts.TABLE_NAME);
+		addPartnerValueSet.addInsertValue(IssuePartnerRelationConsts.ISSUE_ID, TEST_UNPLANNED_ID);
+		addPartnerValueSet.addInsertValue(IssuePartnerRelationConsts.ACCOUNT_ID,
 				TEST_PARTNER_ID);
-		addPartnerValueSet.addInsertValue(IssuePartnerRelationEnum.ISSUE_TYPE,
-				IssueTypeEnum.TYPE_UNPLANNED);
+		addPartnerValueSet.addInsertValue(IssuePartnerRelationConsts.ISSUE_TYPE,
+				IssueType.UNPLANNED.getIndex());
 		String addPartnerQuery = addPartnerValueSet.getInsertQuery();
 		// execute add partner query
 		mControl.executeInsert(addPartnerQuery);
@@ -304,21 +304,21 @@ public class UnplannedDAOTest {
 		assertEquals(0, partnersId.size());
 		// create add first partner query
 		IQueryValueSet addFirstPartnerValueSet = new MySQLQuerySet();
-		addFirstPartnerValueSet.addTableName(IssuePartnerRelationEnum.TABLE_NAME);
-		addFirstPartnerValueSet.addInsertValue(IssuePartnerRelationEnum.ISSUE_ID, TEST_UNPLANNED_ID);
-		addFirstPartnerValueSet.addInsertValue(IssuePartnerRelationEnum.ACCOUNT_ID,
+		addFirstPartnerValueSet.addTableName(IssuePartnerRelationConsts.TABLE_NAME);
+		addFirstPartnerValueSet.addInsertValue(IssuePartnerRelationConsts.ISSUE_ID, TEST_UNPLANNED_ID);
+		addFirstPartnerValueSet.addInsertValue(IssuePartnerRelationConsts.ACCOUNT_ID,
 				TEST_FIRST_PARTNER_ID);
-		addFirstPartnerValueSet.addInsertValue(IssuePartnerRelationEnum.ISSUE_TYPE,
-				IssueTypeEnum.TYPE_UNPLANNED);
+		addFirstPartnerValueSet.addInsertValue(IssuePartnerRelationConsts.ISSUE_TYPE,
+				IssueType.UNPLANNED.getIndex());
 		String addFirstPartnerQuery = addFirstPartnerValueSet.getInsertQuery();
 		// create add first partner query
 		IQueryValueSet addSecondPartnerValueSet = new MySQLQuerySet();
-		addSecondPartnerValueSet.addTableName(IssuePartnerRelationEnum.TABLE_NAME);
-		addSecondPartnerValueSet.addInsertValue(IssuePartnerRelationEnum.ISSUE_ID, TEST_UNPLANNED_ID);
-		addSecondPartnerValueSet.addInsertValue(IssuePartnerRelationEnum.ACCOUNT_ID,
+		addSecondPartnerValueSet.addTableName(IssuePartnerRelationConsts.TABLE_NAME);
+		addSecondPartnerValueSet.addInsertValue(IssuePartnerRelationConsts.ISSUE_ID, TEST_UNPLANNED_ID);
+		addSecondPartnerValueSet.addInsertValue(IssuePartnerRelationConsts.ACCOUNT_ID,
 				TEST_SECOND_PARTNER_ID);
-		addSecondPartnerValueSet.addInsertValue(IssuePartnerRelationEnum.ISSUE_TYPE,
-				IssueTypeEnum.TYPE_UNPLANNED);
+		addSecondPartnerValueSet.addInsertValue(IssuePartnerRelationConsts.ISSUE_TYPE,
+				IssueType.UNPLANNED.getIndex());
 		String addSecondPartnerQuery = addSecondPartnerValueSet.getInsertQuery();
 		// execute add partner query
 		mControl.executeInsert(addFirstPartnerQuery);
@@ -337,17 +337,17 @@ public class UnplannedDAOTest {
 		long TEST_PARTNER_ID = 5;
 		// create get partners id query
 		IQueryValueSet getPartnersIdValueSet = new MySQLQuerySet();
-		getPartnersIdValueSet.addTableName(IssuePartnerRelationEnum.TABLE_NAME);
-		getPartnersIdValueSet.addEqualCondition(IssuePartnerRelationEnum.ISSUE_ID,
+		getPartnersIdValueSet.addTableName(IssuePartnerRelationConsts.TABLE_NAME);
+		getPartnersIdValueSet.addEqualCondition(IssuePartnerRelationConsts.ISSUE_ID,
 				Long.toString(TEST_UNPLANNED_ID));
-		getPartnersIdValueSet.addEqualCondition(IssuePartnerRelationEnum.ISSUE_TYPE,
-				IssueTypeEnum.TYPE_UNPLANNED);
+		getPartnersIdValueSet.addEqualCondition(IssuePartnerRelationConsts.ISSUE_TYPE,
+				IssueType.UNPLANNED.getIndex());
 		String getPartnersIdQuery = getPartnersIdValueSet.getSelectQuery();
-		ArrayList<Long> partnerIdList = new ArrayList<Long>();
+		ArrayList<Long> partnerIdList = new ArrayList<>();
 		// execute get partners id query
 		ResultSet result = mControl.executeQuery(getPartnersIdQuery);
 		while (result.next()) {
-			partnerIdList.add(result.getLong(IssuePartnerRelationEnum.ACCOUNT_ID));
+			partnerIdList.add(result.getLong(IssuePartnerRelationConsts.ACCOUNT_ID));
 		}
 		closeResultSet(result);
 		
@@ -360,7 +360,7 @@ public class UnplannedDAOTest {
 		try {
 			while (result.next()) {
 				partnerIdList.add(result
-						.getLong(IssuePartnerRelationEnum.ACCOUNT_ID));
+						.getLong(IssuePartnerRelationConsts.ACCOUNT_ID));
 			}
 		} catch (SQLException e) {
 			e.printStackTrace();
@@ -379,19 +379,19 @@ public class UnplannedDAOTest {
 		
 		// add a new issue partner relationship
 		IQueryValueSet valueSet = new MySQLQuerySet();
-		valueSet.addTableName(IssuePartnerRelationEnum.TABLE_NAME);
-		valueSet.addInsertValue(IssuePartnerRelationEnum.ISSUE_ID, TEST_UNPLANNED_ID);
-		valueSet.addInsertValue(IssuePartnerRelationEnum.ACCOUNT_ID,
+		valueSet.addTableName(IssuePartnerRelationConsts.TABLE_NAME);
+		valueSet.addInsertValue(IssuePartnerRelationConsts.ISSUE_ID, TEST_UNPLANNED_ID);
+		valueSet.addInsertValue(IssuePartnerRelationConsts.ACCOUNT_ID,
 				TEST_PARTNER_ID);
-		valueSet.addInsertValue(IssuePartnerRelationEnum.ISSUE_TYPE,
-				IssueTypeEnum.TYPE_UNPLANNED);
+		valueSet.addInsertValue(IssuePartnerRelationConsts.ISSUE_TYPE,
+				IssueType.UNPLANNED.getIndex());
 		String query = valueSet.getInsertQuery();
 		long id = mControl.executeInsert(query);
 		
 		// assert the record is inserted correctly
 		valueSet.clear();
-		valueSet.addTableName(IssuePartnerRelationEnum.TABLE_NAME);
-		valueSet.addEqualCondition(IssuePartnerRelationEnum.ID, id);
+		valueSet.addTableName(IssuePartnerRelationConsts.TABLE_NAME);
+		valueSet.addEqualCondition(IssuePartnerRelationConsts.ID, id);
 		query = valueSet.getSelectQuery();
 		
 		ResultSet result = mControl.executeQuery(query);
@@ -407,8 +407,8 @@ public class UnplannedDAOTest {
 		
 		// assert again, the record should be removed 
 		valueSet.clear();
-		valueSet.addTableName(IssuePartnerRelationEnum.TABLE_NAME);
-		valueSet.addEqualCondition(IssuePartnerRelationEnum.ID, id);
+		valueSet.addTableName(IssuePartnerRelationConsts.TABLE_NAME);
+		valueSet.addEqualCondition(IssuePartnerRelationConsts.ID, id);
 		query = valueSet.getSelectQuery();
 		
 		result = mControl.executeQuery(query);
@@ -431,12 +431,12 @@ public class UnplannedDAOTest {
 		
 		// add a new issue partner relationship
 		IQueryValueSet valueSet = new MySQLQuerySet();
-		valueSet.addTableName(IssuePartnerRelationEnum.TABLE_NAME);
-		valueSet.addInsertValue(IssuePartnerRelationEnum.ISSUE_ID, TEST_UNPLANNED_ID);
-		valueSet.addInsertValue(IssuePartnerRelationEnum.ACCOUNT_ID,
+		valueSet.addTableName(IssuePartnerRelationConsts.TABLE_NAME);
+		valueSet.addInsertValue(IssuePartnerRelationConsts.ISSUE_ID, TEST_UNPLANNED_ID);
+		valueSet.addInsertValue(IssuePartnerRelationConsts.ACCOUNT_ID,
 				TEST_PARTNER_ID);
-		valueSet.addInsertValue(IssuePartnerRelationEnum.ISSUE_TYPE,
-				IssueTypeEnum.TYPE_UNPLANNED);
+		valueSet.addInsertValue(IssuePartnerRelationConsts.ISSUE_TYPE,
+				IssueType.UNPLANNED.getIndex());
 		String query = valueSet.getInsertQuery();
 		mControl.executeInsert(query);
 		

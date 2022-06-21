@@ -184,7 +184,6 @@ public class ProjectObject implements IBaseObject {
 		return Collections.emptyList();
 	}
 	
-	// get all stories
 	public List<StoryObject> getStories() {
 		try {
 			return StoryDao.getInstance().getStoriesByProjectId(mId);
@@ -194,13 +193,17 @@ public class ProjectObject implements IBaseObject {
 		return Collections.emptyList();
 	}
 	
-	//get all unplanneds
 	public List<UnplannedObject> getUnplanneds() {
 		return UnplannedDAO.getInstance().getUnplannedsByProjectId(mId);
 	}
 
 	public List<TaskObject> getTasksWithNoParent() {
-		return TaskDAO.getInstance().getTasksWithNoParent(mId);
+		try {
+			return TaskDAO.getInstance().getTasksWithoutStory(mId);
+		} catch (DaoCheckException e) {
+			e.printStackTrace();
+		}
+		return Collections.emptyList();
 	}
 
 	public List<SprintObject> getSprints() {

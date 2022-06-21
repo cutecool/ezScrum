@@ -10,7 +10,7 @@ import ntut.csie.ezScrum.test.CreateData.CreateProductBacklog;
 import ntut.csie.ezScrum.test.CreateData.CreateProject;
 import ntut.csie.ezScrum.test.CreateData.InitialSQL;
 import ntut.csie.ezScrum.web.dataObject.HistoryObject;
-import ntut.csie.ezScrum.web.databaseEnum.IssueTypeEnum;
+import ntut.csie.ezScrum.web.databaseEnum.IssueType;
 import ntut.csie.jcis.resource.core.IProject;
 import servletunit.struts.MockStrutsTestCase;
 
@@ -97,7 +97,7 @@ public class AjaxDeleteStoryActionTest extends MockStrutsTestCase {
 		
 		// assert history should be delete also
 		HistoryDAO historyDAO = HistoryDAO.getInstance();
-		List<HistoryObject> histories = historyDAO.getHistoriesByIssue(CPB.getStoryIds().get(1), IssueTypeEnum.TYPE_STORY);
+		List<HistoryObject> histories = historyDAO.getHistoriesByIssue(CPB.getStoryIds().get(1), IssueType.STORY);
 		assertEquals(0, histories.size());
 	}
 }

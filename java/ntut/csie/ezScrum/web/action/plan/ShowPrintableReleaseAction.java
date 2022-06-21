@@ -78,7 +78,7 @@ public class ShowPrintableReleaseAction extends Action {
 					// print task information
 					if (printTask) {
 						for (StoryObject story : stories) {
-							taskMap.put(story.getId(), story.getTasks());
+							taskMap.put(story.getId(), story.getTasksBySpecificStory());
 						}
 					}
 				}

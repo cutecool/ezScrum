@@ -21,7 +21,7 @@ import ntut.csie.ezScrum.test.CreateData.CreateProject;
 import ntut.csie.ezScrum.test.CreateData.InitialSQL;
 import ntut.csie.ezScrum.web.dataObject.HistoryObject;
 import ntut.csie.ezScrum.web.databaseEnum.HistoryFieldConsts;
-import ntut.csie.ezScrum.web.databaseEnum.IssueTypeEnum;
+import ntut.csie.ezScrum.web.databaseEnum.IssueType;
 
 public class HistoryDAOTest {
 	private Configuration mConfig;
@@ -78,14 +78,14 @@ public class HistoryDAOTest {
 		history.setHistoryType(HistoryObject.TYPE_IMPORTANCE)
 				.setNewValue(oldValue).setOldValue(newValue)
 				.setCreateTime(modifiedTime)
-				.setIssueType(IssueTypeEnum.TYPE_TASK).setIssueId(1);
+				.setIssueType(IssueType.TASK).setIssueId(1);
 
 		long id = mHistoryDao.create(history);
 
 		IQueryValueSet valueSet = new MySQLQuerySet();
 		valueSet.addTableName(HistoryFieldConsts.TABLE_NAME);
 		valueSet.addEqualCondition(HistoryFieldConsts.ISSUE_TYPE,
-				IssueTypeEnum.TYPE_TASK);
+				IssueType.TASK.getIndex());
 		valueSet.addEqualCondition(HistoryFieldConsts.ISSUE_ID, 1);
 		String query = valueSet.getSelectQuery();
 
@@ -123,7 +123,7 @@ public class HistoryDAOTest {
 			valueSet.addTableName(HistoryFieldConsts.TABLE_NAME);
 			valueSet.addInsertValue(HistoryFieldConsts.ISSUE_ID, ISSUE_ID);
 			valueSet.addInsertValue(HistoryFieldConsts.ISSUE_TYPE,
-					IssueTypeEnum.TYPE_STORY);
+					IssueType.STORY.getIndex());
 			valueSet.addInsertValue(HistoryFieldConsts.HISTORY_TYPE,
 					HistoryObject.TYPE_ESTIMATE);
 			valueSet.addInsertValue(HistoryFieldConsts.PROJECT_ID, i);
@@ -143,7 +143,7 @@ public class HistoryDAOTest {
 			HistoryObject history = mHistoryDao.get(idList.get(i));
 
 			assertEquals(HistoryObject.TYPE_ESTIMATE, history.getHistoryType());
-			assertEquals(IssueTypeEnum.TYPE_STORY, history.getIssueType());
+			assertEquals(IssueType.STORY, history.getIssueType());
 			assertEquals(ISSUE_ID, history.getIssueId());
 			assertEquals(String.valueOf((i + 1)), history.getNewValue());
 			assertEquals(String.valueOf(i), history.getOldValue());
@@ -160,7 +160,7 @@ public class HistoryDAOTest {
 			valueSet.addTableName(HistoryFieldConsts.TABLE_NAME);
 			valueSet.addInsertValue(HistoryFieldConsts.ISSUE_ID, ISSUE_ID);
 			valueSet.addInsertValue(HistoryFieldConsts.ISSUE_TYPE,
-					IssueTypeEnum.TYPE_STORY);
+					IssueType.STORY.getIndex());
 			valueSet.addInsertValue(HistoryFieldConsts.HISTORY_TYPE,
 					HistoryObject.TYPE_ESTIMATE);
 			valueSet.addInsertValue(HistoryFieldConsts.PROJECT_ID, i);
@@ -172,14 +172,14 @@ public class HistoryDAOTest {
 		}
 
 		List<HistoryObject> histories = mHistoryDao.getHistoriesByIssue(
-				ISSUE_ID, IssueTypeEnum.TYPE_STORY);
+				ISSUE_ID, IssueType.STORY);
 		
 		assertEquals(5, histories.size());
 
 		for (int i = 0; i < 5; i++) {
 			HistoryObject history = histories.get(i);
 			assertEquals(HistoryObject.TYPE_ESTIMATE, history.getHistoryType());
-			assertEquals(IssueTypeEnum.TYPE_STORY, history.getIssueType());
+			assertEquals(IssueType.STORY, history.getIssueType());
 			assertEquals(ISSUE_ID, history.getIssueId());
 			assertEquals(String.valueOf((i + 1)), history.getNewValue());
 			assertEquals(String.valueOf(i), history.getOldValue());
@@ -187,7 +187,7 @@ public class HistoryDAOTest {
 
 		// assert 不存在的 history
 		histories = mHistoryDao.getHistoriesByIssue(ISSUE_ID,
-				IssueTypeEnum.TYPE_TASK);
+				IssueType.TASK);
 		assertEquals(0, histories.size());
 	}
 
@@ -201,7 +201,7 @@ public class HistoryDAOTest {
 			valueSet.addTableName(HistoryFieldConsts.TABLE_NAME);
 			valueSet.addInsertValue(HistoryFieldConsts.ISSUE_ID, ISSUE_ID);
 			valueSet.addInsertValue(HistoryFieldConsts.ISSUE_TYPE,
-					IssueTypeEnum.TYPE_STORY);
+					IssueType.STORY.getIndex());
 			valueSet.addInsertValue(HistoryFieldConsts.HISTORY_TYPE,
 					HistoryObject.TYPE_ESTIMATE);
 			valueSet.addInsertValue(HistoryFieldConsts.PROJECT_ID, i);
@@ -220,7 +220,7 @@ public class HistoryDAOTest {
 		assertEquals(
 				5,
 				mHistoryDao.getHistoriesByIssue(ISSUE_ID,
-						IssueTypeEnum.TYPE_STORY).size());
+						IssueType.STORY).size());
 
 		for (long id : idList) {
 			mHistoryDao.delete(id);
@@ -229,7 +229,7 @@ public class HistoryDAOTest {
 		assertEquals(
 				0,
 				mHistoryDao.getHistoriesByIssue(ISSUE_ID,
-						IssueTypeEnum.TYPE_STORY).size());
+						IssueType.STORY).size());
 	}
 
 	@Test
@@ -242,7 +242,7 @@ public class HistoryDAOTest {
 			valueSet.addTableName(HistoryFieldConsts.TABLE_NAME);
 			valueSet.addInsertValue(HistoryFieldConsts.ISSUE_ID, ISSUE_ID);
 			valueSet.addInsertValue(HistoryFieldConsts.ISSUE_TYPE,
-					IssueTypeEnum.TYPE_STORY);
+					IssueType.STORY.getIndex());
 			valueSet.addInsertValue(HistoryFieldConsts.HISTORY_TYPE,
 					HistoryObject.TYPE_ESTIMATE);
 			valueSet.addInsertValue(HistoryFieldConsts.PROJECT_ID, i);
@@ -261,14 +261,14 @@ public class HistoryDAOTest {
 		assertEquals(
 				5,
 				mHistoryDao.getHistoriesByIssue(ISSUE_ID,
-						IssueTypeEnum.TYPE_STORY).size());
+						IssueType.STORY).size());
 
 		mHistoryDao
-				.deleteByIssue(ISSUE_ID, IssueTypeEnum.TYPE_STORY);
+				.deleteByIssue(ISSUE_ID, IssueType.STORY);
 
 		assertEquals(
 				0,
 				mHistoryDao.getHistoriesByIssue(ISSUE_ID,
-						IssueTypeEnum.TYPE_STORY).size());
+						IssueType.STORY).size());
 	}
 }

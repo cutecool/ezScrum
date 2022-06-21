@@ -321,7 +321,7 @@ public class TaskBoardHelper {
 	private Map<Long, List<TaskObject>> getStoryToTasksMap(List<StoryObject> stories) {
 		Map<Long, List<TaskObject>> storyToTasks = new HashMap<>();
 		for (StoryObject story : stories) {
-			storyToTasks.put(story.getId(), story.getTasks());
+			storyToTasks.put(story.getId(), story.getTasksBySpecificStory());
 		}
 		return storyToTasks;
 	}

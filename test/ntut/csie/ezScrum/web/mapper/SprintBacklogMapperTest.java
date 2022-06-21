@@ -73,7 +73,7 @@ public class SprintBacklogMapperTest {
 	}
 
 	@After
-	public void tearDown() throws Exception {
+	public void tearDown() {
 		InitialSQL ini = new InitialSQL(mConfig);
 		ini.exe();
 
@@ -84,15 +84,6 @@ public class SprintBacklogMapperTest {
 		// 讓 config 回到 Production 模式
 		mConfig.setTestMode(false);
 		mConfig.save();
-
-		ini = null;
-		mCP = null;
-		mCS = null;
-		mASTS = null;
-		mATTS = null;
-		mConfig = null;
-		mSprintBacklogMapper = null;
-		projectManager = null;
 	}
 
 	@Test(expected = RuntimeException.class)
@@ -117,15 +108,15 @@ public class SprintBacklogMapperTest {
 			assertEquals(1, task.getProjectId());
 		}
 		// check story id
-		assertEquals(1, tasks.get(0).getStoryId());
-		assertEquals(1, tasks.get(1).getStoryId());
-		assertEquals(1, tasks.get(2).getStoryId());
-		assertEquals(2, tasks.get(3).getStoryId());
-		assertEquals(2, tasks.get(4).getStoryId());
-		assertEquals(2, tasks.get(5).getStoryId());
-		assertEquals(3, tasks.get(6).getStoryId());
-		assertEquals(3, tasks.get(7).getStoryId());
-		assertEquals(3, tasks.get(8).getStoryId());
+		assertEquals(1, tasks.get(0).getStoryId().longValue());
+		assertEquals(1, tasks.get(1).getStoryId().longValue());
+		assertEquals(1, tasks.get(2).getStoryId().longValue());
+		assertEquals(2, tasks.get(3).getStoryId().longValue());
+		assertEquals(2, tasks.get(4).getStoryId().longValue());
+		assertEquals(2, tasks.get(5).getStoryId().longValue());
+		assertEquals(3, tasks.get(6).getStoryId().longValue());
+		assertEquals(3, tasks.get(7).getStoryId().longValue());
+		assertEquals(3, tasks.get(8).getStoryId().longValue());
 		// check task id
 		for (int i = 0; i < tasks.size(); i++) {
 			assertEquals(i + 1, tasks.get(i).getId());
@@ -174,9 +165,9 @@ public class SprintBacklogMapperTest {
 		assertEquals(1, tasks.get(1).getProjectId());
 		assertEquals(1, tasks.get(2).getProjectId());
 		// check story id
-		assertEquals(1, tasks.get(0).getStoryId());
-		assertEquals(1, tasks.get(1).getStoryId());
-		assertEquals(1, tasks.get(2).getStoryId());
+		assertEquals(1, tasks.get(0).getStoryId().longValue());
+		assertEquals(1, tasks.get(1).getStoryId().longValue());
+		assertEquals(1, tasks.get(2).getStoryId().longValue());
 		// check task id
 		assertEquals(1, tasks.get(0).getId());
 		assertEquals(2, tasks.get(1).getId());
@@ -193,9 +184,9 @@ public class SprintBacklogMapperTest {
 		assertEquals(1, tasks.get(1).getProjectId());
 		assertEquals(1, tasks.get(2).getProjectId());
 		// check story id
-		assertEquals(2, tasks.get(0).getStoryId());
-		assertEquals(2, tasks.get(1).getStoryId());
-		assertEquals(2, tasks.get(2).getStoryId());
+		assertEquals(2, tasks.get(0).getStoryId().longValue());
+		assertEquals(2, tasks.get(1).getStoryId().longValue());
+		assertEquals(2, tasks.get(2).getStoryId().longValue());
 		// check task id
 		assertEquals(4, tasks.get(0).getId());
 		assertEquals(5, tasks.get(1).getId());
@@ -212,9 +203,9 @@ public class SprintBacklogMapperTest {
 		assertEquals(1, tasks.get(1).getProjectId());
 		assertEquals(1, tasks.get(2).getProjectId());
 		// check story id
-		assertEquals(3, tasks.get(0).getStoryId());
-		assertEquals(3, tasks.get(1).getStoryId());
-		assertEquals(3, tasks.get(2).getStoryId());
+		assertEquals(3, tasks.get(0).getStoryId().longValue());
+		assertEquals(3, tasks.get(1).getStoryId().longValue());
+		assertEquals(3, tasks.get(2).getStoryId().longValue());
 		// check task id
 		assertEquals(7, tasks.get(0).getId());
 		assertEquals(8, tasks.get(1).getId());
@@ -447,18 +438,18 @@ public class SprintBacklogMapperTest {
 		StoryObject story = mASTS.getStories().get(0);
 
 		// check story tasks status before test
-		List<TaskObject> oldTaskIds = story.getTasks();
+		List<TaskObject> oldTaskIds = story.getTasksBySpecificStory();
 		assertEquals(3, oldTaskIds.size());
 		assertEquals(1, oldTaskIds.get(0).getId());
 		assertEquals(2, oldTaskIds.get(1).getId());
 		assertEquals(3, oldTaskIds.get(2).getId());
 
 		// create a new task
-		TaskObject newTask = new TaskObject(1);
-		newTask.save();
+		TaskObject newTask = new TaskObject();
+		newTask.setProjectId(1).save();
 		// check new task status before be added to story
 		assertEquals(1, newTask.getProjectId());
-		assertEquals(-1, newTask.getStoryId());
+		assertNull(newTask.getStoryId());
 		assertEquals(10, newTask.getId());
 
 		// add new existing task to story
@@ -471,7 +462,7 @@ public class SprintBacklogMapperTest {
 		story.reload();
 
 		// check story tasks status after add new existing task
-		List<TaskObject> newTaskIds = story.getTasks();
+		List<TaskObject> newTaskIds = story.getTasksBySpecificStory();
 		assertEquals(4, newTaskIds.size());
 		assertEquals(1, newTaskIds.get(0).getId());
 		assertEquals(2, newTaskIds.get(1).getId());
@@ -484,19 +475,19 @@ public class SprintBacklogMapperTest {
 		StoryObject story = mASTS.getStories().get(0);
 
 		// create a new task 1
-		TaskObject newTask1 = new TaskObject(1);
-		newTask1.save();
+		TaskObject newTask1 = new TaskObject();
+		newTask1.setProjectId(1).save();
 		// check new task status before be added to story
 		assertEquals(1, newTask1.getProjectId());
-		assertEquals(-1, newTask1.getStoryId());
+		assertNull(newTask1.getStoryId());
 		assertEquals(10, newTask1.getId());
 
 		// create a new task 2
-		TaskObject newTask2 = new TaskObject(1);
-		newTask2.save();
+		TaskObject newTask2 = new TaskObject();
+		newTask2.setProjectId(1).save();
 		// check new existing task status before be added to story
 		assertEquals(1, newTask2.getProjectId());
-		assertEquals(-1, newTask2.getStoryId());
+		assertNull(newTask2.getStoryId());
 		assertEquals(11, newTask2.getId());
 
 		// add new task 1 and new task 2 to story
@@ -509,7 +500,7 @@ public class SprintBacklogMapperTest {
 		story.reload();
 
 		// check story tasks status after add existing new tasks
-		List<TaskObject> tasks = story.getTasks();
+		List<TaskObject> tasks = story.getTasksBySpecificStory();
 		assertEquals(5, tasks.size());
 		assertEquals(1, tasks.get(0).getId());
 		assertEquals(2, tasks.get(1).getId());
@@ -524,17 +515,18 @@ public class SprintBacklogMapperTest {
 		StoryObject story = mASTS.getStories().get(0);
 
 		// check story tasks status before test
-		List<TaskObject> oldTaskIds = story.getTasks();
+		List<TaskObject> oldTaskIds = story.getTasksBySpecificStory();
 		assertEquals(3, oldTaskIds.size());
 		assertEquals(1, oldTaskIds.get(0).getId());
 		assertEquals(2, oldTaskIds.get(1).getId());
 		assertEquals(3, oldTaskIds.get(2).getId());
 
 		// create a new task
-		TaskObject newTask = new TaskObject(1);
+		TaskObject newTask = new TaskObject();
+		newTask.setProjectId(1).save();
 		// check new task status before be added to story
 		assertEquals(1, newTask.getProjectId());
-		assertEquals(-1, newTask.getStoryId());
+		assertNull(newTask.getStoryId());
 		assertEquals(-1, newTask.getId());
 
 		// add new existing task to story
@@ -563,15 +555,15 @@ public class SprintBacklogMapperTest {
 		int TEST_HANDLER = 1;
 		int TEST_ACTUAL = 3;
 
-		TaskObject expectTask1 = new TaskObject(projectId);
+		TaskObject expectTask1 = new TaskObject();
 		expectTask1.setName(TEST_NAME + 1).setNotes(TEST_NOTE + 1)
 				.setEstimate(TEST_EST).setHandlerId(TEST_HANDLER)
-				.setActual(TEST_ACTUAL).save();
+				.setActual(TEST_ACTUAL).setProjectId(projectId).save();
 
-		TaskObject expectTask2 = new TaskObject(projectId);
+		TaskObject expectTask2 = new TaskObject();
 		expectTask2.setName(TEST_NAME + 2).setNotes(TEST_NOTE + 2)
 				.setEstimate(TEST_EST + 2).setHandlerId(TEST_HANDLER)
-				.setActual(TEST_ACTUAL + 2).save();
+				.setActual(TEST_ACTUAL + 2).setProjectId(projectId).save();
 
 		// assert size
 		List<TaskObject> tasks = mSprintBacklogMapper.getTasksWithNoParent(projectId);
@@ -605,15 +597,15 @@ public class SprintBacklogMapperTest {
 		int TEST_HANDLER = 1;
 		int TEST_ACTUAL = 3;
 
-		TaskObject expectTask1 = new TaskObject(projectId);
+		TaskObject expectTask1 = new TaskObject();
 		expectTask1.setName(TEST_NAME + 1).setNotes(TEST_NOTE + 1)
 				.setEstimate(TEST_EST).setHandlerId(TEST_HANDLER)
-				.setActual(TEST_ACTUAL).save();
+				.setActual(TEST_ACTUAL).setProjectId(projectId).save();
 
-		TaskObject expectTask2 = new TaskObject(projectId);
+		TaskObject expectTask2 = new TaskObject();
 		expectTask2.setName(TEST_NAME + 2).setNotes(TEST_NOTE + 2)
 				.setEstimate(TEST_EST + 2).setHandlerId(TEST_HANDLER)
-				.setActual(TEST_ACTUAL + 2).save();
+				.setActual(TEST_ACTUAL + 2).setProjectId(projectId).save();
 
 		long[] deleteId = new long[2];
 		deleteId[0] = expectTask1.getId();
@@ -633,7 +625,7 @@ public class SprintBacklogMapperTest {
 		mSprintBacklogMapper.dropTask(taskId);
 
 		TaskObject task = TaskObject.get(taskId);
-		assertEquals(TaskObject.NO_PARENT, task.getStoryId());
+		assertNull(task.getStoryId());
 	}
 
 	@Test

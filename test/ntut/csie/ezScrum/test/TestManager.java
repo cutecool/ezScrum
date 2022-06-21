@@ -7,7 +7,7 @@ import ntut.csie.ezScrum.dao.SerialNumberDAOTest;
 import ntut.csie.ezScrum.dao.SprintDaoTest;
 import ntut.csie.ezScrum.dao.StoryDaoTest;
 import ntut.csie.ezScrum.dao.TagDAOTest;
-import ntut.csie.ezScrum.dao.TaskDAOTest;
+import ntut.csie.ezScrum.dao.TaskDaoTest;
 
 import org.junit.AfterClass;
 import org.junit.BeforeClass;
@@ -25,7 +25,7 @@ import org.junit.runners.Suite.SuiteClasses;
 	SprintDaoTest.class,
 	StoryDaoTest.class,
 	TagDAOTest.class,
-	TaskDAOTest.class
+	TaskDaoTest.class
 })
 public class TestManager {
 

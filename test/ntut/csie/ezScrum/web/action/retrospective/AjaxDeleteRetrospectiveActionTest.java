@@ -12,7 +12,7 @@ import ntut.csie.ezScrum.test.CreateData.CreateSprint;
 import ntut.csie.ezScrum.test.CreateData.InitialSQL;
 import ntut.csie.ezScrum.web.dataObject.ProjectObject;
 import ntut.csie.ezScrum.web.dataObject.RetrospectiveObject;
-import ntut.csie.ezScrum.web.databaseEnum.IssueTypeEnum;
+import ntut.csie.ezScrum.web.databaseEnum.IssueType;
 import servletunit.struts.MockStrutsTestCase;
 
 public class AjaxDeleteRetrospectiveActionTest extends MockStrutsTestCase {
@@ -309,7 +309,7 @@ public class AjaxDeleteRetrospectiveActionTest extends MockStrutsTestCase {
     	// 比對資料是否正確
     	String expected = genXML(sprintId, retrospectiveId);
     	assertEquals(expected, response.getWriterBuffer().toString());
-    	assertEquals(0, HistoryDAO.getInstance().getHistoriesByIssue(retrospectiveId, IssueTypeEnum.TYPE_RETROSPECTIVE).size());
+    	assertEquals(0, HistoryDAO.getInstance().getHistoriesByIssue(retrospectiveId, IssueType.RETROSPECTIVE).size());
     	
     	// 從DB裡面抓回剛剛的資料, 應該為NULL
     	RetrospectiveObject retrospectiveFromDB = RetrospectiveDAO.getInstance().get(improvementRetrospectiveId);
@@ -345,7 +345,7 @@ public class AjaxDeleteRetrospectiveActionTest extends MockStrutsTestCase {
     	// 比對資料是否正確
     	expected = genXML(sprintId, retrospectiveId);
     	assertEquals(expected, response.getWriterBuffer().toString());
-    	assertEquals(0, HistoryDAO.getInstance().getHistoriesByIssue(retrospectiveId, IssueTypeEnum.TYPE_RETROSPECTIVE).size());
+    	assertEquals(0, HistoryDAO.getInstance().getHistoriesByIssue(retrospectiveId, IssueType.RETROSPECTIVE).size());
     	
     	// 從DB裡面抓回剛剛的資料, 應該為NULL
     	retrospectiveFromDB = RetrospectiveDAO.getInstance().get(goodRetrospectiveId);

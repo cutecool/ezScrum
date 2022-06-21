@@ -102,8 +102,8 @@ public class SprintBacklogMapper {
 
 	// for ezScrum 1.8
 	public long addTask(long projectId, TaskInfo taskInfo) {
-		TaskObject task = new TaskObject(projectId);
-		task.setName(taskInfo.name).setNotes(taskInfo.notes)
+		TaskObject task = new TaskObject();
+		task.setName(taskInfo.name).setNotes(taskInfo.notes).setProjectId(projectId)
 				.setStoryId(taskInfo.storyId).setHandlerId(taskInfo.handlerId)
 				.setEstimate(taskInfo.estimate).setRemains(taskInfo.estimate)
 				.setActual(0).setCreateTime(taskInfo.specificTime).save();
@@ -130,7 +130,7 @@ public class SprintBacklogMapper {
 		}
 		List<StoryObject> stories = mSprint.getStories();
 		for (StoryObject story : stories) {
-			tasks.addAll(story.getTasks());
+			tasks.addAll(story.getTasksBySpecificStory());
 		}
 		return tasks;
 	}
@@ -146,7 +146,7 @@ public class SprintBacklogMapper {
 		StoryObject story = StoryObject.get(storyId);
 		List<TaskObject> tasks = new ArrayList<>();
 		if (story != null) {
-			tasks = story.getTasks();
+			tasks = story.getTasksBySpecificStory();
 		}
 		return tasks;		
 	}
@@ -202,7 +202,7 @@ public class SprintBacklogMapper {
 	public void dropTask(long taskId) {
 		TaskObject task = TaskObject.get(taskId);
 		if (task != null) {
-			task.setStoryId(TaskObject.NO_PARENT).save();
+			task.setStoryId(null).save();
 		}
 	}
 

@@ -3,6 +3,7 @@ package ntut.csie.ezScrum.web.dataObject;
 import java.util.ArrayList;
 import java.util.Calendar;
 import java.util.Collection;
+import java.util.Collections;
 import java.util.Date;
 import java.util.List;
 
@@ -17,7 +18,7 @@ import ntut.csie.ezScrum.dao.StoryDao;
 import ntut.csie.ezScrum.dao.TagDAO;
 import ntut.csie.ezScrum.dao.TaskDAO;
 import ntut.csie.ezScrum.dao.exception.DaoCheckException;
-import ntut.csie.ezScrum.web.databaseEnum.IssueTypeEnum;
+import ntut.csie.ezScrum.web.databaseEnum.IssueType;
 import ntut.csie.ezScrum.web.databaseEnum.StoryFieldConsts;
 
 public class StoryObject implements IBaseObject {
@@ -233,14 +234,19 @@ public class StoryObject implements IBaseObject {
 		return mUpdateTime;
 	}
 	
-	public List<TaskObject> getTasks() {
-		return TaskDAO.getInstance().getTasksByStoryId(id);
+	public List<TaskObject> getTasksBySpecificStory() {
+		try {
+			return TaskDAO.getInstance().getTasksByStoryId(id);
+		} catch (DaoCheckException e) {
+			e.printStackTrace();
+		}
+		return Collections.emptyList();
 	}
 	
 	public List<HistoryObject> getHistories() {
 		if (histories == null) {
 			histories = new ArrayList<>();
-			histories.addAll(HistoryDAO.getInstance().getHistoriesByIssue(id, IssueTypeEnum.TYPE_STORY));
+			histories.addAll(HistoryDAO.getInstance().getHistoriesByIssue(id, IssueType.STORY));
 		}
 		return histories;
 	}
@@ -262,7 +268,7 @@ public class StoryObject implements IBaseObject {
 	}
 	
 	public double getTotalTaskPoints() {
-		List<TaskObject> tasks = getTasks();
+		List<TaskObject> tasks = getTasksBySpecificStory();
 		double point = 0;
 		for (TaskObject task : tasks) {
 			point += task.getEstimate();
@@ -271,7 +277,7 @@ public class StoryObject implements IBaseObject {
 	}
 	
 	public double getTaskRemainsPoints() {
-		List<TaskObject> tasks = getTasks();
+		List<TaskObject> tasks = getTasksBySpecificStory();
 		double point = 0;
 		for (TaskObject task : tasks) {
 			if (task.getStatus() == TaskObject.STATUS_DONE) {
@@ -365,12 +371,12 @@ public class StoryObject implements IBaseObject {
 	
 	private void reloadHistory() {
 		histories = new ArrayList<>();
-		histories.addAll(HistoryDAO.getInstance().getHistoriesByIssue(id, IssueTypeEnum.TYPE_STORY));
+		histories.addAll(HistoryDAO.getInstance().getHistoriesByIssue(id, IssueType.STORY));
 	}
 
 	@Override
 	public boolean delete() {
-		HistoryDAO.getInstance().deleteByIssue(id, IssueTypeEnum.TYPE_STORY);
+		HistoryDAO.getInstance().deleteByIssue(id, IssueType.STORY);
 		boolean success = StoryDao.getInstance().delete(id);
 		if (success) {
 			id = DEFAULT_VALUE;
@@ -390,7 +396,7 @@ public class StoryObject implements IBaseObject {
 	
 	public boolean containsTask(TaskObject targetTask) {
 		boolean isContainingTask = false;
-		List<TaskObject> tasks = getTasks();
+		List<TaskObject> tasks = getTasksBySpecificStory();
 		for (TaskObject task : tasks) {
 			if (task.getId() == targetTask.getId()) {
 				isContainingTask = true;
@@ -406,7 +412,7 @@ public class StoryObject implements IBaseObject {
 		JSONArray historyJsonArray = new JSONArray();
 		JSONArray tagJsonArray = new JSONArray();
 		
-		for (TaskObject task : getTasks()) {
+		for (TaskObject task : getTasksBySpecificStory()) {
 			taskJsonArray.put(task.toJSON());
 		}
 		
@@ -456,7 +462,7 @@ public class StoryObject implements IBaseObject {
 		saveTags();
 		reload();
 		HistoryDAO.getInstance().create(
-				new HistoryObject(id, IssueTypeEnum.TYPE_STORY,
+				new HistoryObject(id, IssueType.STORY,
 						HistoryObject.TYPE_CREATE, "", "", mCreateTime));
 		if (sprintId != DEFAULT_VALUE) {
 			// Append this story to sprint
@@ -554,13 +560,13 @@ public class StoryObject implements IBaseObject {
 	}
 	
 	private void addHistory(int type, String oldValue, String newValue) {
-		HistoryObject history = new HistoryObject(id, IssueTypeEnum.TYPE_STORY,
+		HistoryObject history = new HistoryObject(id, IssueType.STORY,
 				type, oldValue, newValue, System.currentTimeMillis());
 		HistoryDAO.getInstance().create(history);
 	}
 	
 	private void addHistory(int type, String oldValue, String newValue, long specificTime) {
-		HistoryObject history = new HistoryObject(id, IssueTypeEnum.TYPE_STORY,
+		HistoryObject history = new HistoryObject(id, IssueType.STORY,
 				type, oldValue, newValue, specificTime);
 		HistoryDAO.getInstance().create(history);
 	}

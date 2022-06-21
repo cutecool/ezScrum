@@ -7,7 +7,6 @@ import static org.junit.Assert.assertNotSame;
 import static org.junit.Assert.assertNull;
 import static org.junit.Assert.assertTrue;
 
-import java.sql.SQLException;
 import java.util.Date;
 import java.util.List;
 
@@ -35,8 +34,7 @@ import ntut.csie.ezScrum.web.dataObject.ProjectObject;
 import ntut.csie.ezScrum.web.dataObject.StoryObject;
 import ntut.csie.ezScrum.web.dataObject.TagObject;
 import ntut.csie.ezScrum.web.dataObject.TaskObject;
-import ntut.csie.ezScrum.web.databaseEnum.IssueTypeEnum;
-//import ntut.csie.jcis.resource.core.IProject;
+import ntut.csie.ezScrum.web.databaseEnum.IssueType;
 
 public class ProductBacklogMapperTest {
 	private CreateProject mCP;
@@ -209,7 +207,7 @@ public class ProductBacklogMapperTest {
 	}
 	
 	@Test
-	public void testAddStory() throws SQLException {
+	public void testAddStory() {
 		long projectId = mCP.getAllProjects().get(0).getId();
 		StoryInfo storyInfo = new StoryInfo();
 		storyInfo.name = "TEST_NAME";
@@ -238,7 +236,7 @@ public class ProductBacklogMapperTest {
 	public void testAddAttachFile_Story() {
 		StoryObject story = mCPB.getStories().get(0);
 		
-		addAttachFile(mProductBacklogMapper, story.getId(), IssueTypeEnum.TYPE_STORY);
+		addAttachFile(mProductBacklogMapper, story.getId(), IssueType.STORY);
 		
 		story.reload();
 		AttachFileObject ActualFile = story.getAttachFiles().get(0);
@@ -257,7 +255,7 @@ public class ProductBacklogMapperTest {
 	public void testDeleteAttachFile_Story() {
 		StoryObject story = mCPB.getStories().get(0);		
 		
-		addAttachFile(mProductBacklogMapper, story.getId(), IssueTypeEnum.TYPE_STORY);
+		addAttachFile(mProductBacklogMapper, story.getId(), IssueType.STORY);
 		
 		story.reload();
 		AttachFileObject ActualFile = story.getAttachFiles().get(0);
@@ -281,7 +279,7 @@ public class ProductBacklogMapperTest {
 	public void testGetAttachfile_Story() {
 		StoryObject story = mCPB.getStories().get(0);
 		
-		addAttachFile(mProductBacklogMapper, story.getId(), IssueTypeEnum.TYPE_STORY);
+		addAttachFile(mProductBacklogMapper, story.getId(), IssueType.STORY);
 		
 		story.reload();
 		AttachFileObject IssueFile = story.getAttachFiles().get(0);
@@ -338,7 +336,7 @@ public class ProductBacklogMapperTest {
 	}
 	
 	@Test
-	public void testRemoveTask() throws SQLException {
+	public void testRemoveTask() throws DaoCheckException {
 		// get project
 		ProjectObject project = mCP.getAllProjects().get(0);
 		// test data
@@ -346,21 +344,22 @@ public class ProductBacklogMapperTest {
 		int taskEstimate = 13;
 		// get story
 		StoryObject story = mCPB.getStories().get(0);
-		TaskObject task = new TaskObject(project.getId());
+		TaskObject task = new TaskObject();
 		task.setName(taskName)
 		    .setEstimate(taskEstimate)
 		    .setStoryId(story.getId())
+		    .setProjectId(project.getId())
 		    .save();
-		assertEquals(story.getId(), task.getStoryId());
+		assertEquals(story.getId(), task.getStoryId().longValue());
 		// removeTask
 		mProductBacklogMapper.removeTask(task.getId(), story.getId());
 		TaskObject taskObject = TaskDAO.getInstance().get(task.getId());
 		// assert
-		assertEquals(-1, taskObject.getStoryId());
+		assertNull(taskObject.getStoryId());
 	}
 	
 	@Test
-	public void testAddNewTag() throws SQLException {
+	public void testAddNewTag() {
 		// get project
 		ProjectObject project = mCP.getAllProjects().get(0);
 		// test data
@@ -376,7 +375,7 @@ public class ProductBacklogMapperTest {
 	}
 	
 	@Test
-	public void testDeleteTag() throws SQLException {
+	public void testDeleteTag() {
 		// get project
 		ProjectObject project = mCP.getAllProjects().get(0);
 		// test data
@@ -421,7 +420,7 @@ public class ProductBacklogMapperTest {
 	}
 	
 	@Test
-	public void testAddTagToStory() throws SQLException {
+	public void testAddTagToStory() {
 		// get project
 		ProjectObject project = mCP.getAllProjects().get(0);
 		// test data
@@ -439,7 +438,7 @@ public class ProductBacklogMapperTest {
 	}
 	
 	@Test
-	public void testRemoveTagFromStory() throws SQLException {
+	public void testRemoveTagFromStory() {
 		// get project
 		ProjectObject project = mCP.getAllProjects().get(0);
 		// test data
@@ -459,7 +458,7 @@ public class ProductBacklogMapperTest {
 	}
 	
 	@Test
-	public void testUpdateTag() throws SQLException {
+	public void testUpdateTag() {
 		// get project
 		ProjectObject project = mCP.getAllProjects().get(0);
 		// test data
@@ -518,7 +517,7 @@ public class ProductBacklogMapperTest {
 		assertNull(targetTag);
 	}
 	
-	private void addAttachFile(ProductBacklogMapper mapper, long issueId, int issutType) {
+	private void addAttachFile(ProductBacklogMapper mapper, long issueId, IssueType issutType) {
 		AttachFileInfo attachFileInfo = new AttachFileInfo();
         attachFileInfo.issueId = issueId;
         attachFileInfo.issueType = issutType;

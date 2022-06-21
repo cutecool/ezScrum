@@ -36,7 +36,7 @@ import ntut.csie.ezScrum.web.dataObject.HistoryObject;
 import ntut.csie.ezScrum.web.dataObject.ProjectObject;
 import ntut.csie.ezScrum.web.dataObject.StoryObject;
 import ntut.csie.ezScrum.web.dataObject.TagObject;
-import ntut.csie.ezScrum.web.databaseEnum.IssueTypeEnum;
+import ntut.csie.ezScrum.web.databaseEnum.IssueType;
 import ntut.csie.ezScrum.web.helper.ProductBacklogHelper;
 
 public class ProductBacklogWebServiceControllerTest {
@@ -329,7 +329,7 @@ public class ProductBacklogWebServiceControllerTest {
 		JSONObject historyJson = historiesJson.getJSONObject(0);
 		assertEquals("Create Story #1", historyJson.getString("description"));
 		assertEquals(story.getId(), historyJson.getLong("issue_id"));
-		assertEquals(IssueTypeEnum.TYPE_STORY, historyJson.getInt("issue_type"));
+		assertEquals(IssueType.STORY, historyJson.getInt("issue_type"));
 		assertEquals(HistoryObject.TYPE_CREATE, historyJson.getInt("type"));
 	}
 }

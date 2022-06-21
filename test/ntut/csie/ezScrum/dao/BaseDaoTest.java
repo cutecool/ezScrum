@@ -1,5 +1,6 @@
 package ntut.csie.ezScrum.dao;
 
+import java.math.BigInteger;
 import java.sql.ResultSet;
 import java.sql.SQLException;
 import java.util.ArrayList;
@@ -25,6 +26,7 @@ import ntut.csie.ezScrum.web.dataObject.SequenceObject;
 import ntut.csie.ezScrum.web.dataObject.SprintObject;
 import ntut.csie.ezScrum.web.dataObject.StoryObject;
 import ntut.csie.ezScrum.web.dataObject.SystemRole;
+import ntut.csie.ezScrum.web.dataObject.TaskObject;
 import ntut.csie.ezScrum.web.databaseEnum.AccountFieldsConsts;
 import ntut.csie.ezScrum.web.databaseEnum.ProjectFieldsConsts;
 import ntut.csie.ezScrum.web.databaseEnum.ProjectRoleFieldConsts;
@@ -35,6 +37,7 @@ import ntut.csie.ezScrum.web.databaseEnum.SequenceFieldConsts;
 import ntut.csie.ezScrum.web.databaseEnum.SprintFieldConsts;
 import ntut.csie.ezScrum.web.databaseEnum.StoryFieldConsts;
 import ntut.csie.ezScrum.web.databaseEnum.SystemFieldConsts;
+import ntut.csie.ezScrum.web.databaseEnum.TaskFieldConsts;
 
 public class BaseDaoTest {
 	
@@ -323,5 +326,49 @@ public class BaseDaoTest {
 		}
 		
 		return storyFromDB;
+	}
+	
+	protected TaskObject getTaskById(long id) {
+		IQueryValueSet valueSet = new MySQLQuerySet();
+		valueSet.addTableName(TaskFieldConsts.TABLE_NAME);
+		valueSet.addEqualCondition(TaskFieldConsts.ID, id);
+		
+		String query = valueSet.getSelectQuery();
+		TaskObject taskFromDB = null;
+		try (ResultSet result = initialSql.doSqlQuery(query)) {
+			if (result.next()) {
+				taskFromDB = new TaskObject();
+				taskFromDB.setId(result.getLong(TaskFieldConsts.ID))
+						.setTaskId(result.getLong(TaskFieldConsts.TASK_ID))
+						.setProjectId(result.getLong(TaskFieldConsts.PROJECT_ID))
+						.setName(result.getString(TaskFieldConsts.NAME))
+						.setHandlerId(result.getLong(TaskFieldConsts.HANDLER))
+						.setEstimate(result.getInt(TaskFieldConsts.ESTIMATION))
+						.setRemains(result.getInt(TaskFieldConsts.REMAIN))
+						.setActual(result.getInt(TaskFieldConsts.ACTUAL))
+						.setStatus(convertStatus(result.getString(TaskFieldConsts.STATUS)))
+						.setNotes(result.getString(TaskFieldConsts.NOTES))
+						.setStoryId(toLong((BigInteger)result.getObject(TaskFieldConsts.STORY_ID)))
+						.setCreateTime(result.getLong(TaskFieldConsts.CREATE_TIME))
+						.setUpdateTime(result.getLong(TaskFieldConsts.UPDATE_TIME));
+			}
+		} catch (SQLException ex) {
+			logger.error("Failed to get task data. ex: {}", ex.getMessage(), ex);
+		}
+		return taskFromDB;
+	}
+	
+	private static int convertStatus(String statusStr) {
+		try {
+			return Integer.valueOf(statusStr);
+		} catch (NumberFormatException ex) {
+			return 0;
+		}
+	}
+	
+	private static Long toLong(BigInteger value) {
+		if (value == null)
+			return null;
+		return value.longValue();
 	}
 }

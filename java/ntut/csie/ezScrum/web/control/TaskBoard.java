@@ -75,7 +75,7 @@ public class TaskBoard {
 	private Map<StoryObject, List<TaskObject>> getStoryTaskMap(List<StoryObject> stories) {
 		Map<StoryObject, List<TaskObject>> map = new HashMap<>();
 		mStories.forEach(story -> {
-			List<TaskObject> tasks = story.getTasks();
+			List<TaskObject> tasks = story.getTasksBySpecificStory();
 			map.put(story, tasks);
 		});
 		return map;

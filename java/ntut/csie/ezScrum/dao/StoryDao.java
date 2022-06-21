@@ -118,8 +118,8 @@ public class StoryDao extends AbstractDao<StoryObject, StoryObject> {
 		valueSet.addTableName(StoryFieldConsts.TABLE_NAME);
 		valueSet.addNullCondition(StoryFieldConsts.SPRINT_ID);
 		valueSet.addEqualCondition(StoryFieldConsts.PROJECT_ID, projectId);
-		String query = valueSet.getSelectQuery();
 		
+		String query = valueSet.getSelectQuery();
 		List<StoryObject> stories = new ArrayList<>();
 		try (ResultSet result = mControl.executeQuery(query)) {
 			while (result.next()) {

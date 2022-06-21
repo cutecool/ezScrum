@@ -12,7 +12,7 @@ import ntut.csie.ezScrum.dao.AccountDao;
 import ntut.csie.ezScrum.dao.HistoryDAO;
 import ntut.csie.ezScrum.dao.UnplannedDAO;
 import ntut.csie.ezScrum.web.databasEnum.UnplannedEnum;
-import ntut.csie.ezScrum.web.databaseEnum.IssueTypeEnum;
+import ntut.csie.ezScrum.web.databaseEnum.IssueType;
 
 /**
  * @author AllenHuang 2015/08/21
@@ -228,7 +228,7 @@ public class UnplannedObject implements IBaseObject {
 	}
 
 	public List<HistoryObject> getHistories() {
-		return HistoryDAO.getInstance().getHistoriesByIssue(mId, IssueTypeEnum.TYPE_UNPLANNED);
+		return HistoryDAO.getInstance().getHistoriesByIssue(mId, IssueType.UNPLANNED);
 	}
 
 	@Override
@@ -310,7 +310,7 @@ public class UnplannedObject implements IBaseObject {
 
 	@Override
 	public boolean delete() {
-		HistoryDAO.getInstance().deleteByIssue(mId,	IssueTypeEnum.TYPE_UNPLANNED);
+		HistoryDAO.getInstance().deleteByIssue(mId,	IssueType.UNPLANNED);
 		boolean success = UnplannedDAO.getInstance().delete(mId);
 		if (success) {
 			mId = DEFAULT_VALUE;
@@ -344,7 +344,7 @@ public class UnplannedObject implements IBaseObject {
 		// 為了拿到 update time 來新增 history, 所以需要 reload 一次從 DB 拿回時間
 		reload();
 		HistoryDAO.getInstance().create(
-				new HistoryObject(mId, IssueTypeEnum.TYPE_UNPLANNED,
+				new HistoryObject(mId, IssueType.UNPLANNED,
 						HistoryObject.TYPE_CREATE, "", "", mCreateTime));
 	}
 
@@ -424,7 +424,7 @@ public class UnplannedObject implements IBaseObject {
 	}
 
 	private void addHistory(int type, String oldValue, String newValue) {
-		HistoryObject history = new HistoryObject(mId, IssueTypeEnum.TYPE_UNPLANNED,
+		HistoryObject history = new HistoryObject(mId, IssueType.UNPLANNED,
 				type, oldValue, newValue, System.currentTimeMillis());
 		HistoryDAO.getInstance().create(history);
 	}
@@ -432,7 +432,7 @@ public class UnplannedObject implements IBaseObject {
 	// add history for specific time
 	private void addHistory(int type, String oldValue, String newValue,
 			long specificTime) {
-		HistoryObject history = new HistoryObject(mId, IssueTypeEnum.TYPE_UNPLANNED,
+		HistoryObject history = new HistoryObject(mId, IssueType.UNPLANNED,
 				type, oldValue, newValue, specificTime);
 		HistoryDAO.getInstance().create(history);
 	}

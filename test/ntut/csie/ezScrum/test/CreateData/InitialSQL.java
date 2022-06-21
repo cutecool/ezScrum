@@ -197,4 +197,38 @@ public class InitialSQL {
 				"INSERT INTO `story` VALUES(9, 6, 'TEST_STORY_9', 13, 97, 80, 1, 'TEST_NOTE', 'TEST_DEMO', 1, 1, 1650806920885, 1650806920885);");
 		dbHelper.doSQL(sqlStats);
 	}
+	
+	public void createTaskData() throws SQLException {
+		List<String> sqlStats = 
+		Arrays.asList(
+				"INSERT INTO `task` VALUES(1, 111, 'TEST_TASK_1', 123, 13, 3, 1, 'TEST_NOTE', 50, 1, '1', 1650806920883, 1650806920883);",
+				"INSERT INTO `task` VALUES(2, 222, 'TEST_TASK_2', 234, 15, 5, 3, 'TEST_NOTE', 70, 2, null, 1650806920884, 1650806920884);",
+				"INSERT INTO `task` VALUES(3, 333, 'TEST_TASK_3', 345, 18, 8, 5, 'TEST_NOTE', 90, 1, '2', 1650806920885, 1650806920885);");
+		dbHelper.doSQL(sqlStats);
+	}
+	
+	public void create9TaskData() throws SQLException {
+		List<String> sqlStats = 
+		Arrays.asList(
+				"INSERT INTO `task` VALUES(1, 1, 'TEST_TASK_1', 123, 5, 1, 1, 'TEST_NOTE', 50, 1, 1, 1650806920883, 1650806920883);",
+				"INSERT INTO `task` VALUES(2, 2, 'TEST_TASK_2', 234, 8, 2, 3, 'TEST_NOTE', 70, 1, null, 1650806920884, 1650806920884);",
+				"INSERT INTO `task` VALUES(3, 3, 'TEST_TASK_3', 345, 13, 3, 5, 'TEST_NOTE', 90, 1, 1, 1650806920885, 1650806920885);",
+				"INSERT INTO `task` VALUES(4, 1, 'TEST_TASK_4', 123, 5, 1, 1, 'TEST_NOTE', 50, 2, 3, 1650806920883, 1650806920883);",
+				"INSERT INTO `task` VALUES(5, 2, 'TEST_TASK_5', 234, 8, 2, 3, 'TEST_NOTE', 70, 2, 3, 1650806920884, 1650806920884);",
+				"INSERT INTO `task` VALUES(6, 3, 'TEST_TASK_6', 345, 13, 3, 5, 'TEST_NOTE', 90, 2, 3, 1650806920885, 1650806920885);",
+				"INSERT INTO `task` VALUES(7, 4, 'TEST_TASK_7', 123, 5, 1, 1, 'TEST_NOTE', 50, 1, 2, 1650806920883, 1650806920883);",
+				"INSERT INTO `task` VALUES(8, 5, 'TEST_TASK_8', 234, 8, 2, 3, 'TEST_NOTE', 70, 1, null, 1650806920884, 1650806920884);",
+				"INSERT INTO `task` VALUES(9, 6, 'TEST_TASK_9', 345, 13, 3, 5, 'TEST_NOTE', 90, 1, 1, 1650806920885, 1650806920885);");
+		dbHelper.doSQL(sqlStats);
+	}
+	
+	public void createPartnersInTaskData() throws SQLException {
+		List<String> sqlStats = 
+		Arrays.asList(
+				"INSERT INTO `issue_partner_relation` VALUES(1, 1, 111, 1, 1);",
+				"INSERT INTO `issue_partner_relation` VALUES(2, 1, 111, 1, 2);",
+				"INSERT INTO `issue_partner_relation` VALUES(3, 2, 222, 2, 3);",
+				"INSERT INTO `issue_partner_relation` VALUES(4, 1, 333, 1, 1);");
+		dbHelper.doSQL(sqlStats);
+	}
 }

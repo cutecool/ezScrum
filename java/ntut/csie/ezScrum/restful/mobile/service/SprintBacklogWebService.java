@@ -36,7 +36,7 @@ public class SprintBacklogWebService extends ProjectWebService {
 		SprintObject sprint = mSprintBacklogMapper.getSprint();
 		StoryObject story = mSprintBacklogMapper.getStory(storyId);
 		if (sprint.containsStory(story)) {
-			List<TaskObject> tasks = story.getTasks();
+			List<TaskObject> tasks = story.getTasksBySpecificStory();
 			return ConvertSprintBacklog.getTasksIdJsonStringInStory(storyId, tasks);
 		}
 		return "";

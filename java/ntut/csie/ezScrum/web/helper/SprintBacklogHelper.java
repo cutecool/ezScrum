@@ -203,7 +203,7 @@ public class SprintBacklogHelper {
 					mSprintBacklogLogic.getCurrentDateColumns();
 
 				for (StoryObject story : stories) {
-					SprintBacklogTreeStructure tree = new SprintBacklogTreeStructure(story, story.getTasks(),
+					SprintBacklogTreeStructure tree = new SprintBacklogTreeStructure(story, story.getTasksBySpecificStory(),
 							mSprintBacklogLogic.getCurrentDateList());
 					SBtree.add(tree);
 				}

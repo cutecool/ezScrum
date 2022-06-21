@@ -30,7 +30,7 @@ import ntut.csie.ezScrum.web.dataInfo.AttachFileInfo;
 import ntut.csie.ezScrum.web.dataObject.ProjectObject;
 import ntut.csie.ezScrum.web.dataObject.StoryObject;
 import ntut.csie.ezScrum.web.dataObject.TaskObject;
-import ntut.csie.ezScrum.web.databaseEnum.IssueTypeEnum;
+import ntut.csie.ezScrum.web.databaseEnum.IssueType;
 import ntut.csie.ezScrum.web.helper.ProductBacklogHelper;
 import ntut.csie.ezScrum.web.logic.SprintBacklogLogic;
 import ntut.csie.jcis.core.util.FileUtil;
@@ -425,7 +425,7 @@ public class GetTaskBoardStoryTaskListTest extends MockStrutsTestCase {
         
         AttachFileInfo attachFileInfo = new AttachFileInfo();
         attachFileInfo.issueId = storyId;
-        attachFileInfo.issueType = IssueTypeEnum.TYPE_STORY;
+        attachFileInfo.issueType = IssueType.STORY;
         attachFileInfo.name = FILE_NAME;
         attachFileInfo.contentType = "text/plain";
         attachFileInfo.projectName = mCP.getProjectList().get(0).getName();
@@ -509,7 +509,7 @@ public class GetTaskBoardStoryTaskListTest extends MockStrutsTestCase {
 		
 		AttachFileInfo attachFileInfo = new AttachFileInfo();
         attachFileInfo.issueId = taskId;
-        attachFileInfo.issueType = IssueTypeEnum.TYPE_TASK;
+        attachFileInfo.issueType = IssueType.TASK;
         attachFileInfo.name = FILE_NAME;
         attachFileInfo.contentType = "text/plain";
         attachFileInfo.projectName = mCP.getProjectList().get(0).getName();

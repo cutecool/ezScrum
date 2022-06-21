@@ -4,33 +4,33 @@ import ntut.csie.ezScrum.issue.sql.service.tool.IValue;
 
 public class QueryValue implements IValue {
 
-	String m_name;
-	String m_value;
+	String name;
+	String value;
 
 	public QueryValue(String name, String value) {
-		m_name = name;
-		m_value = value;
+		this.name = name;
+		this.value = value;
 	}
 
 	@Override
 	public String getName() {
-		return "`" + m_name + "`";
+		return String.format("`%s`", name);
 	}
 
 	@Override
 	public String getValue() {
 		if (isSQLKeyWord())
-			return m_value;
+			return value;
+		else if (value == null)
+			return null;
 		else
-			return "'" + m_value + "'";
+			return String.format("'%s'", value);
 	}
 
 	private boolean isSQLKeyWord() {
-		if (m_value == null)
+		if (value == null)
 			return false;
-		if (m_value.equals("NOW()"))
-			return true;
-		return false;
+		return value.equals("NOW()");
 	}
 
 }

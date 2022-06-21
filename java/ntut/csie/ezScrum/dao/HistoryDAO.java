@@ -12,6 +12,7 @@ import ntut.csie.ezScrum.issue.sql.service.core.IQueryValueSet;
 import ntut.csie.ezScrum.issue.sql.service.internal.MySQLQuerySet;
 import ntut.csie.ezScrum.web.dataObject.HistoryObject;
 import ntut.csie.ezScrum.web.databaseEnum.HistoryFieldConsts;
+import ntut.csie.ezScrum.web.databaseEnum.IssueType;
 
 public class HistoryDAO extends AbstractDao<HistoryObject, HistoryObject> {
 
@@ -31,7 +32,7 @@ public class HistoryDAO extends AbstractDao<HistoryObject, HistoryObject> {
 		valueSet.addTableName(HistoryFieldConsts.TABLE_NAME);
 		valueSet.addInsertValue(HistoryFieldConsts.ISSUE_ID, historyInfo.getIssueId());
 		valueSet.addInsertValue(HistoryFieldConsts.ISSUE_TYPE,
-				historyInfo.getIssueType());
+				historyInfo.getIssueType().getIndex());
 		valueSet.addInsertValue(HistoryFieldConsts.HISTORY_TYPE,
 				historyInfo.getHistoryType());
 		valueSet.addInsertValue(HistoryFieldConsts.PROJECT_ID, historyInfo.getOldValue());
@@ -77,11 +78,11 @@ public class HistoryDAO extends AbstractDao<HistoryObject, HistoryObject> {
 		return mControl.execute(query);
 	}
 
-	public List<HistoryObject> getHistoriesByIssue(long issueId, int issueType) {
+	public List<HistoryObject> getHistoriesByIssue(long issueId, IssueType issueType) {
 		IQueryValueSet valueSet = new MySQLQuerySet();
 		valueSet.addTableName(HistoryFieldConsts.TABLE_NAME);
 		valueSet.addEqualCondition(HistoryFieldConsts.ISSUE_ID, issueId);
-		valueSet.addEqualCondition(HistoryFieldConsts.ISSUE_TYPE, issueType);
+		valueSet.addEqualCondition(HistoryFieldConsts.ISSUE_TYPE, issueType.getIndex());
 		valueSet.setOrderBy(HistoryFieldConsts.CREATE_TIME, MySQLQuerySet.ASC_ORDER);
 		String query = valueSet.getSelectQuery();
 		
@@ -96,11 +97,11 @@ public class HistoryDAO extends AbstractDao<HistoryObject, HistoryObject> {
 		return histories;
 	}
 	
-	public boolean deleteByIssue(long issueId, int issueType) {
+	public boolean deleteByIssue(long issueId, IssueType issueType) {
 		IQueryValueSet valueSet = new MySQLQuerySet();
 		valueSet.addTableName(HistoryFieldConsts.TABLE_NAME);
 		valueSet.addEqualCondition(HistoryFieldConsts.ISSUE_ID, issueId);
-		valueSet.addEqualCondition(HistoryFieldConsts.ISSUE_TYPE, issueType);
+		valueSet.addEqualCondition(HistoryFieldConsts.ISSUE_TYPE, issueType.getIndex());
 		String query = valueSet.getDeleteQuery();
 		return mControl.execute(query);
 	}
@@ -112,7 +113,7 @@ public class HistoryDAO extends AbstractDao<HistoryObject, HistoryObject> {
 				.setUserId(result.getLong(HistoryFieldConsts.USER_ID))
 				.setFieldName(result.getString(HistoryFieldConsts.FIELD_NAME))
 				.setNewValue(result.getString(HistoryFieldConsts.NEW_VALUE))
-				.setIssueType(result.getInt(HistoryFieldConsts.ISSUE_TYPE))
+				.setIssueType(IssueType.getTypeByIndex(result.getInt(HistoryFieldConsts.ISSUE_TYPE)))
 				.setHistoryType(result.getInt(HistoryFieldConsts.HISTORY_TYPE))
 				.setProjectId(result.getLong(HistoryFieldConsts.PROJECT_ID))
 				.setCreateTime(result.getLong(HistoryFieldConsts.CREATE_TIME));

@@ -213,7 +213,7 @@ public class ConvertSprintBacklog {
 		for (StoryObject story : stories) {
 			JSONObject storyJson = story.toJSON();
 			JSONArray tasksJsonArray = new JSONArray();
-			for (TaskObject task : story.getTasks()) {
+			for (TaskObject task : story.getTasksBySpecificStory()) {
 				JSONObject taskJson = task.toJSON();
 				tasksJsonArray.put(taskJson);
 			}
@@ -249,7 +249,7 @@ public class ConvertSprintBacklog {
 	private static Map<Long, List<TaskObject>> getStoryToTasksMap(List<StoryObject> stories) {
 		Map<Long, List<TaskObject>> storyToTasks = new HashMap<>();
 		for (StoryObject story : stories) {
-			storyToTasks.put(story.getId(), story.getTasks());
+			storyToTasks.put(story.getId(), story.getTasksBySpecificStory());
 		}
 		return storyToTasks;
 	}

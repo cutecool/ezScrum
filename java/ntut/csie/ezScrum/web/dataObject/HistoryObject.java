@@ -10,38 +10,38 @@ import org.codehaus.jettison.json.JSONObject;
 import ntut.csie.ezScrum.dao.AccountDao;
 import ntut.csie.ezScrum.dao.HistoryDAO;
 import ntut.csie.ezScrum.web.databaseEnum.HistoryFieldConsts;
-import ntut.csie.ezScrum.web.databaseEnum.IssueTypeEnum;
+import ntut.csie.ezScrum.web.databaseEnum.IssueType;
 
 public class HistoryObject implements IBaseObject {
-	public final static int TYPE_CREATE = 1;
-	public final static int TYPE_NAME = 2;
-	public final static int TYPE_ESTIMATE = 3;
-	public final static int TYPE_REMAIMS = 4;
-	public final static int TYPE_ACTUAL = 5;
-	public final static int TYPE_IMPORTANCE = 6;
-	public final static int TYPE_VALUE = 7;
-	public final static int TYPE_ATTACH_FILE = 11;
-	public final static int TYPE_STATUS = 12;
-	public final static int TYPE_HANDLER = 13;
-	public final static int TYPE_SPECIFIC_TIME = 14;
-	public final static int TYPE_DROP = 15; // Drop from parent (for task
+	public static final int TYPE_CREATE = 1;
+	public static final int TYPE_NAME = 2;
+	public static final int TYPE_ESTIMATE = 3;
+	public static final int TYPE_REMAIMS = 4;
+	public static final int TYPE_ACTUAL = 5;
+	public static final int TYPE_IMPORTANCE = 6;
+	public static final int TYPE_VALUE = 7;
+	public static final int TYPE_ATTACH_FILE = 11;
+	public static final int TYPE_STATUS = 12;
+	public static final int TYPE_HANDLER = 13;
+	public static final int TYPE_SPECIFIC_TIME = 14;
+	public static final int TYPE_DROP = 15; // Drop from parent (for task
 	                                        // history)
-	public final static int TYPE_APPEND = 16; // Append to parent (for task
+	public static final int TYPE_APPEND = 16; // Append to parent (for task
 	                                          // history)
-	public final static int TYPE_ADD = 17; // Add Child (for story history)
-	public final static int TYPE_REMOVE = 18; // Remove Child (for story
+	public static final int TYPE_ADD = 17; // Add Child (for story history)
+	public static final int TYPE_REMOVE = 18; // Remove Child (for story
 	                                          // history)
-	public final static int TYPE_NOTE = 19;
-	public final static int TYPE_HOWTODEMO = 20;
-	public final static int TYPE_PARTNERS = 21;
-	public final static int TYPE_SPRINTID = 22;
+	public static final int TYPE_NOTE = 19;
+	public static final int TYPE_HOWTODEMO = 20;
+	public static final int TYPE_PARTNERS = 21;
+	public static final int TYPE_SPRINTID = 22;
 
 	private long mId;
 	private long mIssueId;
 	private long userId;
 	private String fieldName;
 	private String mNewValue;
-	private int mIssueType;
+	private IssueType issueType;
 	private long projectId;
 	private long mCreateTime;
 	
@@ -50,7 +50,7 @@ public class HistoryObject implements IBaseObject {
 
 	public HistoryObject() {}
 
-	public HistoryObject(long issueId, int issueType, int historyType,
+	public HistoryObject(long issueId, IssueType issueType, int historyType,
 	        String oldValue, String newValue, long createTime) {
 		setIssueId(issueId);
 		setIssueType(issueType);
@@ -80,8 +80,8 @@ public class HistoryObject implements IBaseObject {
 		return this;
 	}
 
-	public HistoryObject setIssueType(int issueType) {
-		mIssueType = issueType;
+	public HistoryObject setIssueType(IssueType issueType) {
+		this.issueType = issueType;
 		return this;
 	}
 
@@ -126,8 +126,8 @@ public class HistoryObject implements IBaseObject {
 		return fieldName;
 	}
 
-	public int getIssueType() {
-		return mIssueType;
+	public IssueType getIssueType() {
+		return issueType;
 	}
 
 	public int getHistoryType() {
@@ -230,9 +230,8 @@ public class HistoryObject implements IBaseObject {
 
 	private String getHandlerDesc() {
 		if (mOldValue.equals("-1") && !mNewValue.equals("-1")) {
-			String newUsername = AccountDao.getInstance()
+			return AccountDao.getInstance()
 			        .get(Long.parseLong(mNewValue)).getUsername();
-			return newUsername;
 		}
 
 		if (!mOldValue.equals("-1") && mNewValue.equals("-1")) {
@@ -259,12 +258,12 @@ public class HistoryObject implements IBaseObject {
 	}
 
 	private String getStatusDesc() {
-		HashMap<String, String> map = new HashMap<String, String>();
-		if (mIssueType == IssueTypeEnum.TYPE_TASK) {
+		HashMap<String, String> map = new HashMap<>();
+		if (issueType == IssueType.TASK) {
 			map.put(String.valueOf(TaskObject.STATUS_UNCHECK), "Not Check Out");
 			map.put(String.valueOf(TaskObject.STATUS_CHECK), "Check Out");
 			map.put(String.valueOf(TaskObject.STATUS_DONE), "Done");
-		} else if (mIssueType == IssueTypeEnum.TYPE_STORY) {
+		} else if (issueType == IssueType.STORY) {
 			map.put(String.valueOf(StoryObject.STATUS_UNCHECK), "Not Check Out");
 			map.put(String.valueOf(StoryObject.STATUS_DONE), "Done");
 		} else {
@@ -278,17 +277,17 @@ public class HistoryObject implements IBaseObject {
 
 	private String getCreateDesc() {
 		String desc = "";
-		switch (mIssueType) {
-			case IssueTypeEnum.TYPE_STORY:
+		switch (issueType) {
+			case STORY:
 				desc = "Create Story #" + mIssueId;
 				break;
-			case IssueTypeEnum.TYPE_TASK:
+			case TASK:
 				desc = "Create Task #" + mIssueId;
 				break;
-			case IssueTypeEnum.TYPE_UNPLANNED:
+			case UNPLANNED:
 				desc = "Create Unplanned #" + mIssueId;
 				break;
-			case IssueTypeEnum.TYPE_RETROSPECTIVE:
+			case RETROSPECTIVE:
 				desc = "Create Retrospective #" + mIssueId;
 				break;
 		}
@@ -296,32 +295,32 @@ public class HistoryObject implements IBaseObject {
 	}
 
 	private String getAppendParentDesc() {
-		if (mIssueType == IssueTypeEnum.TYPE_TASK) {
+		if (issueType == IssueType.TASK) {
 			return "Append to Story #" + mNewValue;
-		} else if (mIssueType == IssueTypeEnum.TYPE_STORY) {
+		} else if (issueType == IssueType.STORY) {
 			return "Append to Sprint #" + mNewValue;
 		}
 		return "";
 	}
 
 	private String getRemoveParentDesc() {
-		if (mIssueType == IssueTypeEnum.TYPE_TASK) {
+		if (issueType == IssueType.TASK) {
 			return "Remove from Story #" + mNewValue;
-		} else if (mIssueType == IssueTypeEnum.TYPE_STORY) {
+		} else if (issueType == IssueType.STORY) {
 			return "Remove from Sprint #" + mNewValue;
 		}
 		return "";
 	}
 
 	private String getAddChildDesc() {
-		if (mIssueType == IssueTypeEnum.TYPE_STORY) {
+		if (issueType == IssueType.STORY) {
 			return "Add Task #" + mNewValue;
 		}
 		return "";
 	}
 
 	private String getDropChildDesc() {
-		if (mIssueType == IssueTypeEnum.TYPE_STORY) {
+		if (issueType == IssueType.STORY) {
 			return "Drop Task #" + mNewValue;
 		}
 		return "";

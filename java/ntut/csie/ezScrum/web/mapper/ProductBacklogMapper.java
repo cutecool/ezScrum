@@ -18,6 +18,7 @@ import ntut.csie.ezScrum.web.dataObject.SprintObject;
 import ntut.csie.ezScrum.web.dataObject.StoryObject;
 import ntut.csie.ezScrum.web.dataObject.TagObject;
 import ntut.csie.ezScrum.web.dataObject.TaskObject;
+import ntut.csie.ezScrum.web.databaseEnum.IssueType;
 import ntut.csie.ezScrum.web.helper.ReleasePlanHelper;
 
 public class ProductBacklogMapper {
@@ -86,7 +87,7 @@ public class ProductBacklogMapper {
 
 	public StoryObject addStory(long projectId, StoryInfo storyInfo) {
 		ArrayList<Long> tagsId = getTagsIdByTagsName(storyInfo.tags);
-		StoryObject story = new StoryObject(projectId);
+		StoryObject story = new StoryObject();
 		story.setName(storyInfo.name)
 		     .setEstimate(storyInfo.estimate)
 		     .setImportance(storyInfo.importance)
@@ -96,6 +97,7 @@ public class ProductBacklogMapper {
 		     .setStatus(storyInfo.status)
 		     .setValue(storyInfo.value)
 		     .setTags(tagsId)
+		     .setProjectId(projectId)
 		     .save();
 		return getStory(story.getId());
 	}
@@ -119,10 +121,10 @@ public class ProductBacklogMapper {
 
 	public void removeTask(long taskId, long parentId) {
 		StoryObject story = StoryObject.get(parentId);
-		List<TaskObject> tasks = story.getTasks();
+		List<TaskObject> tasks = story.getTasksBySpecificStory();
 		for(TaskObject taskObject : tasks){
 			if(taskObject.getId() == taskId){
-				taskObject.setStoryId(TaskObject.NO_PARENT);
+				taskObject.setStoryId(null);
 				taskObject.save();
 			}
 		}
@@ -178,11 +180,7 @@ public class ProductBacklogMapper {
 	public boolean isTagExisting(String name) {
 		ProjectObject project = ProjectObject.get(mProject.getName());
 		TagObject tag = project.getTagByName(name);
-
-		if (tag != null) {
-			return true;
-		}
-		return false;
+		return (tag != null);
 	}
 
 	public TagObject getTagByName(String name) {
@@ -280,7 +278,7 @@ public class ProductBacklogMapper {
 	
 	// will remove
 	@ Deprecated
-	public void addHistory(long issueId, int issueType, int historyType,
+	public void addHistory(long issueId, IssueType issueType, int historyType,
 			String oldValue, String newValue) {
 		HistoryObject history = new HistoryObject(issueId, issueType, historyType,
 				oldValue, newValue, System.currentTimeMillis());

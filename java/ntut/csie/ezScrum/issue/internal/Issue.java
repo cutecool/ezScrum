@@ -20,7 +20,7 @@ import ntut.csie.ezScrum.iteration.core.ScrumEnum;
 import ntut.csie.ezScrum.web.dataObject.AttachFileObject;
 import ntut.csie.ezScrum.web.dataObject.HistoryObject;
 import ntut.csie.ezScrum.web.dataObject.TagObject;
-import ntut.csie.ezScrum.web.databaseEnum.IssueTypeEnum;
+import ntut.csie.ezScrum.web.databaseEnum.IssueType;
 import ntut.csie.jcis.core.util.DateUtil;
 
 public class Issue implements IIssue {
@@ -73,17 +73,19 @@ public class Issue implements IIssue {
 		mCategory = category;
 	}
 
-	public int getIssueType() {
-		if (mCategory.equals("Task")) {
-			return IssueTypeEnum.TYPE_TASK;
-		} else if (mCategory.equals("Story")) {
-			return IssueTypeEnum.TYPE_STORY;
-		} else if (mCategory.equals("UnplannedItem")) {
-			return IssueTypeEnum.TYPE_UNPLANNED;
-		} else if (mCategory.equals("Good") || mCategory.equals("Improvement")) {
-			return IssueTypeEnum.TYPE_RETROSPECTIVE;
-		} else {
-			return 0;
+	public IssueType getIssueType() {
+		switch (mCategory) {
+		case "Task":
+			return IssueType.TASK;
+		case "Story":
+			return IssueType.STORY;
+		case "UnplannedItem":
+			return IssueType.UNPLANNED;
+		case "Good":
+		case "Improvement":
+			return IssueType.RETROSPECTIVE;
+		default:
+			return IssueType.UNKNOWN;
 		}
 	}
 

@@ -63,12 +63,16 @@ public class MySQLQuerySet implements IQueryValueSet {
 
 	@Override
 	public void addInsertValue(String name, String value) {
-		// format是為了要避免有特殊字元發生
 		this.addInsertValue(new QueryValue(name, format(value)));
 	}
 	
-	public void addInsertValue(String name, long value) {
-		addInsertValue(name, String.valueOf(value));
+	public void addInsertValue(String name, int value) {
+		this.addInsertValue(name, String.valueOf(value));
+	}
+	
+	public void addInsertValue(String name, Long value) {
+		String valueStr = (value == null ? null : String.valueOf(value));
+		addInsertValue(name, valueStr);
 	}
 	
 	public void addInsertValue(String name, boolean value) {

@@ -8,7 +8,7 @@ import ntut.csie.ezScrum.issue.sql.service.core.IQueryValueSet;
 import ntut.csie.ezScrum.issue.sql.service.internal.MySQLQuerySet;
 import ntut.csie.ezScrum.web.dataObject.AttachFileObject;
 import ntut.csie.ezScrum.web.databaseEnum.AttachFileEnum;
-import ntut.csie.ezScrum.web.databaseEnum.IssueTypeEnum;
+import ntut.csie.ezScrum.web.databaseEnum.IssueType;
 
 public class AttachFileDao extends AbstractDao<AttachFileObject, AttachFileObject>{
 
@@ -54,7 +54,7 @@ public class AttachFileDao extends AbstractDao<AttachFileObject, AttachFileObjec
 		IQueryValueSet valueSet = new MySQLQuerySet();
 		valueSet.addTableName(AttachFileEnum.TABLE_NAME);
 		valueSet.addEqualCondition(AttachFileEnum.ISSUE_ID, Long.toString(id));
-		valueSet.addEqualCondition(AttachFileEnum.ISSUE_TYPE, Integer.toString(IssueTypeEnum.TYPE_STORY));
+		valueSet.addEqualCondition(AttachFileEnum.ISSUE_TYPE, IssueType.STORY.getIndex());
 		valueSet.setOrderBy(AttachFileEnum.CREATE_TIME, MySQLQuerySet.ASC_ORDER);
 
 		String query = valueSet.getSelectQuery();
@@ -69,7 +69,7 @@ public class AttachFileDao extends AbstractDao<AttachFileObject, AttachFileObjec
 		IQueryValueSet valueSet = new MySQLQuerySet();
 		valueSet.addTableName(AttachFileEnum.TABLE_NAME);
 		valueSet.addEqualCondition(AttachFileEnum.ISSUE_ID, Long.toString(id));
-		valueSet.addEqualCondition(AttachFileEnum.ISSUE_TYPE, "'" + IssueTypeEnum.TYPE_TASK + "'");
+		valueSet.addEqualCondition(AttachFileEnum.ISSUE_TYPE, "'" + IssueType.TASK + "'");
 		valueSet.setOrderBy(AttachFileEnum.CREATE_TIME, MySQLQuerySet.ASC_ORDER);
 
 		String query = valueSet.getSelectQuery();
@@ -91,14 +91,14 @@ public class AttachFileDao extends AbstractDao<AttachFileObject, AttachFileObjec
 	}
 	
 	private ArrayList<AttachFileObject> getSelectAttachFiles(String query) {
-		ArrayList<AttachFileObject> list = new ArrayList<AttachFileObject>();
+		ArrayList<AttachFileObject> list = new ArrayList<>();
 		try {
 			ResultSet result = mControl.executeQuery(query);
 			while (result.next()) {
 				AttachFileObject.Builder attachfileBuilder = new AttachFileObject.Builder();
 				attachfileBuilder.setAttachFileId(result.getLong(AttachFileEnum.ID));
 				attachfileBuilder.setIssueId(result.getLong(AttachFileEnum.ISSUE_ID));
-				attachfileBuilder.setIssueType(result.getInt(AttachFileEnum.ISSUE_TYPE));
+				attachfileBuilder.setIssueType(IssueType.getTypeByIndex(result.getInt(AttachFileEnum.ISSUE_TYPE)));
 				attachfileBuilder.setName(result.getString(AttachFileEnum.NAME));
 				attachfileBuilder.setPath(result.getString(AttachFileEnum.PATH));
 				attachfileBuilder.setContentType(result.getString(AttachFileEnum.CONTENT_TYPE));

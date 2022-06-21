@@ -181,6 +181,7 @@ public class StoryDaoTest extends BaseDaoTest {
 		// When
 		List<StoryObject> stories = StoryDao.getInstance().getStoriesWithoutSprint(projectId);
 		
+		// Then
 		assertEquals(2, stories.size());
 		assertEquals(2, stories.get(0).getId());
 		assertEquals(8, stories.get(1).getId());

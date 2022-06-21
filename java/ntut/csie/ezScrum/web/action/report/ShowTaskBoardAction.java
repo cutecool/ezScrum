@@ -117,7 +117,7 @@ public class ShowTaskBoardAction extends Action {
 		ArrayList<TaskObject> newTasks = null;
 
 		for (StoryObject story : oldStories) {
-			List<TaskObject> oldTasks = story.getTasks();
+			List<TaskObject> oldTasks = story.getTasksBySpecificStory();
 			if (!oldTasks.isEmpty()) {
 				newTasks = new ArrayList<>();
 				for (TaskObject task : oldTasks) {

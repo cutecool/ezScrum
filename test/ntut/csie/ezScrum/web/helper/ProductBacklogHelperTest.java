@@ -37,7 +37,7 @@ import ntut.csie.ezScrum.web.dataObject.HistoryObject;
 import ntut.csie.ezScrum.web.dataObject.ProjectObject;
 import ntut.csie.ezScrum.web.dataObject.StoryObject;
 import ntut.csie.ezScrum.web.dataObject.TagObject;
-import ntut.csie.ezScrum.web.databaseEnum.IssueTypeEnum;
+import ntut.csie.ezScrum.web.databaseEnum.IssueType;
 import ntut.csie.ezScrum.web.databaseEnum.RoleEnum;
 import ntut.csie.ezScrum.web.logic.ProductBacklogLogic;
 import ntut.csie.ezScrum.web.logic.SprintBacklogLogic;
@@ -657,7 +657,7 @@ public class ProductBacklogHelperTest {
 		AttachFileInfo attachFileInfo = new AttachFileInfo();
 		attachFileInfo.name = "initial_bk.sql";
 		attachFileInfo.issueId = mCPB.getStories().get(0).getId();
-		attachFileInfo.issueType = IssueTypeEnum.TYPE_STORY;
+		attachFileInfo.issueType = IssueType.STORY;
 		attachFileInfo.projectName = mCP.getProjectList().get(0).getName();
 
 		File sqlFile = new File(mConfig.getInitialSQLPath());
@@ -686,7 +686,7 @@ public class ProductBacklogHelperTest {
 		AttachFileInfo attachFileInfo = new AttachFileInfo();
 		attachFileInfo.name = "initial_bk.sql";
 		attachFileInfo.issueId = mCPB.getStories().get(0).getId();
-		attachFileInfo.issueType = IssueTypeEnum.TYPE_STORY;
+		attachFileInfo.issueType = IssueType.STORY;
 		attachFileInfo.projectName = mCP.getProjectList().get(0).getName();
 
 		File sqlFile = new File(mConfig.getInitialSQLPath());

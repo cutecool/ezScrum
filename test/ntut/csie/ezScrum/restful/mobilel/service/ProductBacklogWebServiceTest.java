@@ -24,7 +24,7 @@ import ntut.csie.ezScrum.web.dataObject.HistoryObject;
 import ntut.csie.ezScrum.web.dataObject.ProjectObject;
 import ntut.csie.ezScrum.web.dataObject.StoryObject;
 import ntut.csie.ezScrum.web.dataObject.TagObject;
-import ntut.csie.ezScrum.web.databaseEnum.IssueTypeEnum;
+import ntut.csie.ezScrum.web.databaseEnum.IssueType;
 import ntut.csie.ezScrum.web.helper.ProductBacklogHelper;
 import ntut.csie.jcis.account.core.LogonException;
 
@@ -267,7 +267,7 @@ public class ProductBacklogWebServiceTest {
 		
 		// get History
 		HistoryDAO historyDAO = HistoryDAO.getInstance();
-		List<HistoryObject> histories = historyDAO.getHistoriesByIssue(mCPB.getStoryIds().get(0), IssueTypeEnum.TYPE_STORY);
+		List<HistoryObject> histories = historyDAO.getHistoriesByIssue(mCPB.getStoryIds().get(0), IssueType.STORY);
 
 		// assert
 		assertEquals(histories.size(), 0);

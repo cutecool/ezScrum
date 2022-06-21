@@ -20,7 +20,7 @@ import ntut.csie.ezScrum.issue.sql.service.core.Configuration;
 import ntut.csie.ezScrum.refactoring.manager.ProjectManager;
 import ntut.csie.ezScrum.test.CreateData.CreateProject;
 import ntut.csie.ezScrum.test.CreateData.InitialSQL;
-import ntut.csie.ezScrum.web.databaseEnum.IssueTypeEnum;
+import ntut.csie.ezScrum.web.databaseEnum.IssueType;
 
 /**
  * 
@@ -181,7 +181,7 @@ public class StoryObjectTest {
 	public void testGetTasks() {
 		StoryObject story = createStory();
 
-		assertEquals(0, story.getTasks().size());
+		assertEquals(0, story.getTasksBySpecificStory().size());
 
 		TaskObject task1 = new TaskObject(mProjectId);
 		task1.setName("TASK_NAME_1").setNotes("TASK_NOTE_1").setEstimate(2)
@@ -193,8 +193,8 @@ public class StoryObjectTest {
 				.setStoryId(story.getId());
 		task2.save();
 
-		List<TaskObject> tasks = story.getTasks();
-		assertEquals(2, story.getTasks().size());
+		List<TaskObject> tasks = story.getTasksBySpecificStory();
+		assertEquals(2, story.getTasksBySpecificStory().size());
 
 		TaskObject task = tasks.get(0);
 		assertEquals("TASK_NAME_1", task.getName());
@@ -364,7 +364,7 @@ public class StoryObjectTest {
 
 		AttachFileObject.Builder fileBuilder = new AttachFileObject.Builder();
 		fileBuilder.setContentType("jpg").setIssueId(story.getId())
-				.setIssueType(IssueTypeEnum.TYPE_STORY).setName("FILE_1").setPath("/TEST_PATH");
+				.setIssueType(IssueType.STORY).setName("FILE_1").setPath("/TEST_PATH");
 		AttachFileObject attachFile = fileBuilder.build();
 		AttachFileDao.getInstance().create(attachFile);
 		
@@ -374,7 +374,7 @@ public class StoryObjectTest {
 		assertEquals("jpg", attachFile.getContentType());
 		assertEquals("FILE_1", attachFile.getName());
 		assertEquals("/TEST_PATH", attachFile.getPath());
-		assertEquals(IssueTypeEnum.TYPE_STORY, attachFile.getIssueType());
+		assertEquals(IssueType.STORY, attachFile.getIssueType());
 	}
 	
 	@Test

@@ -100,8 +100,8 @@ public class AddExistedTaskActionTest extends MockStrutsTestCase {
 		
 		// create 3 task
 		for (int i = 0; i < mTasksCount; i++) {
-			TaskObject task = new TaskObject(mProject.getId());
-			task.setName("TestTask_" + (i+1)).save();
+			TaskObject task = new TaskObject();
+			task.setName("TestTask_" + (i+1)).setProjectId(mProject.getId()).save();
 			task.reload();
 			tasksId[i] = String.valueOf(task.getId());
 		}
@@ -129,10 +129,10 @@ public class AddExistedTaskActionTest extends MockStrutsTestCase {
 		verifyNoActionErrors();
 
 		StoryObject story = StoryObject.get(storyId);
-		List<TaskObject> tasks = story.getTasks();
+		List<TaskObject> tasks = story.getTasksBySpecificStory();
 		assertEquals(mTasksCount, tasks.size());
 		for (TaskObject task : tasks) {
-			assertEquals(story.getId(), task.getStoryId());
+			assertEquals(story.getId(), task.getStoryId().longValue());
 		}
 	}
 	
@@ -168,7 +168,7 @@ public class AddExistedTaskActionTest extends MockStrutsTestCase {
 		verifyNoActionErrors();
 
 		StoryObject story = StoryObject.get(storyId);
-		assertEquals(0, story.getTasks().size());
+		assertEquals(0, story.getTasksBySpecificStory().size());
 	}
 	
 	/**

@@ -1,17 +1,15 @@
 package ntut.csie.ezScrum.web.dataObject;
 
-import java.util.HashMap;
-
-import ntut.csie.ezScrum.web.databaseEnum.AttachFileEnum;
-import ntut.csie.ezScrum.web.databaseEnum.IssueTypeEnum;
-
 import org.codehaus.jettison.json.JSONException;
 import org.codehaus.jettison.json.JSONObject;
+
+import ntut.csie.ezScrum.web.databaseEnum.AttachFileEnum;
+import ntut.csie.ezScrum.web.databaseEnum.IssueType;
 
 public class AttachFileObject {
 	private long mId = -1;
 	private long mIssueId = -1;
-	private int mIssueType;
+	private IssueType mIssueType;
 	private String mName;
 	private String mPath;
 	private long mCreateTime;
@@ -27,13 +25,13 @@ public class AttachFileObject {
 	 * @param createTime : 檔案上傳的時間 (Milliseconds)
 	 */
 	private AttachFileObject(AttachFileObject.Builder builder) {
-		this.mId = builder.mId;
-		this.mName = builder.mName;
-		this.mPath = builder.mPath;
-		this.mCreateTime = builder.mCreateTime;
-		this.mIssueId = builder.mIssueId;
-		this.mIssueType = builder.mIssueType;
-		this.mContentType = builder.mContentType;
+		this.mId = builder.id;
+		this.mName = builder.name;
+		this.mPath = builder.path;
+		this.mCreateTime = builder.createTime;
+		this.mIssueId = builder.issueId;
+		this.mIssueType = builder.issueType;
+		this.mContentType = builder.contentType;
 	}
 
 	public long getId() {
@@ -52,19 +50,15 @@ public class AttachFileObject {
 		mIssueId = issueId;
 	}
 
-	public int getIssueType() {
+	public IssueType getIssueType() {
 		return mIssueType;
 	}
 	
 	public String getIssueTypeStr() {
-		HashMap<Integer, String> map = new HashMap<Integer, String>();
-		map.put(IssueTypeEnum.TYPE_STORY, "Story");
-		map.put(IssueTypeEnum.TYPE_TASK, "Task");
-		
-		return map.get(mIssueType);
+		return mIssueType.getName();
 	}
 
-	public void setIssueType(int issueType) {
+	public void setIssueType(IssueType issueType) {
 		mIssueType = issueType;
 	}
 
@@ -118,50 +112,50 @@ public class AttachFileObject {
 	}
 
 	public static class Builder {
-		private long mId = -1;
-		private long mIssueId = -1;
-		private int mIssueType;
-		private String mName;
-		private String mPath;
-		private String mContentType;
-		private long mCreateTime;
+		private long id = -1;
+		private long issueId = -1;
+		private IssueType issueType;
+		private String name;
+		private String path;
+		private String contentType;
+		private long createTime;
 		
 		public AttachFileObject build() {
 			return new AttachFileObject(this);
 		}
 
 		public Builder setAttachFileId(long attachFileId) {
-			mId = attachFileId;
+			this.id = attachFileId;
 			return this;
 		}
 
 		public Builder setIssueId(long issueId) {
-			mIssueId = issueId;
+			this.issueId = issueId;
 			return this;
 		}
 		
-		public Builder setIssueType(int issueType) {
-			mIssueType = issueType;
+		public Builder setIssueType(IssueType issueType) {
+			this.issueType = issueType;
 			return this;
 		}
 		
 		public Builder setName(String fileName) {
-			mName = fileName;
+			this.name = fileName;
 			return this;
 		}
 		
 		public Builder setPath(String filePath) {
-			mPath = filePath;
+			this.path = filePath;
 			return this;
 		}
 		
 		public Builder setContentType(String contentType) {
-			mContentType = contentType;
+			this.contentType = contentType;
 			return this;
 		}
 		
 		public Builder setCreateTime(long createTime) {
-			mCreateTime = createTime;
+			this.createTime = createTime;
 			return this;
 		}
 	}

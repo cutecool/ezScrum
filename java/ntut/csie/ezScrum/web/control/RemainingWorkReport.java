@@ -206,7 +206,7 @@ public class RemainingWorkReport {
 		}
 		boolean flag = false;
 		for (StoryObject story : stories) {
-			List<TaskObject> tasks = story.getTasks();
+			List<TaskObject> tasks = story.getTasksBySpecificStory();
 			// skip the story that without any task
 			if (tasks == null) {
 				nonCount++; // story count +1

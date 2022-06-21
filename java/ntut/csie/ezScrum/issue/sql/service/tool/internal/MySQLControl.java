@@ -113,7 +113,7 @@ public class MySQLControl implements ISQLControl {
 	}
 	
 	public Long executeInsert(String sql) {
-		if (logger.isTraceEnabled())
+//		if (logger.isTraceEnabled())
 			logger.info("sql: {}", sql);
 		execute(sql, true);
 		
@@ -170,9 +170,7 @@ public class MySQLControl implements ISQLControl {
 	public ResultSet executeQuery(String query) {
 		loggerQuerySql(query);
 		
-		ResultSet result = null;
-		
-		// 進行 MySQL connection 測試
+		// Test MySQL connection
 		try (Statement statement = mConnection.createStatement()) {
 			statement.execute("Select 1;");
 		} catch (SQLException e) {
@@ -180,6 +178,7 @@ public class MySQLControl implements ISQLControl {
 			reconnect();
 		}
 		
+		ResultSet result = null;
 		try {
 			Statement statement = mConnection.createStatement();
 			result = statement.executeQuery(query);

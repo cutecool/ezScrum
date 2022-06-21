@@ -8,6 +8,7 @@ import java.sql.ResultSet;
 import java.sql.SQLException;
 import java.sql.Timestamp;
 import java.util.ArrayList;
+import java.util.Collections;
 import java.util.Date;
 import java.util.List;
 
@@ -21,6 +22,7 @@ import ntut.csie.ezScrum.dao.AttachFileDao;
 import ntut.csie.ezScrum.dao.HistoryDAO;
 import ntut.csie.ezScrum.dao.TagDAO;
 import ntut.csie.ezScrum.dao.TaskDAO;
+import ntut.csie.ezScrum.dao.exception.DaoCheckException;
 import ntut.csie.ezScrum.issue.core.IIssue;
 import ntut.csie.ezScrum.issue.core.IIssueNote;
 import ntut.csie.ezScrum.issue.core.ITSEnum;
@@ -40,7 +42,7 @@ import ntut.csie.ezScrum.web.dataObject.HistoryObject;
 import ntut.csie.ezScrum.web.dataObject.ProjectObject;
 import ntut.csie.ezScrum.web.dataObject.TagObject;
 import ntut.csie.ezScrum.web.dataObject.TaskObject;
-import ntut.csie.ezScrum.web.databaseEnum.IssueTypeEnum;
+import ntut.csie.ezScrum.web.databaseEnum.IssueType;
 import ntut.csie.jcis.account.core.AccountEnum;
 import ntut.csie.jcis.core.util.DateUtil;
 import ntut.csie.jcis.core.util.XmlFileUtil;
@@ -240,17 +242,7 @@ public class MantisService extends AbstractMantisService implements IITSService 
 
 	public long newIssue(IIssue issue) {
 		long issueId = mIssueService.newIssue(issue);
-		
-		int issueType = -1;
-		if (issue.getIssueType() == IssueTypeEnum.TYPE_UNPLANNED) {
-			issueType = IssueTypeEnum.TYPE_UNPLANNED;
-		} else if (issue.getIssueType() == IssueTypeEnum.TYPE_STORY) {
-			issueType = IssueTypeEnum.TYPE_STORY;
-		} else if (issue.getIssueType() == IssueTypeEnum.TYPE_TASK) {
-			issueType = IssueTypeEnum.TYPE_TASK;
-		} else if (issue.getIssueType() == IssueTypeEnum.TYPE_RETROSPECTIVE) {
-			issueType = IssueTypeEnum.TYPE_RETROSPECTIVE;
-		}
+		IssueType issueType = issue.getIssueType();
 		
 		HistoryObject createHisytory = new HistoryObject(
 				issueId, 
@@ -376,7 +368,13 @@ public class MantisService extends AbstractMantisService implements IITSService 
 		
 		if (issue.getCategory().equals(ScrumEnum.STORY_ISSUE_TYPE)) {
 			childrenId.clear();
-			List<TaskObject> tasks = TaskDAO.getInstance().getTasksByStoryId(issue.getIssueID());
+			List<TaskObject> tasks;
+			try {
+				tasks = TaskDAO.getInstance().getTasksByStoryId(issue.getIssueID());
+			} catch (DaoCheckException e) {
+				e.printStackTrace();
+				tasks = Collections.emptyList();
+			}
 			for (TaskObject task : tasks) {
 				childrenId.add(task.getId());
 			}
@@ -570,7 +568,7 @@ public class MantisService extends AbstractMantisService implements IITSService 
 		if (type == ITSEnum.PARENT_RELATIONSHIP) {
 			HistoryObject addTaskHistory = new HistoryObject(
 					sourceId, 
-					IssueTypeEnum.TYPE_STORY, 
+					IssueType.STORY, 
 					HistoryObject.TYPE_ADD,
 					"",
 					String.valueOf(targetId),
@@ -578,7 +576,7 @@ public class MantisService extends AbstractMantisService implements IITSService 
 			addTaskHistory.save();
 			HistoryObject appendedToStoryHistory = new HistoryObject(
 					targetId, 
-					IssueTypeEnum.TYPE_TASK, 
+					IssueType.TASK, 
 					HistoryObject.TYPE_APPEND,
 					"",
 					String.valueOf(sourceId),
@@ -604,7 +602,7 @@ public class MantisService extends AbstractMantisService implements IITSService 
 			long time = System.currentTimeMillis();
 			HistoryObject dropTaskHistory = new HistoryObject(
 					sourceId, 
-					IssueTypeEnum.TYPE_STORY, 
+					IssueType.STORY, 
 					HistoryObject.TYPE_DROP,
 					"",
 					String.valueOf(targetId),
@@ -613,7 +611,7 @@ public class MantisService extends AbstractMantisService implements IITSService 
 			
 			HistoryObject removedFromStoryHistory = new HistoryObject(
 					targetId, 
-					IssueTypeEnum.TYPE_TASK, 
+					IssueType.TASK, 
 					HistoryObject.TYPE_REMOVE,
 					"",
 					String.valueOf(sourceId),
@@ -1235,8 +1233,7 @@ public class MantisService extends AbstractMantisService implements IITSService 
 		
 		// create AttachFileObject
 		AttachFileObject attachFile = attachFileBuilder.build();
-		long newAttachFileId = AttachFileDao.getInstance().create(attachFile);
-		return newAttachFileId;
+		return AttachFileDao.getInstance().create(attachFile);
 	}
 	
 	/**

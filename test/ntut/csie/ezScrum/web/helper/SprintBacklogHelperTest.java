@@ -2,6 +2,7 @@ package ntut.csie.ezScrum.web.helper;
 
 import static org.junit.Assert.assertEquals;
 import static org.junit.Assert.assertNotNull;
+import static org.junit.Assert.assertNull;
 import static org.junit.Assert.assertTrue;
 
 import java.util.ArrayList;
@@ -103,14 +104,14 @@ public class SprintBacklogHelperTest {
 		task.setHandlerId(2);
 		task.save();
 		// check task status before test
-		assertEquals(1, task.getStoryId());
+		assertEquals(1, task.getStoryId().longValue());
 		assertEquals(2, task.getHandlerId());
 		// remove task
 		mSprintBacklogHelper.dropTask(1);
 		// get task again
 		task = TaskObject.get(1);
 		// check task status
-		assertEquals(TaskObject.NO_PARENT, task.getStoryId());
+		assertNull(task.getStoryId());
 		assertEquals(-1, task.getHandlerId());
 		assertEquals(TaskObject.STATUS_UNCHECK, task.getStatus());
 	}
@@ -222,14 +223,14 @@ public class SprintBacklogHelperTest {
 		// get story
 		StoryObject story = StoryObject.get(storyId);
 		// check story tasks status before test
-		List<TaskObject> tasks = story.getTasks();
+		List<TaskObject> tasks = story.getTasksBySpecificStory();
 		assertEquals(3, tasks.size());
 		assertEquals(1, tasks.get(0).getId());
 		assertEquals(2, tasks.get(1).getId());
 		assertEquals(3, tasks.get(2).getId());
 		// create a new task
-		TaskObject newTask = new TaskObject(projectId);
-		newTask.save();
+		TaskObject newTask = new TaskObject();
+		newTask.setProjectId(projectId).save();
 		// add new existing task
 		String newTaskStringId = String.valueOf(newTask.getId());
 		String[] selectedTasksStringId = { newTaskStringId };
@@ -238,7 +239,7 @@ public class SprintBacklogHelperTest {
 		// get story again
 		story.reload();
 		// check story tasks status after add new existing task
-		List<TaskObject> newTasks = story.getTasks();
+		List<TaskObject> newTasks = story.getTasksBySpecificStory();
 		assertEquals(4, newTasks.size());
 		assertEquals(1, newTasks.get(0).getId());
 		assertEquals(2, newTasks.get(1).getId());
@@ -253,17 +254,17 @@ public class SprintBacklogHelperTest {
 		// get story
 		StoryObject story = StoryObject.get(storyId);
 		// check story tasks status before test
-		List<TaskObject> tasks = story.getTasks();
+		List<TaskObject> tasks = story.getTasksBySpecificStory();
 		assertEquals(3, tasks.size());
 		assertEquals(1, tasks.get(0).getId());
 		assertEquals(2, tasks.get(1).getId());
 		assertEquals(3, tasks.get(2).getId());
 		// create a new task1
-		TaskObject newTask1 = new TaskObject(projectId);
-		newTask1.save();
+		TaskObject newTask1 = new TaskObject();
+		newTask1.setProjectId(projectId).save();
 		// create a new task1
-		TaskObject newTask2 = new TaskObject(projectId);
-		newTask2.save();
+		TaskObject newTask2 = new TaskObject();
+		newTask2.setProjectId(projectId).save();
 		// add new existing tasks
 		String newTask1StringId = String.valueOf(newTask1.getId());
 		String newTask2StringId = String.valueOf(newTask2.getId());
@@ -273,7 +274,7 @@ public class SprintBacklogHelperTest {
 		// get story again
 		story.reload();
 		// check story tasks status after add new existing task
-		List<TaskObject> newTasks = story.getTasks();
+		List<TaskObject> newTasks = story.getTasksBySpecificStory();
 		assertEquals(5, newTasks.size());
 		assertEquals(1, newTasks.get(0).getId());
 		assertEquals(2, newTasks.get(1).getId());

@@ -9,8 +9,8 @@ import ntut.csie.ezScrum.issue.sql.service.internal.MySQLQuerySet;
 import ntut.csie.ezScrum.web.dataObject.SerialNumberObject;
 import ntut.csie.ezScrum.web.dataObject.UnplannedObject;
 import ntut.csie.ezScrum.web.databasEnum.UnplannedEnum;
-import ntut.csie.ezScrum.web.databaseEnum.IssuePartnerRelationEnum;
-import ntut.csie.ezScrum.web.databaseEnum.IssueTypeEnum;
+import ntut.csie.ezScrum.web.databaseEnum.IssuePartnerRelationConsts;
+import ntut.csie.ezScrum.web.databaseEnum.IssueType;
 
 /**
  * @author AllenHuang 2015/08/21
@@ -159,20 +159,20 @@ public class UnplannedDAO extends AbstractDao<UnplannedObject, UnplannedObject> 
 	
 	public ArrayList<Long> getPartnersId(long unplannedId) {
 		IQueryValueSet valueSet = new MySQLQuerySet();
-		valueSet.addTableName(IssuePartnerRelationEnum.TABLE_NAME);
-		valueSet.addEqualCondition(IssuePartnerRelationEnum.ISSUE_ID,
+		valueSet.addTableName(IssuePartnerRelationConsts.TABLE_NAME);
+		valueSet.addEqualCondition(IssuePartnerRelationConsts.ISSUE_ID,
 				Long.toString(unplannedId));
-		valueSet.addEqualCondition(IssuePartnerRelationEnum.ISSUE_TYPE,
-				IssueTypeEnum.TYPE_UNPLANNED);
-		valueSet.setOrderBy(IssuePartnerRelationEnum.ID, IQueryValueSet.ASC_ORDER);
+		valueSet.addEqualCondition(IssuePartnerRelationConsts.ISSUE_TYPE,
+				IssueType.UNPLANNED.getIndex());
+		valueSet.setOrderBy(IssuePartnerRelationConsts.ID, IQueryValueSet.ASC_ORDER);
 		String query = valueSet.getSelectQuery();
 
-		ArrayList<Long> partnersId = new ArrayList<Long>();
+		ArrayList<Long> partnersId = new ArrayList<>();
 		ResultSet result = mControl.executeQuery(query);
 		try {
 			while (result.next()) {
 				partnersId.add(result
-						.getLong(IssuePartnerRelationEnum.ACCOUNT_ID));
+						.getLong(IssuePartnerRelationConsts.ACCOUNT_ID));
 			}
 		} catch (SQLException e) {
 			e.printStackTrace();
@@ -186,12 +186,12 @@ public class UnplannedDAO extends AbstractDao<UnplannedObject, UnplannedObject> 
 		long id = -1;
 		if (!partnerExists(unplannedId, partnerId)) {
 			IQueryValueSet valueSet = new MySQLQuerySet();
-			valueSet.addTableName(IssuePartnerRelationEnum.TABLE_NAME);
-			valueSet.addInsertValue(IssuePartnerRelationEnum.ISSUE_ID, unplannedId);
-			valueSet.addInsertValue(IssuePartnerRelationEnum.ACCOUNT_ID,
+			valueSet.addTableName(IssuePartnerRelationConsts.TABLE_NAME);
+			valueSet.addInsertValue(IssuePartnerRelationConsts.ISSUE_ID, unplannedId);
+			valueSet.addInsertValue(IssuePartnerRelationConsts.ACCOUNT_ID,
 					partnerId);
-			valueSet.addInsertValue(IssuePartnerRelationEnum.ISSUE_TYPE,
-					IssueTypeEnum.TYPE_UNPLANNED);
+			valueSet.addInsertValue(IssuePartnerRelationConsts.ISSUE_TYPE,
+					IssueType.UNPLANNED.getIndex());
 			String query = valueSet.getInsertQuery();
 			id = mControl.executeInsert(query);
 		}
@@ -201,21 +201,21 @@ public class UnplannedDAO extends AbstractDao<UnplannedObject, UnplannedObject> 
 	
 	public boolean removePartner(long unplannedId, long partnerId) {
 		IQueryValueSet valueSet = new MySQLQuerySet();
-		valueSet.addTableName(IssuePartnerRelationEnum.TABLE_NAME);
-		valueSet.addEqualCondition(IssuePartnerRelationEnum.ISSUE_ID, unplannedId);
-		valueSet.addEqualCondition(IssuePartnerRelationEnum.ACCOUNT_ID, partnerId);
-		valueSet.addEqualCondition(IssuePartnerRelationEnum.ISSUE_TYPE, IssueTypeEnum.TYPE_UNPLANNED);
+		valueSet.addTableName(IssuePartnerRelationConsts.TABLE_NAME);
+		valueSet.addEqualCondition(IssuePartnerRelationConsts.ISSUE_ID, unplannedId);
+		valueSet.addEqualCondition(IssuePartnerRelationConsts.ACCOUNT_ID, partnerId);
+		valueSet.addEqualCondition(IssuePartnerRelationConsts.ISSUE_TYPE, IssueType.UNPLANNED.getIndex());
 		String query = valueSet.getDeleteQuery();
 		return mControl.executeUpdate(query);
 	}
 
 	public boolean partnerExists(long unplannedId, long partnerId) {
 		IQueryValueSet valueSet = new MySQLQuerySet();
-		valueSet.addTableName(IssuePartnerRelationEnum.TABLE_NAME);
-		valueSet.addEqualCondition(IssuePartnerRelationEnum.ISSUE_TYPE,
-				IssueTypeEnum.TYPE_UNPLANNED);
-		valueSet.addEqualCondition(IssuePartnerRelationEnum.ISSUE_ID, unplannedId);
-		valueSet.addEqualCondition(IssuePartnerRelationEnum.ACCOUNT_ID,
+		valueSet.addTableName(IssuePartnerRelationConsts.TABLE_NAME);
+		valueSet.addEqualCondition(IssuePartnerRelationConsts.ISSUE_TYPE,
+				IssueType.UNPLANNED.getIndex());
+		valueSet.addEqualCondition(IssuePartnerRelationConsts.ISSUE_ID, unplannedId);
+		valueSet.addEqualCondition(IssuePartnerRelationConsts.ACCOUNT_ID,
 				partnerId);
 		String query = valueSet.getSelectQuery();
 

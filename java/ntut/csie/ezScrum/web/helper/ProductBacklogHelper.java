@@ -263,7 +263,7 @@ public class ProductBacklogHelper {
 	private void removeTask(long storyId) {
 		StoryObject story = mProductBacklogMapper.getStory(storyId);
 		// 取得story的的task列表
-		List<TaskObject> tasks = story.getTasks();
+		List<TaskObject> tasks = story.getTasksBySpecificStory();
 		// drop Tasks
 		if (!tasks.isEmpty()) {
 			for (TaskObject task : tasks)

@@ -145,7 +145,7 @@ public class StoryWebServiceTest {
 	@Test
 	public void testGetTasksInStory() throws JSONException {
 		StoryObject story = mASTS.getStories().get(0);
-		List<TaskObject> tasks = story.getTasks();
+		List<TaskObject> tasks = story.getTasksBySpecificStory();
 		
 		String response = mStoryWebService.getTasksInStory(story.getId());
 		JSONObject responseJson = new JSONObject(response);
@@ -160,7 +160,7 @@ public class StoryWebServiceTest {
 			assertEquals(task.getActual(), taskJson.getInt(TaskFieldConsts.ACTUAL));
 			assertEquals(task.getRemains(), taskJson.getInt(TaskFieldConsts.REMAIN));
 			assertEquals(task.getStatus(), taskJson.getInt(TaskFieldConsts.STATUS));
-			assertEquals(task.getSerialId(), taskJson.getInt(TaskFieldConsts.TASK_ID));
+			assertEquals(task.getTaskId(), taskJson.getInt(TaskFieldConsts.TASK_ID));
 			assertEquals(task.getProjectId(), taskJson.getInt(TaskFieldConsts.PROJECT_ID));
 			assertEquals("{}", taskJson.getJSONObject(TaskFieldConsts.HANDLER).toString());
 		}
@@ -170,7 +170,7 @@ public class StoryWebServiceTest {
 	public void testAddExistedTask() {
 		long projectId = mCP.getAllProjects().get(0).getId();
 		StoryObject story = mASTS.getStories().get(0);
-		assertEquals(3, story.getTasks().size());
+		assertEquals(3, story.getTasksBySpecificStory().size());
 		
 		TaskObject task1 = new TaskObject(projectId);
 		task1.setName("TASK_NAME1").save();
@@ -182,13 +182,13 @@ public class StoryWebServiceTest {
 		mStoryWebService.addExistedTask(story.getId(), taskIdJsonString);
 		
 		story.reload();
-		assertEquals(5, story.getTasks().size());
+		assertEquals(5, story.getTasksBySpecificStory().size());
 		
-		TaskObject actualTask1 = story.getTasks().get(3);
+		TaskObject actualTask1 = story.getTasksBySpecificStory().get(3);
 		assertEquals(task1.getId(), actualTask1.getId());
 		assertEquals(task1.getName(), actualTask1.getName());
 		
-		TaskObject actualTask2 = story.getTasks().get(4);
+		TaskObject actualTask2 = story.getTasksBySpecificStory().get(4);
 		assertEquals(task2.getId(), actualTask2.getId());
 		assertEquals(task2.getName(), actualTask2.getName());
 	}

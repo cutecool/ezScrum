@@ -168,7 +168,7 @@ public class ConvertSprintBacklogTest {
 		AddTaskToStory ATTS = new AddTaskToStory(5, 5, ASTS, mCP);
 		ATTS.exe();
 		StoryObject story = ASTS.getStories().get(0);
-		List<TaskObject> tasks = story.getTasks();
+		List<TaskObject> tasks = story.getTasksBySpecificStory();
 		String response = ConvertSprintBacklog.getTasksIdJsonStringInStory(story.getId(), tasks);
 		
 		// assert data

@@ -16,7 +16,8 @@ public interface IQueryValueSet {
 	public void joinTableName(String joinName,String on); //用join方式串連Table
 	
 	public void addInsertValue(String name, String value);
-	public void addInsertValue(String name, long value);
+	public void addInsertValue(String name, int value);
+	public void addInsertValue(String name, Long value);
 	public void addInsertValue(String name, boolean value);
 	public void addInsertValue(String name, Boolean value);
 	public void addInsertValue(String name, Date value);

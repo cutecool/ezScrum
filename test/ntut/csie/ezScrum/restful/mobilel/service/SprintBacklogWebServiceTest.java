@@ -127,7 +127,7 @@ public class SprintBacklogWebServiceTest {
 		mSprintBacklogWebService = new SprintBacklogWebService(account.getUsername(), account.getPassword(), mProject.getName(), sprint.getId());
 		String actualString = mSprintBacklogWebService.getTasksIdJsonStringInStory(story.getId());
 		// get Expected String
-		String expectedString = ConvertSprintBacklog.getTasksIdJsonStringInStory(story.getId(), story.getTasks());
+		String expectedString = ConvertSprintBacklog.getTasksIdJsonStringInStory(story.getId(), story.getTasksBySpecificStory());
 		// assert
 		assertEquals(expectedString, actualString);
 	}
@@ -143,7 +143,7 @@ public class SprintBacklogWebServiceTest {
 		// get story
 		StoryObject story = sprint.getStories().get(0);
 		// get task
-		TaskObject task = story.getTasks().get(0);
+		TaskObject task = story.getTasksBySpecificStory().get(0);
 		// create account
 		AccountObject account = new AccountObject("TEST_ACCOUNT");
 		account.setPassword("TEST_ACCOUNT")
@@ -172,7 +172,7 @@ public class SprintBacklogWebServiceTest {
 		// get story
 		StoryObject story = sprint.getStories().get(0);
 		// get task
-		TaskObject task = story.getTasks().get(0);
+		TaskObject task = story.getTasksBySpecificStory().get(0);
 		// create account
 		AccountObject account = new AccountObject("TEST_ACCOUNT");
 		account.setPassword("TEST_ACCOUNT")

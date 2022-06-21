@@ -39,7 +39,7 @@ public class TaskApi extends BaseAuthApi {
 		List<TaskObject> tasks = new ArrayList<>();
 		
 		for (StoryObject story : storie) {
-			tasks.addAll(story.getTasks());
+			tasks.addAll(story.getTasksBySpecificStory());
 		}
 
 		return response(200, ConvertSprintBacklog.getTasksJsonString(tasks));
@@ -49,13 +49,14 @@ public class TaskApi extends BaseAuthApi {
 	protected Response post(String entity) throws Exception {
 		JSONObject jsonEntity = new JSONObject(entity);
 		ProjectObject project = ProjectObject.get(jsonEntity.getString("project_name"));
-		TaskObject task = new TaskObject(project.getId());
+		TaskObject task = new TaskObject();
 		task.setName(jsonEntity.getString(TaskFieldConsts.NAME))
 		        .setNotes(jsonEntity.getString(TaskFieldConsts.NOTES))
-		        .setStoryId(jsonEntity.getInt(TaskFieldConsts.STORY_ID))
+		        .setStoryId(jsonEntity.getLong(TaskFieldConsts.STORY_ID))
 		        .setHandlerId(jsonEntity.getLong(TaskFieldConsts.HANDLER))
 		        .setEstimate(jsonEntity.getInt(TaskFieldConsts.ESTIMATION))
 		        .setRemains(jsonEntity.getInt(TaskFieldConsts.REMAIN))
+		        .setProjectId(project.getId())
 		        .save();
 		long newTaskId = task.getId();
 		return response(200, TaskObject.get(newTaskId).toString());
@@ -67,7 +68,7 @@ public class TaskApi extends BaseAuthApi {
 		TaskObject task = TaskObject.get(resourceId);
 		task.setName(jsonEntity.getString(TaskFieldConsts.NAME))
 		        .setNotes(jsonEntity.getString(TaskFieldConsts.NOTES))
-		        .setStoryId(jsonEntity.getInt(TaskFieldConsts.STORY_ID))
+		        .setStoryId(jsonEntity.getLong(TaskFieldConsts.STORY_ID))
 		        .setHandlerId(jsonEntity.getLong(TaskFieldConsts.HANDLER))
 		        .setEstimate(jsonEntity.getInt(TaskFieldConsts.ESTIMATION))
 		        .setRemains(jsonEntity.getInt(TaskFieldConsts.REMAIN))

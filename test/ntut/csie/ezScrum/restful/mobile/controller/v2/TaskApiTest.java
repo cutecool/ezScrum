@@ -29,6 +29,7 @@ import com.sun.jersey.api.container.httpserver.HttpServerFactory;
 import com.sun.net.httpserver.HttpServer;
 
 import ntut.csie.ezScrum.dao.TaskDAO;
+import ntut.csie.ezScrum.dao.exception.DaoCheckException;
 import ntut.csie.ezScrum.issue.sql.service.core.Configuration;
 import ntut.csie.ezScrum.refactoring.manager.ProjectManager;
 import ntut.csie.ezScrum.restful.mobile.util.SprintBacklogUtil;
@@ -145,7 +146,7 @@ public class TaskApiTest extends TestableApi {
 		List<TaskObject> tasks = new ArrayList<>();
 		
 		for (StoryObject story : stories) {
-			tasks.addAll(story.getTasks());
+			tasks.addAll(story.getTasksBySpecificStory());
 		}
 		
 		assertEquals(mStoryCount * mTaskCount, tasks.size());
@@ -179,7 +180,7 @@ public class TaskApiTest extends TestableApi {
 		tasks = new ArrayList<>();
 
 		for (StoryObject story : stories) {
-			tasks.addAll(story.getTasks());
+			tasks.addAll(story.getTasksBySpecificStory());
 		}
 		
 		// assert
@@ -258,7 +259,7 @@ public class TaskApiTest extends TestableApi {
 	}
 
 	@Test
-	public void testDelete() throws JSONException, ParseException, IOException {
+	public void testDelete() throws JSONException, IOException, DaoCheckException {
 		TaskObject task = mATTS.getTasks().get(0);
 		HttpDelete httpDelete = new HttpDelete(API_URL + "/" + task.getId() + "?project_name=" + mProject.getName());
 		setHeaders(httpDelete, mAccountId, mPlatformType);

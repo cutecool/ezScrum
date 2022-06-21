@@ -229,6 +229,6 @@ public class StoryWebServiceControllerTest {
 		mHttpClient.execute(httpPost);
 		
 		story.reload();
-		assertEquals(2, story.getTasks().size());
+		assertEquals(2, story.getTasksBySpecificStory().size());
 	}
 }

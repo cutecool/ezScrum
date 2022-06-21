@@ -10,17 +10,6 @@ import java.io.OutputStream;
 import javax.servlet.http.HttpServletRequest;
 import javax.servlet.http.HttpServletResponse;
 
-import ntut.csie.ezScrum.web.dataInfo.AttachFileInfo;
-import ntut.csie.ezScrum.web.dataObject.ProjectObject;
-import ntut.csie.ezScrum.web.dataObject.StoryObject;
-import ntut.csie.ezScrum.web.dataObject.TaskObject;
-import ntut.csie.ezScrum.web.databaseEnum.IssueTypeEnum;
-import ntut.csie.ezScrum.web.form.UploadForm;
-import ntut.csie.ezScrum.web.helper.ProductBacklogHelper;
-import ntut.csie.ezScrum.web.support.SessionManager;
-import ntut.csie.ezScrum.web.support.Translation;
-import ntut.csie.jcis.core.util.FileUtil;
-
 import org.apache.commons.logging.Log;
 import org.apache.commons.logging.LogFactory;
 import org.apache.struts.action.Action;
@@ -28,6 +17,17 @@ import org.apache.struts.action.ActionForm;
 import org.apache.struts.action.ActionForward;
 import org.apache.struts.action.ActionMapping;
 import org.apache.struts.upload.FormFile;
+
+import ntut.csie.ezScrum.web.dataInfo.AttachFileInfo;
+import ntut.csie.ezScrum.web.dataObject.ProjectObject;
+import ntut.csie.ezScrum.web.dataObject.StoryObject;
+import ntut.csie.ezScrum.web.dataObject.TaskObject;
+import ntut.csie.ezScrum.web.databaseEnum.IssueType;
+import ntut.csie.ezScrum.web.form.UploadForm;
+import ntut.csie.ezScrum.web.helper.ProductBacklogHelper;
+import ntut.csie.ezScrum.web.support.SessionManager;
+import ntut.csie.ezScrum.web.support.Translation;
+import ntut.csie.jcis.core.util.FileUtil;
 
 public class AjaxAttachFileAction extends Action {
 	private static Log log = LogFactory.getLog(AjaxAttachFileAction.class);
@@ -48,13 +48,7 @@ public class AjaxAttachFileAction extends Action {
 			
 			long issueId = Long.parseLong(request.getParameter("issueID"));
 			String issueTypeStr = request.getParameter("issueType");
-			
-			int issueType = 0;
-			if (issueTypeStr.equals("Story")) {
-				issueType = IssueTypeEnum.TYPE_STORY;
-			} else if (issueTypeStr.equals("Task")) {
-				issueType = IssueTypeEnum.TYPE_TASK;
-			}
+			IssueType issueType = IssueType.getTypeByName(issueTypeStr);
 			
 			ProductBacklogHelper pbHelper = new ProductBacklogHelper(project);
 			UploadForm fileForm = (UploadForm) form;

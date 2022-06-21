@@ -127,7 +127,7 @@ public class ScheduleReport {
 		collection.add(seriesOne);
 		for (StoryObject story : stories) {
 			String name = story.getName();
-			List<TaskObject> tasks = story.getTasks();
+			List<TaskObject> tasks = story.getTasksBySpecificStory();
 
 			// 因為Story下面有時候會沒有Task所以如果沒有Task就跳過?
 			if (tasks == null) {
