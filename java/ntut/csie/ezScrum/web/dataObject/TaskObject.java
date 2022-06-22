@@ -14,7 +14,7 @@ import org.codehaus.jettison.json.JSONObject;
 import ntut.csie.ezScrum.dao.AccountDao;
 import ntut.csie.ezScrum.dao.AttachFileDao;
 import ntut.csie.ezScrum.dao.HistoryDAO;
-import ntut.csie.ezScrum.dao.TaskDAO;
+import ntut.csie.ezScrum.dao.TaskDao;
 import ntut.csie.ezScrum.dao.exception.DaoCheckException;
 import ntut.csie.ezScrum.web.databaseEnum.IssueType;
 import ntut.csie.ezScrum.web.databaseEnum.TaskFieldConsts;
@@ -43,7 +43,7 @@ public class TaskObject implements IBaseObject {
 
 	public static TaskObject get(long id) {
 		try {
-			return TaskDAO.getInstance().get(id);
+			return TaskDao.getInstance().get(id);
 		} catch (DaoCheckException e) {
 			e.printStackTrace();
 		}
@@ -133,7 +133,7 @@ public class TaskObject implements IBaseObject {
 		List<Long> shouldAddPartnersId = (List<Long>) CollectionUtils.subtract(
 				newPartnersId, intersectionPartnersId);
 		for (long partnerId : shouldRemovePartnersId) {
-			TaskDAO.getInstance().removePartner(id, partnerId);
+			TaskDao.getInstance().removePartner(id, partnerId);
 		}
 		for (long partnerId : shouldAddPartnersId) {
 			addPartner(partnerId);
@@ -143,14 +143,14 @@ public class TaskObject implements IBaseObject {
 
 	public void addPartner(long partnerId) {
 		try {
-			TaskDAO.getInstance().addPartner(id, partnerId, projectId);
+			TaskDao.getInstance().addPartner(id, partnerId, projectId);
 		} catch (DaoCheckException e) {
 			e.printStackTrace();
 		}
 	}
 
 	public void removePartner(long partnerId) {
-		TaskDAO.getInstance().removePartner(id, partnerId);
+		TaskDao.getInstance().removePartner(id, partnerId);
 	}
 
 	public long getId() {
@@ -307,7 +307,7 @@ public class TaskObject implements IBaseObject {
 
 	public List<Long> getPartnersId() {
 		try {
-			return TaskDAO.getInstance().getPartnersIdOfTask(id);
+			return TaskDao.getInstance().getPartnersIdOfTask(id);
 		} catch (DaoCheckException e) {
 			e.printStackTrace();
 		}
@@ -433,7 +433,7 @@ public class TaskObject implements IBaseObject {
 	@Override
 	public void reload() {
 		try {
-			TaskObject task = TaskDAO.getInstance().get(id);
+			TaskObject task = TaskDao.getInstance().get(id);
 			resetData(task);
 		} catch (DaoCheckException e) {
 			e.printStackTrace();
@@ -443,7 +443,7 @@ public class TaskObject implements IBaseObject {
 	@Override
 	public boolean delete() {
 		HistoryDAO.getInstance().deleteByIssue(id, IssueType.TASK);
-		boolean success = TaskDAO.getInstance().delete(id);
+		boolean success = TaskDao.getInstance().delete(id);
 		if (success) {
 			id = DEFAULT_VALUE;
 			taskId = DEFAULT_VALUE;
@@ -454,7 +454,7 @@ public class TaskObject implements IBaseObject {
 
 	private boolean exists() {
 		try {
-			TaskObject task = TaskDAO.getInstance().get(id);
+			TaskObject task = TaskDao.getInstance().get(id);
 			return task != null;
 		} catch (DaoCheckException e) {
 			e.printStackTrace();
@@ -482,7 +482,7 @@ public class TaskObject implements IBaseObject {
 		// default remains hour should equal to estimate
 		mRemains = estimation;
 
-		id = TaskDAO.getInstance().create(this);
+		id = TaskDao.getInstance().create(this);
 		// 為了拿到 update time 來新增 history, 所以需要 reload 一次從 DB 拿回時間
 		reload();
 		HistoryDAO.getInstance().create(
@@ -498,7 +498,7 @@ public class TaskObject implements IBaseObject {
 		mUpdateTime = System.currentTimeMillis();
 		TaskObject oldTask = TaskObject.get(id);
 
-		TaskDAO.getInstance().update(this);
+		TaskDao.getInstance().update(this);
 		if (!mName.equals(oldTask.getName())) {
 			addHistory(HistoryObject.TYPE_NAME, oldTask.getName(), mName);
 		}
@@ -540,7 +540,7 @@ public class TaskObject implements IBaseObject {
 	// for specific time update
 	private void doUpdate(long specificTime) {
 		TaskObject oldTask = TaskObject.get(id);
-		TaskDAO.getInstance().update(this);
+		TaskDao.getInstance().update(this);
 		if (!mName.equals(oldTask.getName())) {
 			addHistory(HistoryObject.TYPE_NAME, oldTask.getName(), mName,
 					specificTime);

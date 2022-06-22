@@ -21,7 +21,7 @@ import org.slf4j.LoggerFactory;
 import ntut.csie.ezScrum.dao.AttachFileDao;
 import ntut.csie.ezScrum.dao.HistoryDAO;
 import ntut.csie.ezScrum.dao.TagDAO;
-import ntut.csie.ezScrum.dao.TaskDAO;
+import ntut.csie.ezScrum.dao.TaskDao;
 import ntut.csie.ezScrum.dao.exception.DaoCheckException;
 import ntut.csie.ezScrum.issue.core.IIssue;
 import ntut.csie.ezScrum.issue.core.IIssueNote;
@@ -370,7 +370,7 @@ public class MantisService extends AbstractMantisService implements IITSService 
 			childrenId.clear();
 			List<TaskObject> tasks;
 			try {
-				tasks = TaskDAO.getInstance().getTasksByStoryId(issue.getIssueID());
+				tasks = TaskDao.getInstance().getTasksByStoryId(issue.getIssueID());
 			} catch (DaoCheckException e) {
 				e.printStackTrace();
 				tasks = Collections.emptyList();

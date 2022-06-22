@@ -14,13 +14,13 @@ import ntut.csie.ezScrum.web.databaseEnum.IssuePartnerRelationConsts;
 import ntut.csie.ezScrum.web.databaseEnum.IssueType;
 import ntut.csie.ezScrum.web.databaseEnum.TaskFieldConsts;
 
-public class TaskDAO extends AbstractDao<TaskObject, TaskObject> {
+public class TaskDao extends AbstractDao<TaskObject, TaskObject> {
 
-	private static TaskDAO sInstance = null;
+	private static TaskDao sInstance = null;
 
-	public static TaskDAO getInstance() {
+	public static TaskDao getInstance() {
 		if (sInstance == null) {
-			sInstance = new TaskDAO();
+			sInstance = new TaskDao();
 		}
 		return sInstance;
 	}

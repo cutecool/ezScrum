@@ -13,7 +13,7 @@ import org.junit.Test;
 
 import com.google.gson.Gson;
 
-import ntut.csie.ezScrum.dao.TaskDAO;
+import ntut.csie.ezScrum.dao.TaskDao;
 import ntut.csie.ezScrum.issue.sql.service.core.Configuration;
 import ntut.csie.ezScrum.issue.sql.service.core.IQueryValueSet;
 import ntut.csie.ezScrum.issue.sql.service.internal.MySQLQuerySet;

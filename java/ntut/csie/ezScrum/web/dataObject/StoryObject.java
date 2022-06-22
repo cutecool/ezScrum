@@ -16,7 +16,7 @@ import ntut.csie.ezScrum.dao.AttachFileDao;
 import ntut.csie.ezScrum.dao.HistoryDAO;
 import ntut.csie.ezScrum.dao.StoryDao;
 import ntut.csie.ezScrum.dao.TagDAO;
-import ntut.csie.ezScrum.dao.TaskDAO;
+import ntut.csie.ezScrum.dao.TaskDao;
 import ntut.csie.ezScrum.dao.exception.DaoCheckException;
 import ntut.csie.ezScrum.web.databaseEnum.IssueType;
 import ntut.csie.ezScrum.web.databaseEnum.StoryFieldConsts;
@@ -236,7 +236,7 @@ public class StoryObject implements IBaseObject {
 	
 	public List<TaskObject> getTasksBySpecificStory() {
 		try {
-			return TaskDAO.getInstance().getTasksByStoryId(id);
+			return TaskDao.getInstance().getTasksByStoryId(id);
 		} catch (DaoCheckException e) {
 			e.printStackTrace();
 		}

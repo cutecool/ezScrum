@@ -16,7 +16,7 @@ import ntut.csie.ezScrum.dao.ReleaseDao;
 import ntut.csie.ezScrum.dao.SprintDao;
 import ntut.csie.ezScrum.dao.StoryDao;
 import ntut.csie.ezScrum.dao.TagDAO;
-import ntut.csie.ezScrum.dao.TaskDAO;
+import ntut.csie.ezScrum.dao.TaskDao;
 import ntut.csie.ezScrum.dao.UnplannedDAO;
 import ntut.csie.ezScrum.dao.exception.DaoCheckException;
 import ntut.csie.ezScrum.pic.core.ScrumRole;
@@ -199,7 +199,7 @@ public class ProjectObject implements IBaseObject {
 
 	public List<TaskObject> getTasksWithNoParent() {
 		try {
-			return TaskDAO.getInstance().getTasksWithoutStory(mId);
+			return TaskDao.getInstance().getTasksWithoutStory(mId);
 		} catch (DaoCheckException e) {
 			e.printStackTrace();
 		}

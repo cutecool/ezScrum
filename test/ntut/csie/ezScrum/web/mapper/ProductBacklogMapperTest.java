@@ -17,7 +17,7 @@ import org.junit.Test;
 
 import ntut.csie.ezScrum.dao.StoryDao;
 import ntut.csie.ezScrum.dao.TagDAO;
-import ntut.csie.ezScrum.dao.TaskDAO;
+import ntut.csie.ezScrum.dao.TaskDao;
 import ntut.csie.ezScrum.dao.exception.DaoCheckException;
 import ntut.csie.ezScrum.issue.sql.service.core.Configuration;
 import ntut.csie.ezScrum.refactoring.manager.ProjectManager;
@@ -353,7 +353,7 @@ public class ProductBacklogMapperTest {
 		assertEquals(story.getId(), task.getStoryId().longValue());
 		// removeTask
 		mProductBacklogMapper.removeTask(task.getId(), story.getId());
-		TaskObject taskObject = TaskDAO.getInstance().get(task.getId());
+		TaskObject taskObject = TaskDao.getInstance().get(task.getId());
 		// assert
 		assertNull(taskObject.getStoryId());
 	}

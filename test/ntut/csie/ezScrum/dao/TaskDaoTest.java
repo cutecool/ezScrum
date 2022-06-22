@@ -52,7 +52,7 @@ public class TaskDaoTest extends BaseDaoTest {
 			.setProjectId(projectId);
 		
 		// When
-		long id = TaskDAO.getInstance().create(task);
+		long id = TaskDao.getInstance().create(task);
 
 		// Then
 		TaskObject taskFromDB = getTaskById(id);
@@ -78,7 +78,7 @@ public class TaskDaoTest extends BaseDaoTest {
 		initialSql.createTaskData();
 		
 		// When
-		TaskObject task = TaskDAO.getInstance().get(ID);
+		TaskObject task = TaskDao.getInstance().get(ID);
 
 		// Then
 		assertEquals(ID, task.getId());
@@ -108,7 +108,7 @@ public class TaskDaoTest extends BaseDaoTest {
 		final Long storyId = 35L;
 		
 		// When
-		TaskObject task = TaskDAO.getInstance().get(ID);
+		TaskObject task = TaskDao.getInstance().get(ID);
 		Thread.sleep(100);
 		task.setName(name)
 		        .setNotes(note)
@@ -116,11 +116,11 @@ public class TaskDaoTest extends BaseDaoTest {
 		        .setRemains(remains)
 		        .setActual(actual)
 		        .setStoryId(storyId);
-		boolean result = TaskDAO.getInstance().update(task);
+		boolean result = TaskDao.getInstance().update(task);
 		assertEquals(true, result);
 
 		// Then
-		TaskObject taskFromDB = TaskDAO.getInstance().get(ID);
+		TaskObject taskFromDB = TaskDao.getInstance().get(ID);
 		assertEquals(ID, taskFromDB.getId());
 		assertEquals(task.getTaskId(), taskFromDB.getTaskId());
 		assertEquals(name, taskFromDB.getName());
@@ -140,11 +140,11 @@ public class TaskDaoTest extends BaseDaoTest {
 		initialSql.createTaskData();
 
 		// When
-		boolean result = TaskDAO.getInstance().delete(1);
+		boolean result = TaskDao.getInstance().delete(1);
 		
 		// Then
 		assertTrue(result);
-		TaskObject task = TaskDAO.getInstance().get(1);
+		TaskObject task = TaskDao.getInstance().get(1);
 		assertNull(task);
 	}
 
@@ -155,7 +155,7 @@ public class TaskDaoTest extends BaseDaoTest {
 		final Long storyUniqueId = 1L;
 		
 		// When
-		List<TaskObject> tasks = TaskDAO.getInstance().getTasksByStoryId(storyUniqueId);
+		List<TaskObject> tasks = TaskDao.getInstance().getTasksByStoryId(storyUniqueId);
 		
 		// Then
 		assertEquals(3, tasks.size());
@@ -171,7 +171,7 @@ public class TaskDaoTest extends BaseDaoTest {
 		final long projectId = 1;
 		
 		// When
-		List<TaskObject> tasks = TaskDAO.getInstance().getTasksWithoutStory(projectId);
+		List<TaskObject> tasks = TaskDao.getInstance().getTasksWithoutStory(projectId);
 		
 		// Then
 		assertEquals(2, tasks.size());
@@ -186,7 +186,7 @@ public class TaskDaoTest extends BaseDaoTest {
 		final long taskId = 111;
 		
 		// When
-		List<Long> partnersId = TaskDAO.getInstance().getPartnersIdOfTask(taskId);
+		List<Long> partnersId = TaskDao.getInstance().getPartnersIdOfTask(taskId);
 		
 		// The
 		assertEquals(2, partnersId.size());
@@ -203,11 +203,11 @@ public class TaskDaoTest extends BaseDaoTest {
 		final long projectId = 1;
 		
 		// When
-		TaskDAO.getInstance().addPartner(issueId, partner1Id, projectId);
-		TaskDAO.getInstance().addPartner(issueId, partner2Id, projectId);
+		TaskDao.getInstance().addPartner(issueId, partner1Id, projectId);
+		TaskDao.getInstance().addPartner(issueId, partner2Id, projectId);
 		
 		// Then
-		List<Long> partnerIds = TaskDAO.getInstance().getPartnersIdOfTask(issueId);
+		List<Long> partnerIds = TaskDao.getInstance().getPartnersIdOfTask(issueId);
 		assertEquals(2, partnerIds.size());
 		assertEquals(partner1Id, partnerIds.get(0).longValue());
 		assertEquals(partner2Id, partnerIds.get(1).longValue());
@@ -221,11 +221,11 @@ public class TaskDaoTest extends BaseDaoTest {
 		final long partnerId = 1;
 		
 		// When
-		boolean result = TaskDAO.getInstance().removePartner(issueId, partnerId);
+		boolean result = TaskDao.getInstance().removePartner(issueId, partnerId);
 		
 		// Then
 		assertTrue(result);
-		List<Long> ids = TaskDAO.getInstance().getPartnersIdOfTask(issueId);
+		List<Long> ids = TaskDao.getInstance().getPartnersIdOfTask(issueId);
 		assertFalse(ids.contains(partnerId));
 	}
 
@@ -237,13 +237,13 @@ public class TaskDaoTest extends BaseDaoTest {
 		final long projectId = 1;
 		
 		// When
-		boolean result = TaskDAO.getInstance().partnerExists(issueId, 1, projectId);
+		boolean result = TaskDao.getInstance().partnerExists(issueId, 1, projectId);
 		
 		// Then
 		assertTrue(result);
 		
 		// When
-		result = TaskDAO.getInstance().partnerExists(issueId, 3, projectId);
+		result = TaskDao.getInstance().partnerExists(issueId, 3, projectId);
 		assertFalse(result);
 	}
 }

@@ -28,7 +28,7 @@ import org.junit.Test;
 import com.sun.jersey.api.container.httpserver.HttpServerFactory;
 import com.sun.net.httpserver.HttpServer;
 
-import ntut.csie.ezScrum.dao.TaskDAO;
+import ntut.csie.ezScrum.dao.TaskDao;
 import ntut.csie.ezScrum.dao.exception.DaoCheckException;
 import ntut.csie.ezScrum.issue.sql.service.core.Configuration;
 import ntut.csie.ezScrum.refactoring.manager.ProjectManager;
@@ -271,7 +271,7 @@ public class TaskApiTest extends TestableApi {
 		JSONObject responseJson = new JSONObject(response);
 		assertEquals("ok", responseJson.getString("msg"));
 
-		task = TaskDAO.getInstance().get(task.getId());
+		task = TaskDao.getInstance().get(task.getId());
 		assertEquals(null, task);
 	}
 }
