@@ -210,8 +210,8 @@ public class SprintObject implements IBaseObject {
 	}
 	
 	public List<RetrospectiveObject> getRetrospectiveByType(String type) {
-		ArrayList<RetrospectiveObject> retrospectives = getRetrospectives();
-		ArrayList<RetrospectiveObject> filteredRetrospectives = new ArrayList<>();
+		List<RetrospectiveObject> retrospectives = getRetrospectives();
+		List<RetrospectiveObject> filteredRetrospectives = new ArrayList<>();
 		for (RetrospectiveObject retrospective : retrospectives) {
 			if (retrospective.getType().equals(type)) {
 				filteredRetrospectives.add(retrospective);
@@ -220,8 +220,13 @@ public class SprintObject implements IBaseObject {
 		return filteredRetrospectives;
 	}
 	
-	private ArrayList<RetrospectiveObject> getRetrospectives() {
-		return RetrospectiveDAO.getInstance().getRetrospectivesBySprintId(id);
+	private List<RetrospectiveObject> getRetrospectives() {
+		try {
+			return RetrospectiveDAO.getInstance().getRetrospectivesBySprintId(id);
+		} catch (DaoCheckException e) {
+			e.printStackTrace();
+		}
+		return Collections.emptyList();
 	}
 
     public List<UnplannedObject> getUnplanneds() {

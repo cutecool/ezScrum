@@ -1,125 +1,143 @@
 package ntut.csie.ezScrum.web.dataObject;
 
-import ntut.csie.ezScrum.dao.RetrospectiveDAO;
-import ntut.csie.ezScrum.web.databaseEnum.RetrospectiveEnum;
-
 import org.codehaus.jettison.json.JSONException;
 import org.codehaus.jettison.json.JSONObject;
 
+import ntut.csie.ezScrum.dao.RetrospectiveDAO;
+import ntut.csie.ezScrum.dao.exception.DaoCheckException;
+import ntut.csie.ezScrum.web.databaseEnum.RetrospectiveFieldConsts;
+
 public class RetrospectiveObject implements IBaseObject {
-	public final static String TYPE_GOOD = "Good";
-	public final static String TYPE_IMPROVEMENT = "Improvement";
-	public final static String STATUS_NEW = "new";
-	public final static String STATUS_CLOSED = "closed";
-	public final static String STATUS_RESOLVED = "resolved";
-	public final static String STATUS_ASSIGNED = "assigned";
-	private final static int DEFAULT_VALUE = -1;
+	public static final String TYPE_GOOD = "Good";
+	public static final String TYPE_IMPROVEMENT = "Improvement";
+	public static final String STATUS_NEW = "new";
+	public static final String STATUS_CLOSED = "closed";
+	public static final String STATUS_RESOLVED = "resolved";
+	public static final String STATUS_ASSIGNED = "assigned";
 
-	private long mId = DEFAULT_VALUE;
-	private long mSerialId = DEFAULT_VALUE;
-	private long mProjectId = DEFAULT_VALUE;
-	private long mSprintId = DEFAULT_VALUE;
+	private long id;
+	private long viewId;
+	private long projectId;
+	private long sprintId;
+	private String name = "";
+	private String description = "";
+	private String type = "";
+	private String status = "";
+	private long createTime = 0;
+	private long updateTime = 0;
 
-	private String mName = "";
-	private String mDescription = "";
-	private String mType = "";
-	private String mStatus = "";
-
-	private long mCreateTime = 0;
-	private long mUpdateTime = 0;
-
+	public RetrospectiveObject() {}
+	
+	@Deprecated
 	public RetrospectiveObject(long projectId) {
-		mProjectId = projectId;
+		this.projectId = projectId;
 	}
 
+	@Deprecated
 	public RetrospectiveObject(long id, Long serialId, long projectId) {
-		mId = id;
-		mSerialId = serialId;
-		mProjectId = projectId;
+		this.id = id;
+		this.viewId = serialId;
+		this.projectId = projectId;
 	}
 	
 	public static RetrospectiveObject get(long retrospectiveId) {
-		return RetrospectiveDAO.getInstance().get(retrospectiveId);
+		try {
+			return RetrospectiveDAO.getInstance().get(retrospectiveId);
+		} catch (DaoCheckException e) {
+			e.printStackTrace();
+		}
+		
+		return null;
+	}
+	
+	public RetrospectiveObject setId(long id) {
+		this.id = id;
+		return this;
+	}
+	
+	public RetrospectiveObject setRetrospectiveId(long retrospectiveId) {
+		this.viewId = retrospectiveId;
+		return this;
 	}
 
 	public RetrospectiveObject setName(String name) {
-		mName = name;
+		this.name = name;
 		return this;
 	}
 
 	public RetrospectiveObject setDescription(String description) {
-		mDescription = description;
+		this.description = description;
 		return this;
 	}
 	
 	public RetrospectiveObject setType(String typeString) {
-		mType = typeString;
+		this.type = typeString;
 		return this;
 	}
 
 	public RetrospectiveObject setStatus(String statusString) {
-		mStatus = statusString;
+		this.status = statusString;
 		return this;
 	}
 
 	public RetrospectiveObject setSprintId(long sprintId) {
-		mSprintId = sprintId;
+		this.sprintId = sprintId;
 		return this;
 	}
 
 	public RetrospectiveObject setProjectId(Long projectId) {
-		mProjectId = projectId;
+		this.projectId = projectId;
 		return this;
 	}
 
 	public RetrospectiveObject setCreateTime(long createTime) {
-		mCreateTime = createTime;
+		this.createTime = createTime;
 		return this;
 	}
 
 	public RetrospectiveObject setUpdateTime(long updateTime) {
-		mUpdateTime = updateTime;
+		this.updateTime = updateTime;
 		return this;
 	}
 
 	public long getId() {
-		return mId;
+		return id;
 	}
 
-	public long getSerialId() {
-		return mSerialId;
+	public long getRetrospectiveId() {
+		return viewId;
 	}
 
 	public long getProjectId() {
-		return mProjectId;
+		return projectId;
 	}
 
 	public String getName() {
-		return mName;
+		return name;
 	}
 
 	public String getDescription() {
-		return mDescription;
+		return description;
 	}
 
 	public String getType() {
-		return mType;
+		return type;
 	}
 
 	public String getStatus() {
-		return mStatus;
+		return status;
 	}
 
 	public long getSprintId() {
-		return mSprintId;
+		return sprintId;
 	}
 
 	public long getCreateTime() {
-		return mCreateTime;
+		return createTime;
 	}
 
 	public long getUpdateTime() {
-		return mUpdateTime;
+		return updateTime;
 	}
 
 	@Override
@@ -127,43 +145,43 @@ public class RetrospectiveObject implements IBaseObject {
 		if (exists()) {
 			doUpdate();
 		} else {
-			doCreate();
+			try {
+				doCreate();
+			} catch (DaoCheckException e) {
+				e.printStackTrace();
+			}
 		}
 	}
 
 	@Override
 	public void reload() {
-		if (exists()) {
-			RetrospectiveObject sprint = RetrospectiveDAO.getInstance().get(mId);
+		try {
+			RetrospectiveObject sprint = RetrospectiveDAO.getInstance().get(id);
 			resetData(sprint);
+		} catch (DaoCheckException e) {
+			e.printStackTrace();
 		}
 	}
 
 	@Override
 	public boolean delete() {
-		boolean success = RetrospectiveDAO.getInstance().delete(mId);
-		if (success) {
-			mId = DEFAULT_VALUE;
-			mSerialId = DEFAULT_VALUE;
-			mProjectId = DEFAULT_VALUE;
-		}
-		return success;
+		return RetrospectiveDAO.getInstance().delete(id);
 	}
 
-	private void doCreate() {
-		mId = RetrospectiveDAO.getInstance().create(this);
+	private void doCreate() throws DaoCheckException {
+		id = RetrospectiveDAO.getInstance().create(this);
 		reload();
 	}
 
 	private void doUpdate() {
-		mUpdateTime = System.currentTimeMillis();
+		updateTime = System.currentTimeMillis();
 		RetrospectiveDAO.getInstance().update(this);
 	}
 
 	private void resetData(RetrospectiveObject retrospective) {
-		mId = retrospective.getId();
-		mProjectId = retrospective.getProjectId();
-		mSerialId = retrospective.getSerialId();
+		id = retrospective.getId();
+		projectId = retrospective.getProjectId();
+		viewId = retrospective.getRetrospectiveId();
 
 		setName(retrospective.getName());
 		setDescription(retrospective.getDescription());
@@ -175,8 +193,13 @@ public class RetrospectiveObject implements IBaseObject {
 	}
 
 	private boolean exists() {
-		RetrospectiveObject retrospective = RetrospectiveDAO.getInstance().get(mId);
-		return retrospective != null;
+		try {
+			RetrospectiveObject retrospective = RetrospectiveDAO.getInstance().get(id);
+			return retrospective != null;
+		} catch (DaoCheckException e) {
+			e.printStackTrace();
+		}
+		return false;
 	}
 	
 	public String toString() {
@@ -190,16 +213,16 @@ public class RetrospectiveObject implements IBaseObject {
 	@Override
 	public JSONObject toJSON() throws JSONException {
 		JSONObject retrspectiveJson = new JSONObject();
-		retrspectiveJson.put(RetrospectiveEnum.ID, mId)
-		                .put(RetrospectiveEnum.SERIAL_ID, mSerialId)
-		                .put(RetrospectiveEnum.NAME, mName)
-		                .put(RetrospectiveEnum.DESCRIPTION, mDescription)
-		                .put(RetrospectiveEnum.TYPE, mType)
-		                .put(RetrospectiveEnum.STATUS, mStatus)
-		                .put(RetrospectiveEnum.SPRINT_ID, mSprintId)
-		                .put(RetrospectiveEnum.PROJECT_ID, mProjectId)
-		                .put(RetrospectiveEnum.CREATE_TIME, mCreateTime)
-		                .put(RetrospectiveEnum.UPDATE_TIME, mUpdateTime);
+		retrspectiveJson.put(RetrospectiveFieldConsts.ID, id)
+		                .put(RetrospectiveFieldConsts.RETROSPECTIVE_ID, viewId)
+		                .put(RetrospectiveFieldConsts.NAME, name)
+		                .put(RetrospectiveFieldConsts.DESCRIPTION, description)
+		                .put(RetrospectiveFieldConsts.TYPE, type)
+		                .put(RetrospectiveFieldConsts.STATUS, status)
+		                .put(RetrospectiveFieldConsts.SPRINT_ID, sprintId)
+		                .put(RetrospectiveFieldConsts.PROJECT_ID, projectId)
+		                .put(RetrospectiveFieldConsts.CREATE_TIME, createTime)
+		                .put(RetrospectiveFieldConsts.UPDATE_TIME, updateTime);
 		return retrspectiveJson;
 	}
 

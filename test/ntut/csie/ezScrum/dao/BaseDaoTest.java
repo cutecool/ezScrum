@@ -23,6 +23,7 @@ import ntut.csie.ezScrum.web.dataObject.AttachFileObject;
 import ntut.csie.ezScrum.web.dataObject.ProjectObject;
 import ntut.csie.ezScrum.web.dataObject.ProjectRole;
 import ntut.csie.ezScrum.web.dataObject.ReleaseObject;
+import ntut.csie.ezScrum.web.dataObject.RetrospectiveObject;
 import ntut.csie.ezScrum.web.dataObject.SequenceObject;
 import ntut.csie.ezScrum.web.dataObject.SprintObject;
 import ntut.csie.ezScrum.web.dataObject.StoryObject;
@@ -34,6 +35,7 @@ import ntut.csie.ezScrum.web.databaseEnum.IssueType;
 import ntut.csie.ezScrum.web.databaseEnum.ProjectFieldsConsts;
 import ntut.csie.ezScrum.web.databaseEnum.ProjectRoleFieldConsts;
 import ntut.csie.ezScrum.web.databaseEnum.ReleaseFieldConsts;
+import ntut.csie.ezScrum.web.databaseEnum.RetrospectiveFieldConsts;
 import ntut.csie.ezScrum.web.databaseEnum.RoleEnum;
 import ntut.csie.ezScrum.web.databaseEnum.ScrumRoleFieldConsts;
 import ntut.csie.ezScrum.web.databaseEnum.SequenceFieldConsts;
@@ -387,6 +389,34 @@ public class BaseDaoTest {
 			logger.error("Failed to get attach file data. ex: {}", ex.getMessage(), ex);
 		}
 		return attachFileFromDB;
+	}
+	
+	protected RetrospectiveObject getRetrospectiveById(long id) {
+		IQueryValueSet valueSet = new MySQLQuerySet();
+		valueSet.addTableName(RetrospectiveFieldConsts.TABLE_NAME);
+		valueSet.addEqualCondition(RetrospectiveFieldConsts.ID, id);
+		
+		String query = valueSet.getSelectQuery();
+		RetrospectiveObject retrospectiveFromDB = null;
+		try (ResultSet result = initialSql.doSqlQuery(query)) {
+			if (result.next()) {
+				retrospectiveFromDB = new RetrospectiveObject();
+				retrospectiveFromDB.setId(result.getLong(RetrospectiveFieldConsts.ID))
+								 .setRetrospectiveId(result.getLong(RetrospectiveFieldConsts.RETROSPECTIVE_ID))
+								 .setProjectId(result.getLong(RetrospectiveFieldConsts.PROJECT_ID))
+								 .setName(result.getString(RetrospectiveFieldConsts.NAME))
+							     .setDescription(result.getString(RetrospectiveFieldConsts.DESCRIPTION))
+							     .setType(result.getString(RetrospectiveFieldConsts.TYPE))
+							     .setStatus(result.getString(RetrospectiveFieldConsts.STATUS))
+							     .setSprintId(result.getLong(RetrospectiveFieldConsts.SPRINT_ID))
+							     .setProjectId(result.getLong(RetrospectiveFieldConsts.PROJECT_ID))
+							     .setCreateTime(result.getLong(RetrospectiveFieldConsts.CREATE_TIME))
+							     .setUpdateTime(result.getLong(RetrospectiveFieldConsts.UPDATE_TIME));
+			}
+		} catch (SQLException ex) {
+			logger.error("Failed to get retrospective data. ex: {}", ex.getMessage(), ex);
+		}
+		return retrospectiveFromDB;
 	}
 	
 	private static int convertStatus(String statusStr) {

@@ -241,4 +241,13 @@ public class InitialSQL {
 				"INSERT INTO `attach_file` VALUES(4, 1, 444, 1, 'test4.txt', 'THIS_IS_ENCODING_FILE_NAME4', 5, 'text/plain', '159', 1656601087771);");
 		dbHelper.doSQL(sqlStats);
 	}
+	
+	public void createRetrospectiveData() throws SQLException {
+		List<String> sqlStats = 
+		Arrays.asList(
+				"INSERT INTO `retrospective` VALUES(1, 111, 'RETROSPECTIVE_1', 'TEST_DESC', 'Good', 'new', 1, 1, 1650806920883, 1650806920883);",
+				"INSERT INTO `retrospective` VALUES(2, 222, 'RETROSPECTIVE_2', 'TEST_DESC', 'Good', 'closed', 1, 1, 1650806920884, 1650806920884);",
+				"INSERT INTO `retrospective` VALUES(3, 333, 'RETROSPECTIVE_3', 'TEST_DESC', 'Improvement', 'resolved', 2, 2, 1650806920885, 1650806920885);");
+		dbHelper.doSQL(sqlStats);
+	}
 }

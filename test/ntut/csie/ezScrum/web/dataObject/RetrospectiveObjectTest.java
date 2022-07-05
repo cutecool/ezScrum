@@ -4,20 +4,22 @@ import static org.junit.Assert.assertEquals;
 import static org.junit.Assert.assertNotSame;
 import static org.junit.Assert.assertNull;
 import static org.junit.Assert.assertTrue;
-import ntut.csie.ezScrum.dao.RetrospectiveDAO;
-import ntut.csie.ezScrum.issue.sql.service.core.Configuration;
-import ntut.csie.ezScrum.issue.sql.service.tool.internal.MySQLControl;
-import ntut.csie.ezScrum.refactoring.manager.ProjectManager;
-import ntut.csie.ezScrum.test.CreateData.CreateProject;
-import ntut.csie.ezScrum.test.CreateData.CreateSprint;
-import ntut.csie.ezScrum.test.CreateData.InitialSQL;
-import ntut.csie.ezScrum.web.databaseEnum.RetrospectiveEnum;
 
 import org.codehaus.jettison.json.JSONException;
 import org.codehaus.jettison.json.JSONObject;
 import org.junit.After;
 import org.junit.Before;
 import org.junit.Test;
+
+import ntut.csie.ezScrum.dao.RetrospectiveDAO;
+import ntut.csie.ezScrum.dao.exception.DaoCheckException;
+import ntut.csie.ezScrum.issue.sql.service.core.Configuration;
+import ntut.csie.ezScrum.issue.sql.service.tool.internal.MySQLControl;
+import ntut.csie.ezScrum.refactoring.manager.ProjectManager;
+import ntut.csie.ezScrum.test.CreateData.CreateProject;
+import ntut.csie.ezScrum.test.CreateData.CreateSprint;
+import ntut.csie.ezScrum.test.CreateData.InitialSQL;
+import ntut.csie.ezScrum.web.databaseEnum.RetrospectiveFieldConsts;
 
 public class RetrospectiveObjectTest {
 	private MySQLControl mControl = null;
@@ -70,7 +72,7 @@ public class RetrospectiveObjectTest {
 	}
 
 	@Test
-	public void testSaveCreate() {
+	public void testSaveCreate() throws DaoCheckException {
 		// test data 
 		String name = "TEST_RETROSPECTIVE_NAME";
 		String description = "TEST_RETROSPECTIVE_DESCRIPTION";
@@ -79,11 +81,12 @@ public class RetrospectiveObjectTest {
 		String type = RetrospectiveObject.TYPE_GOOD;
 		
 		
-		RetrospectiveObject retrospective = new RetrospectiveObject(projectId);
+		RetrospectiveObject retrospective = new RetrospectiveObject();
 		retrospective.setName(name)
 					 .setSprintId(sprintId)
 					 .setDescription(description)
 					 .setType(type)
+					 .setProjectId(projectId)
 					 .save();
 		
 		// Get RetrospectiveObject By DAO
@@ -113,11 +116,12 @@ public class RetrospectiveObjectTest {
 		String typeUpdate = RetrospectiveObject.TYPE_IMPROVEMENT;
 
 		// create retrospective
-		RetrospectiveObject retrospective = new RetrospectiveObject(projectId);
+		RetrospectiveObject retrospective = new RetrospectiveObject();
 		retrospective.setName(name)
 		             .setSprintId(sprintId)
 				     .setDescription(description)
 				     .setType(type)
+				     .setProjectId(projectId)
 				     .save();
 		
 		// assert 有沒有新增成功
@@ -139,7 +143,7 @@ public class RetrospectiveObjectTest {
 	}
 	
 	@Test
-	public void testDelete() {
+	public void testDelete() throws DaoCheckException {
 		// test data
 		String name = "TEST_RETROSPECTIVE_NAME";
 		String description = "TEST_RETROSPECTIVE_DESCRIPTION";
@@ -148,11 +152,12 @@ public class RetrospectiveObjectTest {
 		String type = RetrospectiveObject.TYPE_GOOD;
 		
 		// create retrospective
-		RetrospectiveObject retrospective = new RetrospectiveObject(projectId);
+		RetrospectiveObject retrospective = new RetrospectiveObject();
 		retrospective.setName(name)
 				     .setSprintId(sprintId)
 					 .setDescription(description)
 					 .setType(type)
+					 .setProjectId(projectId)
 					 .save();
 		
 		// assert 有沒有新增成功
@@ -179,32 +184,33 @@ public class RetrospectiveObjectTest {
 		String type = RetrospectiveObject.TYPE_GOOD;
 
 		// create retrospective
-		RetrospectiveObject retrospective = new RetrospectiveObject(projectId);
+		RetrospectiveObject retrospective = new RetrospectiveObject();
 		retrospective.setName(name)
 		             .setSprintId(sprintId)
 		             .setDescription(description)
 		             .setType(type)
+		             .setProjectId(projectId)
 		             .save();
 		
 		// Get JSON
 		JSONObject retrospectiveJson = retrospective.toJSON();
 		
 		// Assert
-		assertEquals(retrospective.getId(), retrospectiveJson.get(RetrospectiveEnum.ID));
-		assertEquals(name, retrospectiveJson.get(RetrospectiveEnum.NAME));
-		assertEquals(description, retrospectiveJson.get(RetrospectiveEnum.DESCRIPTION));
-		assertEquals(sprintId, retrospectiveJson.get(RetrospectiveEnum.SPRINT_ID));
-		assertEquals(type, retrospectiveJson.get(RetrospectiveEnum.TYPE));
-		assertEquals(RetrospectiveObject.STATUS_NEW, retrospectiveJson.get(RetrospectiveEnum.STATUS));
-		assertEquals(projectId, retrospectiveJson.get(RetrospectiveEnum.PROJECT_ID));
+		assertEquals(retrospective.getId(), retrospectiveJson.get(RetrospectiveFieldConsts.ID));
+		assertEquals(name, retrospectiveJson.get(RetrospectiveFieldConsts.NAME));
+		assertEquals(description, retrospectiveJson.get(RetrospectiveFieldConsts.DESCRIPTION));
+		assertEquals(sprintId, retrospectiveJson.get(RetrospectiveFieldConsts.SPRINT_ID));
+		assertEquals(type, retrospectiveJson.get(RetrospectiveFieldConsts.TYPE));
+		assertEquals(RetrospectiveObject.STATUS_NEW, retrospectiveJson.get(RetrospectiveFieldConsts.STATUS));
+		assertEquals(projectId, retrospectiveJson.get(RetrospectiveFieldConsts.PROJECT_ID));
 		
 	}
 	
 	@Test
 	public void testGetType() {
 		long projectId = mCP.getAllProjects().get(0).getId();
-		RetrospectiveObject retrospective = new RetrospectiveObject(projectId);
-		retrospective.setType(RetrospectiveObject.TYPE_GOOD);
+		RetrospectiveObject retrospective = new RetrospectiveObject();
+		retrospective.setProjectId(projectId).setType(RetrospectiveObject.TYPE_GOOD);
 		assertEquals("Good", retrospective.getType());
 		retrospective.setType(RetrospectiveObject.TYPE_IMPROVEMENT);
 		assertEquals("Improvement", retrospective.getType());
@@ -213,8 +219,8 @@ public class RetrospectiveObjectTest {
 	@Test
 	public void testGetStatus() {
 		long projectId = mCP.getAllProjects().get(0).getId();
-		RetrospectiveObject retrospective = new RetrospectiveObject(projectId);
-		retrospective.setStatus(RetrospectiveObject.STATUS_NEW);
+		RetrospectiveObject retrospective = new RetrospectiveObject();
+		retrospective.setProjectId(projectId).setStatus(RetrospectiveObject.STATUS_NEW);
 		assertEquals("new", retrospective.getStatus());
 		retrospective.setStatus(RetrospectiveObject.STATUS_ASSIGNED);
 		assertEquals("assigned", retrospective.getStatus());

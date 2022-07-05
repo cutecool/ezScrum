@@ -1,9 +1,13 @@
 package ntut.csie.ezScrum.web.databaseEnum;
 
-public class RetrospectiveEnum {
+public class RetrospectiveFieldConsts {
+	
+	private RetrospectiveFieldConsts() {}
+	
 	public static final String TABLE_NAME = "retrospective";
+	
 	public static final String ID = "id";
-	public static final String SERIAL_ID = "serial_id";
+	public static final String RETROSPECTIVE_ID = "retrospective_id";
 	public static final String NAME = "name";
 	public static final String DESCRIPTION = "description";
 	public static final String TYPE = "type";
