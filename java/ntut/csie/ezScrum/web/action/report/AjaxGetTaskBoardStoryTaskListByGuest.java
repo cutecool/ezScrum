@@ -139,8 +139,8 @@ public class AjaxGetTaskBoardStoryTaskListByGuest extends Action {
 		for (AttachFileObject attachFile : attachFiles) {
 			ProjectObject project = ProjectObject.get(story.getProjectId());
 			String projectName = project.getName();
-			array.add(new TaskBoard_AttachFile(attachFile.getId(), attachFile.getName(), "fileDownload.do?projectName="
-			        + projectName + "&fileId=" + attachFile.getId() + "&fileName=" + attachFile.getName()
+			array.add(new TaskBoard_AttachFile(attachFile.getId(), attachFile.getFileName(), "fileDownload.do?projectName="
+			        + projectName + "&fileId=" + attachFile.getId() + "&fileName=" + attachFile.getFileName()
 			        , new Date(attachFile.getCreateTime())));
 		}
 		return array;

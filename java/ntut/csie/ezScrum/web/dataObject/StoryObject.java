@@ -252,7 +252,12 @@ public class StoryObject implements IBaseObject {
 	}
 	
 	public List<AttachFileObject> getAttachFiles() {
-		return AttachFileDao.getInstance().getAttachFilesByStoryId(id);
+		try {
+			return AttachFileDao.getInstance().getAttachFilesByStoryId(id);
+		} catch (DaoCheckException e) {
+			e.printStackTrace();
+			return Collections.emptyList();
+		}
 	}
 	
 	public List<TagObject> getTags() {

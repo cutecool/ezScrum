@@ -1,19 +1,24 @@
 package ntut.csie.ezScrum.web.dataObject;
 
+import java.io.File;
+
 import org.codehaus.jettison.json.JSONException;
 import org.codehaus.jettison.json.JSONObject;
 
-import ntut.csie.ezScrum.web.databaseEnum.AttachFileEnum;
+import ntut.csie.ezScrum.web.databaseEnum.AttachFileConsts;
 import ntut.csie.ezScrum.web.databaseEnum.IssueType;
 
 public class AttachFileObject {
-	private long mId = -1;
-	private long mIssueId = -1;
-	private IssueType mIssueType;
-	private String mName;
-	private String mPath;
-	private long mCreateTime;
-	private String mContentType;
+	private long id;
+	private long projectId;
+	private long issueId;
+	private IssueType issueType;
+	private String fileName;
+	private String diskFile;
+	private long fileSize;
+	private String contentType;
+	private File content;
+	private long createTime;
 
 	/**
 	 * @param attachFileId
@@ -21,93 +26,129 @@ public class AttachFileObject {
 	 * @param issueType : issue類型 Story:1, Task:2
 	 * @param fileName : 檔案原始名稱
 	 * @param diskfileName : 經過MD5編碼後的檔名
-	 * @param path : 完整的檔案路徑
+	 * @param diskFile : 完整的檔案路徑
 	 * @param createTime : 檔案上傳的時間 (Milliseconds)
 	 */
 	private AttachFileObject(AttachFileObject.Builder builder) {
-		this.mId = builder.id;
-		this.mName = builder.name;
-		this.mPath = builder.path;
-		this.mCreateTime = builder.createTime;
-		this.mIssueId = builder.issueId;
-		this.mIssueType = builder.issueType;
-		this.mContentType = builder.contentType;
+		this.id = builder.id;
+		this.fileName = builder.name;
+		this.diskFile = builder.path;
+		this.createTime = builder.createTime;
+		this.issueId = builder.issueId;
+		this.issueType = builder.issueType;
+		this.contentType = builder.contentType;
+	}
+	
+	public AttachFileObject() {
+		
 	}
 
 	public long getId() {
-		return mId;
+		return id;
 	}
 
-	public void setId(long attachFileId) {
-		mId = attachFileId;
+	public AttachFileObject setId(long attachFileId) {
+		this.id = attachFileId;
+		return this;
+	}
+	
+	public long getProjectId() {
+		return projectId;
+	}
+
+	public AttachFileObject setProjectId(long projectId) {
+		this.projectId = projectId;
+		return this;
 	}
 
 	public long getIssueId() {
-		return mIssueId;
+		return issueId;
 	}
 
-	public void setIssueId(long issueId) {
-		mIssueId = issueId;
+	public AttachFileObject setIssueId(long issueId) {
+		this.issueId = issueId;
+		return this;
 	}
 
 	public IssueType getIssueType() {
-		return mIssueType;
+		return issueType;
 	}
 	
-	public String getIssueTypeStr() {
-		return mIssueType.getName();
+	public AttachFileObject setIssueType(IssueType issueType) {
+		this.issueType = issueType;
+		return this;
 	}
 
-	public void setIssueType(IssueType issueType) {
-		mIssueType = issueType;
+	public String getFileName() {
+		return fileName;
 	}
 
-	public String getName() {
-		return mName;
+	public AttachFileObject setFileName(String fileName) {
+		this.fileName = fileName;
+		return this;
 	}
 
-	public void setName(String fileName) {
-		mName = fileName;
+	public String getDiskFile() {
+		return diskFile;
 	}
 
-	public String getPath() {
-		return mPath;
-	}
-
-	public void setPath(String filePath) {
-		mPath = filePath;
-	}
-
-	public long getCreateTime() {
-		return mCreateTime;
+	public AttachFileObject setDiskFile(String diskFile) {
+		this.diskFile = diskFile;
+		return this;
 	}
 	
+	public long getFileSize() {
+		return fileSize;
+	}
+
+	public AttachFileObject setFileSize(long fileSize) {
+		this.fileSize = fileSize;
+		return this;
+	}
+
 	public String getContentType() {
-		return mContentType;
+		return contentType;
+	}
+	
+	public AttachFileObject setContentType(String contentType) {
+		this.contentType = contentType;
+		return this;
+	}
+	
+	public File getContent() {
+		return content;
+	}
+	
+	public AttachFileObject setContent(File content) {
+		this.content = content;
+		return this;
 	}
 
-	public void setCreateTime(long createTime) {
-		mCreateTime = createTime;
+	public AttachFileObject setCreateTime(long createTime) {
+		this.createTime = createTime;
+		return this;
+	}
+	
+	public long getCreateTime() {
+		return createTime;
 	}
 	
 	public String toString() {
-		return AttachFileEnum.ID + "=" + mId + "\n" +
-				AttachFileEnum.NAME + "=" + mName + "\n" +
-				AttachFileEnum.PATH + "=" + mPath + "\n" +
-				AttachFileEnum.ISSUE_ID + "=" + mIssueId + "\n" +
-				AttachFileEnum.ISSUE_TYPE + "=" + mIssueType + "\n" +
-				AttachFileEnum.CREATE_TIME + "=" + mCreateTime;
+		return AttachFileConsts.ID + "=" + id + "\n" +
+				AttachFileConsts.FILE_NAME + "=" + fileName + "\n" +
+				AttachFileConsts.ISSUE_ID + "=" + issueId + "\n" +
+				AttachFileConsts.ISSUE_TYPE + "=" + issueType + "\n" +
+				AttachFileConsts.CREATE_TIME + "=" + createTime;
 	}
 
 	public JSONObject toJSON() throws JSONException {
 		JSONObject attachFileJson = new JSONObject();
 		attachFileJson
-			.put(AttachFileEnum.ID, mId)
-			.put(AttachFileEnum.NAME, mName)
-			.put(AttachFileEnum.PATH, mPath)
-			.put(AttachFileEnum.ISSUE_ID, mIssueId)
-			.put(AttachFileEnum.ISSUE_TYPE, mIssueType)
-			.put(AttachFileEnum.CREATE_TIME, mCreateTime);
+			.put(AttachFileConsts.ID, id)
+			.put(AttachFileConsts.FILE_NAME, fileName)
+			.put(AttachFileConsts.ISSUE_ID, issueId)
+			.put(AttachFileConsts.ISSUE_TYPE, issueType)
+			.put(AttachFileConsts.CREATE_TIME, createTime);
 		return attachFileJson;
 	}
 

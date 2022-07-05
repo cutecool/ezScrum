@@ -231,4 +231,14 @@ public class InitialSQL {
 				"INSERT INTO `issue_partner_relation` VALUES(4, 1, 333, 1, 1);");
 		dbHelper.doSQL(sqlStats);
 	}
+	
+	public void createAttachFileData() throws SQLException {
+		List<String> sqlStats = 
+		Arrays.asList(
+				"INSERT INTO `attach_file` VALUES(1, 1, 111, 1, 'test1.txt', 'THIS_IS_ENCODING_FILE_NAME1', 5, 'text/plain', '123', 1656601087768);",
+				"INSERT INTO `attach_file` VALUES(2, 1, 111, 1, 'test2.txt', 'THIS_IS_ENCODING_FILE_NAME2', 5, 'text/plain', '456', 1656601087769);",
+				"INSERT INTO `attach_file` VALUES(3, 2, 333, 3, 'test3.txt', 'THIS_IS_ENCODING_FILE_NAME3', 5, 'text/plain', '789', 1656601087770);",
+				"INSERT INTO `attach_file` VALUES(4, 1, 444, 1, 'test4.txt', 'THIS_IS_ENCODING_FILE_NAME4', 5, 'text/plain', '159', 1656601087771);");
+		dbHelper.doSQL(sqlStats);
+	}
 }

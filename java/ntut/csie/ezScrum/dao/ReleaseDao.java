@@ -82,8 +82,8 @@ public class ReleaseDao extends AbstractDao<ReleaseObject, ReleaseObject> {
 		IQueryValueSet valueSet = new MySQLQuerySet();
 		valueSet.addTableName(ReleaseFieldConsts.TABLE_NAME);
 		valueSet.addEqualCondition(ReleaseFieldConsts.ID, id);
-		String query = valueSet.getDeleteQuery();
 		
+		String query = valueSet.getDeleteQuery();
 		return mControl.executeUpdate(query);
 	}
 	

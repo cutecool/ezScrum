@@ -242,7 +242,7 @@ public class ProductBacklogMapperTest {
 		AttachFileObject ActualFile = story.getAttachFiles().get(0);
 		
 		assertEquals(1, story.getAttachFiles().size());
-		assertEquals(mFILE_NAME, ActualFile.getName());
+		assertEquals(mFILE_NAME, ActualFile.getFileName());
 		assertEquals(mFILE_TYPE, ActualFile.getContentType());
 		assertEquals(story.getId(), ActualFile.getId());
 		
@@ -261,7 +261,7 @@ public class ProductBacklogMapperTest {
 		AttachFileObject ActualFile = story.getAttachFiles().get(0);
 		
 		assertEquals(1, story.getAttachFiles().size());
-		assertEquals(mFILE_NAME, ActualFile.getName());
+		assertEquals(mFILE_NAME, ActualFile.getFileName());
 		assertEquals(mFILE_TYPE, ActualFile.getContentType());
 		assertEquals(story.getId(), ActualFile.getId());
 		
@@ -285,7 +285,7 @@ public class ProductBacklogMapperTest {
 		AttachFileObject IssueFile = story.getAttachFiles().get(0);
 		
 		assertEquals(1, story.getAttachFiles().size());
-		assertEquals(mFILE_NAME, IssueFile.getName());
+		assertEquals(mFILE_NAME, IssueFile.getFileName());
 		assertEquals(mFILE_TYPE, IssueFile.getContentType());
 		assertEquals(story.getId(), IssueFile.getId());
 

@@ -445,7 +445,7 @@ public class TaskObjectTest {
 	}
 
 	@Test
-	public void testGetAttachFiles_OneFile() {
+	public void testGetAttachFiles_OneFile() throws DaoCheckException {
 		String TEST_NAME = "TEST_NAME";
 		String TEST_NOTE = "TEST_NOTE";
 		int TEST_ESTIMATE = 0;
@@ -478,7 +478,7 @@ public class TaskObjectTest {
 	}
 
 	@Test
-	public void testGetAttachFiles_TwoFiles() {
+	public void testGetAttachFiles_TwoFiles() throws DaoCheckException {
 		String TEST_NAME = "TEST_NAME";
 		String TEST_NOTE = "TEST_NOTE";
 		int TEST_ESTIMATE = 0;

@@ -814,8 +814,8 @@ public class MantisServiceTest {
 
 		assertEquals(attachFileObject.getId(), fileId);
 		assertEquals(attachFileObject.getIssueId(), attachFileInfo.issueId);
-		assertEquals(attachFileObject.getName(), attachFileInfo.name);
-		assertEquals(attachFileObject.getPath(), attachFileInfo.path);
+		assertEquals(attachFileObject.getFileName(), attachFileInfo.name);
+		assertEquals(attachFileObject.getDiskFile(), attachFileInfo.path);
 		assertEquals(attachFileObject.getContentType(), attachFileInfo.contentType);
 
 		// ============= release ==============
@@ -853,8 +853,8 @@ public class MantisServiceTest {
 		mMantisService.closeConnect();
 		
 		assertEquals(fileId, attachFileObject.getId());
-		assertEquals(attachFileInfo.name, attachFileObject.getName());
-		assertEquals(attachFileInfo.path, attachFileObject.getPath());
+		assertEquals(attachFileInfo.name, attachFileObject.getFileName());
+		assertEquals(attachFileInfo.path, attachFileObject.getDiskFile());
 		assertEquals(attachFileInfo.issueId, attachFileObject.getIssueId());
 		assertEquals(attachFileInfo.issueType, attachFileObject.getIssueType());
 	}

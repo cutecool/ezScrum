@@ -376,7 +376,7 @@ public class ProductBacklogHelper {
 	public void deleteAttachFile(long fileId) {
 		AttachFileObject attachFile = getAttachFile(fileId);
 
-		File file = new File(attachFile.getPath());
+		File file = new File(attachFile.getDiskFile());
 		file.delete();
 
 		mProductBacklogMapper.deleteAttachFile(fileId);

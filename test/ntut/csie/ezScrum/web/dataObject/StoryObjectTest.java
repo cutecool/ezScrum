@@ -359,7 +359,7 @@ public class StoryObjectTest {
 	}
 
 	@Test
-	public void testGetAttachFiles() {
+	public void testGetAttachFiles() throws DaoCheckException {
 		StoryObject story = createStory();
 
 		AttachFileObject.Builder fileBuilder = new AttachFileObject.Builder();
@@ -372,8 +372,8 @@ public class StoryObjectTest {
 		assertEquals(1, story.getAttachFiles().size());
 		
 		assertEquals("jpg", attachFile.getContentType());
-		assertEquals("FILE_1", attachFile.getName());
-		assertEquals("/TEST_PATH", attachFile.getPath());
+		assertEquals("FILE_1", attachFile.getFileName());
+		assertEquals("/TEST_PATH", attachFile.getDiskFile());
 		assertEquals(IssueType.STORY, attachFile.getIssueType());
 	}
 	

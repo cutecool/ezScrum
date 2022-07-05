@@ -1233,7 +1233,12 @@ public class MantisService extends AbstractMantisService implements IITSService 
 		
 		// create AttachFileObject
 		AttachFileObject attachFile = attachFileBuilder.build();
-		return AttachFileDao.getInstance().create(attachFile);
+		try {
+			return AttachFileDao.getInstance().create(attachFile);
+		} catch (DaoCheckException e) {
+			e.printStackTrace();
+			return -1;
+		}
 	}
 	
 	/**
@@ -1244,7 +1249,12 @@ public class MantisService extends AbstractMantisService implements IITSService 
 	}
 	
 	public AttachFileObject getAttachFile(long fileId) {
-		return AttachFileDao.getInstance().get(fileId);
+		try {
+			return AttachFileDao.getInstance().get(fileId);
+		} catch (DaoCheckException e) {
+			e.printStackTrace();
+			return null;
+		}
 	}
 	
 	@Override

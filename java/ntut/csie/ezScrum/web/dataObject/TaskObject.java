@@ -349,7 +349,12 @@ public class TaskObject implements IBaseObject {
 	}
 
 	public List<AttachFileObject> getAttachFiles() {
-		return AttachFileDao.getInstance().getAttachFilesByTaskId(id);
+		try {
+			return AttachFileDao.getInstance().getAttachFilesByTaskId(id);
+		} catch (DaoCheckException e) {
+			e.printStackTrace();
+			return Collections.emptyList();
+		}
 	}
 
 	@Override

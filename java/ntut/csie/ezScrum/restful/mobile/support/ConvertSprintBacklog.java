@@ -366,10 +366,10 @@ public class ConvertSprintBacklog {
 
 		List<TaskBoard_AttachFile> array = new ArrayList<>();
 		for (AttachFileObject file : list) {
-			array.add(new TaskBoard_AttachFile(file.getId(), file.getName(),
+			array.add(new TaskBoard_AttachFile(file.getId(), file.getFileName(),
 					"fileDownload.do?projectName=" + ProjectObject.get(story.getProjectId()).getName()
 							+ "&fileID=" + file.getId() + "&fileName="
-							+ file.getName(), new Date(file.getCreateTime())));
+							+ file.getFileName(), new Date(file.getCreateTime())));
 		}
 		return array;
 	}
@@ -380,10 +380,10 @@ public class ConvertSprintBacklog {
 		for (AttachFileObject file : list) {
 			ProjectObject project = ProjectObject.get(task.getProjectId());
 			String projectName = project.getName();
-			array.add(new TaskBoard_AttachFile(file.getId(), file.getName(),
+			array.add(new TaskBoard_AttachFile(file.getId(), file.getFileName(),
 					"fileDownload.do?projectName=" + projectName
 							+ "&fileID=" + file.getId() + "&fileName="
-							+ file.getName(), new Date(file.getCreateTime())));
+							+ file.getFileName(), new Date(file.getCreateTime())));
 		}
 		return array;
 	}

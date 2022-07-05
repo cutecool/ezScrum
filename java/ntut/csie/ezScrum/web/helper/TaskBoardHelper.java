@@ -290,8 +290,8 @@ public class TaskBoardHelper {
 
 		List<TaskBoard_AttachFile> array = new ArrayList<>();
 		for (AttachFileObject file : list) {
-			array.add(new TaskBoard_AttachFile(file.getId(), file.getName(), "fileDownload.do?projectName="
-			        + ProjectObject.get(story.getProjectId()).getName() + "&fileId=" + file.getId() + "&fileName=" + file.getName()
+			array.add(new TaskBoard_AttachFile(file.getId(), file.getFileName(), "fileDownload.do?projectName="
+			        + ProjectObject.get(story.getProjectId()).getName() + "&fileId=" + file.getId() + "&fileName=" + file.getFileName()
 			        , new Date(file.getCreateTime())));
 		}
 		return array;
@@ -303,8 +303,8 @@ public class TaskBoardHelper {
 		for (AttachFileObject file : list) {
 			ProjectObject project = ProjectObject.get(task.getProjectId());
 			String projectName = project.getName();
-			array.add(new TaskBoard_AttachFile(file.getId(), file.getName(), "fileDownload.do?projectName="
-			        + projectName + "&fileId=" + file.getId() + "&fileName=" + file.getName()
+			array.add(new TaskBoard_AttachFile(file.getId(), file.getFileName(), "fileDownload.do?projectName="
+			        + projectName + "&fileId=" + file.getId() + "&fileName=" + file.getFileName()
 			        , new Date(file.getCreateTime())));
 		}
 		return array;

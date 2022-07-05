@@ -667,9 +667,9 @@ public class ProductBacklogHelperTest {
 					sqlFile);
 			AttachFileObject attachFile = mProductBacklogHelper1
 					.getAttachFile(id);
-			File actualFile = new File(attachFile.getPath());
+			File actualFile = new File(attachFile.getDiskFile());
 			assertEquals(sqlFile.length(), actualFile.length());
-			assertEquals(attachFileInfo.name, attachFile.getName());
+			assertEquals(attachFileInfo.name, attachFile.getFileName());
 			assertEquals(attachFileInfo.issueType, attachFile.getIssueType());
 		} catch (IOException e) {
 			System.out.println(e);
@@ -696,9 +696,9 @@ public class ProductBacklogHelperTest {
 					sqlFile);
 			AttachFileObject attachFile = mProductBacklogHelper1
 					.getAttachFile(id);
-			File actualFile = new File(attachFile.getPath());
+			File actualFile = new File(attachFile.getDiskFile());
 			assertEquals(sqlFile.length(), actualFile.length());
-			assertEquals(attachFileInfo.name, attachFile.getName());
+			assertEquals(attachFileInfo.name, attachFile.getFileName());
 			assertEquals(attachFileInfo.issueType, attachFile.getIssueType());
 
 			mProductBacklogHelper1.deleteAttachFile(attachFile.getId());
@@ -709,7 +709,7 @@ public class ProductBacklogHelperTest {
 			} catch (Exception e) {
 				assertTrue(true);
 
-				File deletedFile = new File(attachFile.getPath());
+				File deletedFile = new File(attachFile.getDiskFile());
 				assertEquals(false, deletedFile.exists());
 			}
 		} catch (IOException e) {

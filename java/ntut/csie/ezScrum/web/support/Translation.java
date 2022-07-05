@@ -110,7 +110,7 @@ public class Translation {
 					JSONObject jsonAttachFile = new JSONObject();
 					jsonAttachFile.put("IssueId", attachFile.getIssueId());
 					jsonAttachFile.put("FileId", attachFile.getId());
-					jsonAttachFile.put("FileName", TranslateSpecialChar.translateJSONChar(attachFile.getName()));
+					jsonAttachFile.put("FileName", TranslateSpecialChar.translateJSONChar(attachFile.getFileName()));
 
 					// parse Dateformat as Gson Default DateFormat (TaskBoard
 					// page)
@@ -124,7 +124,7 @@ public class Translation {
 					jsonAttachFile.put("FilePath",
 							"fileDownload.do?projectName=" + project.getName()
 									+ "&fileId=" + attachFile.getId()
-									+ "&fileName=" + attachFile.getName());
+									+ "&fileName=" + attachFile.getFileName());
 					jsonAttachFiles.put(jsonAttachFile);
 				}
 				jsonStory.put("AttachFileList", jsonAttachFiles);
@@ -169,12 +169,12 @@ public class Translation {
 			for (AttachFileObject attachFile : task.getAttachFiles()) {
 				JSONObject attachFileJson = new JSONObject();
 				attachFileJson.put("IssueId", attachFile.getIssueId());
-				attachFileJson.put("IssueType", attachFile.getIssueTypeStr());
+				attachFileJson.put("IssueType", attachFile.getIssueType().getName());
 				attachFileJson.put("FileId", attachFile.getId());
-				attachFileJson.put("FileName", attachFile.getName());
+				attachFileJson.put("FileName", attachFile.getFileName());
 				attachFileJson.put("FilePath", "fileDownload.do?projectName="
 						+ task.getProjectId() + "&fileId=" + attachFile.getId()
-						+ "&fileName=" + attachFile.getName());
+						+ "&fileName=" + attachFile.getFileName());
 
 				DateFormat dateFormat = DateFormat.getDateTimeInstance(
 						DateFormat.DEFAULT, DateFormat.DEFAULT);
@@ -359,14 +359,14 @@ public class Translation {
 					jsonFile.put("IssueId", file.getIssueId());
 					jsonFile.put("FileId", file.getId());
 					jsonFile.put("FileName", TranslateSpecialChar.translateXMLChar(
-							TranslateSpecialChar.translateJSONChar(file.getName())));
+							TranslateSpecialChar.translateJSONChar(file.getFileName())));
 					jsonFile.put(
 							"DownloadPath",
 							"fileDownload.do?projectName="
 									+ ProjectObject.get(story.getProjectId())
 											.getName() + "&fileId="
 									+ file.getId() + "&fileName="
-									+ file.getName());
+									+ file.getFileName());
 					jsonFiles.put(jsonFile);
 				}
 				jsonStory.put("AttachFileList", jsonFiles);

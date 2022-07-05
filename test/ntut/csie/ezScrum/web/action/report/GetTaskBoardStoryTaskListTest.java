@@ -471,7 +471,7 @@ public class GetTaskBoardStoryTaskListTest extends MockStrutsTestCase {
 		assertEquals(!expectedStory.getAttachFiles().isEmpty(), storyList.get(0).get("Attach"));
 		LinkedHashTreeMap attachFile = ((List<LinkedHashTreeMap>) storyList.get(0).get("AttachFileList")).get(0);
 		assertEquals(expectedStory.getAttachFiles().get(0).getId(), ((Double) attachFile.get("FileId")).longValue());
-		assertEquals(expectedStory.getAttachFiles().get(0).getName(), attachFile.get("FileName"));
+		assertEquals(expectedStory.getAttachFiles().get(0).getFileName(), attachFile.get("FileName"));
 	}
 	
 	/**

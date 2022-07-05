@@ -19,6 +19,7 @@ import ntut.csie.ezScrum.pic.core.ScrumRole;
 import ntut.csie.ezScrum.test.CreateData.InitialSQL;
 import ntut.csie.ezScrum.util.DateUtil;
 import ntut.csie.ezScrum.web.dataObject.AccountObject;
+import ntut.csie.ezScrum.web.dataObject.AttachFileObject;
 import ntut.csie.ezScrum.web.dataObject.ProjectObject;
 import ntut.csie.ezScrum.web.dataObject.ProjectRole;
 import ntut.csie.ezScrum.web.dataObject.ReleaseObject;
@@ -28,6 +29,8 @@ import ntut.csie.ezScrum.web.dataObject.StoryObject;
 import ntut.csie.ezScrum.web.dataObject.SystemRole;
 import ntut.csie.ezScrum.web.dataObject.TaskObject;
 import ntut.csie.ezScrum.web.databaseEnum.AccountFieldsConsts;
+import ntut.csie.ezScrum.web.databaseEnum.AttachFileConsts;
+import ntut.csie.ezScrum.web.databaseEnum.IssueType;
 import ntut.csie.ezScrum.web.databaseEnum.ProjectFieldsConsts;
 import ntut.csie.ezScrum.web.databaseEnum.ProjectRoleFieldConsts;
 import ntut.csie.ezScrum.web.databaseEnum.ReleaseFieldConsts;
@@ -356,6 +359,34 @@ public class BaseDaoTest {
 			logger.error("Failed to get task data. ex: {}", ex.getMessage(), ex);
 		}
 		return taskFromDB;
+	}
+	
+	protected AttachFileObject getAttachFileById(long id) {
+		IQueryValueSet valueSet = new MySQLQuerySet();
+		valueSet.addTableName(AttachFileConsts.TABLE_NAME);
+		valueSet.addEqualCondition(AttachFileConsts.ID, id);
+		
+		String query = valueSet.getSelectQuery();
+		AttachFileObject attachFileFromDB = null;
+		try (ResultSet result = initialSql.doSqlQuery(query)) {
+			if (result.next()) {
+				attachFileFromDB = new AttachFileObject();
+				
+				IssueType issueType = IssueType.getTypeByIndex(result.getInt(AttachFileConsts.ISSUE_TYPE));
+				attachFileFromDB.setId(result.getLong(AttachFileConsts.ID))
+						.setProjectId(result.getLong(AttachFileConsts.PROJECT_ID))
+						.setIssueId(result.getLong(AttachFileConsts.ISSUE_ID))
+						.setIssueType(issueType)
+						.setFileName(result.getString(AttachFileConsts.FILE_NAME))
+						.setDiskFile(result.getString(AttachFileConsts.DISK_FILE))
+						.setFileSize(result.getLong(AttachFileConsts.FILE_SIZE))
+						.setContentType(result.getString(AttachFileConsts.CONTENT_TYPE))
+						.setCreateTime(result.getLong(AttachFileConsts.CREATE_TIME));
+			}
+		} catch (SQLException ex) {
+			logger.error("Failed to get attach file data. ex: {}", ex.getMessage(), ex);
+		}
+		return attachFileFromDB;
 	}
 	
 	private static int convertStatus(String statusStr) {
