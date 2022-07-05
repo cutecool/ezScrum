@@ -1,10 +1,10 @@
 package ntut.csie.ezScrum.web.dataInfo;
 
-import ntut.csie.ezScrum.web.databaseEnum.ReleaseFieldConsts;
-import ntut.csie.ezScrum.web.databaseEnum.SprintFieldConsts;
-
 import org.codehaus.jettison.json.JSONException;
 import org.codehaus.jettison.json.JSONObject;
+
+import ntut.csie.ezScrum.dao.consts.ReleaseFieldConsts;
+import ntut.csie.ezScrum.dao.consts.SprintFieldConsts;
 
 public class ReleaseInfo {
 	public long id = -1;

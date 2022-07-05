@@ -11,9 +11,9 @@ import javax.ws.rs.core.UriInfo;
 import org.codehaus.jettison.json.JSONArray;
 import org.codehaus.jettison.json.JSONObject;
 
-import ntut.csie.ezScrum.web.dataObject.AccountObject;
-import ntut.csie.ezScrum.web.dataObject.ProjectObject;
-import ntut.csie.ezScrum.web.databaseEnum.ProjectFieldsConsts;
+import ntut.csie.ezScrum.dao.consts.ProjectFieldsConsts;
+import ntut.csie.ezScrum.dao.po.AccountObject;
+import ntut.csie.ezScrum.dao.po.ProjectObject;
 
 @Path("/projects")
 public class ProjectApi extends BaseAuthApi {

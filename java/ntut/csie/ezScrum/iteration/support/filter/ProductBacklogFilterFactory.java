@@ -2,9 +2,9 @@ package ntut.csie.ezScrum.iteration.support.filter;
 
 import java.util.List;
 
+import ntut.csie.ezScrum.dao.po.StoryObject;
+import ntut.csie.ezScrum.dao.po.TaskObject;
 import ntut.csie.ezScrum.iteration.core.ScrumEnum;
-import ntut.csie.ezScrum.web.dataObject.StoryObject;
-import ntut.csie.ezScrum.web.dataObject.TaskObject;
 
 
 public class ProductBacklogFilterFactory {

@@ -5,13 +5,13 @@ import java.io.File;
 import org.junit.Test;
 
 import ntut.csie.ezScrum.dao.ProjectDao;
+import ntut.csie.ezScrum.dao.consts.RoleEnum;
+import ntut.csie.ezScrum.dao.po.AccountObject;
+import ntut.csie.ezScrum.dao.po.ProjectObject;
 import ntut.csie.ezScrum.issue.sql.service.core.Configuration;
 import ntut.csie.ezScrum.pic.core.ScrumRole;
 import ntut.csie.ezScrum.refactoring.manager.ProjectManager;
 import ntut.csie.ezScrum.test.CreateData.InitialSQL;
-import ntut.csie.ezScrum.web.dataObject.AccountObject;
-import ntut.csie.ezScrum.web.dataObject.ProjectObject;
-import ntut.csie.ezScrum.web.databaseEnum.RoleEnum;
 import servletunit.struts.MockStrutsTestCase;
 
 public class SessionManagerTest extends MockStrutsTestCase{

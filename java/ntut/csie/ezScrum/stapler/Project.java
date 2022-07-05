@@ -5,8 +5,8 @@ import java.util.List;
 
 import javax.servlet.http.HttpSession;
 
+import ntut.csie.ezScrum.dao.po.ProjectObject;
 import ntut.csie.ezScrum.plugin.util.PluginConfigManager;
-import ntut.csie.ezScrum.web.dataObject.ProjectObject;
 import ntut.csie.ezScrum.web.support.SessionManager;
 import ntut.csie.protocal.PluginConfig;
 import ntut.csie.ui.protocol.EzScrumUI;

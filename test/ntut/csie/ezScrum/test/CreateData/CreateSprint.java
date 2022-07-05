@@ -5,8 +5,8 @@ import java.util.Calendar;
 import java.util.Date;
 import java.util.List;
 
-import ntut.csie.ezScrum.web.dataObject.ProjectObject;
-import ntut.csie.ezScrum.web.dataObject.SprintObject;
+import ntut.csie.ezScrum.dao.po.ProjectObject;
+import ntut.csie.ezScrum.dao.po.SprintObject;
 
 public class CreateSprint {
 	private int mSprintCount = 1;

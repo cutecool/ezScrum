@@ -9,12 +9,12 @@ import java.util.List;
 
 import org.apache.commons.io.FileUtils;
 
+import ntut.csie.ezScrum.dao.consts.AttachFileConsts;
+import ntut.csie.ezScrum.dao.consts.IssueType;
 import ntut.csie.ezScrum.dao.exception.DaoCheckException;
+import ntut.csie.ezScrum.dao.po.AttachFileObject;
 import ntut.csie.ezScrum.issue.sql.service.core.IQueryValueSet;
 import ntut.csie.ezScrum.issue.sql.service.internal.MySQLQuerySet;
-import ntut.csie.ezScrum.web.dataObject.AttachFileObject;
-import ntut.csie.ezScrum.web.databaseEnum.AttachFileConsts;
-import ntut.csie.ezScrum.web.databaseEnum.IssueType;
 
 public class AttachFileDao extends AbstractDao<AttachFileObject, AttachFileObject>{
 

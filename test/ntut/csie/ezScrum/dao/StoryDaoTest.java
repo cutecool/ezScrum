@@ -17,7 +17,7 @@ import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
 import ntut.csie.ezScrum.dao.exception.DaoCheckException;
-import ntut.csie.ezScrum.web.dataObject.StoryObject;
+import ntut.csie.ezScrum.dao.po.StoryObject;
 
 public class StoryDaoTest extends BaseDaoTest {
 	

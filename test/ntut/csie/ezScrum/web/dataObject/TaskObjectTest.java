@@ -15,14 +15,18 @@ import org.junit.Test;
 
 import ntut.csie.ezScrum.dao.AttachFileDao;
 import ntut.csie.ezScrum.dao.TaskDao;
+import ntut.csie.ezScrum.dao.consts.AccountFieldsConsts;
+import ntut.csie.ezScrum.dao.consts.IssueType;
+import ntut.csie.ezScrum.dao.consts.TaskFieldConsts;
 import ntut.csie.ezScrum.dao.exception.DaoCheckException;
+import ntut.csie.ezScrum.dao.po.AccountObject;
+import ntut.csie.ezScrum.dao.po.AttachFileObject;
+import ntut.csie.ezScrum.dao.po.HistoryObject;
+import ntut.csie.ezScrum.dao.po.TaskObject;
 import ntut.csie.ezScrum.issue.sql.service.core.Configuration;
 import ntut.csie.ezScrum.refactoring.manager.ProjectManager;
 import ntut.csie.ezScrum.test.CreateData.CreateProject;
 import ntut.csie.ezScrum.test.CreateData.InitialSQL;
-import ntut.csie.ezScrum.web.databaseEnum.AccountFieldsConsts;
-import ntut.csie.ezScrum.web.databaseEnum.IssueType;
-import ntut.csie.ezScrum.web.databaseEnum.TaskFieldConsts;
 import ntut.csie.jcis.core.util.DateUtil;
 
 /**

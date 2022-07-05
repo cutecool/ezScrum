@@ -12,6 +12,11 @@ import org.junit.After;
 import org.junit.Before;
 import org.junit.Test;
 
+import ntut.csie.ezScrum.dao.consts.ReleaseFieldConsts;
+import ntut.csie.ezScrum.dao.consts.SprintFieldConsts;
+import ntut.csie.ezScrum.dao.po.ProjectObject;
+import ntut.csie.ezScrum.dao.po.ReleaseObject;
+import ntut.csie.ezScrum.dao.po.SprintObject;
 import ntut.csie.ezScrum.issue.sql.service.core.Configuration;
 import ntut.csie.ezScrum.refactoring.manager.ProjectManager;
 import ntut.csie.ezScrum.restful.mobile.service.ReleasePlanWebService;
@@ -19,11 +24,6 @@ import ntut.csie.ezScrum.test.CreateData.CreateProject;
 import ntut.csie.ezScrum.test.CreateData.CreateRelease;
 import ntut.csie.ezScrum.test.CreateData.CreateSprint;
 import ntut.csie.ezScrum.test.CreateData.InitialSQL;
-import ntut.csie.ezScrum.web.dataObject.ProjectObject;
-import ntut.csie.ezScrum.web.dataObject.ReleaseObject;
-import ntut.csie.ezScrum.web.dataObject.SprintObject;
-import ntut.csie.ezScrum.web.databaseEnum.ReleaseFieldConsts;
-import ntut.csie.ezScrum.web.databaseEnum.SprintFieldConsts;
 import ntut.csie.ezScrum.web.helper.ReleasePlanHelper;
 import ntut.csie.jcis.account.core.LogonException;
 

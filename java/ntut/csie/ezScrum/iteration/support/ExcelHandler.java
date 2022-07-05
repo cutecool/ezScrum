@@ -9,8 +9,8 @@ import jxl.write.Label;
 import jxl.write.WritableSheet;
 import jxl.write.WriteException;
 import jxl.write.biff.RowsExceededException;
-import ntut.csie.ezScrum.web.dataObject.StoryObject;
-import ntut.csie.ezScrum.web.dataObject.TagObject;
+import ntut.csie.ezScrum.dao.po.StoryObject;
+import ntut.csie.ezScrum.dao.po.TagObject;
 import ntut.csie.jcis.core.util.FormCheckUtil;
 
 public class ExcelHandler {

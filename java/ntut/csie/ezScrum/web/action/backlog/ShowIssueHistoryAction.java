@@ -8,11 +8,11 @@ import java.util.List;
 import javax.servlet.http.HttpServletRequest;
 import javax.servlet.http.HttpServletResponse;
 
+import ntut.csie.ezScrum.dao.po.HistoryObject;
+import ntut.csie.ezScrum.dao.po.StoryObject;
+import ntut.csie.ezScrum.dao.po.TaskObject;
+import ntut.csie.ezScrum.dao.po.UnplannedObject;
 import ntut.csie.ezScrum.web.action.PermissionAction;
-import ntut.csie.ezScrum.web.dataObject.HistoryObject;
-import ntut.csie.ezScrum.web.dataObject.StoryObject;
-import ntut.csie.ezScrum.web.dataObject.TaskObject;
-import ntut.csie.ezScrum.web.dataObject.UnplannedObject;
 
 import org.apache.commons.logging.Log;
 import org.apache.commons.logging.LogFactory;

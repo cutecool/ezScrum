@@ -2,10 +2,10 @@ package ntut.csie.ezScrum.web.logic;
 
 import java.util.Map;
 
+import ntut.csie.ezScrum.dao.po.AccountObject;
+import ntut.csie.ezScrum.dao.po.ProjectObject;
+import ntut.csie.ezScrum.dao.po.ProjectRole;
 import ntut.csie.ezScrum.pic.core.ScrumRole;
-import ntut.csie.ezScrum.web.dataObject.AccountObject;
-import ntut.csie.ezScrum.web.dataObject.ProjectObject;
-import ntut.csie.ezScrum.web.dataObject.ProjectRole;
 import ntut.csie.jcis.resource.core.IProject;
 
 public class ScrumRoleLogic {

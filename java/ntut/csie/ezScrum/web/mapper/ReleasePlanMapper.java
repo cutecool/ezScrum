@@ -6,9 +6,9 @@ import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
 import ntut.csie.ezScrum.dao.exception.DaoCheckException;
+import ntut.csie.ezScrum.dao.po.ProjectObject;
+import ntut.csie.ezScrum.dao.po.ReleaseObject;
 import ntut.csie.ezScrum.web.dataInfo.ReleaseInfo;
-import ntut.csie.ezScrum.web.dataObject.ProjectObject;
-import ntut.csie.ezScrum.web.dataObject.ReleaseObject;
 
 public class ReleasePlanMapper {
 	private static Logger logger = LoggerFactory.getLogger(ReleasePlanMapper.class);

@@ -3,10 +3,10 @@ package ntut.csie.ezScrum.dao;
 import java.sql.ResultSet;
 import java.sql.SQLException;
 
+import ntut.csie.ezScrum.dao.consts.SerialNumberEnum;
+import ntut.csie.ezScrum.dao.po.SerialNumberObject;
 import ntut.csie.ezScrum.issue.sql.service.core.IQueryValueSet;
 import ntut.csie.ezScrum.issue.sql.service.internal.MySQLQuerySet;
-import ntut.csie.ezScrum.web.dataObject.SerialNumberObject;
-import ntut.csie.ezScrum.web.databaseEnum.SerialNumberEnum;
 
 public class SerialNumberDAO extends
 		AbstractDao<SerialNumberObject, SerialNumberObject> {

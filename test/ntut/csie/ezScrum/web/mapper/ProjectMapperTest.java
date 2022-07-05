@@ -14,6 +14,11 @@ import org.junit.Test;
 
 import ntut.csie.ezScrum.dao.ProjectDao;
 import ntut.csie.ezScrum.dao.SerialNumberDAO;
+import ntut.csie.ezScrum.dao.consts.ProjectFieldsConsts;
+import ntut.csie.ezScrum.dao.consts.RoleEnum;
+import ntut.csie.ezScrum.dao.po.AccountObject;
+import ntut.csie.ezScrum.dao.po.ProjectObject;
+import ntut.csie.ezScrum.dao.po.SerialNumberObject;
 import ntut.csie.ezScrum.issue.sql.service.core.Configuration;
 import ntut.csie.ezScrum.issue.sql.service.core.IQueryValueSet;
 import ntut.csie.ezScrum.issue.sql.service.internal.MySQLQuerySet;
@@ -21,11 +26,6 @@ import ntut.csie.ezScrum.issue.sql.service.tool.internal.MySQLControl;
 import ntut.csie.ezScrum.refactoring.manager.ProjectManager;
 import ntut.csie.ezScrum.test.CreateData.InitialSQL;
 import ntut.csie.ezScrum.web.dataInfo.ProjectInfo;
-import ntut.csie.ezScrum.web.dataObject.AccountObject;
-import ntut.csie.ezScrum.web.dataObject.ProjectObject;
-import ntut.csie.ezScrum.web.dataObject.SerialNumberObject;
-import ntut.csie.ezScrum.web.databaseEnum.ProjectFieldsConsts;
-import ntut.csie.ezScrum.web.databaseEnum.RoleEnum;
 
 public class ProjectMapperTest{
 	private long mProjectId = 0;

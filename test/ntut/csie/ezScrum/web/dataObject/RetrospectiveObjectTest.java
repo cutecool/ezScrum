@@ -11,15 +11,16 @@ import org.junit.After;
 import org.junit.Before;
 import org.junit.Test;
 
-import ntut.csie.ezScrum.dao.RetrospectiveDAO;
+import ntut.csie.ezScrum.dao.RetrospectiveDao;
+import ntut.csie.ezScrum.dao.consts.RetrospectiveFieldConsts;
 import ntut.csie.ezScrum.dao.exception.DaoCheckException;
+import ntut.csie.ezScrum.dao.po.RetrospectiveObject;
 import ntut.csie.ezScrum.issue.sql.service.core.Configuration;
 import ntut.csie.ezScrum.issue.sql.service.tool.internal.MySQLControl;
 import ntut.csie.ezScrum.refactoring.manager.ProjectManager;
 import ntut.csie.ezScrum.test.CreateData.CreateProject;
 import ntut.csie.ezScrum.test.CreateData.CreateSprint;
 import ntut.csie.ezScrum.test.CreateData.InitialSQL;
-import ntut.csie.ezScrum.web.databaseEnum.RetrospectiveFieldConsts;
 
 public class RetrospectiveObjectTest {
 	private MySQLControl mControl = null;
@@ -90,7 +91,7 @@ public class RetrospectiveObjectTest {
 					 .save();
 		
 		// Get RetrospectiveObject By DAO
-		RetrospectiveObject retrospectiveCreated = RetrospectiveDAO.getInstance().get(retrospective.getId());
+		RetrospectiveObject retrospectiveCreated = RetrospectiveDao.getInstance().get(retrospective.getId());
 		
 		assertEquals(name, retrospectiveCreated.getName());
 		assertEquals(description, retrospectiveCreated.getDescription());
@@ -169,7 +170,7 @@ public class RetrospectiveObjectTest {
 		assertTrue(isDeleteSuccess);
 		
 		// Get RetrospectiveObject By DAO
-		RetrospectiveObject retrospectiveCreated = RetrospectiveDAO.getInstance().get(retrospective.getId());
+		RetrospectiveObject retrospectiveCreated = RetrospectiveDao.getInstance().get(retrospective.getId());
 		
 		assertNull(retrospectiveCreated);
 	}

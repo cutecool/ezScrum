@@ -3,10 +3,10 @@ package ntut.csie.ezScrum.web.mapper;
 import java.util.List;
 import java.util.Map;
 
+import ntut.csie.ezScrum.dao.consts.RoleEnum;
+import ntut.csie.ezScrum.dao.po.AccountObject;
+import ntut.csie.ezScrum.dao.po.ProjectRole;
 import ntut.csie.ezScrum.web.dataInfo.AccountInfo;
-import ntut.csie.ezScrum.web.dataObject.AccountObject;
-import ntut.csie.ezScrum.web.dataObject.ProjectRole;
-import ntut.csie.ezScrum.web.databaseEnum.RoleEnum;
 import ntut.csie.jcis.account.core.LogonException;
 
 public class AccountMapper {

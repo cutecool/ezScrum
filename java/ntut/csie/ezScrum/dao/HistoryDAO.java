@@ -8,11 +8,11 @@ import java.util.List;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
+import ntut.csie.ezScrum.dao.consts.HistoryFieldConsts;
+import ntut.csie.ezScrum.dao.consts.IssueType;
+import ntut.csie.ezScrum.dao.po.HistoryObject;
 import ntut.csie.ezScrum.issue.sql.service.core.IQueryValueSet;
 import ntut.csie.ezScrum.issue.sql.service.internal.MySQLQuerySet;
-import ntut.csie.ezScrum.web.dataObject.HistoryObject;
-import ntut.csie.ezScrum.web.databaseEnum.HistoryFieldConsts;
-import ntut.csie.ezScrum.web.databaseEnum.IssueType;
 
 public class HistoryDAO extends AbstractDao<HistoryObject, HistoryObject> {
 

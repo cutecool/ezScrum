@@ -1,6 +1,6 @@
 package ntut.csie.ezScrum.web.dataInfo;
 
-import ntut.csie.ezScrum.web.databaseEnum.IssueType;
+import ntut.csie.ezScrum.dao.consts.IssueType;
 
 public class AttachFileInfo {
 	public long issueId = -1;

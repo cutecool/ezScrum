@@ -2,9 +2,9 @@ package ntut.csie.ezScrum.iteration.support.filter;
 
 import java.util.ArrayList;
 
-import ntut.csie.ezScrum.web.dataObject.AccountObject;
-import ntut.csie.ezScrum.web.dataObject.StoryObject;
-import ntut.csie.ezScrum.web.dataObject.TaskObject;
+import ntut.csie.ezScrum.dao.po.AccountObject;
+import ntut.csie.ezScrum.dao.po.StoryObject;
+import ntut.csie.ezScrum.dao.po.TaskObject;
 
 public class StoryDataForFilter {
 	// for filter Backlog、Detail、Done

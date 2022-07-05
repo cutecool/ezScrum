@@ -3,8 +3,8 @@ package ntut.csie.ezScrum.iteration.support.filter;
 import java.util.ArrayList;
 import java.util.List;
 
-import ntut.csie.ezScrum.web.dataObject.StoryObject;
-import ntut.csie.ezScrum.web.dataObject.TaskObject;
+import ntut.csie.ezScrum.dao.po.StoryObject;
+import ntut.csie.ezScrum.dao.po.TaskObject;
 
 public class TaskHandlerFilter extends AProductBacklogFilter {
 	public TaskHandlerFilter(List<TaskObject> tasks, String info) {

@@ -5,16 +5,16 @@ import java.io.IOException;
 import javax.servlet.http.HttpServletRequest;
 import javax.servlet.http.HttpServletResponse;
 
-import ntut.csie.ezScrum.web.dataObject.ProjectObject;
-import ntut.csie.ezScrum.web.dataObject.UnplannedObject;
-import ntut.csie.ezScrum.web.helper.UnplannedItemHelper;
-import ntut.csie.ezScrum.web.support.SessionManager;
-import ntut.csie.ezScrum.web.support.TranslateSpecialChar;
-
 import org.apache.struts.action.Action;
 import org.apache.struts.action.ActionForm;
 import org.apache.struts.action.ActionForward;
 import org.apache.struts.action.ActionMapping;
+
+import ntut.csie.ezScrum.dao.po.ProjectObject;
+import ntut.csie.ezScrum.dao.po.UnplannedObject;
+import ntut.csie.ezScrum.web.helper.UnplannedItemHelper;
+import ntut.csie.ezScrum.web.support.SessionManager;
+import ntut.csie.ezScrum.web.support.TranslateSpecialChar;
 
 public class ShowEditUnplannedItemAction extends Action {
 	
@@ -36,8 +36,8 @@ public class ShowEditUnplannedItemAction extends Action {
 		  .append("<Link></Link>")
 		  .append("<Name>").append(TranslateSpecialChar.translateXMLChar(unplanned.getName())).append("</Name>")
 		  .append("<SprintID>").append(unplanned.getSprintId()).append("</SprintID>")
-		  .append("<Estimate>").append(unplanned.getEstimate()).append("</Estimate>")
-		  .append("<Status>").append(unplanned.getStatusString()).append("</Status>")
+		  .append("<Estimate>").append(unplanned.getEstimation()).append("</Estimate>")
+		  .append("<Status>").append(unplanned.getStatus().getName()).append("</Status>")
 		  .append("<ActualHour>").append(unplanned.getActual()).append("</ActualHour>")
 		  .append("<Handler>").append(unplanned.getHandlerName()).append("</Handler>")
 		  .append("<Partners>").append(TranslateSpecialChar.translateXMLChar(unplanned.getPartnersUsername())).append("</Partners>")

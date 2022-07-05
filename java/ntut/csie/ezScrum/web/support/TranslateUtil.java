@@ -5,8 +5,8 @@ import java.util.List;
 import java.util.Map;
 import java.util.Map.Entry;
 
+import ntut.csie.ezScrum.dao.po.ProjectRole;
 import ntut.csie.ezScrum.pic.core.ScrumRole;
-import ntut.csie.ezScrum.web.dataObject.ProjectRole;
 import ntut.csie.jcis.account.core.IActor;
 import ntut.csie.jcis.account.core.IPermission;
 

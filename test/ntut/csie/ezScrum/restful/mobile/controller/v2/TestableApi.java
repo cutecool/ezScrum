@@ -1,8 +1,8 @@
 package ntut.csie.ezScrum.restful.mobile.controller.v2;
 
-import ntut.csie.ezScrum.web.dataObject.TokenObject;
-
 import org.apache.http.HttpRequest;
+
+import ntut.csie.ezScrum.dao.po.TokenObject;
 
 public class TestableApi {
 	

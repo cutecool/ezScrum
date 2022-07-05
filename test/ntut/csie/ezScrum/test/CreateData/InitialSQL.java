@@ -222,13 +222,17 @@ public class InitialSQL {
 		dbHelper.doSQL(sqlStats);
 	}
 	
-	public void createPartnersInTaskData() throws SQLException {
+	public void createIssuePartnersData() throws SQLException {
 		List<String> sqlStats = 
 		Arrays.asList(
 				"INSERT INTO `issue_partner_relation` VALUES(1, 1, 111, 1, 1);",
 				"INSERT INTO `issue_partner_relation` VALUES(2, 1, 111, 1, 2);",
 				"INSERT INTO `issue_partner_relation` VALUES(3, 2, 222, 2, 3);",
-				"INSERT INTO `issue_partner_relation` VALUES(4, 1, 333, 1, 1);");
+				"INSERT INTO `issue_partner_relation` VALUES(4, 1, 333, 1, 1);",
+				"INSERT INTO `issue_partner_relation` VALUES(5, 1, 444, 2, 4);",
+				"INSERT INTO `issue_partner_relation` VALUES(6, 1, 444, 2, 3);",
+				"INSERT INTO `issue_partner_relation` VALUES(7, 2, 555, 3, 2);",
+				"INSERT INTO `issue_partner_relation` VALUES(8, 1, 666, 4, 1);");
 		dbHelper.doSQL(sqlStats);
 	}
 	
@@ -248,6 +252,30 @@ public class InitialSQL {
 				"INSERT INTO `retrospective` VALUES(1, 111, 'RETROSPECTIVE_1', 'TEST_DESC', 'Good', 'new', 1, 1, 1650806920883, 1650806920883);",
 				"INSERT INTO `retrospective` VALUES(2, 222, 'RETROSPECTIVE_2', 'TEST_DESC', 'Good', 'closed', 1, 1, 1650806920884, 1650806920884);",
 				"INSERT INTO `retrospective` VALUES(3, 333, 'RETROSPECTIVE_3', 'TEST_DESC', 'Improvement', 'resolved', 2, 2, 1650806920885, 1650806920885);");
+		dbHelper.doSQL(sqlStats);
+	}
+	
+	public void createUnplannedData() throws SQLException {
+		List<String> sqlStats = 
+		Arrays.asList(
+				"INSERT INTO `unplanned` VALUES(1, 111, 'UNPLANNED_1', 1, 8, 8, 'TEST_NOTE', 'STATUS_UNCHECK', 1, 1, 1650806920883, 1650806920883);",
+				"INSERT INTO `unplanned` VALUES(2, 222, 'UNPLANNED_2', 2, 5, 5, 'TEST_NOTE', 'STATUS_CHECK', 1, 1, 1650806920884, 1650806920884);",
+				"INSERT INTO `unplanned` VALUES(3, 333, 'UNPLANNED_3', 1, 3, 3, 'TEST_NOTE', 'STATUS_DONE', 2, 2, 1650806920885, 1650806920885);");
+		dbHelper.doSQL(sqlStats);
+	}
+	
+	public void create9UnplannedData() throws SQLException {
+		List<String> sqlStats = 
+		Arrays.asList(
+				"INSERT INTO `unplanned` VALUES(1, 1, 'UNPLANNED_1', 123, 5, 1, 'TEST_NOTE', 'STATUS_UNCHECK', 1, 1, 1650806920883, 1650806920883);",
+				"INSERT INTO `unplanned` VALUES(2, 2, 'UNPLANNED_2', 234, 8, 2, 'TEST_NOTE', 'STATUS_CHECK', 1, -1, 1650806920884, 1650806920884);",
+				"INSERT INTO `unplanned` VALUES(3, 3, 'UNPLANNED_3', 345, 13, 3, 'TEST_NOTE', 'STATUS_DONE', 1, 1, 1650806920885, 1650806920885);",
+				"INSERT INTO `unplanned` VALUES(4, 1, 'UNPLANNED_4', 123, 5, 1, 'TEST_NOTE', 'STATUS_UNCHECK', 2, 3, 1650806920883, 1650806920883);",
+				"INSERT INTO `unplanned` VALUES(5, 2, 'UNPLANNED_5', 234, 8, 2, 'TEST_NOTE', 'STATUS_CHECK', 2, 3, 1650806920884, 1650806920884);",
+				"INSERT INTO `unplanned` VALUES(6, 3, 'UNPLANNED_6', 345, 13, 3, 'TEST_NOTE', 'STATUS_DONE', 2, 3, 1650806920885, 1650806920885);",
+				"INSERT INTO `unplanned` VALUES(7, 4, 'UNPLANNED_7', 123, 5, 1, 'TEST_NOTE', 'STATUS_UNCHECK', 1, 2, 1650806920883, 1650806920883);",
+				"INSERT INTO `unplanned` VALUES(8, 5, 'UNPLANNED_8', 234, 8, 2, 'TEST_NOTE', 'STATUS_CHECK', 1, -1, 1650806920884, 1650806920884);",
+				"INSERT INTO `unplanned` VALUES(9, 6, 'UNPLANNED_9', 345, 13, 3, 'TEST_NOTE', 'STATUS_DONE', 1, 1, 1650806920885, 1650806920885);");
 		dbHelper.doSQL(sqlStats);
 	}
 }

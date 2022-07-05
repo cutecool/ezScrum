@@ -3,7 +3,7 @@ package ntut.csie.ezScrum.web.support;
 import java.util.LinkedList;
 import java.util.List;
 
-import ntut.csie.ezScrum.web.dataObject.SprintObject;
+import ntut.csie.ezScrum.dao.po.SprintObject;
 
 public class SprintPlanUI {
 	private List<SprintPlanItem> Sprints = new LinkedList<>();

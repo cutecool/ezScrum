@@ -2,8 +2,8 @@ package ntut.csie.ezScrum.test.CreateData;
 
 import java.util.ArrayList;
 
-import ntut.csie.ezScrum.web.dataObject.ProjectObject;
-import ntut.csie.ezScrum.web.dataObject.UnplannedObject;
+import ntut.csie.ezScrum.dao.po.ProjectObject;
+import ntut.csie.ezScrum.dao.po.UnplannedObject;
 
 public class CreateUnplannedItem {
 	private int mProjectCount;
@@ -53,7 +53,7 @@ public class CreateUnplannedItem {
 					String notes = TEST_NOTE + unplannedPositionInSprints;
 					
 					UnplannedObject unplanned = new UnplannedObject(sprintId, projectId);
-					unplanned.setName(name).setNotes(notes).setEstimate(TEST_EST)
+					unplanned.setName(name).setNotes(notes).setEstimation(TEST_EST)
 					.setActual(0).setHandlerId(TEST_HANDLER).setPartnersId(TEST_PARTNER)
 					.setCreateTime(mSpecificTime).save();
 					

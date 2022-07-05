@@ -18,9 +18,9 @@ import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
 import ntut.csie.ezScrum.dao.exception.DaoCheckException;
+import ntut.csie.ezScrum.dao.po.SequenceObject;
+import ntut.csie.ezScrum.dao.po.SprintObject;
 import ntut.csie.ezScrum.util.DateUtil;
-import ntut.csie.ezScrum.web.dataObject.SequenceObject;
-import ntut.csie.ezScrum.web.dataObject.SprintObject;
 
 public class SprintDaoTest extends BaseDaoTest {
 	

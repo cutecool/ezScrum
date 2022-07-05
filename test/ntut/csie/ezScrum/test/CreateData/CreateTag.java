@@ -3,8 +3,8 @@ package ntut.csie.ezScrum.test.CreateData;
 import java.util.ArrayList;
 
 import ntut.csie.ezScrum.dao.ProjectDao;
-import ntut.csie.ezScrum.web.dataObject.ProjectObject;
-import ntut.csie.ezScrum.web.dataObject.TagObject;
+import ntut.csie.ezScrum.dao.po.ProjectObject;
+import ntut.csie.ezScrum.dao.po.TagObject;
 import ntut.csie.ezScrum.web.mapper.ProductBacklogMapper;
 
 import org.apache.commons.logging.Log;

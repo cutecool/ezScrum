@@ -9,6 +9,10 @@ import org.junit.After;
 import org.junit.Before;
 import org.junit.Test;
 
+import ntut.csie.ezScrum.dao.po.HistoryObject;
+import ntut.csie.ezScrum.dao.po.ProjectObject;
+import ntut.csie.ezScrum.dao.po.UnplannedObject;
+import ntut.csie.ezScrum.dao.status.UnplannedStatus;
 import ntut.csie.ezScrum.issue.sql.service.core.Configuration;
 import ntut.csie.ezScrum.refactoring.manager.ProjectManager;
 import ntut.csie.ezScrum.test.CreateData.CreateProject;
@@ -16,9 +20,6 @@ import ntut.csie.ezScrum.test.CreateData.CreateSprint;
 import ntut.csie.ezScrum.test.CreateData.CreateUnplannedItem;
 import ntut.csie.ezScrum.test.CreateData.InitialSQL;
 import ntut.csie.ezScrum.web.dataInfo.UnplannedInfo;
-import ntut.csie.ezScrum.web.dataObject.HistoryObject;
-import ntut.csie.ezScrum.web.dataObject.ProjectObject;
-import ntut.csie.ezScrum.web.dataObject.UnplannedObject;
 
 public class UnplannedItemMapperTest {
 	private CreateProject mCP;
@@ -92,10 +93,10 @@ public class UnplannedItemMapperTest {
 		UnplannedObject unplanned = mCUI.getUnplanneds().get(0);
 		
 		assertEquals(1, unplanned.getId());
-		assertEquals(1, unplanned.getSerialId());
+		assertEquals(1, unplanned.getUnplannedId());
 		assertEquals("TEST_UNPLANNED_1", unplanned.getName());
 		assertEquals("TEST_UNPLANNED_NOTES_1", unplanned.getNotes());
-		assertEquals(2, unplanned.getEstimate());
+		assertEquals(2, unplanned.getEstimation());
 		assertEquals(0, unplanned.getActual());
 		assertEquals(1, unplanned.getSprintId());
 		assertEquals(1, unplanned.getProjectId());
@@ -114,10 +115,10 @@ public class UnplannedItemMapperTest {
 			UnplannedObject actualUnplanned = actualUnplanneds.get(i);
 			UnplannedObject expectUnplanned = expectUnplanneds.get(i);
 			assertEquals(expectUnplanned.getId(), actualUnplanned.getId());
-			assertEquals(expectUnplanned.getSerialId(), actualUnplanned.getSerialId());
+			assertEquals(expectUnplanned.getUnplannedId(), actualUnplanned.getUnplannedId());
 			assertEquals(expectUnplanned.getName(), actualUnplanned.getName());
 			assertEquals(expectUnplanned.getNotes(), actualUnplanned.getNotes());
-			assertEquals(expectUnplanned.getEstimate(), actualUnplanned.getEstimate());
+			assertEquals(expectUnplanned.getEstimation(), actualUnplanned.getEstimation());
 			assertEquals(expectUnplanned.getActual(), actualUnplanned.getActual());
 			assertEquals(expectUnplanned.getSprintId(), actualUnplanned.getSprintId());
 			assertEquals(expectUnplanned.getProjectId(), actualUnplanned.getProjectId());
@@ -148,10 +149,10 @@ public class UnplannedItemMapperTest {
 		
 		assertEquals(unplannedInfo.name, unplanned.getName());
 		assertEquals(unplannedInfo.notes, unplanned.getNotes());
-		assertEquals(unplannedInfo.estimate, unplanned.getEstimate());
+		assertEquals(unplannedInfo.estimate, unplanned.getEstimation());
 		assertEquals(unplannedInfo.actual, unplanned.getActual());
-		assertEquals(UnplannedObject.STATUS_UNCHECK, unplanned.getStatus());
-		assertEquals(1, unplanned.getSerialId());
+		assertEquals(UnplannedStatus.NEW, unplanned.getStatus());
+		assertEquals(1, unplanned.getUnplannedId());
 		assertEquals(sProjectId, unplanned.getProjectId());
 		assertEquals(sSprintId, unplanned.getSprintId());
 		assertEquals(1, unplanned.getHistories().size());
@@ -165,10 +166,10 @@ public class UnplannedItemMapperTest {
 		UnplannedObject unplanned = mCUI.getUnplanneds().get(0);
 		
 		assertEquals(1, unplanned.getId());
-		assertEquals(1, unplanned.getSerialId());
+		assertEquals(1, unplanned.getUnplannedId());
 		assertEquals("TEST_UNPLANNED_1", unplanned.getName());
 		assertEquals("TEST_UNPLANNED_NOTES_1", unplanned.getNotes());
-		assertEquals(2, unplanned.getEstimate());
+		assertEquals(2, unplanned.getEstimation());
 		assertEquals(0, unplanned.getActual());
 		assertEquals(sSprintId, unplanned.getSprintId());
 		assertEquals(sProjectId, unplanned.getProjectId());
@@ -180,16 +181,16 @@ public class UnplannedItemMapperTest {
 		unplannedInfo.estimate = 888;
 		unplannedInfo.actual = 456;
 		unplannedInfo.sprintId = 2;
-		unplannedInfo.status = UnplannedObject.STATUS_DONE;
+		unplannedInfo.status = UnplannedStatus.CLOSED;
 		
 		mUnplannedMapper.updateUnplanned(unplanned.getId(), unplannedInfo);
 		
 		unplanned.reload();
 		assertEquals(1, unplanned.getId());
-		assertEquals(1, unplanned.getSerialId());
+		assertEquals(1, unplanned.getUnplannedId());
 		assertEquals("亨利欺負學長", unplanned.getName());
 		assertEquals("亨利快衝阿", unplanned.getNotes());
-		assertEquals(888, unplanned.getEstimate());
+		assertEquals(888, unplanned.getEstimation());
 		assertEquals(456, unplanned.getActual());
 		assertEquals(2, unplanned.getSprintId());
 		assertEquals(sProjectId, unplanned.getProjectId());
@@ -209,16 +210,16 @@ public class UnplannedItemMapperTest {
 		unplannedInfo.estimate = 888;
 		unplannedInfo.actual = 456;
 		unplannedInfo.sprintId = 2;
-		unplannedInfo.status = UnplannedObject.STATUS_DONE;
+		unplannedInfo.status = UnplannedStatus.CLOSED;
 		
 		mUnplannedMapper.updateUnplanned(unplanned.getId(), unplannedInfo);
 		
 		unplanned.reload();
 		assertEquals(1, unplanned.getId());
-		assertEquals(1, unplanned.getSerialId());
+		assertEquals(1, unplanned.getUnplannedId());
 		assertEquals("亨利欺負學長", unplanned.getName());
 		assertEquals("亨利快衝阿", unplanned.getNotes());
-		assertEquals(888, unplanned.getEstimate());
+		assertEquals(888, unplanned.getEstimation());
 		assertEquals(456, unplanned.getActual());
 		assertEquals(2, unplanned.getSprintId());
 		assertEquals(sProjectId, unplanned.getProjectId());

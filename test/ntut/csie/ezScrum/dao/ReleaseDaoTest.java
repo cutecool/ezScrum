@@ -17,8 +17,8 @@ import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
 import ntut.csie.ezScrum.dao.exception.DaoCheckException;
-import ntut.csie.ezScrum.web.dataObject.ReleaseObject;
-import ntut.csie.ezScrum.web.dataObject.SequenceObject;
+import ntut.csie.ezScrum.dao.po.ReleaseObject;
+import ntut.csie.ezScrum.dao.po.SequenceObject;
 
 public class ReleaseDaoTest extends BaseDaoTest {
 	

@@ -16,7 +16,7 @@ import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
 import ntut.csie.ezScrum.dao.exception.DaoCheckException;
-import ntut.csie.ezScrum.web.dataObject.RetrospectiveObject;
+import ntut.csie.ezScrum.dao.po.RetrospectiveObject;
 
 public class RetrospectiveDaoTest extends BaseDaoTest {
 	
@@ -48,7 +48,7 @@ public class RetrospectiveDaoTest extends BaseDaoTest {
 				     .setProjectId(projectId);
 
 		// When
-		long id = RetrospectiveDAO.getInstance().create(retrospective);
+		long id = RetrospectiveDao.getInstance().create(retrospective);
 		
 		// Then
 		RetrospectiveObject retrospectiveFromDB = getRetrospectiveById(id);
@@ -73,7 +73,7 @@ public class RetrospectiveDaoTest extends BaseDaoTest {
 		initialSql.createRetrospectiveData();
 		
 		// When
-		RetrospectiveObject retrospective = RetrospectiveDAO.getInstance().get(ID);
+		RetrospectiveObject retrospective = RetrospectiveDao.getInstance().get(ID);
 
 		// assert
 		assertEquals(ID, retrospective.getId());
@@ -100,15 +100,15 @@ public class RetrospectiveDaoTest extends BaseDaoTest {
 		final String status = RetrospectiveObject.STATUS_CLOSED;
 		
 		// When
-		RetrospectiveObject retrospective = RetrospectiveDAO.getInstance().get(ID);
+		RetrospectiveObject retrospective = RetrospectiveDao.getInstance().get(ID);
 		Thread.sleep(100);
 		retrospective.setName(name).setDescription(description)
 				.setType(type).setStatus(status);
-		boolean result = RetrospectiveDAO.getInstance().update(retrospective);
+		boolean result = RetrospectiveDao.getInstance().update(retrospective);
 		assertTrue(result);
 		
 		// Then
-		RetrospectiveObject retrospectiveFromDB = RetrospectiveDAO.getInstance().get(ID);
+		RetrospectiveObject retrospectiveFromDB = RetrospectiveDao.getInstance().get(ID);
 		assertEquals(ID, retrospectiveFromDB.getId());
 		assertEquals(retrospective.getRetrospectiveId(), retrospectiveFromDB.getRetrospectiveId());
 		assertEquals(retrospective.getProjectId(), retrospectiveFromDB.getProjectId());
@@ -127,11 +127,11 @@ public class RetrospectiveDaoTest extends BaseDaoTest {
 		initialSql.createRetrospectiveData();
 		
 		// When
-		boolean result = RetrospectiveDAO.getInstance().delete(1);
+		boolean result = RetrospectiveDao.getInstance().delete(1);
 		
 		// Then
 		assertTrue(result);
-		RetrospectiveObject retrospective = RetrospectiveDAO.getInstance().get(1);
+		RetrospectiveObject retrospective = RetrospectiveDao.getInstance().get(1);
 		assertNull(retrospective);
 	}
 	
@@ -142,7 +142,7 @@ public class RetrospectiveDaoTest extends BaseDaoTest {
 		final long storyUniqueId = 1;
 		
 		// When
-		List<RetrospectiveObject> retrospectives = RetrospectiveDAO.getInstance().getRetrospectivesBySprintId(storyUniqueId);
+		List<RetrospectiveObject> retrospectives = RetrospectiveDao.getInstance().getRetrospectivesBySprintId(storyUniqueId);
 	
 		// Then
 		assertEquals(2, retrospectives.size());

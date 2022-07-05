@@ -17,7 +17,7 @@ import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
 import ntut.csie.ezScrum.dao.exception.DaoCheckException;
-import ntut.csie.ezScrum.web.dataObject.TaskObject;
+import ntut.csie.ezScrum.dao.po.TaskObject;
 
 public class TaskDaoTest extends BaseDaoTest {
 	
@@ -72,7 +72,7 @@ public class TaskDaoTest extends BaseDaoTest {
 	}
 
 	@Test
-	public void Should_GetOneStory_When_GetTaskById() throws SQLException, DaoCheckException {
+	public void Should_GetOneTask_When_GetTaskById() throws SQLException, DaoCheckException {
 		// Given
 		final long ID = 2;
 		initialSql.createTaskData();
@@ -180,15 +180,15 @@ public class TaskDaoTest extends BaseDaoTest {
 	}
 	
 	@Test
-	public void Should_GetTwoPartnersId_WhnGetPartnersIdOfTask() throws SQLException, DaoCheckException {
+	public void Should_GetTwoPartnersId_WhenGetPartnersIdOfTask() throws SQLException, DaoCheckException {
 		// Given
-		initialSql.createPartnersInTaskData();
+		initialSql.createIssuePartnersData();
 		final long taskId = 111;
 		
 		// When
 		List<Long> partnersId = TaskDao.getInstance().getPartnersIdOfTask(taskId);
 		
-		// The
+		// Then
 		assertEquals(2, partnersId.size());
 		assertEquals(1, partnersId.get(0).longValue());
 		assertEquals(2, partnersId.get(1).longValue());
@@ -216,7 +216,7 @@ public class TaskDaoTest extends BaseDaoTest {
 	@Test
 	public void Should_RemoveSuccess_When_RemoveTaskPartnerById() throws SQLException, DaoCheckException {
 		// Given
-		initialSql.createPartnersInTaskData();
+		initialSql.createIssuePartnersData();
 		final long issueId = 111;
 		final long partnerId = 1;
 		
@@ -232,7 +232,7 @@ public class TaskDaoTest extends BaseDaoTest {
 	@Test
 	public void Should_CheckSuccess_WhenPartnerExists() throws DaoCheckException, SQLException {
 		// Given
-		initialSql.createPartnersInTaskData();
+		initialSql.createIssuePartnersData();
 		final long issueId = 111;
 		final long projectId = 1;
 		

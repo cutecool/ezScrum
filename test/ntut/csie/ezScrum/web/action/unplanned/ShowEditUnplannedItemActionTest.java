@@ -3,13 +3,13 @@ package ntut.csie.ezScrum.web.action.unplanned;
 import java.io.File;
 import java.io.IOException;
 
+import ntut.csie.ezScrum.dao.po.ProjectObject;
 import ntut.csie.ezScrum.issue.sql.service.core.Configuration;
 import ntut.csie.ezScrum.refactoring.manager.ProjectManager;
 import ntut.csie.ezScrum.test.CreateData.CreateProject;
 import ntut.csie.ezScrum.test.CreateData.CreateSprint;
 import ntut.csie.ezScrum.test.CreateData.CreateUnplannedItem;
 import ntut.csie.ezScrum.test.CreateData.InitialSQL;
-import ntut.csie.ezScrum.web.dataObject.ProjectObject;
 import servletunit.struts.MockStrutsTestCase;
 
 public class ShowEditUnplannedItemActionTest extends MockStrutsTestCase {

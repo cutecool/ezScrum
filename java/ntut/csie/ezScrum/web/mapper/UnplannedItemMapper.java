@@ -2,10 +2,10 @@ package ntut.csie.ezScrum.web.mapper;
 
 import java.util.List;
 
+import ntut.csie.ezScrum.dao.po.ProjectObject;
+import ntut.csie.ezScrum.dao.po.SprintObject;
+import ntut.csie.ezScrum.dao.po.UnplannedObject;
 import ntut.csie.ezScrum.web.dataInfo.UnplannedInfo;
-import ntut.csie.ezScrum.web.dataObject.ProjectObject;
-import ntut.csie.ezScrum.web.dataObject.SprintObject;
-import ntut.csie.ezScrum.web.dataObject.UnplannedObject;
 
 public class UnplannedItemMapper {
 	
@@ -31,7 +31,7 @@ public class UnplannedItemMapper {
 	public long addUnplanned(long projectId, long sprintId, UnplannedInfo unplannedInfo) {
 		UnplannedObject unplanned = new UnplannedObject(sprintId, projectId);
 		unplanned.setName(unplannedInfo.name).setNotes(unplannedInfo.notes)
-			.setEstimate(unplannedInfo.estimate).setStatus(unplannedInfo.status)
+			.setEstimation(unplannedInfo.estimate).setStatus(unplannedInfo.status)
 			.setActual(unplannedInfo.actual).setHandlerId(unplannedInfo.handlerId)
 			.setCreateTime(unplannedInfo.specificTime).save();
 		
@@ -45,7 +45,7 @@ public class UnplannedItemMapper {
 		UnplannedObject unplanned = UnplannedObject.get(unplannedId);
 		if (unplanned != null) {
 			unplanned.setName(unplannedInfo.name).setNotes(unplannedInfo.notes)
-			.setEstimate(unplannedInfo.estimate).setActual(unplannedInfo.actual)
+			.setEstimation(unplannedInfo.estimate).setActual(unplannedInfo.actual)
 			.setHandlerId(unplannedInfo.handlerId).setPartnersId(unplannedInfo.partnersId)
 			.setStatus(unplannedInfo.status).setSprintId(unplannedInfo.sprintId)
 			.setUpdateTime(unplannedInfo.specificTime).save();

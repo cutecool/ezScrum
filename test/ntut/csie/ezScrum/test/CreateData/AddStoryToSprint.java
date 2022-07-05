@@ -2,11 +2,11 @@ package ntut.csie.ezScrum.test.CreateData;
 
 import java.util.ArrayList;
 
-import ntut.csie.ezScrum.web.dataObject.ProjectObject;
-import ntut.csie.ezScrum.web.dataObject.StoryObject;
-
 import org.apache.commons.logging.Log;
 import org.apache.commons.logging.LogFactory;
+
+import ntut.csie.ezScrum.dao.po.ProjectObject;
+import ntut.csie.ezScrum.dao.po.StoryObject;
 
 public class AddStoryToSprint {
 	private static Log mlog = LogFactory.getLog(AddStoryToSprint.class);

@@ -8,11 +8,11 @@ import java.util.Map;
 
 import org.jdom.Element;
 
+import ntut.csie.ezScrum.dao.consts.IssueType;
+import ntut.csie.ezScrum.dao.po.AttachFileObject;
+import ntut.csie.ezScrum.dao.po.HistoryObject;
+import ntut.csie.ezScrum.dao.po.TagObject;
 import ntut.csie.ezScrum.issue.internal.IssueTypeField;
-import ntut.csie.ezScrum.web.dataObject.AttachFileObject;
-import ntut.csie.ezScrum.web.dataObject.HistoryObject;
-import ntut.csie.ezScrum.web.dataObject.TagObject;
-import ntut.csie.ezScrum.web.databaseEnum.IssueType;
 
 /**
  * 包含一個Issue在ITS中中必要的欄位及內容,因此定義大量的Get及Set

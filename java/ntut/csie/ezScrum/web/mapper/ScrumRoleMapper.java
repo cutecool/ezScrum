@@ -1,8 +1,8 @@
 package ntut.csie.ezScrum.web.mapper;
 
+import ntut.csie.ezScrum.dao.consts.RoleEnum;
+import ntut.csie.ezScrum.dao.po.ProjectObject;
 import ntut.csie.ezScrum.pic.core.ScrumRole;
-import ntut.csie.ezScrum.web.dataObject.ProjectObject;
-import ntut.csie.ezScrum.web.databaseEnum.RoleEnum;
 
 public class ScrumRoleMapper {
 	

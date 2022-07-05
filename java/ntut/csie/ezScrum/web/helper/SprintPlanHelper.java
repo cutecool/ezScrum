@@ -3,10 +3,10 @@ package ntut.csie.ezScrum.web.helper;
 import java.util.Date;
 import java.util.List;
 
+import ntut.csie.ezScrum.dao.po.ProjectObject;
+import ntut.csie.ezScrum.dao.po.SprintObject;
 import ntut.csie.ezScrum.util.DateUtil;
 import ntut.csie.ezScrum.web.dataInfo.SprintInfo;
-import ntut.csie.ezScrum.web.dataObject.ProjectObject;
-import ntut.csie.ezScrum.web.dataObject.SprintObject;
 import ntut.csie.ezScrum.web.logic.SprintPlanLogic;
 import ntut.csie.ezScrum.web.mapper.SprintPlanMapper;
 

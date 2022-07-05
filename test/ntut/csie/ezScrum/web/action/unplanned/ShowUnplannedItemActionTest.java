@@ -8,15 +8,15 @@ import org.junit.After;
 import org.junit.Before;
 import org.junit.Test;
 
+import ntut.csie.ezScrum.dao.po.ProjectObject;
+import ntut.csie.ezScrum.dao.po.SprintObject;
+import ntut.csie.ezScrum.dao.po.UnplannedObject;
 import ntut.csie.ezScrum.issue.sql.service.core.Configuration;
 import ntut.csie.ezScrum.refactoring.manager.ProjectManager;
 import ntut.csie.ezScrum.test.CreateData.CreateProject;
 import ntut.csie.ezScrum.test.CreateData.CreateSprint;
 import ntut.csie.ezScrum.test.CreateData.CreateUnplannedItem;
 import ntut.csie.ezScrum.test.CreateData.InitialSQL;
-import ntut.csie.ezScrum.web.dataObject.ProjectObject;
-import ntut.csie.ezScrum.web.dataObject.SprintObject;
-import ntut.csie.ezScrum.web.dataObject.UnplannedObject;
 import servletunit.struts.MockStrutsTestCase;
 
 public class ShowUnplannedItemActionTest extends MockStrutsTestCase {
@@ -425,8 +425,8 @@ public class ShowUnplannedItemActionTest extends MockStrutsTestCase {
 			result.append("<Link></Link>");
 			result.append("<Name>").append(unplanned.getName()).append("</Name>");
 			result.append("<SprintID>").append(unplanned.getSprintId()).append("</SprintID>");
-			result.append("<Estimate>").append(unplanned.getEstimate()).append("</Estimate>");
-			result.append("<Status>").append(unplanned.getStatusString()).append("</Status>");
+			result.append("<Estimate>").append(unplanned.getEstimation()).append("</Estimate>");
+			result.append("<Status>").append(unplanned.getStatus().getName()).append("</Status>");
 			result.append("<ActualHour>").append(unplanned.getActual()).append("</ActualHour>");
 			result.append("<Handler>").append(unplanned.getHandlerName()).append("</Handler>");
 			result.append("<Partners>").append(unplanned.getPartnersUsername()).append("</Partners>");

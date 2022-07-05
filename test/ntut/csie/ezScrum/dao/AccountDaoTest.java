@@ -17,11 +17,11 @@ import org.junit.rules.TestName;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
+import ntut.csie.ezScrum.dao.consts.RoleEnum;
+import ntut.csie.ezScrum.dao.po.AccountObject;
+import ntut.csie.ezScrum.dao.po.ProjectRole;
+import ntut.csie.ezScrum.dao.po.SystemRole;
 import ntut.csie.ezScrum.util.EncryptUtil;
-import ntut.csie.ezScrum.web.dataObject.AccountObject;
-import ntut.csie.ezScrum.web.dataObject.ProjectRole;
-import ntut.csie.ezScrum.web.dataObject.SystemRole;
-import ntut.csie.ezScrum.web.databaseEnum.RoleEnum;
 
 public class AccountDaoTest extends BaseDaoTest {
 	

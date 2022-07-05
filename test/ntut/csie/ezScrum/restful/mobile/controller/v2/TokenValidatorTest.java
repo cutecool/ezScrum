@@ -4,11 +4,11 @@ import static org.junit.Assert.*;
 
 import java.security.MessageDigest;
 
+import ntut.csie.ezScrum.dao.po.TokenObject;
 import ntut.csie.ezScrum.issue.sql.service.core.Configuration;
 import ntut.csie.ezScrum.refactoring.manager.ProjectManager;
 import ntut.csie.ezScrum.test.CreateData.CreateAccount;
 import ntut.csie.ezScrum.test.CreateData.InitialSQL;
-import ntut.csie.ezScrum.web.dataObject.TokenObject;
 
 import org.junit.After;
 import org.junit.Before;

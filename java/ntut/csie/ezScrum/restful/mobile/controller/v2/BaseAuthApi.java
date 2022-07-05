@@ -14,9 +14,9 @@ import javax.ws.rs.core.Response;
 import javax.ws.rs.core.Response.ResponseBuilder;
 import javax.ws.rs.core.UriInfo;
 
-import ntut.csie.ezScrum.web.dataObject.AccountObject;
-
 import org.codehaus.jettison.json.JSONObject;
+
+import ntut.csie.ezScrum.dao.po.AccountObject;
 
 public abstract class BaseAuthApi {
 

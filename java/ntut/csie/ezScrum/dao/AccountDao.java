@@ -10,16 +10,16 @@ import org.slf4j.LoggerFactory;
 
 import com.google.appengine.repackaged.com.google.common.base.Strings;
 
+import ntut.csie.ezScrum.dao.consts.AccountFieldsConsts;
+import ntut.csie.ezScrum.dao.consts.ProjectRoleFieldConsts;
+import ntut.csie.ezScrum.dao.consts.RoleEnum;
+import ntut.csie.ezScrum.dao.consts.SystemFieldConsts;
+import ntut.csie.ezScrum.dao.po.AccountObject;
+import ntut.csie.ezScrum.dao.po.ProjectRole;
+import ntut.csie.ezScrum.dao.po.SystemRole;
 import ntut.csie.ezScrum.issue.sql.service.core.IQueryValueSet;
 import ntut.csie.ezScrum.issue.sql.service.internal.MySQLQuerySet;
 import ntut.csie.ezScrum.util.EncryptUtil;
-import ntut.csie.ezScrum.web.dataObject.AccountObject;
-import ntut.csie.ezScrum.web.dataObject.ProjectRole;
-import ntut.csie.ezScrum.web.dataObject.SystemRole;
-import ntut.csie.ezScrum.web.databaseEnum.AccountFieldsConsts;
-import ntut.csie.ezScrum.web.databaseEnum.ProjectRoleFieldConsts;
-import ntut.csie.ezScrum.web.databaseEnum.RoleEnum;
-import ntut.csie.ezScrum.web.databaseEnum.SystemFieldConsts;
 
 public class AccountDao extends AbstractDao<AccountObject, AccountObject> {
 

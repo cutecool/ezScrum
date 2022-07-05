@@ -12,37 +12,40 @@ import org.junit.BeforeClass;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
+import ntut.csie.ezScrum.dao.consts.AccountFieldsConsts;
+import ntut.csie.ezScrum.dao.consts.AttachFileConsts;
+import ntut.csie.ezScrum.dao.consts.IssueType;
+import ntut.csie.ezScrum.dao.consts.ProjectFieldsConsts;
+import ntut.csie.ezScrum.dao.consts.ProjectRoleFieldConsts;
+import ntut.csie.ezScrum.dao.consts.ReleaseFieldConsts;
+import ntut.csie.ezScrum.dao.consts.RetrospectiveFieldConsts;
+import ntut.csie.ezScrum.dao.consts.RoleEnum;
+import ntut.csie.ezScrum.dao.consts.ScrumRoleFieldConsts;
+import ntut.csie.ezScrum.dao.consts.SequenceFieldConsts;
+import ntut.csie.ezScrum.dao.consts.SprintFieldConsts;
+import ntut.csie.ezScrum.dao.consts.StoryFieldConsts;
+import ntut.csie.ezScrum.dao.consts.SystemFieldConsts;
+import ntut.csie.ezScrum.dao.consts.TaskFieldConsts;
+import ntut.csie.ezScrum.dao.consts.UnplannedFieldConsts;
+import ntut.csie.ezScrum.dao.po.AccountObject;
+import ntut.csie.ezScrum.dao.po.AttachFileObject;
+import ntut.csie.ezScrum.dao.po.ProjectObject;
+import ntut.csie.ezScrum.dao.po.ProjectRole;
+import ntut.csie.ezScrum.dao.po.ReleaseObject;
+import ntut.csie.ezScrum.dao.po.RetrospectiveObject;
+import ntut.csie.ezScrum.dao.po.SequenceObject;
+import ntut.csie.ezScrum.dao.po.SprintObject;
+import ntut.csie.ezScrum.dao.po.StoryObject;
+import ntut.csie.ezScrum.dao.po.SystemRole;
+import ntut.csie.ezScrum.dao.po.TaskObject;
+import ntut.csie.ezScrum.dao.po.UnplannedObject;
+import ntut.csie.ezScrum.dao.status.UnplannedStatus;
 import ntut.csie.ezScrum.issue.sql.service.core.Configuration;
 import ntut.csie.ezScrum.issue.sql.service.core.IQueryValueSet;
 import ntut.csie.ezScrum.issue.sql.service.internal.MySQLQuerySet;
 import ntut.csie.ezScrum.pic.core.ScrumRole;
 import ntut.csie.ezScrum.test.CreateData.InitialSQL;
 import ntut.csie.ezScrum.util.DateUtil;
-import ntut.csie.ezScrum.web.dataObject.AccountObject;
-import ntut.csie.ezScrum.web.dataObject.AttachFileObject;
-import ntut.csie.ezScrum.web.dataObject.ProjectObject;
-import ntut.csie.ezScrum.web.dataObject.ProjectRole;
-import ntut.csie.ezScrum.web.dataObject.ReleaseObject;
-import ntut.csie.ezScrum.web.dataObject.RetrospectiveObject;
-import ntut.csie.ezScrum.web.dataObject.SequenceObject;
-import ntut.csie.ezScrum.web.dataObject.SprintObject;
-import ntut.csie.ezScrum.web.dataObject.StoryObject;
-import ntut.csie.ezScrum.web.dataObject.SystemRole;
-import ntut.csie.ezScrum.web.dataObject.TaskObject;
-import ntut.csie.ezScrum.web.databaseEnum.AccountFieldsConsts;
-import ntut.csie.ezScrum.web.databaseEnum.AttachFileConsts;
-import ntut.csie.ezScrum.web.databaseEnum.IssueType;
-import ntut.csie.ezScrum.web.databaseEnum.ProjectFieldsConsts;
-import ntut.csie.ezScrum.web.databaseEnum.ProjectRoleFieldConsts;
-import ntut.csie.ezScrum.web.databaseEnum.ReleaseFieldConsts;
-import ntut.csie.ezScrum.web.databaseEnum.RetrospectiveFieldConsts;
-import ntut.csie.ezScrum.web.databaseEnum.RoleEnum;
-import ntut.csie.ezScrum.web.databaseEnum.ScrumRoleFieldConsts;
-import ntut.csie.ezScrum.web.databaseEnum.SequenceFieldConsts;
-import ntut.csie.ezScrum.web.databaseEnum.SprintFieldConsts;
-import ntut.csie.ezScrum.web.databaseEnum.StoryFieldConsts;
-import ntut.csie.ezScrum.web.databaseEnum.SystemFieldConsts;
-import ntut.csie.ezScrum.web.databaseEnum.TaskFieldConsts;
 
 public class BaseDaoTest {
 	
@@ -425,6 +428,36 @@ public class BaseDaoTest {
 		} catch (NumberFormatException ex) {
 			return 0;
 		}
+	}
+	
+	protected UnplannedObject getUnplannedById(long id) {
+		IQueryValueSet valueSet = new MySQLQuerySet();
+		valueSet.addTableName(UnplannedFieldConsts.TABLE_NAME);
+		valueSet.addEqualCondition(UnplannedFieldConsts.ID, id);
+		
+		String query = valueSet.getSelectQuery();
+		UnplannedObject unplannedFromDB = null;
+		try (ResultSet result = initialSql.doSqlQuery(query)) {
+			if (result.next()) {
+				unplannedFromDB = new UnplannedObject();
+				UnplannedStatus status = UnplannedStatus.getStatusByName(result.getString(UnplannedFieldConsts.STATUS));
+				unplannedFromDB.setId(result.getLong(UnplannedFieldConsts.ID))
+								.setUnplannedId(result.getLong(UnplannedFieldConsts.UNPLANNED_ID))
+								.setProject(result.getLong(UnplannedFieldConsts.PROJECT_ID))
+								.setName(result.getString(UnplannedFieldConsts.NAME))
+								.setHandlerId(result.getLong(UnplannedFieldConsts.HANDLER_ID))
+								.setEstimation(result.getInt(UnplannedFieldConsts.ESTIMATION))
+								.setActual(result.getInt(UnplannedFieldConsts.ACTUAL))
+								.setStatus(status)
+								.setNotes(result.getString(UnplannedFieldConsts.NOTES))
+								.setSprintId(result.getLong(UnplannedFieldConsts.SPRINT_ID))
+								.setCreateTime(result.getLong(UnplannedFieldConsts.CREATE_TIME))
+								.setUpdateTime(result.getLong(UnplannedFieldConsts.UPDATE_TIME));
+			}
+		} catch (SQLException ex) {
+			logger.error("Failed to get unplanned data. ex: {}", ex.getMessage(), ex);
+		}
+		return unplannedFromDB;
 	}
 	
 	private static Long toLong(BigInteger value) {

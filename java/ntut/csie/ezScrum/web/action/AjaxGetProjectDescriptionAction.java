@@ -10,8 +10,8 @@ import org.slf4j.LoggerFactory;
 
 import com.google.gson.Gson;
 
+import ntut.csie.ezScrum.dao.po.ProjectObject;
 import ntut.csie.ezScrum.util.DateUtil;
-import ntut.csie.ezScrum.web.dataObject.ProjectObject;
 import ntut.csie.ezScrum.web.support.SessionManager;
 
 public class AjaxGetProjectDescriptionAction extends PermissionAction {

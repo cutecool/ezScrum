@@ -3,18 +3,16 @@ package ntut.csie.ezScrum.dao;
 import java.sql.ResultSet;
 import java.sql.SQLException;
 import java.util.ArrayList;
+import java.util.List;
 
+import ntut.csie.ezScrum.dao.consts.IssuePartnerRelationConsts;
+import ntut.csie.ezScrum.dao.consts.IssueType;
+import ntut.csie.ezScrum.dao.consts.UnplannedFieldConsts;
+import ntut.csie.ezScrum.dao.exception.DaoCheckException;
+import ntut.csie.ezScrum.dao.po.UnplannedObject;
+import ntut.csie.ezScrum.dao.status.UnplannedStatus;
 import ntut.csie.ezScrum.issue.sql.service.core.IQueryValueSet;
 import ntut.csie.ezScrum.issue.sql.service.internal.MySQLQuerySet;
-import ntut.csie.ezScrum.web.dataObject.SerialNumberObject;
-import ntut.csie.ezScrum.web.dataObject.UnplannedObject;
-import ntut.csie.ezScrum.web.databasEnum.UnplannedEnum;
-import ntut.csie.ezScrum.web.databaseEnum.IssuePartnerRelationConsts;
-import ntut.csie.ezScrum.web.databaseEnum.IssueType;
-
-/**
- * @author AllenHuang 2015/08/21
- */
 
 public class UnplannedDAO extends AbstractDao<UnplannedObject, UnplannedObject> {
 
@@ -28,170 +26,140 @@ public class UnplannedDAO extends AbstractDao<UnplannedObject, UnplannedObject> 
 	}
 	
 	@Override
-    public long create(UnplannedObject unplanned) {
-		IQueryValueSet valueSet = new MySQLQuerySet();
+    public long create(UnplannedObject unplanned) throws DaoCheckException {
 		long currentTime = System.currentTimeMillis();
-		SerialNumberObject serialNumber = SerialNumberDAO.getInstance().get(
-				unplanned.getProjectId());
+		long unplannedId = SequenceDao.getInstance().increaseIssueId(unplanned.getProjectId());
 
-		long unplannedId = serialNumber.getUnplannedId() + 1;
-		valueSet.addTableName(UnplannedEnum.TABLE_NAME);
-		valueSet.addInsertValue(UnplannedEnum.SERIAL_ID, unplannedId);
-		valueSet.addInsertValue(UnplannedEnum.NAME, unplanned.getName());
-		valueSet.addInsertValue(UnplannedEnum.HANDLER_ID, unplanned.getHandlerId());
-		valueSet.addInsertValue(UnplannedEnum.ESTIMATE, unplanned.getEstimate());
-		valueSet.addInsertValue(UnplannedEnum.ACTUAL, unplanned.getActual());
-		valueSet.addInsertValue(UnplannedEnum.NOTES, unplanned.getNotes());
-		valueSet.addInsertValue(UnplannedEnum.STATUS, unplanned.getStatus());
-		valueSet.addInsertValue(UnplannedEnum.PROJECT_ID, unplanned.getProjectId());
-		valueSet.addInsertValue(UnplannedEnum.SPRINT_ID, unplanned.getSprintId());
-		if (unplanned.getCreateTime() > 0) {
-			valueSet.addInsertValue(UnplannedEnum.CREATE_TIME, unplanned.getCreateTime());
-			valueSet.addInsertValue(UnplannedEnum.UPDATE_TIME, unplanned.getCreateTime());
-		} else {
-			valueSet.addInsertValue(UnplannedEnum.CREATE_TIME, currentTime);
-			valueSet.addInsertValue(UnplannedEnum.UPDATE_TIME, currentTime);
-		}
-		String query = valueSet.getInsertQuery();
-		long id = mControl.executeInsert(query);
-
-		serialNumber.setUnplannedId(unplannedId);
-		serialNumber.save();
+		IQueryValueSet valueSet = new MySQLQuerySet();
+		valueSet.addTableName(UnplannedFieldConsts.TABLE_NAME);
+		valueSet.addInsertValue(UnplannedFieldConsts.UNPLANNED_ID, unplannedId);
+		valueSet.addInsertValue(UnplannedFieldConsts.NAME, unplanned.getName());
+		valueSet.addInsertValue(UnplannedFieldConsts.HANDLER_ID, unplanned.getHandlerId());
+		valueSet.addInsertValue(UnplannedFieldConsts.ESTIMATION, unplanned.getEstimation());
+		valueSet.addInsertValue(UnplannedFieldConsts.ACTUAL, unplanned.getActual());
+		valueSet.addInsertValue(UnplannedFieldConsts.NOTES, unplanned.getNotes());
+		valueSet.addInsertValue(UnplannedFieldConsts.STATUS, unplanned.getStatus().getName());
+		valueSet.addInsertValue(UnplannedFieldConsts.PROJECT_ID, unplanned.getProjectId());
+		valueSet.addInsertValue(UnplannedFieldConsts.SPRINT_ID, unplanned.getSprintId());
+		valueSet.addInsertValue(UnplannedFieldConsts.CREATE_TIME, currentTime);
+		valueSet.addInsertValue(UnplannedFieldConsts.UPDATE_TIME, currentTime);
 		
-	    return id;
+		String query = valueSet.getInsertQuery();
+		return mControl.executeInsert(query);
     }
 
 	@Override
-    public UnplannedObject get(long id) {
+    public UnplannedObject get(long id) throws DaoCheckException {
 		IQueryValueSet valueSet = new MySQLQuerySet();
-		valueSet.addTableName(UnplannedEnum.TABLE_NAME);
-		valueSet.addEqualCondition(UnplannedEnum.ID, id);
+		valueSet.addTableName(UnplannedFieldConsts.TABLE_NAME);
+		valueSet.addEqualCondition(UnplannedFieldConsts.ID, id);
+
 		String query = valueSet.getSelectQuery();
-
-		ResultSet result = mControl.executeQuery(query);
-
 		UnplannedObject unplanned = null;
-		try {
+		try (ResultSet result = mControl.executeQuery(query)) {
 			if (result.next()) {
 				unplanned = convert(result);
 			}
-		} catch (SQLException e) {
-			e.printStackTrace();
-		} finally {
-			closeResultSet(result);
+		} catch (SQLException ex) {
+			throw new DaoCheckException(ex);
 		}
 		return unplanned;
     }
 
 	@Override
     public boolean update(UnplannedObject unplanned) {
+		long updateTime = System.currentTimeMillis();
+		
 		IQueryValueSet valueSet = new MySQLQuerySet();
-		valueSet.addTableName(UnplannedEnum.TABLE_NAME);
-		valueSet.addInsertValue(UnplannedEnum.NAME, unplanned.getName());
-		valueSet.addInsertValue(UnplannedEnum.HANDLER_ID, unplanned.getHandlerId());
-		valueSet.addInsertValue(UnplannedEnum.ESTIMATE, unplanned.getEstimate());
-		valueSet.addInsertValue(UnplannedEnum.ACTUAL, unplanned.getActual());
-		valueSet.addInsertValue(UnplannedEnum.NOTES, unplanned.getNotes());
-		valueSet.addInsertValue(UnplannedEnum.STATUS, unplanned.getStatus());
-		valueSet.addInsertValue(UnplannedEnum.SPRINT_ID, unplanned.getSprintId());
-		valueSet.addInsertValue(UnplannedEnum.UPDATE_TIME, unplanned.getUpdateTime());
-		valueSet.addEqualCondition(UnplannedEnum.ID, unplanned.getId());
-		String query = valueSet.getUpdateQuery();
+		valueSet.addTableName(UnplannedFieldConsts.TABLE_NAME);
+		valueSet.addInsertValue(UnplannedFieldConsts.NAME, unplanned.getName());
+		valueSet.addInsertValue(UnplannedFieldConsts.HANDLER_ID, unplanned.getHandlerId());
+		valueSet.addInsertValue(UnplannedFieldConsts.ESTIMATION, unplanned.getEstimation());
+		valueSet.addInsertValue(UnplannedFieldConsts.ACTUAL, unplanned.getActual());
+		valueSet.addInsertValue(UnplannedFieldConsts.NOTES, unplanned.getNotes());
+		valueSet.addInsertValue(UnplannedFieldConsts.STATUS, unplanned.getStatus().getName());
+		valueSet.addInsertValue(UnplannedFieldConsts.SPRINT_ID, unplanned.getSprintId());
+		valueSet.addInsertValue(UnplannedFieldConsts.UPDATE_TIME, updateTime);
+		valueSet.addEqualCondition(UnplannedFieldConsts.ID, unplanned.getId());
 
+		String query = valueSet.getUpdateQuery();
 		return mControl.executeUpdate(query);
     }
 
 	@Override
     public boolean delete(long id) {
 		IQueryValueSet valueSet = new MySQLQuerySet();
-		valueSet.addTableName(UnplannedEnum.TABLE_NAME);
-		valueSet.addEqualCondition(UnplannedEnum.ID, id);
+		valueSet.addTableName(UnplannedFieldConsts.TABLE_NAME);
+		valueSet.addEqualCondition(UnplannedFieldConsts.ID, id);
+		
 		String query = valueSet.getDeleteQuery();
 		return mControl.executeUpdate(query);
     }
 
-	public ArrayList<UnplannedObject> getUnplannedBySprintId(long sprintId) {
+	public List<UnplannedObject> getUnplannedBySprintId(long sprintUniqueId) throws DaoCheckException {
 		IQueryValueSet valueSet = new MySQLQuerySet();
-		valueSet.addTableName(UnplannedEnum.TABLE_NAME);
-		valueSet.addEqualCondition(UnplannedEnum.SPRINT_ID, sprintId);
+		valueSet.addTableName(UnplannedFieldConsts.TABLE_NAME);
+		valueSet.addEqualCondition(UnplannedFieldConsts.SPRINT_ID, sprintUniqueId);
+		
 		String query = valueSet.getSelectQuery();
-		ResultSet result = mControl.executeQuery(query);
-
-		ArrayList<UnplannedObject> unplanneds = new ArrayList<UnplannedObject>();
-		try {
+		List<UnplannedObject> unplanneds = new ArrayList<>();
+		try (ResultSet result = mControl.executeQuery(query)) {
 			while (result.next()) {
 				unplanneds.add(convert(result));
 			}
-		} catch (SQLException e) {
-			e.printStackTrace();
-		} finally {
-			closeResultSet(result);
+		} catch (SQLException ex) {
+			throw new DaoCheckException(ex);
 		}
 		return unplanneds;
 	}
 	
-	/**
-	 * Get all unplanneds.
-	 * 
-	 * @param projectId
-	 * @return All unplanneds which in this project
-	 */
-	public ArrayList<UnplannedObject> getUnplannedsByProjectId(long projectId) {
+	public List<UnplannedObject> getUnplannedsInProject(long projectId) throws DaoCheckException {
 		IQueryValueSet valueSet = new MySQLQuerySet();
-		valueSet.addTableName(UnplannedEnum.TABLE_NAME);
-		valueSet.addEqualCondition(UnplannedEnum.PROJECT_ID, projectId);
+		valueSet.addTableName(UnplannedFieldConsts.TABLE_NAME);
+		valueSet.addEqualCondition(UnplannedFieldConsts.PROJECT_ID, projectId);
+		
 		String query = valueSet.getSelectQuery();
-		ResultSet result = mControl.executeQuery(query);
-
-		ArrayList<UnplannedObject> unplanneds = new ArrayList<UnplannedObject>();
-		try {
+		ArrayList<UnplannedObject> unplanneds = new ArrayList<>();
+		try (ResultSet result = mControl.executeQuery(query)) {
 			while (result.next()) {
 				unplanneds.add(convert(result));
 			}
-		} catch (SQLException e) {
-			e.printStackTrace();
-		} finally {
-			closeResultSet(result);
+		} catch (SQLException ex) {
+			throw new DaoCheckException(ex);
 		}
 		
 		return unplanneds;
 	}
 	
-	public ArrayList<Long> getPartnersId(long unplannedId) {
+	public List<Long> getPartnersIdOfUnplanned(long id) throws DaoCheckException {
 		IQueryValueSet valueSet = new MySQLQuerySet();
 		valueSet.addTableName(IssuePartnerRelationConsts.TABLE_NAME);
-		valueSet.addEqualCondition(IssuePartnerRelationConsts.ISSUE_ID,
-				Long.toString(unplannedId));
-		valueSet.addEqualCondition(IssuePartnerRelationConsts.ISSUE_TYPE,
-				IssueType.UNPLANNED.getIndex());
+		valueSet.addEqualCondition(IssuePartnerRelationConsts.ISSUE_ID, id);
+		valueSet.addEqualCondition(IssuePartnerRelationConsts.ISSUE_TYPE, IssueType.UNPLANNED.getIndex());
 		valueSet.setOrderBy(IssuePartnerRelationConsts.ID, IQueryValueSet.ASC_ORDER);
-		String query = valueSet.getSelectQuery();
 
-		ArrayList<Long> partnersId = new ArrayList<>();
-		ResultSet result = mControl.executeQuery(query);
-		try {
+		String query = valueSet.getSelectQuery();
+		List<Long> partnersId = new ArrayList<>();
+		try (ResultSet result = mControl.executeQuery(query)) {
 			while (result.next()) {
-				partnersId.add(result
-						.getLong(IssuePartnerRelationConsts.ACCOUNT_ID));
+				partnersId.add(result.getLong(IssuePartnerRelationConsts.ACCOUNT_ID));
 			}
-		} catch (SQLException e) {
-			e.printStackTrace();
-		} finally {
-			closeResultSet(result);
+		} catch (SQLException ex) {
+			throw new DaoCheckException(ex);
 		}
 		return partnersId;
 	}
 	
-	public long addPartner(long unplannedId, long partnerId) {
+	public long addPartner(long unplannedId, long partnerId, long projectId) throws DaoCheckException {
 		long id = -1;
-		if (!partnerExists(unplannedId, partnerId)) {
+		if (!partnerExists(unplannedId, partnerId, projectId)) {
 			IQueryValueSet valueSet = new MySQLQuerySet();
 			valueSet.addTableName(IssuePartnerRelationConsts.TABLE_NAME);
 			valueSet.addInsertValue(IssuePartnerRelationConsts.ISSUE_ID, unplannedId);
-			valueSet.addInsertValue(IssuePartnerRelationConsts.ACCOUNT_ID,
-					partnerId);
-			valueSet.addInsertValue(IssuePartnerRelationConsts.ISSUE_TYPE,
-					IssueType.UNPLANNED.getIndex());
+			valueSet.addInsertValue(IssuePartnerRelationConsts.ACCOUNT_ID, partnerId);
+			valueSet.addInsertValue(IssuePartnerRelationConsts.PROJECT_ID, projectId);
+			valueSet.addInsertValue(IssuePartnerRelationConsts.ISSUE_TYPE, IssueType.UNPLANNED.getIndex());
+			
 			String query = valueSet.getInsertQuery();
 			id = mControl.executeInsert(query);
 		}
@@ -209,46 +177,42 @@ public class UnplannedDAO extends AbstractDao<UnplannedObject, UnplannedObject> 
 		return mControl.executeUpdate(query);
 	}
 
-	public boolean partnerExists(long unplannedId, long partnerId) {
+	public boolean partnerExists(long unplannedId, long partnerId, long projectId) throws DaoCheckException {
 		IQueryValueSet valueSet = new MySQLQuerySet();
 		valueSet.addTableName(IssuePartnerRelationConsts.TABLE_NAME);
-		valueSet.addEqualCondition(IssuePartnerRelationConsts.ISSUE_TYPE,
-				IssueType.UNPLANNED.getIndex());
+		valueSet.addEqualCondition(IssuePartnerRelationConsts.ISSUE_TYPE, IssueType.UNPLANNED.getIndex());
 		valueSet.addEqualCondition(IssuePartnerRelationConsts.ISSUE_ID, unplannedId);
-		valueSet.addEqualCondition(IssuePartnerRelationConsts.ACCOUNT_ID,
-				partnerId);
-		String query = valueSet.getSelectQuery();
+		valueSet.addEqualCondition(IssuePartnerRelationConsts.ACCOUNT_ID, partnerId);
+		valueSet.addEqualCondition(IssuePartnerRelationConsts.PROJECT_ID, projectId);
 
+		String query = valueSet.getSelectQuery();
 		int size = 0;
-		ResultSet result = mControl.executeQuery(query);
-		try {
+		try (ResultSet result = mControl.executeQuery(query)) {
 			while (result.next()) {
 				size++;
 			}
-		} catch (SQLException e) {
-			e.printStackTrace();
-		} finally {
-			closeResultSet(result);
+		} catch (SQLException ex) {
+			throw new DaoCheckException(ex);
 		}
-		if (size > 0) {
-			return true;
-		}
-		return false;
+		return size > 0;
 	}
 	
-	public static UnplannedObject convert(ResultSet result) throws SQLException {
-		UnplannedObject unplanned = new UnplannedObject(result.getLong(UnplannedEnum.ID),
-				result.getLong(UnplannedEnum.SERIAL_ID),
-				result.getLong(UnplannedEnum.PROJECT_ID));
-		unplanned.setName(result.getString(UnplannedEnum.NAME))
-				.setHandlerId(result.getLong(UnplannedEnum.HANDLER_ID))
-				.setEstimate(result.getInt(UnplannedEnum.ESTIMATE))
-				.setActual(result.getInt(UnplannedEnum.ACTUAL))
-				.setStatus(result.getInt(UnplannedEnum.STATUS))
-				.setNotes(result.getString(UnplannedEnum.NOTES))
-				.setSprintId(result.getLong(UnplannedEnum.SPRINT_ID))
-				.setCreateTime(result.getLong(UnplannedEnum.CREATE_TIME))
-				.setUpdateTime(result.getLong(UnplannedEnum.UPDATE_TIME));
+	private UnplannedObject convert(ResultSet result) throws SQLException {
+		UnplannedObject unplanned = new UnplannedObject();
+		
+		UnplannedStatus status = UnplannedStatus.getStatusByName(result.getString(UnplannedFieldConsts.STATUS));
+		unplanned.setId(result.getLong(UnplannedFieldConsts.ID))
+				.setUnplannedId(result.getLong(UnplannedFieldConsts.UNPLANNED_ID))
+				.setProject(result.getLong(UnplannedFieldConsts.PROJECT_ID))
+				.setName(result.getString(UnplannedFieldConsts.NAME))
+				.setHandlerId(result.getLong(UnplannedFieldConsts.HANDLER_ID))
+				.setEstimation(result.getInt(UnplannedFieldConsts.ESTIMATION))
+				.setActual(result.getInt(UnplannedFieldConsts.ACTUAL))
+				.setStatus(status)
+				.setNotes(result.getString(UnplannedFieldConsts.NOTES))
+				.setSprintId(result.getLong(UnplannedFieldConsts.SPRINT_ID))
+				.setCreateTime(result.getLong(UnplannedFieldConsts.CREATE_TIME))
+				.setUpdateTime(result.getLong(UnplannedFieldConsts.UPDATE_TIME));
 		return unplanned;
 	}
 }

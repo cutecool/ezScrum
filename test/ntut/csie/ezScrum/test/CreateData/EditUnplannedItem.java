@@ -1,8 +1,9 @@
 package ntut.csie.ezScrum.test.CreateData;
 
+import ntut.csie.ezScrum.dao.po.ProjectObject;
+import ntut.csie.ezScrum.dao.po.UnplannedObject;
+import ntut.csie.ezScrum.dao.status.UnplannedStatus;
 import ntut.csie.ezScrum.web.dataInfo.UnplannedInfo;
-import ntut.csie.ezScrum.web.dataObject.ProjectObject;
-import ntut.csie.ezScrum.web.dataObject.UnplannedObject;
 import ntut.csie.ezScrum.web.mapper.UnplannedItemMapper;
 
 public class EditUnplannedItem {
@@ -37,7 +38,7 @@ public class EditUnplannedItem {
 			unplannedInfo.name = unplanned.getName();
 			unplannedInfo.notes = TEST_NOTE;
 			unplannedInfo.status = unplanned.getStatus();
-			unplannedInfo.estimate = unplanned.getEstimate();
+			unplannedInfo.estimate = unplanned.getEstimation();
 			unplannedInfo.actual = unplanned.getActual();
 			unplannedInfo.handlerId = unplanned.getHandlerId();
 			unplannedInfo.partnersId = unplanned.getPartnersId();
@@ -56,8 +57,8 @@ public class EditUnplannedItem {
 			unplannedInfo.sprintId = unplanned.getSprintId();
 			unplannedInfo.name = unplanned.getName();
 			unplannedInfo.notes = TEST_NOTE;
-			unplannedInfo.status = UnplannedObject.STATUS_CHECK;
-			unplannedInfo.estimate = unplanned.getEstimate();
+			unplannedInfo.status = UnplannedStatus.ASSIGNED;
+			unplannedInfo.estimate = unplanned.getEstimation();
 			unplannedInfo.actual = unplanned.getActual();
 			unplannedInfo.handlerId = mCA.getAccountList().get(0).getId();
 			unplannedInfo.partnersId = unplanned.getPartnersId();
@@ -76,8 +77,8 @@ public class EditUnplannedItem {
 			unplannedInfo.sprintId = unplanned.getSprintId();
 			unplannedInfo.name = unplanned.getName();
 			unplannedInfo.notes = TEST_NOTE;
-			unplannedInfo.status = UnplannedObject.STATUS_DONE;
-			unplannedInfo.estimate = unplanned.getEstimate();
+			unplannedInfo.status = UnplannedStatus.CLOSED;
+			unplannedInfo.estimate = unplanned.getEstimation();
 			unplannedInfo.actual = unplanned.getActual();
 			unplannedInfo.handlerId = mCA.getAccountList().get(0).getId();
 			unplannedInfo.partnersId = unplanned.getPartnersId();

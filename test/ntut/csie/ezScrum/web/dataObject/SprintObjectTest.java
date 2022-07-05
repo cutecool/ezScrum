@@ -17,6 +17,11 @@ import org.junit.After;
 import org.junit.Before;
 import org.junit.Test;
 
+import ntut.csie.ezScrum.dao.consts.SprintFieldConsts;
+import ntut.csie.ezScrum.dao.po.RetrospectiveObject;
+import ntut.csie.ezScrum.dao.po.SprintObject;
+import ntut.csie.ezScrum.dao.po.StoryObject;
+import ntut.csie.ezScrum.dao.po.TaskObject;
 import ntut.csie.ezScrum.issue.sql.service.core.Configuration;
 import ntut.csie.ezScrum.issue.sql.service.core.IQueryValueSet;
 import ntut.csie.ezScrum.issue.sql.service.internal.MySQLQuerySet;
@@ -25,7 +30,6 @@ import ntut.csie.ezScrum.refactoring.manager.ProjectManager;
 import ntut.csie.ezScrum.test.CreateData.CreateProject;
 import ntut.csie.ezScrum.test.CreateData.InitialSQL;
 import ntut.csie.ezScrum.util.DateUtil;
-import ntut.csie.ezScrum.web.databaseEnum.SprintFieldConsts;
 
 public class SprintObjectTest {
 	

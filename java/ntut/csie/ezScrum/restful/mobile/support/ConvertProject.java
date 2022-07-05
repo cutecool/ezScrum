@@ -3,9 +3,9 @@ package ntut.csie.ezScrum.restful.mobile.support;
 import java.text.DateFormat;
 import java.text.SimpleDateFormat;
 
+import ntut.csie.ezScrum.dao.po.ProjectObject;
 import ntut.csie.ezScrum.restful.mobile.util.CommonUtil;
 import ntut.csie.ezScrum.restful.mobile.util.ProjectUtil;
-import ntut.csie.ezScrum.web.dataObject.ProjectObject;
 import ntut.csie.ezScrum.web.helper.SprintPlanHelper;
 
 import org.codehaus.jettison.json.JSONArray;

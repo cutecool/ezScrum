@@ -9,12 +9,12 @@ import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
 import ntut.csie.ezScrum.dao.AccountDao;
+import ntut.csie.ezScrum.dao.po.ProjectObject;
 import ntut.csie.ezScrum.usecase.UsecaseException;
 import ntut.csie.ezScrum.usecase.handler.GetHandlersInput;
 import ntut.csie.ezScrum.usecase.handler.GetHandlersInteractor;
 import ntut.csie.ezScrum.usecase.handler.impl.GetHandlersInteractorImpl;
 import ntut.csie.ezScrum.web.action.PermissionAction;
-import ntut.csie.ezScrum.web.dataObject.ProjectObject;
 import ntut.csie.ezScrum.web.support.SessionManager;
 
 public class AjaxGetHandlerListWithAllAction extends PermissionAction {

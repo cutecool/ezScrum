@@ -4,15 +4,15 @@ import java.io.File;
 import java.io.IOException;
 
 import ntut.csie.ezScrum.dao.HistoryDAO;
-import ntut.csie.ezScrum.dao.RetrospectiveDAO;
+import ntut.csie.ezScrum.dao.RetrospectiveDao;
+import ntut.csie.ezScrum.dao.consts.IssueType;
+import ntut.csie.ezScrum.dao.po.ProjectObject;
+import ntut.csie.ezScrum.dao.po.RetrospectiveObject;
 import ntut.csie.ezScrum.issue.sql.service.core.Configuration;
 import ntut.csie.ezScrum.refactoring.manager.ProjectManager;
 import ntut.csie.ezScrum.test.CreateData.CreateProject;
 import ntut.csie.ezScrum.test.CreateData.CreateSprint;
 import ntut.csie.ezScrum.test.CreateData.InitialSQL;
-import ntut.csie.ezScrum.web.dataObject.ProjectObject;
-import ntut.csie.ezScrum.web.dataObject.RetrospectiveObject;
-import ntut.csie.ezScrum.web.databaseEnum.IssueType;
 import servletunit.struts.MockStrutsTestCase;
 
 public class AjaxDeleteRetrospectiveActionTest extends MockStrutsTestCase {
@@ -114,7 +114,7 @@ public class AjaxDeleteRetrospectiveActionTest extends MockStrutsTestCase {
     	assertEquals(expected, response.getWriterBuffer().toString());
     	
     	// 從DB裡面抓回剛剛的資料, 應該為NULL
-    	RetrospectiveObject retrospectiveFromDB = RetrospectiveDAO.getInstance().get(goodRetrospectiveId);
+    	RetrospectiveObject retrospectiveFromDB = RetrospectiveDao.getInstance().get(goodRetrospectiveId);
     	assertNull(retrospectiveFromDB);
 	}
 	
@@ -162,7 +162,7 @@ public class AjaxDeleteRetrospectiveActionTest extends MockStrutsTestCase {
     	assertEquals(expected, response.getWriterBuffer().toString());
     	
     	// 從DB裡面抓回剛剛的資料, 應該為NULL
-    	RetrospectiveObject retrospectiveFromDB = RetrospectiveDAO.getInstance().get(improvementRetrospectiveId);
+    	RetrospectiveObject retrospectiveFromDB = RetrospectiveDao.getInstance().get(improvementRetrospectiveId);
     	assertNull(retrospectiveFromDB);
     }	
 
@@ -219,7 +219,7 @@ public class AjaxDeleteRetrospectiveActionTest extends MockStrutsTestCase {
     	assertEquals(expected, response.getWriterBuffer().toString());
     	
     	// 從DB裡面抓回剛剛的資料, 應該為NULL
-    	RetrospectiveObject retrospectiveFromDB = RetrospectiveDAO.getInstance().get(goodRetrospectiveId);
+    	RetrospectiveObject retrospectiveFromDB = RetrospectiveDao.getInstance().get(goodRetrospectiveId);
     	assertNull(retrospectiveFromDB);
 		// (II) 再刪除improvement
     	
@@ -253,7 +253,7 @@ public class AjaxDeleteRetrospectiveActionTest extends MockStrutsTestCase {
     	assertEquals(expected, response.getWriterBuffer().toString());
     	
     	// 從DB裡面抓回剛剛的資料, 應該為NULL
-    	retrospectiveFromDB = RetrospectiveDAO.getInstance().get(improvementRetrospectiveId);
+    	retrospectiveFromDB = RetrospectiveDao.getInstance().get(improvementRetrospectiveId);
     	assertNull(retrospectiveFromDB);
     }	
 	
@@ -312,7 +312,7 @@ public class AjaxDeleteRetrospectiveActionTest extends MockStrutsTestCase {
     	assertEquals(0, HistoryDAO.getInstance().getHistoriesByIssue(retrospectiveId, IssueType.RETROSPECTIVE).size());
     	
     	// 從DB裡面抓回剛剛的資料, 應該為NULL
-    	RetrospectiveObject retrospectiveFromDB = RetrospectiveDAO.getInstance().get(improvementRetrospectiveId);
+    	RetrospectiveObject retrospectiveFromDB = RetrospectiveDao.getInstance().get(improvementRetrospectiveId);
     	assertNull(retrospectiveFromDB);
     	
 		// (II) 再刪除good
@@ -348,7 +348,7 @@ public class AjaxDeleteRetrospectiveActionTest extends MockStrutsTestCase {
     	assertEquals(0, HistoryDAO.getInstance().getHistoriesByIssue(retrospectiveId, IssueType.RETROSPECTIVE).size());
     	
     	// 從DB裡面抓回剛剛的資料, 應該為NULL
-    	retrospectiveFromDB = RetrospectiveDAO.getInstance().get(goodRetrospectiveId);
+    	retrospectiveFromDB = RetrospectiveDao.getInstance().get(goodRetrospectiveId);
     	assertNull(retrospectiveFromDB); 	
 	}
 	

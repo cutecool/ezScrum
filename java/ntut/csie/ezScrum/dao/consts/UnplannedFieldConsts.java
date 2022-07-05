@@ -1,0 +1,22 @@
+package ntut.csie.ezScrum.dao.consts;
+
+public class UnplannedFieldConsts {
+	
+	private UnplannedFieldConsts() {}
+	
+	public static final String TABLE_NAME = "unplanned";
+	
+    public static final String ID = "id";
+    public static final String UNPLANNED_ID = "unplanned_id";
+    public static final String NAME = "name";
+	public static final String HANDLER = "handler";
+	public static final String HANDLER_ID = "handler_id";
+    public static final String ESTIMATION = "estimation";
+    public static final String ACTUAL = "actual";
+    public static final String NOTES = "notes";
+    public static final String STATUS = "status";
+    public static final String PROJECT_ID = "project_id";
+    public static final String SPRINT_ID = "sprint_id";
+    public static final String CREATE_TIME = "create_time";
+    public static final String UPDATE_TIME = "update_time";
+}

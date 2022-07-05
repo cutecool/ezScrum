@@ -2,11 +2,11 @@ package ntut.csie.ezScrum.web.mapper;
 
 import java.util.List;
 
+import ntut.csie.ezScrum.dao.po.ProjectObject;
+import ntut.csie.ezScrum.dao.po.SprintObject;
+import ntut.csie.ezScrum.dao.po.StoryObject;
 import ntut.csie.ezScrum.util.DateUtil;
 import ntut.csie.ezScrum.web.dataInfo.SprintInfo;
-import ntut.csie.ezScrum.web.dataObject.ProjectObject;
-import ntut.csie.ezScrum.web.dataObject.SprintObject;
-import ntut.csie.ezScrum.web.dataObject.StoryObject;
 
 public class SprintPlanMapper {
 	private ProjectObject mProject;

@@ -9,14 +9,14 @@ import org.junit.After;
 import org.junit.Before;
 import org.junit.Test;
 
+import ntut.csie.ezScrum.dao.po.ProjectObject;
+import ntut.csie.ezScrum.dao.po.UnplannedObject;
 import ntut.csie.ezScrum.issue.sql.service.core.Configuration;
 import ntut.csie.ezScrum.refactoring.manager.ProjectManager;
 import ntut.csie.ezScrum.test.CreateData.CreateProject;
 import ntut.csie.ezScrum.test.CreateData.CreateSprint;
 import ntut.csie.ezScrum.test.CreateData.CreateUnplannedItem;
 import ntut.csie.ezScrum.test.CreateData.InitialSQL;
-import ntut.csie.ezScrum.web.dataObject.ProjectObject;
-import ntut.csie.ezScrum.web.dataObject.UnplannedObject;
 import ntut.csie.ezScrum.web.support.TranslateSpecialChar;
 
 public class UnplannedItemHelperTest {
@@ -167,8 +167,8 @@ public class UnplannedItemHelperTest {
 			        .append("<Link></Link>")
 			        .append("<Name>").append(TranslateSpecialChar.translateXMLChar(unplanned.getName())).append("</Name>")
 			        .append("<SprintID>").append(unplanned.getSprintId()).append("</SprintID>")
-			        .append("<Estimate>").append(unplanned.getEstimate()).append("</Estimate>")
-			        .append("<Status>").append(unplanned.getStatusString()).append("</Status>")
+			        .append("<Estimate>").append(unplanned.getEstimation()).append("</Estimate>")
+			        .append("<Status>").append(unplanned.getStatus().getName()).append("</Status>")
 			        .append("<ActualHour>").append(unplanned.getActual()).append("</ActualHour>")
 			        .append("<Handler>").append(unplanned.getHandlerName()).append("</Handler>")
 			        .append("<Partners>").append(unplanned.getPartnersUsername()).append("</Partners>")

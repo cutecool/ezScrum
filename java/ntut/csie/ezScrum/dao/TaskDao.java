@@ -6,13 +6,13 @@ import java.sql.SQLException;
 import java.util.ArrayList;
 import java.util.List;
 
+import ntut.csie.ezScrum.dao.consts.IssuePartnerRelationConsts;
+import ntut.csie.ezScrum.dao.consts.IssueType;
+import ntut.csie.ezScrum.dao.consts.TaskFieldConsts;
 import ntut.csie.ezScrum.dao.exception.DaoCheckException;
+import ntut.csie.ezScrum.dao.po.TaskObject;
 import ntut.csie.ezScrum.issue.sql.service.core.IQueryValueSet;
 import ntut.csie.ezScrum.issue.sql.service.internal.MySQLQuerySet;
-import ntut.csie.ezScrum.web.dataObject.TaskObject;
-import ntut.csie.ezScrum.web.databaseEnum.IssuePartnerRelationConsts;
-import ntut.csie.ezScrum.web.databaseEnum.IssueType;
-import ntut.csie.ezScrum.web.databaseEnum.TaskFieldConsts;
 
 public class TaskDao extends AbstractDao<TaskObject, TaskObject> {
 
@@ -142,11 +142,10 @@ public class TaskDao extends AbstractDao<TaskObject, TaskObject> {
 		valueSet.setOrderBy(IssuePartnerRelationConsts.ID, IQueryValueSet.ASC_ORDER);
 
 		String query = valueSet.getSelectQuery();
-		ArrayList<Long> partnersId = new ArrayList<>();
+		List<Long> partnersId = new ArrayList<>();
 		try (ResultSet result = mControl.executeQuery(query)) {
 			while (result.next()) {
-				partnersId.add(result
-						.getLong(IssuePartnerRelationConsts.ACCOUNT_ID));
+				partnersId.add(result.getLong(IssuePartnerRelationConsts.ACCOUNT_ID));
 			}
 		} catch (SQLException ex) {
 			throw new DaoCheckException(ex);
@@ -189,8 +188,8 @@ public class TaskDao extends AbstractDao<TaskObject, TaskObject> {
 		valueSet.addEqualCondition(IssuePartnerRelationConsts.ISSUE_ID, taskId);
 		valueSet.addEqualCondition(IssuePartnerRelationConsts.ACCOUNT_ID, partnerId);
 		valueSet.addEqualCondition(IssuePartnerRelationConsts.PROJECT_ID, projectId);
-		String query = valueSet.getSelectQuery();
 
+		String query = valueSet.getSelectQuery();
 		int size = 0;
 		try (ResultSet result = mControl.executeQuery(query)) {
 			while (result.next()) {

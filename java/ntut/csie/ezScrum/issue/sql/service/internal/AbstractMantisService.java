@@ -5,12 +5,12 @@ import java.sql.SQLException;
 import java.util.ArrayList;
 import java.util.List;
 
+import ntut.csie.ezScrum.dao.consts.AccountFieldsConsts;
+import ntut.csie.ezScrum.dao.consts.ProjectFieldsConsts;
 import ntut.csie.ezScrum.issue.core.ITSEnum;
 import ntut.csie.ezScrum.issue.sql.service.core.Configuration;
 import ntut.csie.ezScrum.issue.sql.service.core.IQueryValueSet;
 import ntut.csie.ezScrum.issue.sql.service.tool.ISQLControl;
-import ntut.csie.ezScrum.web.databaseEnum.AccountFieldsConsts;
-import ntut.csie.ezScrum.web.databaseEnum.ProjectFieldsConsts;
 
 public abstract class AbstractMantisService {
 

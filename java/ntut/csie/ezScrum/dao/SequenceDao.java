@@ -3,11 +3,11 @@ package ntut.csie.ezScrum.dao;
 import java.sql.ResultSet;
 import java.sql.SQLException;
 
+import ntut.csie.ezScrum.dao.consts.SequenceFieldConsts;
 import ntut.csie.ezScrum.dao.exception.DaoCheckException;
+import ntut.csie.ezScrum.dao.po.SequenceObject;
 import ntut.csie.ezScrum.issue.sql.service.core.IQueryValueSet;
 import ntut.csie.ezScrum.issue.sql.service.internal.MySQLQuerySet;
-import ntut.csie.ezScrum.web.dataObject.SequenceObject;
-import ntut.csie.ezScrum.web.databaseEnum.SequenceFieldConsts;
 
 public class SequenceDao extends AbstractDao<SequenceObject, SequenceObject> {
 	

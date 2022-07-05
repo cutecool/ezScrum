@@ -3,11 +3,12 @@ package ntut.csie.ezScrum.web.helper;
 import java.util.ArrayList;
 import java.util.List;
 
+import ntut.csie.ezScrum.dao.po.AccountObject;
+import ntut.csie.ezScrum.dao.po.ProjectObject;
+import ntut.csie.ezScrum.dao.po.SprintObject;
+import ntut.csie.ezScrum.dao.po.UnplannedObject;
+import ntut.csie.ezScrum.dao.status.UnplannedStatus;
 import ntut.csie.ezScrum.web.dataInfo.UnplannedInfo;
-import ntut.csie.ezScrum.web.dataObject.AccountObject;
-import ntut.csie.ezScrum.web.dataObject.ProjectObject;
-import ntut.csie.ezScrum.web.dataObject.SprintObject;
-import ntut.csie.ezScrum.web.dataObject.UnplannedObject;
 import ntut.csie.ezScrum.web.mapper.UnplannedItemMapper;
 import ntut.csie.ezScrum.web.support.TranslateSpecialChar;
 
@@ -38,11 +39,11 @@ public class UnplannedItemHelper {
 		unplannedInfo.handlerId = getHandlerId(handlerUsername);
 		unplannedInfo.partnersId = getPartnersId(partnersUsername);
 		if (unplannedInfo.statusString.equals("new")) {
-			unplannedInfo.status = UnplannedObject.STATUS_UNCHECK;
+			unplannedInfo.status = UnplannedStatus.NEW;
 		} else if (unplannedInfo.statusString.equals("assigned")) {
-			unplannedInfo.status = UnplannedObject.STATUS_CHECK;
+			unplannedInfo.status = UnplannedStatus.ASSIGNED;
 		} else {
-			unplannedInfo.status = UnplannedObject.STATUS_UNCHECK;
+			unplannedInfo.status = UnplannedStatus.CLOSED;
 		}
 		mUnplannedMapper.updateUnplanned(unplannedInfo.id, unplannedInfo);
 	}
@@ -111,8 +112,8 @@ public class UnplannedItemHelper {
 			result.append("<Link></Link>");
 			result.append("<Name>").append(TranslateSpecialChar.translateXMLChar(unplanned.getName())).append("</Name>");
 			result.append("<SprintID>").append(unplanned.getSprintId()).append("</SprintID>");
-			result.append("<Estimate>").append(unplanned.getEstimate()).append("</Estimate>");
-			result.append("<Status>").append(unplanned.getStatusString()).append("</Status>");
+			result.append("<Estimate>").append(unplanned.getEstimation()).append("</Estimate>");
+			result.append("<Status>").append(unplanned.getStatus().getName()).append("</Status>");
 			result.append("<ActualHour>").append(unplanned.getActual()).append("</ActualHour>");
 			result.append("<Handler>").append(unplanned.getHandlerName()).append("</Handler>");
 			result.append("<Partners>").append(unplanned.getPartnersUsername()).append("</Partners>");
