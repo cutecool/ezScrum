@@ -1,4 +1,4 @@
-package ntut.csie.ezScrum.web.dataObject;
+package ntut.csie.ezScrum.dao.po;
 
 import static org.junit.Assert.assertEquals;
 import static org.junit.Assert.assertNotSame;
