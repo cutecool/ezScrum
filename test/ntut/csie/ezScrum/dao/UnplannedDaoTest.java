@@ -19,9 +19,9 @@ import org.slf4j.LoggerFactory;
 import ntut.csie.ezScrum.dao.exception.DaoCheckException;
 import ntut.csie.ezScrum.dao.po.UnplannedObject;
 
-public class UnplannedDAOTest extends BaseDaoTest {
+public class UnplannedDaoTest extends BaseDaoTest {
 	
-	private static Logger logger = LoggerFactory.getLogger(UnplannedDAOTest.class);
+	private static Logger logger = LoggerFactory.getLogger(UnplannedDaoTest.class);
 	
 	@Rule
 	public TestName testname = new TestName();
@@ -52,7 +52,7 @@ public class UnplannedDAOTest extends BaseDaoTest {
 				.setActual(actual);
 		
 		// When
-		long id = UnplannedDAO.getInstance().create(unplanned);
+		long id = UnplannedDao.getInstance().create(unplanned);
 
 		// Then
 		UnplannedObject unplannedFromDB = getUnplannedById(id);
@@ -77,7 +77,7 @@ public class UnplannedDAOTest extends BaseDaoTest {
 		initialSql.createUnplannedData();
 
 		// When
-		UnplannedObject unplanned = UnplannedDAO.getInstance().get(ID);
+		UnplannedObject unplanned = UnplannedDao.getInstance().get(ID);
 				
 		// Then
 		assertEquals(ID, unplanned.getId());
@@ -105,17 +105,17 @@ public class UnplannedDAOTest extends BaseDaoTest {
 		final int actual = 1;
 		
 		// When
-		UnplannedObject unplanned = UnplannedDAO.getInstance().get(ID);
+		UnplannedObject unplanned = UnplannedDao.getInstance().get(ID);
 		Thread.sleep(100);
 		unplanned.setName(name)
 		        .setNotes(note)
 		        .setEstimation(estimation)
 		        .setActual(actual);
-		boolean result = UnplannedDAO.getInstance().update(unplanned);
+		boolean result = UnplannedDao.getInstance().update(unplanned);
 		assertEquals(true, result);
 
 		// Then
-		UnplannedObject unplannedFromDB = UnplannedDAO.getInstance().get(ID);
+		UnplannedObject unplannedFromDB = UnplannedDao.getInstance().get(ID);
 		assertEquals(ID, unplannedFromDB.getId());
 		assertEquals(unplanned.getUnplannedId(), unplannedFromDB.getUnplannedId());
 		assertEquals(name, unplannedFromDB.getName());
@@ -134,11 +134,11 @@ public class UnplannedDAOTest extends BaseDaoTest {
 		initialSql.createUnplannedData();
 		
 		// When
-		boolean result = UnplannedDAO.getInstance().delete(1);
+		boolean result = UnplannedDao.getInstance().delete(1);
 		
 		// Then
 		assertTrue(result);
-		UnplannedObject unplanned = UnplannedDAO.getInstance().get(1);
+		UnplannedObject unplanned = UnplannedDao.getInstance().get(1);
 		assertNull(unplanned);
 	}
 
@@ -149,7 +149,7 @@ public class UnplannedDAOTest extends BaseDaoTest {
 		final Long sprintUniqueId = 1L;
 		
 		// When
-		List<UnplannedObject> unplanneds = UnplannedDAO.getInstance().getUnplannedBySprintId(sprintUniqueId);
+		List<UnplannedObject> unplanneds = UnplannedDao.getInstance().getUnplannedBySprintId(sprintUniqueId);
 		
 		// Then
 		assertEquals(3, unplanneds.size());
@@ -165,7 +165,7 @@ public class UnplannedDAOTest extends BaseDaoTest {
 		final Long projectId = 1L;
 		
 		// When
-		List<UnplannedObject> unplanneds = UnplannedDAO.getInstance().getUnplannedsInProject(projectId);
+		List<UnplannedObject> unplanneds = UnplannedDao.getInstance().getUnplannedsInProject(projectId);
 		
 		// Then
 		assertEquals(6, unplanneds.size());
@@ -184,7 +184,7 @@ public class UnplannedDAOTest extends BaseDaoTest {
 		final long unplannedUniqueId = 444;
 		
 		// When
-		List<Long> partnersId = UnplannedDAO.getInstance().getPartnersIdOfUnplanned(unplannedUniqueId);
+		List<Long> partnersId = UnplannedDao.getInstance().getPartnersIdOfUnplanned(unplannedUniqueId);
 		
 		// Then
 		assertEquals(2, partnersId.size());
@@ -201,11 +201,11 @@ public class UnplannedDAOTest extends BaseDaoTest {
 		final long projectId = 1;
 		
 		// When
-		UnplannedDAO.getInstance().addPartner(issueId, partner1Id, projectId);
-		UnplannedDAO.getInstance().addPartner(issueId, partner2Id, projectId);
+		UnplannedDao.getInstance().addPartner(issueId, partner1Id, projectId);
+		UnplannedDao.getInstance().addPartner(issueId, partner2Id, projectId);
 		
 		// Then
-		List<Long> partnerIds = UnplannedDAO.getInstance().getPartnersIdOfUnplanned(issueId);
+		List<Long> partnerIds = UnplannedDao.getInstance().getPartnersIdOfUnplanned(issueId);
 		assertEquals(2, partnerIds.size());
 		assertEquals(partner1Id, partnerIds.get(0).longValue());
 		assertEquals(partner2Id, partnerIds.get(1).longValue());
@@ -219,11 +219,11 @@ public class UnplannedDAOTest extends BaseDaoTest {
 		final long partnerId = 3;
 		
 		// When
-		boolean result = UnplannedDAO.getInstance().removePartner(issueId, partnerId);
+		boolean result = UnplannedDao.getInstance().removePartner(issueId, partnerId);
 		
 		// Then
 		assertTrue(result);
-		List<Long> ids = UnplannedDAO.getInstance().getPartnersIdOfUnplanned(issueId);
+		List<Long> ids = UnplannedDao.getInstance().getPartnersIdOfUnplanned(issueId);
 		assertFalse(ids.contains(partnerId));
 	}
 
@@ -235,13 +235,13 @@ public class UnplannedDAOTest extends BaseDaoTest {
 		final long projectId = 1;
 		
 		// When
-		boolean result = UnplannedDAO.getInstance().partnerExists(issueId, 3, projectId);
+		boolean result = UnplannedDao.getInstance().partnerExists(issueId, 3, projectId);
 		
 		// Then
 		assertTrue(result);
 		
 		// When
-		result = UnplannedDAO.getInstance().partnerExists(issueId, 1, projectId);
+		result = UnplannedDao.getInstance().partnerExists(issueId, 1, projectId);
 		assertFalse(result);
 	}
 }

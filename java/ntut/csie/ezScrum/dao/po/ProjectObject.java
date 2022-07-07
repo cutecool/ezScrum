@@ -17,7 +17,7 @@ import ntut.csie.ezScrum.dao.SprintDao;
 import ntut.csie.ezScrum.dao.StoryDao;
 import ntut.csie.ezScrum.dao.TagDAO;
 import ntut.csie.ezScrum.dao.TaskDao;
-import ntut.csie.ezScrum.dao.UnplannedDAO;
+import ntut.csie.ezScrum.dao.UnplannedDao;
 import ntut.csie.ezScrum.dao.consts.ProjectFieldsConsts;
 import ntut.csie.ezScrum.dao.consts.RoleEnum;
 import ntut.csie.ezScrum.dao.exception.DaoCheckException;
@@ -195,7 +195,7 @@ public class ProjectObject implements IBaseObject {
 	
 	public List<UnplannedObject> getUnplanneds() {
 		try {
-			return UnplannedDAO.getInstance().getUnplannedsInProject(mId);
+			return UnplannedDao.getInstance().getUnplannedsInProject(mId);
 		} catch (DaoCheckException e) {
 			e.printStackTrace();
 		}

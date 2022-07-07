@@ -14,13 +14,13 @@ import ntut.csie.ezScrum.dao.status.UnplannedStatus;
 import ntut.csie.ezScrum.issue.sql.service.core.IQueryValueSet;
 import ntut.csie.ezScrum.issue.sql.service.internal.MySQLQuerySet;
 
-public class UnplannedDAO extends AbstractDao<UnplannedObject, UnplannedObject> {
+public class UnplannedDao extends AbstractDao<UnplannedObject, UnplannedObject> {
 
-	private static UnplannedDAO sInstance = null;
+	private static UnplannedDao sInstance = null;
 	
-	public static UnplannedDAO getInstance() {
+	public static UnplannedDao getInstance() {
 		if (sInstance == null) {
-			sInstance = new UnplannedDAO();
+			sInstance = new UnplannedDao();
 		}
 		return sInstance;
 	}

@@ -11,7 +11,7 @@ import org.codehaus.jettison.json.JSONObject;
 
 import ntut.csie.ezScrum.dao.AccountDao;
 import ntut.csie.ezScrum.dao.HistoryDAO;
-import ntut.csie.ezScrum.dao.UnplannedDAO;
+import ntut.csie.ezScrum.dao.UnplannedDao;
 import ntut.csie.ezScrum.dao.consts.IssueType;
 import ntut.csie.ezScrum.dao.consts.UnplannedFieldConsts;
 import ntut.csie.ezScrum.dao.exception.DaoCheckException;
@@ -34,7 +34,7 @@ public class UnplannedObject implements IBaseObject {
 	
 	public static UnplannedObject get(long id) {
 		try {
-			return UnplannedDAO.getInstance().get(id);
+			return UnplannedDao.getInstance().get(id);
 		} catch (DaoCheckException e) {
 			e.printStackTrace();
 		}
@@ -127,14 +127,14 @@ public class UnplannedObject implements IBaseObject {
 
 	public void addPartner(long partnerId) {
 		try {
-			UnplannedDAO.getInstance().addPartner(id, partnerId, projectId);
+			UnplannedDao.getInstance().addPartner(id, partnerId, projectId);
 		} catch (DaoCheckException e) {
 			e.printStackTrace();
 		}
 	}
 
 	public void removePartner(long partnerId) {
-		UnplannedDAO.getInstance().removePartner(id, partnerId);
+		UnplannedDao.getInstance().removePartner(id, partnerId);
 	}
 
 	public long getId() {
@@ -198,7 +198,7 @@ public class UnplannedObject implements IBaseObject {
 
 	public List<Long> getPartnersId() {
 		try {
-			return UnplannedDAO.getInstance().getPartnersIdOfUnplanned(id);
+			return UnplannedDao.getInstance().getPartnersIdOfUnplanned(id);
 		} catch (DaoCheckException e) {
 			e.printStackTrace();
 		}
@@ -315,7 +315,7 @@ public class UnplannedObject implements IBaseObject {
 	@Override
 	public void reload() {
 		try {
-			UnplannedObject unplanned = UnplannedDAO.getInstance().get(id);
+			UnplannedObject unplanned = UnplannedDao.getInstance().get(id);
 			resetData(unplanned);
 		} catch (DaoCheckException ex) {
 			ex.printStackTrace();
@@ -325,12 +325,12 @@ public class UnplannedObject implements IBaseObject {
 	@Override
 	public boolean delete() {
 		HistoryDAO.getInstance().deleteByIssue(id,	IssueType.UNPLANNED);
-		return UnplannedDAO.getInstance().delete(id);
+		return UnplannedDao.getInstance().delete(id);
 	}
 
 	private boolean exists() {
 		try {
-			UnplannedObject unplanned = UnplannedDAO.getInstance().get(id);
+			UnplannedObject unplanned = UnplannedDao.getInstance().get(id);
 			return unplanned != null;
 		} catch (DaoCheckException ex) {
 			ex.printStackTrace();
@@ -354,7 +354,7 @@ public class UnplannedObject implements IBaseObject {
 	}
 
 	private void doCreate() throws DaoCheckException {
-		id = UnplannedDAO.getInstance().create(this);
+		id = UnplannedDao.getInstance().create(this);
 		// 為了拿到 update time 來新增 history, 所以需要 reload 一次從 DB 拿回時間
 		reload();
 		HistoryDAO.getInstance().create(
@@ -365,7 +365,7 @@ public class UnplannedObject implements IBaseObject {
 	private void doUpdate() {
 		UnplannedObject oldUnplanned = UnplannedObject.get(id);
 
-		UnplannedDAO.getInstance().update(this);
+		UnplannedDao.getInstance().update(this);
 		if (!name.equals(oldUnplanned.getName())) {
 			addHistory(HistoryObject.TYPE_NAME, oldUnplanned.getName(), name);
 		}
@@ -395,7 +395,7 @@ public class UnplannedObject implements IBaseObject {
 	private void doUpdate(long specificTime) {
 		UnplannedObject oldUnplanned = UnplannedObject.get(id);
 		
-		UnplannedDAO.getInstance().update(this);
+		UnplannedDao.getInstance().update(this);
 		if (!name.equals(oldUnplanned.getName())) {
 			addHistory(HistoryObject.TYPE_NAME, oldUnplanned.getName(), name,
 					specificTime);

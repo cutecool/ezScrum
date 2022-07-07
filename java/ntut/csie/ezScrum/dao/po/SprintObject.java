@@ -12,7 +12,7 @@ import org.codehaus.jettison.json.JSONObject;
 import ntut.csie.ezScrum.dao.RetrospectiveDao;
 import ntut.csie.ezScrum.dao.SprintDao;
 import ntut.csie.ezScrum.dao.StoryDao;
-import ntut.csie.ezScrum.dao.UnplannedDAO;
+import ntut.csie.ezScrum.dao.UnplannedDao;
 import ntut.csie.ezScrum.dao.consts.SprintFieldConsts;
 import ntut.csie.ezScrum.dao.exception.DaoCheckException;
 import ntut.csie.ezScrum.util.DateUtil;
@@ -231,7 +231,7 @@ public class SprintObject implements IBaseObject {
 
     public List<UnplannedObject> getUnplanneds() {
 		try {
-			return UnplannedDAO.getInstance().getUnplannedBySprintId(id);
+			return UnplannedDao.getInstance().getUnplannedBySprintId(id);
 		} catch (DaoCheckException e) {
 			e.printStackTrace();
 		}

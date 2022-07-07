@@ -12,7 +12,7 @@ import org.junit.After;
 import org.junit.Before;
 import org.junit.Test;
 
-import ntut.csie.ezScrum.dao.UnplannedDAO;
+import ntut.csie.ezScrum.dao.UnplannedDao;
 import ntut.csie.ezScrum.dao.consts.AccountFieldsConsts;
 import ntut.csie.ezScrum.dao.consts.UnplannedFieldConsts;
 import ntut.csie.ezScrum.dao.exception.DaoCheckException;
@@ -83,7 +83,7 @@ public class UnplannedObjectTest {
 				.setProject(sProjectId).setSprintId(sSprintId);
 		unplanned.save();
 		// before testSetPartnersId
-		List<Long> partnersId = UnplannedDAO.getInstance().getPartnersIdOfUnplanned(TEST_UNPLANNED_ID);
+		List<Long> partnersId = UnplannedDao.getInstance().getPartnersIdOfUnplanned(TEST_UNPLANNED_ID);
 		assertEquals(0, partnersId.size());
 		// set one partner
 		List<Long> testPartnersId = new ArrayList<>();
@@ -91,7 +91,7 @@ public class UnplannedObjectTest {
 		unplanned.setPartnersId(testPartnersId);
 		// testSetPartnersId_withOnePartner
 		partnersId.clear();
-		partnersId = UnplannedDAO.getInstance().getPartnersIdOfUnplanned(TEST_UNPLANNED_ID);
+		partnersId = UnplannedDao.getInstance().getPartnersIdOfUnplanned(TEST_UNPLANNED_ID);
 		assertEquals(1, partnersId.size());
 		assertEquals(1L, partnersId.get(0).longValue());
 	}
@@ -105,7 +105,7 @@ public class UnplannedObjectTest {
 				.setProject(sProjectId).setSprintId(sSprintId);
 		unplanned.save();
 		// before testSetPartnersId
-		List<Long> partnersId = UnplannedDAO.getInstance().getPartnersIdOfUnplanned(TEST_UNPLANNED_ID);
+		List<Long> partnersId = UnplannedDao.getInstance().getPartnersIdOfUnplanned(TEST_UNPLANNED_ID);
 		assertEquals(0, partnersId.size());
 		// set two partners
 		List<Long> testPartnersId = new ArrayList<>();
@@ -114,7 +114,7 @@ public class UnplannedObjectTest {
 		unplanned.setPartnersId(testPartnersId);
 		// testSetPartnersId_withTwoPartners
 		partnersId.clear();
-		partnersId = UnplannedDAO.getInstance().getPartnersIdOfUnplanned(TEST_UNPLANNED_ID);
+		partnersId = UnplannedDao.getInstance().getPartnersIdOfUnplanned(TEST_UNPLANNED_ID);
 		assertEquals(2, partnersId.size());
 		assertEquals(1L, partnersId.get(0).longValue());
 		assertEquals(2L, partnersId.get(1).longValue());
@@ -138,9 +138,9 @@ public class UnplannedObjectTest {
 		newPartnersId.add(2L);
 		newPartnersId.add(3L);
 		unplanned.setPartnersId(newPartnersId);
-		List<Long> partnersId = UnplannedDAO.getInstance().getPartnersIdOfUnplanned(TEST_UNPLANNED_ID);
+		List<Long> partnersId = UnplannedDao.getInstance().getPartnersIdOfUnplanned(TEST_UNPLANNED_ID);
 		partnersId.clear();
-		partnersId = UnplannedDAO.getInstance().getPartnersIdOfUnplanned(TEST_UNPLANNED_ID);
+		partnersId = UnplannedDao.getInstance().getPartnersIdOfUnplanned(TEST_UNPLANNED_ID);
 		assertEquals(2, partnersId.size());
 		assertEquals(2L, partnersId.get(0).longValue());
 		assertEquals(3L, partnersId.get(1).longValue());
@@ -155,12 +155,12 @@ public class UnplannedObjectTest {
 				.setProject(sProjectId).setSprintId(sSprintId);
 		unplanned.save();
 		// check status before add partner
-		List<Long> partnersId = UnplannedDAO.getInstance().getPartnersIdOfUnplanned(TEST_UNPLANNED_ID);
+		List<Long> partnersId = UnplannedDao.getInstance().getPartnersIdOfUnplanned(TEST_UNPLANNED_ID);
 		assertEquals(0, partnersId.size());
 		// testAddPartner
 		unplanned.addPartner(1);
 		partnersId.clear();
-		partnersId = UnplannedDAO.getInstance().getPartnersIdOfUnplanned(TEST_UNPLANNED_ID);
+		partnersId = UnplannedDao.getInstance().getPartnersIdOfUnplanned(TEST_UNPLANNED_ID);
 		assertEquals(1, partnersId.size());
 		assertEquals(1L, partnersId.get(0).longValue());
 	}
@@ -175,13 +175,13 @@ public class UnplannedObjectTest {
 		unplanned.save();
 		unplanned.addPartner(1);
 		// check status before test
-		List<Long> partnersId = UnplannedDAO.getInstance().getPartnersIdOfUnplanned(TEST_UNPLANNED_ID);
+		List<Long> partnersId = UnplannedDao.getInstance().getPartnersIdOfUnplanned(TEST_UNPLANNED_ID);
 		assertEquals(1, partnersId.size());
 		assertEquals(1L, partnersId.get(0).longValue());
 		// testAddPartner_withExistPartner
 		unplanned.addPartner(1);
 		partnersId.clear();
-		partnersId = UnplannedDAO.getInstance().getPartnersIdOfUnplanned(TEST_UNPLANNED_ID);
+		partnersId = UnplannedDao.getInstance().getPartnersIdOfUnplanned(TEST_UNPLANNED_ID);
 		assertEquals(1, partnersId.size());
 		assertEquals(1L, partnersId.get(0).longValue());
 	}
@@ -195,15 +195,15 @@ public class UnplannedObjectTest {
 				.setProject(sProjectId).setSprintId(sSprintId);
 		unplanned.save();
 		// add a partner
-		UnplannedDAO.getInstance().addPartner(TEST_UNPLANNED_ID, 1, sProjectId);
+		UnplannedDao.getInstance().addPartner(TEST_UNPLANNED_ID, 1, sProjectId);
 		// check status before test
-		List<Long> partnersId = UnplannedDAO.getInstance().getPartnersIdOfUnplanned(TEST_UNPLANNED_ID);
+		List<Long> partnersId = UnplannedDao.getInstance().getPartnersIdOfUnplanned(TEST_UNPLANNED_ID);
 		assertEquals(1, partnersId.size());
 		assertEquals(1L, partnersId.get(0).longValue());
 		// testRemovePartner
 		unplanned.removePartner(1);
 		partnersId.clear();
-		partnersId = UnplannedDAO.getInstance().getPartnersIdOfUnplanned(TEST_UNPLANNED_ID);
+		partnersId = UnplannedDao.getInstance().getPartnersIdOfUnplanned(TEST_UNPLANNED_ID);
 		assertEquals(0, partnersId.size());
 	}
 
@@ -216,17 +216,17 @@ public class UnplannedObjectTest {
 				.setProject(sProjectId).setSprintId(sSprintId);
 		unplanned.save();
 		// add two partners
-		UnplannedDAO.getInstance().addPartner(TEST_UNPLANNED_ID, 1, sProjectId);
-		UnplannedDAO.getInstance().addPartner(TEST_UNPLANNED_ID, 2, sProjectId);
+		UnplannedDao.getInstance().addPartner(TEST_UNPLANNED_ID, 1, sProjectId);
+		UnplannedDao.getInstance().addPartner(TEST_UNPLANNED_ID, 2, sProjectId);
 		// check status before test
-		List<Long> partnersId = UnplannedDAO.getInstance().getPartnersIdOfUnplanned(TEST_UNPLANNED_ID);
+		List<Long> partnersId = UnplannedDao.getInstance().getPartnersIdOfUnplanned(TEST_UNPLANNED_ID);
 		assertEquals(2, partnersId.size());
 		assertEquals(1L, partnersId.get(0).longValue());
 		assertEquals(2L, partnersId.get(1).longValue());
 		// testRemovePartner_withTwoPartners
 		unplanned.removePartner(1);
 		partnersId.clear();
-		partnersId = UnplannedDAO.getInstance().getPartnersIdOfUnplanned(TEST_UNPLANNED_ID);
+		partnersId = UnplannedDao.getInstance().getPartnersIdOfUnplanned(TEST_UNPLANNED_ID);
 		assertEquals(1, partnersId.size());
 		assertEquals(2L, partnersId.get(0).longValue());
 	}
@@ -272,7 +272,7 @@ public class UnplannedObjectTest {
 		List<Long> partnersId = unplanned.getPartnersId();
 		assertEquals(0, partnersId.size());
 		// add a partner
-		UnplannedDAO.getInstance().addPartner(TEST_UNPLANNED_ID, 1, sProjectId);
+		UnplannedDao.getInstance().addPartner(TEST_UNPLANNED_ID, 1, sProjectId);
 		// testGetPartnersId
 		partnersId.clear();
 		partnersId = unplanned.getPartnersId();
@@ -292,8 +292,8 @@ public class UnplannedObjectTest {
 		List<Long> partnersId = unplanned.getPartnersId();
 		assertEquals(0, partnersId.size());
 		// add two partners
-		UnplannedDAO.getInstance().addPartner(TEST_UNPLANNED_ID, 1, sProjectId);
-		UnplannedDAO.getInstance().addPartner(TEST_UNPLANNED_ID, 2, sProjectId);
+		UnplannedDao.getInstance().addPartner(TEST_UNPLANNED_ID, 1, sProjectId);
+		UnplannedDao.getInstance().addPartner(TEST_UNPLANNED_ID, 2, sProjectId);
 		// testGetPartnersId_withTwoPartners
 		partnersId.clear();
 		partnersId = unplanned.getPartnersId();
@@ -320,7 +320,7 @@ public class UnplannedObjectTest {
 		account.setPassword(PASSWORD).setEnable(ENABLE).setUsername(USERNAME);
 		account.save();
 		// add partner
-		UnplannedDAO.getInstance().addPartner(TEST_UNPLANNED_ID, account.getId(), sProjectId);
+		UnplannedDao.getInstance().addPartner(TEST_UNPLANNED_ID, account.getId(), sProjectId);
 		// testGetPartners
 		assertEquals(1, unplanned.getPartners().size());
 		assertEquals(account.getId(), unplanned.getPartners().get(0).getId());
@@ -349,8 +349,8 @@ public class UnplannedObjectTest {
 		secondAccount.setPassword(PASSWORD).setEnable(ENABLE).setUsername(SECOND_USERNAME);
 		secondAccount.save();
 		// add two partners
-		UnplannedDAO.getInstance().addPartner(TEST_UNPLANNED_ID, firstAccount.getId(), sProjectId);
-		UnplannedDAO.getInstance().addPartner(TEST_UNPLANNED_ID, secondAccount.getId(), sProjectId);
+		UnplannedDao.getInstance().addPartner(TEST_UNPLANNED_ID, firstAccount.getId(), sProjectId);
+		UnplannedDao.getInstance().addPartner(TEST_UNPLANNED_ID, secondAccount.getId(), sProjectId);
 		// testGetPartners
 		assertEquals(2, unplanned.getPartners().size());
 		assertEquals(firstAccount.getId(), unplanned.getPartners().get(0).getId());
@@ -375,7 +375,7 @@ public class UnplannedObjectTest {
 		account.setPassword(PASSWORD).setEnable(ENABLE).setUsername(USERNAME);
 		account.save();
 		// add partner
-		UnplannedDAO.getInstance().addPartner(TEST_UNPLANNED_ID, account.getId(), sProjectId);
+		UnplannedDao.getInstance().addPartner(TEST_UNPLANNED_ID, account.getId(), sProjectId);
 		// testGetPartnersUsername
 		assertEquals("test_username", unplanned.getPartnersUsername());
 	}
@@ -403,8 +403,8 @@ public class UnplannedObjectTest {
 		secondAccount.setPassword(PASSWORD).setEnable(ENABLE).setUsername(SECOND_USERNAME);
 		secondAccount.save();
 		// add two partners
-		UnplannedDAO.getInstance().addPartner(TEST_UNPLANNED_ID, firstAccount.getId(), sProjectId);
-		UnplannedDAO.getInstance().addPartner(TEST_UNPLANNED_ID, secondAccount.getId(), sProjectId);
+		UnplannedDao.getInstance().addPartner(TEST_UNPLANNED_ID, firstAccount.getId(), sProjectId);
+		UnplannedDao.getInstance().addPartner(TEST_UNPLANNED_ID, secondAccount.getId(), sProjectId);
 		// testGetPartnersUsername_withTwoPartners
 		assertEquals("test_first_username;test_second_username", unplanned.getPartnersUsername());
 	}
@@ -557,7 +557,7 @@ public class UnplannedObjectTest {
 		assertTrue(deleteSuccess);
 		assertEquals(-1, unplanned.getId());
 		assertEquals(-1, unplanned.getUnplannedId());
-		assertEquals(null, UnplannedDAO.getInstance().get(1));
+		assertEquals(null, UnplannedDao.getInstance().get(1));
 	}
 
 	@Test
