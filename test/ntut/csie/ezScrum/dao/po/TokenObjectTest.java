@@ -9,7 +9,7 @@ import org.junit.After;
 import org.junit.Before;
 import org.junit.Test;
 
-import ntut.csie.ezScrum.dao.TokenDAO;
+import ntut.csie.ezScrum.dao.TokenDao;
 import ntut.csie.ezScrum.dao.exception.DaoCheckException;
 import ntut.csie.ezScrum.issue.sql.service.core.Configuration;
 import ntut.csie.ezScrum.refactoring.manager.ProjectManager;
@@ -57,7 +57,7 @@ public class TokenObjectTest {
 	
 	@Test
 	public void testSave_create() throws DaoCheckException {
-		TokenObject token = TokenDAO.getInstance().get(1);
+		TokenObject token = TokenDao.getInstance().get(1);
 		assertNull(token);
 		
 		token = new TokenObject();
@@ -65,7 +65,7 @@ public class TokenObjectTest {
 		token.setPlatformType(mPlatformType);
 		token.save();
 		
-		TokenObject newToken = TokenDAO.getInstance().get(1);
+		TokenObject newToken = TokenDao.getInstance().get(1);
 		assertNotNull(newToken);
 		assertEquals(mAccountId, newToken.getAccountObjectId());
 		assertEquals(newToken.getPublicToken(), token.getPublicToken());
@@ -74,7 +74,7 @@ public class TokenObjectTest {
 	
 	@Test
 	public void testSave_update() throws DaoCheckException {
-		TokenObject token = TokenDAO.getInstance().get(1);
+		TokenObject token = TokenDao.getInstance().get(1);
 		assertNull(token);
 		
 		token = new TokenObject();
@@ -82,14 +82,14 @@ public class TokenObjectTest {
 		token.setPlatformType(mPlatformType);
 		token.save();
 		
-		TokenObject newToken = TokenDAO.getInstance().get(1);
+		TokenObject newToken = TokenDao.getInstance().get(1);
 		assertNotNull(newToken);
 		assertEquals(mAccountId, newToken.getAccountObjectId());
 		assertEquals(newToken.getPublicToken(), token.getPublicToken());
 		assertEquals(newToken.getPrivateToken(), token.getPrivateToken());
 		
 		token.rehash();
-		newToken = TokenDAO.getInstance().get(1);
+		newToken = TokenDao.getInstance().get(1);
 		assertNotNull(newToken);
 		assertEquals(mAccountId, newToken.getAccountObjectId());
 		assertEquals(newToken.getPublicToken(), token.getPublicToken());
@@ -98,7 +98,7 @@ public class TokenObjectTest {
 	
 	@Test
 	public void testRehash() throws DaoCheckException {
-		TokenObject token = TokenDAO.getInstance().get(1);
+		TokenObject token = TokenDao.getInstance().get(1);
 		assertNull(token);
 		
 		token = new TokenObject();

@@ -11,13 +11,13 @@ import ntut.csie.ezScrum.dao.po.TokenObject;
 import ntut.csie.ezScrum.issue.sql.service.core.IQueryValueSet;
 import ntut.csie.ezScrum.issue.sql.service.internal.MySQLQuerySet;
 
-public class TokenDAO extends AbstractDao<TokenObject, TokenObject> {
+public class TokenDao extends AbstractDao<TokenObject, TokenObject> {
 	
-	private static TokenDAO sInstance = null;
+	private static TokenDao sInstance = null;
 
-	public static TokenDAO getInstance() {
+	public static TokenDao getInstance() {
 		if (sInstance == null) {
-			sInstance = new TokenDAO();
+			sInstance = new TokenDao();
 		}
 		return sInstance;
 	}

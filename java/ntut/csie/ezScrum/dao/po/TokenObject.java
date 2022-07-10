@@ -10,7 +10,7 @@ import java.util.Random;
 import org.codehaus.jettison.json.JSONException;
 import org.codehaus.jettison.json.JSONObject;
 
-import ntut.csie.ezScrum.dao.TokenDAO;
+import ntut.csie.ezScrum.dao.TokenDao;
 import ntut.csie.ezScrum.dao.consts.TokenFieldConsts;
 import ntut.csie.ezScrum.dao.exception.DaoCheckException;
 
@@ -28,7 +28,7 @@ public class TokenObject implements IBaseObject {
 	
 	public static TokenObject get(long id) {
 		try {
-			return TokenDAO.getInstance().get(id);
+			return TokenDao.getInstance().get(id);
 		} catch (DaoCheckException e) {
 			e.printStackTrace();
 		}
@@ -37,7 +37,7 @@ public class TokenObject implements IBaseObject {
 	
 	public static List<TokenObject> getByAccountId(long accountId) {
 		try {
-			return TokenDAO.getInstance().getByAccountId(accountId);
+			return TokenDao.getInstance().getByAccountId(accountId);
 		} catch (DaoCheckException e) {
 			e.printStackTrace();
 		}
@@ -56,7 +56,7 @@ public class TokenObject implements IBaseObject {
 	
 	public static TokenObject getByAccountWithPlatform(long accountId, String platformType) {
 		try {
-			return TokenDAO.getInstance().getByAccountWithPlatform(accountId, platformType);
+			return TokenDao.getInstance().getByAccountWithPlatform(accountId, platformType);
 		} catch (DaoCheckException e) {
 			e.printStackTrace();
 		}
@@ -147,7 +147,7 @@ public class TokenObject implements IBaseObject {
 	@Override
 	public void reload() {
 		try {
-			TokenObject token = TokenDAO.getInstance().get(objectId);
+			TokenObject token = TokenDao.getInstance().get(objectId);
 			resetData(token);
 		} catch (DaoCheckException ex) {
 			ex.printStackTrace();
@@ -156,7 +156,7 @@ public class TokenObject implements IBaseObject {
 
 	@Override
 	public boolean delete() {
-		return TokenDAO.getInstance().delete(objectId);
+		return TokenDao.getInstance().delete(objectId);
 	}
 
 	@Override
@@ -190,18 +190,18 @@ public class TokenObject implements IBaseObject {
 	}
 
 	private void doCreate() {
-		objectId = TokenDAO.getInstance().create(this);
+		objectId = TokenDao.getInstance().create(this);
 		reload();
 	}
 
 	private void doUpdate() {
 		updateTime = System.currentTimeMillis();
-		TokenDAO.getInstance().update(this);
+		TokenDao.getInstance().update(this);
 	}
 
 	private boolean exist() {
 		try {
-			TokenObject token = TokenDAO.getInstance().get(objectId);
+			TokenObject token = TokenDao.getInstance().get(objectId);
 			return token != null;
 		} catch (DaoCheckException ex) {
 			ex.printStackTrace();

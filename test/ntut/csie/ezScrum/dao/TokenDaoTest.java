@@ -44,7 +44,7 @@ public class TokenDaoTest extends BaseDaoTest {
 		token.rehash();
 		
 		// When
-		long id = TokenDAO.getInstance().create(token);
+		long id = TokenDao.getInstance().create(token);
 		
 		// Then
 		TokenObject tokenFromDB = getTokenById(id);
@@ -64,7 +64,7 @@ public class TokenDaoTest extends BaseDaoTest {
 		initialSql.createTokenData();
 		
 		// When
-		TokenObject token = TokenDAO.getInstance().get(ID);
+		TokenObject token = TokenDao.getInstance().get(ID);
 
 		// Then
 		assertEquals(ID, token.getObjectId());
@@ -84,7 +84,7 @@ public class TokenDaoTest extends BaseDaoTest {
 		initialSql.createTokenData();
 		
 		// When
-		TokenObject token = TokenDAO.getInstance().getByAccountWithPlatform(accountObjectId, platform);
+		TokenObject token = TokenDao.getInstance().getByAccountWithPlatform(accountObjectId, platform);
 		
 		// Then
 		assertEquals(4, token.getObjectId());
@@ -99,7 +99,7 @@ public class TokenDaoTest extends BaseDaoTest {
 		initialSql.createTokenData();
 		
 		// When
-		List<TokenObject> tokens = TokenDAO.getInstance().getByAccountId(accountObjectId);
+		List<TokenObject> tokens = TokenDao.getInstance().getByAccountId(accountObjectId);
 		
 		// Then
 		assertEquals(2, tokens.size());
@@ -119,16 +119,16 @@ public class TokenDaoTest extends BaseDaoTest {
 		final String privateToken = "new_private_token";
 		
 		// When
-		TokenObject token = TokenDAO.getInstance().get(ID);
+		TokenObject token = TokenDao.getInstance().get(ID);
 		Thread.sleep(100);
 		token.setPublicToken(publicToken);
 		token.setPrivateToken(privateToken);
 		token.rehash();
-		boolean success = TokenDAO.getInstance().update(token);
+		boolean success = TokenDao.getInstance().update(token);
 		assertTrue(success);
 		
 		// Then
-		TokenObject tokenFromDB = TokenDAO.getInstance().get(ID);
+		TokenObject tokenFromDB = TokenDao.getInstance().get(ID);
 		assertEquals(token.getAccountObjectId(), tokenFromDB.getAccountObjectId());
 		assertNotSame("PUBLIC_KEY", tokenFromDB.getPublicToken());
 		assertNotSame("PRIVATE_KEY", tokenFromDB.getPrivateToken());
@@ -145,11 +145,11 @@ public class TokenDaoTest extends BaseDaoTest {
 		initialSql.createTokenData();
 
 		// When
-		boolean result = TokenDAO.getInstance().delete(1);
+		boolean result = TokenDao.getInstance().delete(1);
 		
 		// Then
 		assertTrue(result);
-		TokenObject token = TokenDAO.getInstance().get(1);
+		TokenObject token = TokenDao.getInstance().get(1);
 		assertNull(token);
 	}
 }
