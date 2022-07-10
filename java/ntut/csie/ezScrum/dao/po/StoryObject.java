@@ -19,8 +19,8 @@ import ntut.csie.ezScrum.dao.HistoryDAO;
 import ntut.csie.ezScrum.dao.StoryDao;
 import ntut.csie.ezScrum.dao.TagDao;
 import ntut.csie.ezScrum.dao.TaskDao;
-import ntut.csie.ezScrum.dao.consts.IssueType;
 import ntut.csie.ezScrum.dao.consts.StoryFieldConsts;
+import ntut.csie.ezScrum.dao.enums.IssueType;
 import ntut.csie.ezScrum.dao.exception.DaoCheckException;
 
 public class StoryObject implements IBaseObject {

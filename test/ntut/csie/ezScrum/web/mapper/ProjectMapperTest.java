@@ -15,7 +15,7 @@ import org.junit.Test;
 import ntut.csie.ezScrum.dao.ProjectDao;
 import ntut.csie.ezScrum.dao.SerialNumberDAO;
 import ntut.csie.ezScrum.dao.consts.ProjectFieldsConsts;
-import ntut.csie.ezScrum.dao.consts.RoleEnum;
+import ntut.csie.ezScrum.dao.enums.RoleEnum;
 import ntut.csie.ezScrum.dao.po.AccountObject;
 import ntut.csie.ezScrum.dao.po.ProjectObject;
 import ntut.csie.ezScrum.dao.po.SerialNumberObject;

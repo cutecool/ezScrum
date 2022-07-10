@@ -7,8 +7,8 @@ import java.util.ArrayList;
 import java.util.List;
 
 import ntut.csie.ezScrum.dao.consts.IssuePartnerRelationConsts;
-import ntut.csie.ezScrum.dao.consts.IssueType;
 import ntut.csie.ezScrum.dao.consts.TaskFieldConsts;
+import ntut.csie.ezScrum.dao.enums.IssueType;
 import ntut.csie.ezScrum.dao.exception.DaoCheckException;
 import ntut.csie.ezScrum.dao.po.TaskObject;
 import ntut.csie.ezScrum.issue.sql.service.core.IQueryValueSet;

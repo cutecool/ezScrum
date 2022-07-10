@@ -5,7 +5,7 @@ import java.io.IOException;
 
 import ntut.csie.ezScrum.dao.HistoryDAO;
 import ntut.csie.ezScrum.dao.RetrospectiveDao;
-import ntut.csie.ezScrum.dao.consts.IssueType;
+import ntut.csie.ezScrum.dao.enums.IssueType;
 import ntut.csie.ezScrum.dao.po.ProjectObject;
 import ntut.csie.ezScrum.dao.po.RetrospectiveObject;
 import ntut.csie.ezScrum.issue.sql.service.core.Configuration;

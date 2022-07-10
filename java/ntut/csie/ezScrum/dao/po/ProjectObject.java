@@ -19,7 +19,7 @@ import ntut.csie.ezScrum.dao.TagDao;
 import ntut.csie.ezScrum.dao.TaskDao;
 import ntut.csie.ezScrum.dao.UnplannedDao;
 import ntut.csie.ezScrum.dao.consts.ProjectFieldsConsts;
-import ntut.csie.ezScrum.dao.consts.RoleEnum;
+import ntut.csie.ezScrum.dao.enums.RoleEnum;
 import ntut.csie.ezScrum.dao.exception.DaoCheckException;
 import ntut.csie.ezScrum.pic.core.ScrumRole;
 

@@ -4,7 +4,7 @@ import java.io.File;
 import java.util.List;
 
 import ntut.csie.ezScrum.dao.HistoryDAO;
-import ntut.csie.ezScrum.dao.consts.IssueType;
+import ntut.csie.ezScrum.dao.enums.IssueType;
 import ntut.csie.ezScrum.dao.po.HistoryObject;
 import ntut.csie.ezScrum.issue.sql.service.core.Configuration;
 import ntut.csie.ezScrum.refactoring.manager.ProjectManager;

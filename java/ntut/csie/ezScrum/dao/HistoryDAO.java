@@ -9,7 +9,7 @@ import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
 import ntut.csie.ezScrum.dao.consts.HistoryFieldConsts;
-import ntut.csie.ezScrum.dao.consts.IssueType;
+import ntut.csie.ezScrum.dao.enums.IssueType;
 import ntut.csie.ezScrum.dao.po.HistoryObject;
 import ntut.csie.ezScrum.issue.sql.service.core.IQueryValueSet;
 import ntut.csie.ezScrum.issue.sql.service.internal.MySQLQuerySet;
@@ -31,14 +31,11 @@ public class HistoryDAO extends AbstractDao<HistoryObject, HistoryObject> {
 		IQueryValueSet valueSet = new MySQLQuerySet();
 		valueSet.addTableName(HistoryFieldConsts.TABLE_NAME);
 		valueSet.addInsertValue(HistoryFieldConsts.ISSUE_ID, historyInfo.getIssueId());
-		valueSet.addInsertValue(HistoryFieldConsts.ISSUE_TYPE,
-				historyInfo.getIssueType().getIndex());
-		valueSet.addInsertValue(HistoryFieldConsts.HISTORY_TYPE,
-				historyInfo.getHistoryType());
+		valueSet.addInsertValue(HistoryFieldConsts.ISSUE_TYPE, historyInfo.getIssueType().getIndex());
+		valueSet.addInsertValue(HistoryFieldConsts.HISTORY_TYPE, historyInfo.getHistoryType());
 		valueSet.addInsertValue(HistoryFieldConsts.PROJECT_ID, historyInfo.getOldValue());
 		valueSet.addInsertValue(HistoryFieldConsts.NEW_VALUE, historyInfo.getNewValue());
-		valueSet.addInsertValue(HistoryFieldConsts.CREATE_TIME,
-				historyInfo.getCreateTime());
+		valueSet.addInsertValue(HistoryFieldConsts.CREATE_TIME, historyInfo.getCreateTime());
 		String query = valueSet.getInsertQuery();
 
 		return mControl.executeInsert(query);

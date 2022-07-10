@@ -17,7 +17,7 @@ import org.junit.rules.TestName;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
-import ntut.csie.ezScrum.dao.consts.RoleEnum;
+import ntut.csie.ezScrum.dao.enums.RoleEnum;
 import ntut.csie.ezScrum.dao.po.AccountObject;
 import ntut.csie.ezScrum.dao.po.ProjectRole;
 import ntut.csie.ezScrum.dao.po.SystemRole;

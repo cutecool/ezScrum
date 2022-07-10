@@ -6,7 +6,7 @@ import org.codehaus.jettison.json.JSONException;
 import org.codehaus.jettison.json.JSONObject;
 
 import ntut.csie.ezScrum.dao.consts.AttachFileConsts;
-import ntut.csie.ezScrum.dao.consts.IssueType;
+import ntut.csie.ezScrum.dao.enums.IssueType;
 
 public class AttachFileObject {
 	private long id;

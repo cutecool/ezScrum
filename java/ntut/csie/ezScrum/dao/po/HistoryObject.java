@@ -10,7 +10,7 @@ import org.codehaus.jettison.json.JSONObject;
 import ntut.csie.ezScrum.dao.AccountDao;
 import ntut.csie.ezScrum.dao.HistoryDAO;
 import ntut.csie.ezScrum.dao.consts.HistoryFieldConsts;
-import ntut.csie.ezScrum.dao.consts.IssueType;
+import ntut.csie.ezScrum.dao.enums.IssueType;
 
 public class HistoryObject implements IBaseObject {
 	public static final int TYPE_CREATE = 1;

@@ -1,6 +1,6 @@
 package ntut.csie.ezScrum.pic.core;
 
-import ntut.csie.ezScrum.dao.consts.RoleEnum;
+import ntut.csie.ezScrum.dao.enums.RoleEnum;
 
 /**
  * @author py2k

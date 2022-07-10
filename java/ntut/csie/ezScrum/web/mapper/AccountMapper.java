@@ -3,7 +3,7 @@ package ntut.csie.ezScrum.web.mapper;
 import java.util.List;
 import java.util.Map;
 
-import ntut.csie.ezScrum.dao.consts.RoleEnum;
+import ntut.csie.ezScrum.dao.enums.RoleEnum;
 import ntut.csie.ezScrum.dao.po.AccountObject;
 import ntut.csie.ezScrum.dao.po.ProjectRole;
 import ntut.csie.ezScrum.web.dataInfo.AccountInfo;

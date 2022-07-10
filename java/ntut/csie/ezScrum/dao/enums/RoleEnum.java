@@ -1,4 +1,4 @@
-package ntut.csie.ezScrum.dao.consts;
+package ntut.csie.ezScrum.dao.enums;
 
 public enum RoleEnum {
     ProductOwner,

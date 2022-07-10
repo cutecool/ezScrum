@@ -1,4 +1,4 @@
-package ntut.csie.ezScrum.dao.status;
+package ntut.csie.ezScrum.dao.enums;
 
 public enum UnplannedStatus {
 	NEW(1, "new"),

@@ -12,8 +12,8 @@ import com.google.appengine.repackaged.com.google.common.base.Strings;
 
 import ntut.csie.ezScrum.dao.consts.AccountFieldsConsts;
 import ntut.csie.ezScrum.dao.consts.ProjectRoleFieldConsts;
-import ntut.csie.ezScrum.dao.consts.RoleEnum;
 import ntut.csie.ezScrum.dao.consts.SystemFieldConsts;
+import ntut.csie.ezScrum.dao.enums.RoleEnum;
 import ntut.csie.ezScrum.dao.po.AccountObject;
 import ntut.csie.ezScrum.dao.po.ProjectRole;
 import ntut.csie.ezScrum.dao.po.SystemRole;

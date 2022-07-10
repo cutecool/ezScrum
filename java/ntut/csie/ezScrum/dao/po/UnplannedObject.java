@@ -12,10 +12,10 @@ import org.codehaus.jettison.json.JSONObject;
 import ntut.csie.ezScrum.dao.AccountDao;
 import ntut.csie.ezScrum.dao.HistoryDAO;
 import ntut.csie.ezScrum.dao.UnplannedDao;
-import ntut.csie.ezScrum.dao.consts.IssueType;
 import ntut.csie.ezScrum.dao.consts.UnplannedFieldConsts;
+import ntut.csie.ezScrum.dao.enums.IssueType;
+import ntut.csie.ezScrum.dao.enums.UnplannedStatus;
 import ntut.csie.ezScrum.dao.exception.DaoCheckException;
-import ntut.csie.ezScrum.dao.status.UnplannedStatus;
 
 public class UnplannedObject implements IBaseObject {
 

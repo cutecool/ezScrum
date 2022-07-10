@@ -3,7 +3,7 @@ package ntut.csie.ezScrum.web.dataInfo;
 import java.util.ArrayList;
 import java.util.List;
 
-import ntut.csie.ezScrum.dao.status.UnplannedStatus;
+import ntut.csie.ezScrum.dao.enums.UnplannedStatus;
 
 public class UnplannedInfo {
 	public long id = -1, sprintId = -1, projectId = -1;
