@@ -91,6 +91,7 @@ public class InitialSQL {
 				"TRUNCATE `tag`;",
 				"TRUNCATE `task`;",
 				"TRUNCATE `unplanned`;",
+				"TRUNCATE `token`;",
 				"TRUNCATE `system`;",
 				"TRUNCATE `sequence`;");
 		dbHelper.doSQL(sqlStats);
@@ -314,6 +315,16 @@ public class InitialSQL {
 				"INSERT INTO `story_tag_relation` VALUES(6, 4, 444, 1);",
 				"INSERT INTO `story_tag_relation` VALUES(7, 5, 555, 2);",
 				"INSERT INTO `story_tag_relation` VALUES(8, 6, 222, 2);");
+		dbHelper.doSQL(sqlStats);
+	}
+	
+	public void createTokenData() throws SQLException {
+		List<String> sqlStats = 
+		Arrays.asList(
+				"INSERT INTO `token` VALUES(1, 11, 'PUBLIC_KEY', 'PRIVATE_KEY', 'PLATFORM', 1650806920883, 1650806920883);",
+				"INSERT INTO `token` VALUES(2, 22, 'PUBLIC_KEY', 'PRIVATE_KEY', 'PLATFORM', 1650806920884, 1650806920884);",
+				"INSERT INTO `token` VALUES(3, 33, 'PUBLIC_KEY', 'PRIVATE_KEY', 'PLATFORM', 1650806920885, 1650806920885);",
+				"INSERT INTO `token` VALUES(4, 22, 'PUBLIC_KEY', 'PRIVATE_KEY', 'PLATFORM2', 1650806920886, 1650806920886);");
 		dbHelper.doSQL(sqlStats);
 	}
 }

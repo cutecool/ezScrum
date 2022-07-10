@@ -9,8 +9,6 @@ import java.util.ArrayList;
 import java.util.List;
 
 import org.apache.http.HttpResponse;
-import org.apache.http.ParseException;
-import org.apache.http.client.ClientProtocolException;
 import org.apache.http.client.HttpClient;
 import org.apache.http.client.methods.HttpDelete;
 import org.apache.http.client.methods.HttpGet;
@@ -104,7 +102,9 @@ public class TaskApiTest extends TestableApi {
 		mATTS = new AddTaskToStory(mTaskCount, 5, mASTS, mCP);
 		mATTS.exe();
 		
-		TokenObject token = new TokenObject(mAccountId, mPlatformType);
+		TokenObject token = new TokenObject();
+		token.setAccountObjectId(mAccountId);
+		token.setPlatformType(mPlatformType);
 		token.save();
 
 		mProject = mCP.getAllProjects().get(0);
@@ -221,7 +221,7 @@ public class TaskApiTest extends TestableApi {
 	}
 	
 	@Test
-	public void testPut() throws JSONException, ParseException, ClientProtocolException, IOException {
+	public void testPut() throws JSONException, IOException {
 		TaskObject task = mATTS.getTasks().get(0);
 		
 		// test data

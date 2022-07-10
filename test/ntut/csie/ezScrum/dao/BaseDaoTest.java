@@ -27,6 +27,7 @@ import ntut.csie.ezScrum.dao.consts.StoryFieldConsts;
 import ntut.csie.ezScrum.dao.consts.SystemFieldConsts;
 import ntut.csie.ezScrum.dao.consts.TagFieldConsts;
 import ntut.csie.ezScrum.dao.consts.TaskFieldConsts;
+import ntut.csie.ezScrum.dao.consts.TokenFieldConsts;
 import ntut.csie.ezScrum.dao.consts.UnplannedFieldConsts;
 import ntut.csie.ezScrum.dao.po.AccountObject;
 import ntut.csie.ezScrum.dao.po.AttachFileObject;
@@ -40,6 +41,7 @@ import ntut.csie.ezScrum.dao.po.StoryObject;
 import ntut.csie.ezScrum.dao.po.SystemRole;
 import ntut.csie.ezScrum.dao.po.TagObject;
 import ntut.csie.ezScrum.dao.po.TaskObject;
+import ntut.csie.ezScrum.dao.po.TokenObject;
 import ntut.csie.ezScrum.dao.po.UnplannedObject;
 import ntut.csie.ezScrum.dao.status.UnplannedStatus;
 import ntut.csie.ezScrum.issue.sql.service.core.Configuration;
@@ -483,6 +485,30 @@ public class BaseDaoTest {
 			logger.error("Failed to get tag data. ex: {}", ex.getMessage(), ex);
 		}
 		return tagFromDB;
+	}
+	
+	protected TokenObject getTokenById(long id) {
+		IQueryValueSet valueSet = new MySQLQuerySet();
+		valueSet.addTableName(TokenFieldConsts.TABLE_NAME);
+		valueSet.addEqualCondition(TokenFieldConsts.OBJECT_ID, id);
+		
+		String query = valueSet.getSelectQuery();
+		TokenObject tokenFromDB = null;
+		try (ResultSet result = initialSql.doSqlQuery(query)) {
+			if (result.next()) {
+				tokenFromDB = new TokenObject();
+				tokenFromDB.setObjectId(result.getLong(TokenFieldConsts.OBJECT_ID));
+				tokenFromDB.setAccountObjectId(result.getLong(TokenFieldConsts.ACCOUNT_OBJECT_ID));
+				tokenFromDB.setPublicToken(result.getString(TokenFieldConsts.PUBLIC_TOKEN));
+				tokenFromDB.setPrivateToken(result.getString(TokenFieldConsts.PRIVATE_TOKEN));
+				tokenFromDB.setPlatformType(result.getString(TokenFieldConsts.PLATFORM_TYPE));
+				tokenFromDB.setCreateTime(result.getLong(TokenFieldConsts.CREATE_TIME));
+				tokenFromDB.setUpdateTime(result.getLong(TokenFieldConsts.UPDATE_TIME));
+			}
+		} catch (SQLException ex) {
+			logger.error("Failed to get token data. ex: {}", ex.getMessage(), ex);
+		}
+		return tokenFromDB;
 	}
 	
 	private static Long toLong(BigInteger value) {

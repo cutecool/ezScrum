@@ -1,18 +1,19 @@
 package ntut.csie.ezScrum.restful.mobile.controller.v2;
 
-import static org.junit.Assert.*;
+import static org.junit.Assert.assertFalse;
+import static org.junit.Assert.assertTrue;
 
 import java.security.MessageDigest;
+
+import org.junit.After;
+import org.junit.Before;
+import org.junit.Test;
 
 import ntut.csie.ezScrum.dao.po.TokenObject;
 import ntut.csie.ezScrum.issue.sql.service.core.Configuration;
 import ntut.csie.ezScrum.refactoring.manager.ProjectManager;
 import ntut.csie.ezScrum.test.CreateData.CreateAccount;
 import ntut.csie.ezScrum.test.CreateData.InitialSQL;
-
-import org.junit.After;
-import org.junit.Before;
-import org.junit.Test;
 
 public class TokenValidatorTest {
 	private Configuration mConfig = null;
@@ -36,7 +37,9 @@ public class TokenValidatorTest {
 		mAccountId = mCA.getAccountList().get(0).getId();
 		mPlatform = "andorid";
 		
-		mToken = new TokenObject(mAccountId, mPlatform);
+		mToken = new TokenObject();
+		mToken.setAccountObjectId(mAccountId);
+		mToken.setPlatformType(mPlatform);
 		mToken.save();
 	}
 

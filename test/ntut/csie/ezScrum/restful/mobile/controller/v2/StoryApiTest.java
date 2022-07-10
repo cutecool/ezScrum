@@ -8,8 +8,6 @@ import java.util.ArrayList;
 import java.util.List;
 
 import org.apache.http.HttpResponse;
-import org.apache.http.ParseException;
-import org.apache.http.client.ClientProtocolException;
 import org.apache.http.client.HttpClient;
 import org.apache.http.client.methods.HttpDelete;
 import org.apache.http.client.methods.HttpGet;
@@ -28,6 +26,7 @@ import com.sun.jersey.api.container.httpserver.HttpServerFactory;
 import com.sun.net.httpserver.HttpServer;
 
 import ntut.csie.ezScrum.dao.StoryDao;
+import ntut.csie.ezScrum.dao.exception.DaoCheckException;
 import ntut.csie.ezScrum.dao.po.ProjectObject;
 import ntut.csie.ezScrum.dao.po.StoryObject;
 import ntut.csie.ezScrum.dao.po.TokenObject;
@@ -89,7 +88,9 @@ public class StoryApiTest extends TestableApi {
 		mAccountId = mCA.getAccountList().get(0).getId();
 		mPlatformType = "windows";
 		
-		TokenObject token = new TokenObject(mAccountId, mPlatformType);
+		TokenObject token = new TokenObject();
+		token.setAccountObjectId(mAccountId);
+		token.setPlatformType(mPlatformType);
 		token.save();
 
 		mProject = mCP.getAllProjects().get(0);
@@ -159,8 +160,7 @@ public class StoryApiTest extends TestableApi {
 	}
 
 	@Test
-	public void testPut() throws JSONException, ParseException,
-			ClientProtocolException, IOException {
+	public void testPut() throws JSONException, IOException {
 		StoryObject story = mCPB.getStories().get(0);
 		// initial request data
 		JSONObject storyJson = new JSONObject();
@@ -200,8 +200,7 @@ public class StoryApiTest extends TestableApi {
 	}
 
 	@Test
-	public void testGet() throws ParseException, ClientProtocolException,
-			IOException, JSONException {
+	public void testGet() throws IOException, JSONException {
 		StoryObject story = mCPB.getStories().get(0);
 
 		HttpGet httpGet = new HttpGet(API_URL + "/" + story.getId()
@@ -224,8 +223,7 @@ public class StoryApiTest extends TestableApi {
 	}
 
 	@Test
-	public void testGetList() throws ParseException, ClientProtocolException,
-			IOException, JSONException {
+	public void testGetList() throws IOException, JSONException {
 		HttpGet httpGet = new HttpGet(API_URL + "?project_name="
 				+ mProject.getName());
 		setHeaders(httpGet, mAccountId, mPlatformType);
@@ -254,7 +252,7 @@ public class StoryApiTest extends TestableApi {
 	}
 
 	@Test
-	public void testDelete() throws Exception {
+	public void testDelete() throws IOException, DaoCheckException {
 		StoryObject story = mCPB.getStories().get(0);
 		HttpDelete httpDelete = new HttpDelete(API_URL + "/" + story.getId()
 				+ "?project_name=" + mProject.getName());

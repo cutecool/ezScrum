@@ -4,16 +4,17 @@ import static org.junit.Assert.assertEquals;
 import static org.junit.Assert.assertNotNull;
 import static org.junit.Assert.assertNotSame;
 import static org.junit.Assert.assertNull;
-import ntut.csie.ezScrum.dao.TokenDAO;
-import ntut.csie.ezScrum.dao.po.TokenObject;
-import ntut.csie.ezScrum.issue.sql.service.core.Configuration;
-import ntut.csie.ezScrum.refactoring.manager.ProjectManager;
-import ntut.csie.ezScrum.test.CreateData.CreateAccount;
-import ntut.csie.ezScrum.test.CreateData.InitialSQL;
 
 import org.junit.After;
 import org.junit.Before;
 import org.junit.Test;
+
+import ntut.csie.ezScrum.dao.TokenDAO;
+import ntut.csie.ezScrum.dao.exception.DaoCheckException;
+import ntut.csie.ezScrum.issue.sql.service.core.Configuration;
+import ntut.csie.ezScrum.refactoring.manager.ProjectManager;
+import ntut.csie.ezScrum.test.CreateData.CreateAccount;
+import ntut.csie.ezScrum.test.CreateData.InitialSQL;
 
 public class TokenObjectTest {
 	private Configuration mConfig = null;
@@ -55,48 +56,54 @@ public class TokenObjectTest {
 	}
 	
 	@Test
-	public void testSave_create() {
+	public void testSave_create() throws DaoCheckException {
 		TokenObject token = TokenDAO.getInstance().get(1);
 		assertNull(token);
 		
-		token = new TokenObject(mAccountId, mPlatformType);
+		token = new TokenObject();
+		token.setAccountObjectId(mAccountId);
+		token.setPlatformType(mPlatformType);
 		token.save();
 		
 		TokenObject newToken = TokenDAO.getInstance().get(1);
 		assertNotNull(newToken);
-		assertEquals(mAccountId, newToken.getAccountId());
+		assertEquals(mAccountId, newToken.getAccountObjectId());
 		assertEquals(newToken.getPublicToken(), token.getPublicToken());
 		assertEquals(newToken.getPrivateToken(), token.getPrivateToken());
 	}
 	
 	@Test
-	public void testSave_update() {
+	public void testSave_update() throws DaoCheckException {
 		TokenObject token = TokenDAO.getInstance().get(1);
 		assertNull(token);
 		
-		token = new TokenObject(mAccountId, mPlatformType);
+		token = new TokenObject();
+		token.setAccountObjectId(mAccountId);
+		token.setPlatformType(mPlatformType);
 		token.save();
 		
 		TokenObject newToken = TokenDAO.getInstance().get(1);
 		assertNotNull(newToken);
-		assertEquals(mAccountId, newToken.getAccountId());
+		assertEquals(mAccountId, newToken.getAccountObjectId());
 		assertEquals(newToken.getPublicToken(), token.getPublicToken());
 		assertEquals(newToken.getPrivateToken(), token.getPrivateToken());
 		
 		token.rehash();
 		newToken = TokenDAO.getInstance().get(1);
 		assertNotNull(newToken);
-		assertEquals(mAccountId, newToken.getAccountId());
+		assertEquals(mAccountId, newToken.getAccountObjectId());
 		assertEquals(newToken.getPublicToken(), token.getPublicToken());
 		assertEquals(newToken.getPrivateToken(), token.getPrivateToken());
 	}
 	
 	@Test
-	public void testRehash() {
+	public void testRehash() throws DaoCheckException {
 		TokenObject token = TokenDAO.getInstance().get(1);
 		assertNull(token);
 		
-		token = new TokenObject(mAccountId, mPlatformType);
+		token = new TokenObject();
+		token.setAccountObjectId(mAccountId);
+		token.setPlatformType(mPlatformType);
 		String oldPublicToken = token.getPublicToken();
 		String oldPrivateToken = token.getPrivateToken();
 		

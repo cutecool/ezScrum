@@ -3,8 +3,10 @@ package ntut.csie.ezScrum.dao;
 import java.sql.ResultSet;
 import java.sql.SQLException;
 import java.util.ArrayList;
+import java.util.List;
 
-import ntut.csie.ezScrum.dao.consts.TokenEnum;
+import ntut.csie.ezScrum.dao.consts.TokenFieldConsts;
+import ntut.csie.ezScrum.dao.exception.DaoCheckException;
 import ntut.csie.ezScrum.dao.po.TokenObject;
 import ntut.csie.ezScrum.issue.sql.service.core.IQueryValueSet;
 import ntut.csie.ezScrum.issue.sql.service.internal.MySQLQuerySet;
@@ -22,112 +24,110 @@ public class TokenDAO extends AbstractDao<TokenObject, TokenObject> {
 
 	@Override
 	public long create(TokenObject token) {
+		long currentTime = System.currentTimeMillis();
+		
 		IQueryValueSet valueSet = new MySQLQuerySet(); 
-		valueSet.addTableName(TokenEnum.TABLE_NAME);
-		valueSet.addInsertValue(TokenEnum.ACCOUNT_ID, token.getAccountId());
-		valueSet.addInsertValue(TokenEnum.PUBLIC_TOKEN, token.getPublicToken());
-		valueSet.addInsertValue(TokenEnum.PRIVATE_TOKEN, token.getPrivateToken());
-		valueSet.addInsertValue(TokenEnum.PLATFORM_TYPE, token.getPlatformType());
-		valueSet.addInsertValue(TokenEnum.CREATE_TIME, String.valueOf(System.currentTimeMillis()));
-		valueSet.addInsertValue(TokenEnum.UPDATE_TIME, String.valueOf(System.currentTimeMillis()));
+		valueSet.addTableName(TokenFieldConsts.TABLE_NAME);
+		valueSet.addInsertValue(TokenFieldConsts.ACCOUNT_OBJECT_ID, token.getAccountObjectId());
+		valueSet.addInsertValue(TokenFieldConsts.PUBLIC_TOKEN, token.getPublicToken());
+		valueSet.addInsertValue(TokenFieldConsts.PRIVATE_TOKEN, token.getPrivateToken());
+		valueSet.addInsertValue(TokenFieldConsts.PLATFORM_TYPE, token.getPlatformType());
+		valueSet.addInsertValue(TokenFieldConsts.CREATE_TIME, currentTime);
+		valueSet.addInsertValue(TokenFieldConsts.UPDATE_TIME, currentTime);
+		
 		String query = valueSet.getInsertQuery();
-		long id = mControl.executeInsert(query);
-		return id;
+		return mControl.executeInsert(query);
 	}
 	
-	public ArrayList<TokenObject> getByAccountId(long accountId) {
+	public List<TokenObject> getByAccountId(long accountObjectId) throws DaoCheckException {
 		IQueryValueSet valueSet = new MySQLQuerySet();
-		valueSet.addTableName(TokenEnum.TABLE_NAME);
-		valueSet.addEqualCondition(TokenEnum.ACCOUNT_ID, accountId);
+		valueSet.addTableName(TokenFieldConsts.TABLE_NAME);
+		valueSet.addEqualCondition(TokenFieldConsts.ACCOUNT_OBJECT_ID, accountObjectId);
+		
 		String query = valueSet.getSelectQuery();
-		ResultSet result = mControl.executeQuery(query);
-		ArrayList<TokenObject> tokens = new ArrayList<TokenObject>();
-		try {
-			if (result.next()) {
+		List<TokenObject> tokens = new ArrayList<>();
+		try (ResultSet result = mControl.executeQuery(query)) {
+			while (result.next()) {
 				TokenObject token = convert(result);
 				tokens.add(token);
 			}
-		} catch (SQLException e) {
-			e.printStackTrace();
-		} finally {
-			closeResultSet(result);
+		} catch (SQLException ex) {
+			throw new DaoCheckException(ex);
 		}
 		return tokens;
 	}
 
-	public TokenObject get(long accountId, String platformType) {
+	public TokenObject getByAccountWithPlatform(long accountObjectId, String platformType) throws DaoCheckException {
 		IQueryValueSet valueSet = new MySQLQuerySet();
-		valueSet.addTableName(TokenEnum.TABLE_NAME);
-		valueSet.addEqualCondition(TokenEnum.ACCOUNT_ID, accountId);
-		valueSet.addTextFieldEqualCondition(TokenEnum.PLATFORM_TYPE, platformType);
+		valueSet.addTableName(TokenFieldConsts.TABLE_NAME);
+		valueSet.addEqualCondition(TokenFieldConsts.ACCOUNT_OBJECT_ID, accountObjectId);
+		valueSet.addTextFieldEqualCondition(TokenFieldConsts.PLATFORM_TYPE, platformType);
+
 		String query = valueSet.getSelectQuery();
-		ResultSet result = mControl.executeQuery(query);
 		TokenObject token = null;
-		try {
+		try (ResultSet result = mControl.executeQuery(query);) {
 			if (result.next()) {
 				token = convert(result);
 			}
-		} catch (SQLException e) {
-			e.printStackTrace();
-		} finally {
-			closeResultSet(result);
+		} catch (SQLException ex) {
+			throw new DaoCheckException(ex);
 		}
 		return token;
 	}
 
 	@Override
-	public TokenObject get(long id) {
+	public TokenObject get(long tokenObjectId) throws DaoCheckException {
 		IQueryValueSet valueSet = new MySQLQuerySet(); 
-		valueSet.addTableName(TokenEnum.TABLE_NAME);
-		valueSet.addEqualCondition(TokenEnum.ID, id);
+		valueSet.addTableName(TokenFieldConsts.TABLE_NAME);
+		valueSet.addEqualCondition(TokenFieldConsts.OBJECT_ID, tokenObjectId);
+		
 		String query = valueSet.getSelectQuery();
-		ResultSet result = mControl.executeQuery(query);
 		TokenObject token = null;
-		try {
+		try (ResultSet result = mControl.executeQuery(query)) {
 			if (result.next()) {
 				token = convert(result);
 			}
-		} catch (SQLException e) {
-			e.printStackTrace();
-		} finally {
-			closeResultSet(result);
+		} catch (SQLException ex) {
+			throw new DaoCheckException(ex);
 		}
 		return token;
 	}
 
 	@Override
 	public boolean update(TokenObject token) {
+		long updateTime = System.currentTimeMillis();
+		
 		IQueryValueSet valueSet = new MySQLQuerySet(); 
-		valueSet.addTableName(TokenEnum.TABLE_NAME);
-		valueSet.addEqualCondition(TokenEnum.ACCOUNT_ID, token.getAccountId());
-		valueSet.addTextFieldEqualCondition(TokenEnum.PLATFORM_TYPE, token.getPlatformType());
-		valueSet.addInsertValue(TokenEnum.PUBLIC_TOKEN, token.getPublicToken());
-		valueSet.addInsertValue(TokenEnum.PRIVATE_TOKEN, token.getPrivateToken());
-		valueSet.addInsertValue(TokenEnum.UPDATE_TIME, token.getUpdateTime());
+		valueSet.addTableName(TokenFieldConsts.TABLE_NAME);
+		valueSet.addEqualCondition(TokenFieldConsts.ACCOUNT_OBJECT_ID, token.getAccountObjectId());
+		valueSet.addTextFieldEqualCondition(TokenFieldConsts.PLATFORM_TYPE, token.getPlatformType());
+		valueSet.addInsertValue(TokenFieldConsts.PUBLIC_TOKEN, token.getPublicToken());
+		valueSet.addInsertValue(TokenFieldConsts.PRIVATE_TOKEN, token.getPrivateToken());
+		valueSet.addInsertValue(TokenFieldConsts.UPDATE_TIME, updateTime);
+
 		String query = valueSet.getUpdateQuery();
-		boolean success = mControl.executeUpdate(query);
-		return success;
+		return mControl.executeUpdate(query);
 	}
 
 	@Override
-	public boolean delete(long id) {
+	public boolean delete(long objectId) {
 		IQueryValueSet valueSet = new MySQLQuerySet(); 
-		valueSet.addTableName(TokenEnum.TABLE_NAME);
-		valueSet.addEqualCondition(TokenEnum.ID, id);
+		valueSet.addTableName(TokenFieldConsts.TABLE_NAME);
+		valueSet.addEqualCondition(TokenFieldConsts.OBJECT_ID, objectId);
+		
 		String query = valueSet.getDeleteQuery();
-		boolean success = mControl.executeUpdate(query);
-		return success;
+		return mControl.executeUpdate(query);
 	}
 	
 	private TokenObject convert(ResultSet result) throws SQLException {
-		TokenObject token = new TokenObject(
-				result.getLong(TokenEnum.ID), 
-				result.getLong(TokenEnum.ACCOUNT_ID),
-				result.getString(TokenEnum.PUBLIC_TOKEN),
-				result.getString(TokenEnum.PRIVATE_TOKEN),
-				result.getString(TokenEnum.PLATFORM_TYPE),
-				result.getLong(TokenEnum.CREATE_TIME),
-				result.getLong(TokenEnum.UPDATE_TIME));
+		TokenObject token = new TokenObject();
+		token.setObjectId(result.getLong(TokenFieldConsts.OBJECT_ID));
+		token.setAccountObjectId(result.getLong(TokenFieldConsts.ACCOUNT_OBJECT_ID));
+		token.setPublicToken(result.getString(TokenFieldConsts.PUBLIC_TOKEN));
+		token.setPrivateToken(result.getString(TokenFieldConsts.PRIVATE_TOKEN));
+		token.setPlatformType(result.getString(TokenFieldConsts.PLATFORM_TYPE));
+		token.setCreateTime(result.getLong(TokenFieldConsts.CREATE_TIME));
+		token.setUpdateTime(result.getLong(TokenFieldConsts.UPDATE_TIME));
 		return token;
 	}
 }

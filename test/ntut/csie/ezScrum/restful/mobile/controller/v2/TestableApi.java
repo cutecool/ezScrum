@@ -7,7 +7,7 @@ import ntut.csie.ezScrum.dao.po.TokenObject;
 public class TestableApi {
 	
 	protected void setHeaders(HttpRequest request, long accountId, String platformType) {
-		TokenObject token = TokenObject.getByPlatform(accountId, platformType);
+		TokenObject token = TokenObject.getByAccountWithPlatform(accountId, platformType);
 		long currentTime = System.currentTimeMillis();
 		request.setHeader("user_id", String.valueOf(accountId));
 		request.setHeader("public_token", token.getPublicToken());

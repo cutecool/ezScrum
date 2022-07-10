@@ -1,36 +1,51 @@
 package ntut.csie.ezScrum.dao.po;
 
+import java.nio.charset.StandardCharsets;
 import java.security.MessageDigest;
-import java.util.ArrayList;
+import java.security.NoSuchAlgorithmException;
+import java.util.Collections;
+import java.util.List;
 import java.util.Random;
-
-import ntut.csie.ezScrum.dao.TokenDAO;
-import ntut.csie.ezScrum.dao.consts.TokenEnum;
 
 import org.codehaus.jettison.json.JSONException;
 import org.codehaus.jettison.json.JSONObject;
 
-public class TokenObject implements IBaseObject {
-	private final static int TOKEN_LENGTH = 60;
+import ntut.csie.ezScrum.dao.TokenDAO;
+import ntut.csie.ezScrum.dao.consts.TokenFieldConsts;
+import ntut.csie.ezScrum.dao.exception.DaoCheckException;
 
-	private long mId = -1;
-	private String mPublicToken = "";
-	private String mPrivateToken = "";
-	private String mPlatformType = "";
-	private long mAccountId = -1;
-	private long mCreateTime = -1;
-	private long mUpdateTime = -1;
+public class TokenObject implements IBaseObject {
+	
+	private static final int TOKEN_LENGTH = 60;
+
+	private long objectId = -1;
+	private String publicToken = "";
+	private String privateToken = "";
+	private String platformType = "";
+	private long accountObjectId = -1;
+	private long createTime = -1;
+	private long updateTime = -1;
 	
 	public static TokenObject get(long id) {
-		return TokenDAO.getInstance().get(id);
+		try {
+			return TokenDAO.getInstance().get(id);
+		} catch (DaoCheckException e) {
+			e.printStackTrace();
+		}
+		return null;
 	}
 	
-	public static ArrayList<TokenObject> getByAccountId(long accountId) {
-		return TokenDAO.getInstance().getByAccountId(accountId);
+	public static List<TokenObject> getByAccountId(long accountId) {
+		try {
+			return TokenDAO.getInstance().getByAccountId(accountId);
+		} catch (DaoCheckException e) {
+			e.printStackTrace();
+		}
+		return Collections.emptyList();
 	}
 	
 	public static TokenObject get(long accountId, String publicToken) {
-		ArrayList<TokenObject> tokens = TokenDAO.getInstance().getByAccountId(accountId);
+		List<TokenObject> tokens = getByAccountId(accountId);
 		for (TokenObject token : tokens) {
 			if (token.getPublicToken().equals(publicToken)) {
 				return token;
@@ -39,66 +54,82 @@ public class TokenObject implements IBaseObject {
 		return null;
 	}
 	
-	public static TokenObject getByPlatform(long accountId, String platformType) {
-		return TokenDAO.getInstance().get(accountId, platformType);
+	public static TokenObject getByAccountWithPlatform(long accountId, String platformType) {
+		try {
+			return TokenDAO.getInstance().getByAccountWithPlatform(accountId, platformType);
+		} catch (DaoCheckException e) {
+			e.printStackTrace();
+		}
+		return null;
 	}
 
-	public TokenObject(long id, long accountId, String publicToken,
-			String privateToken, String platformType, long createTime, long updateTime) {
-		mId = id;
-		mAccountId = accountId;
-		mPublicToken = publicToken;
-		mPrivateToken = privateToken;
-		mPlatformType = platformType;
-		mCreateTime = createTime;
-		mUpdateTime = updateTime;
+	public void setObjectId(long objectId) {
+		this.objectId = objectId;
 	}
 
-	public TokenObject(long accountId, String platformType) {
-		mAccountId = accountId;
-		mPlatformType = platformType;
-		rehash();
+	public void setPublicToken(String publicToken) {
+		this.publicToken = publicToken;
 	}
 
-	public long getId() {
-		return mId;
+	public void setPrivateToken(String privateToken) {
+		this.privateToken = privateToken;
 	}
 
-	public long getAccountId() {
-		return mAccountId;
+	public void setPlatformType(String platformType) {
+		this.platformType = platformType;
+	}
+
+	public void setAccountObjectId(long accountObjectId) {
+		this.accountObjectId = accountObjectId;
+	}
+
+	public void setCreateTime(long createTime) {
+		this.createTime = createTime;
+	}
+
+	public void setUpdateTime(long updateTime) {
+		this.updateTime = updateTime;
+	}
+
+	public long getObjectId() {
+		return objectId;
+	}
+
+	public long getAccountObjectId() {
+		return accountObjectId;
 	}
 
 	public String getPublicToken() {
-		return mPublicToken;
+		return publicToken;
 	}
 
 	public String getPrivateToken() {
-		return mPrivateToken;
+		return privateToken;
 	}
 	
 	public String getPlatformType() {
-		return mPlatformType;
+		return platformType;
 	}
 	
 	public long getCreateTime() {
-		return mCreateTime;
+		return createTime;
 	}
 	
 	public long getUpdateTime() {
-		return mUpdateTime;
+		return updateTime;
 	}
 
 	public String getDisposableToken(long timestamp) {
 		try {
-			return genDisposable(mPublicToken, mPrivateToken, timestamp);
+			return genDisposable(publicToken, privateToken, timestamp);
 		} catch (Exception e) {
 			return "ERROR_ON_GEN_DISPOSABLE_TOKEN";
 		}
 	}
 
 	public void rehash() {
-		mPublicToken = randomString(TOKEN_LENGTH);
-		mPrivateToken = randomString(TOKEN_LENGTH);
+		publicToken = randomString(TOKEN_LENGTH);
+		privateToken = randomString(TOKEN_LENGTH);
 		if(exist()){
 			save();
 		}
@@ -115,27 +146,28 @@ public class TokenObject implements IBaseObject {
 
 	@Override
 	public void reload() {
-		if (exist()) {
-			TokenObject token = TokenDAO.getInstance().get(mId);
+		try {
+			TokenObject token = TokenDAO.getInstance().get(objectId);
 			resetData(token);
+		} catch (DaoCheckException ex) {
+			ex.printStackTrace();
 		}
 	}
 
 	@Override
 	public boolean delete() {
-		boolean success = TokenDAO.getInstance().delete(mId);
-		return success;
+		return TokenDAO.getInstance().delete(objectId);
 	}
 
 	@Override
 	public JSONObject toJSON() throws JSONException {
 		JSONObject object = new JSONObject();
-		object.put(TokenEnum.ACCOUNT_ID, mAccountId);
-		object.put(TokenEnum.PUBLIC_TOKEN, mPublicToken);
-		object.put(TokenEnum.PRIVATE_TOKEN, mPrivateToken);
-		object.put(TokenEnum.PLATFORM_TYPE, mPlatformType);
-		object.put(TokenEnum.CREATE_TIME, mCreateTime);
-		object.put(TokenEnum.UPDATE_TIME, mUpdateTime);
+		object.put(TokenFieldConsts.ACCOUNT_OBJECT_ID, accountObjectId);
+		object.put(TokenFieldConsts.PUBLIC_TOKEN, publicToken);
+		object.put(TokenFieldConsts.PRIVATE_TOKEN, privateToken);
+		object.put(TokenFieldConsts.PLATFORM_TYPE, platformType);
+		object.put(TokenFieldConsts.CREATE_TIME, createTime);
+		object.put(TokenFieldConsts.UPDATE_TIME, updateTime);
 		return object;
 	}
 
@@ -149,31 +181,36 @@ public class TokenObject implements IBaseObject {
 	}
 
 	private void resetData(TokenObject token) {
-		mAccountId = token.getAccountId();
-		mPublicToken = token.getPublicToken();
-		mPrivateToken = token.getPrivateToken();
-		mPlatformType = token.getPlatformType();
-		mCreateTime = token.getCreateTime();
-		mUpdateTime = token.getUpdateTime();
+		accountObjectId = token.getAccountObjectId();
+		publicToken = token.getPublicToken();
+		privateToken = token.getPrivateToken();
+		platformType = token.getPlatformType();
+		createTime = token.getCreateTime();
+		updateTime = token.getUpdateTime();
 	}
 
 	private void doCreate() {
-		mId = TokenDAO.getInstance().create(this);
+		objectId = TokenDAO.getInstance().create(this);
 		reload();
 	}
 
 	private void doUpdate() {
-		mUpdateTime = System.currentTimeMillis();
+		updateTime = System.currentTimeMillis();
 		TokenDAO.getInstance().update(this);
 	}
 
 	private boolean exist() {
-		TokenObject token = TokenDAO.getInstance().get(mId);
-		return token != null;
+		try {
+			TokenObject token = TokenDAO.getInstance().get(objectId);
+			return token != null;
+		} catch (DaoCheckException ex) {
+			ex.printStackTrace();
+		}
+		return false;
 	}
 	
 	private boolean samePlatformExist() {
-		TokenObject token = TokenDAO.getInstance().get(mAccountId, mPlatformType);
+		TokenObject token = getByAccountWithPlatform(accountObjectId, platformType);
 		return token != null;
 	}
 
@@ -188,20 +225,19 @@ public class TokenObject implements IBaseObject {
 	}
 	
 	private static String genDisposable(String publicToken,
-			String privateToken, long timestamp) throws Exception {
+			String privateToken, long timestamp) throws NoSuchAlgorithmException {
 		String plainCode = new StringBuilder().append(publicToken).append(privateToken).append(timestamp).toString();
-		byte[] bytesOfMessage = plainCode.getBytes("UTF-8");
+		byte[] bytesOfMessage = plainCode.getBytes(StandardCharsets.UTF_8);
 		MessageDigest md = MessageDigest.getInstance("SHA-1");
 		byte[] digest = md.digest(bytesOfMessage);
 		return byteArrayToHexString(digest);
 	}
 	
 	private static String byteArrayToHexString(byte[] b) {
-	  String result = "";
+	  StringBuilder result = new StringBuilder();
 	  for (int i=0; i < b.length; i++) {
-	    result +=
-	          Integer.toString( ( b[i] & 0xff ) + 0x100, 16).substring( 1 );
+	    result.append(Integer.toString( ( b[i] & 0xff ) + 0x100, 16).substring( 1 ));
 	  }
-	  return result;
+	  return result.toString();
 	}
 }

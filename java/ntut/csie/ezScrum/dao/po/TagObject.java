@@ -16,8 +16,6 @@ public class TagObject implements IBaseObject {
 	private long createTime;
 	private long updateTime;
 	
-	public TagObject() {}
-	
 	public long getObjectId() {
 		return objectId;
 	}

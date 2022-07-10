@@ -7,7 +7,6 @@ import java.io.IOException;
 import java.util.List;
 
 import org.apache.http.HttpResponse;
-import org.apache.http.client.ClientProtocolException;
 import org.apache.http.client.HttpClient;
 import org.apache.http.client.methods.HttpDelete;
 import org.apache.http.client.methods.HttpGet;
@@ -58,7 +57,9 @@ public class ProjectApiTest extends TestableApi {
 		mAccountId = 1; // get admin
 		mPlatformType = "windows";
 		
-		TokenObject token = new TokenObject(mAccountId, mPlatformType);
+		TokenObject token = new TokenObject();
+		token.setAccountObjectId(mAccountId);
+		token.setPlatformType(mPlatformType);
 		token.save();
 		
 		// start server
@@ -90,7 +91,7 @@ public class ProjectApiTest extends TestableApi {
 	}
 	
 	@Test
-	public void testGet() throws ClientProtocolException, IOException,
+	public void testGet() throws IOException,
 			JSONException {
 		// create project
 		mCP = new CreateProject(1);
@@ -114,7 +115,7 @@ public class ProjectApiTest extends TestableApi {
 	}
 	
 	@Test
-	public void testGetList() throws ClientProtocolException, IOException,
+	public void testGetList() throws IOException,
 			JSONException {
 		// create project
 		mCP = new CreateProject(3);
@@ -204,7 +205,7 @@ public class ProjectApiTest extends TestableApi {
 	}
 	
 	@Test
-	public void testDelete() throws ClientProtocolException, IOException {
+	public void testDelete() throws IOException {
 		mCP = new CreateProject(1);
 		mCP.exeCreateForDb();
 		

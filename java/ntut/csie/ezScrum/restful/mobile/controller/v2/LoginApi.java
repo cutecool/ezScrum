@@ -6,12 +6,12 @@ import javax.ws.rs.Path;
 import javax.ws.rs.Produces;
 import javax.ws.rs.core.MediaType;
 
-import ntut.csie.ezScrum.dao.consts.TokenEnum;
-import ntut.csie.ezScrum.dao.po.AccountObject;
-import ntut.csie.ezScrum.dao.po.TokenObject;
-
 import org.codehaus.jettison.json.JSONException;
 import org.codehaus.jettison.json.JSONObject;
+
+import ntut.csie.ezScrum.dao.consts.TokenFieldConsts;
+import ntut.csie.ezScrum.dao.po.AccountObject;
+import ntut.csie.ezScrum.dao.po.TokenObject;
 
 @Path("/api")
 public class LoginApi {
@@ -23,21 +23,24 @@ public class LoginApi {
 		// get JSONObject
 		JSONObject jsonEntity = new JSONObject(loginJson);
 		// confirm User Account
-		AccountObject account = AccountObject.confirmAccount(jsonEntity.getString(TokenEnum.USERNAME), jsonEntity.getString(TokenEnum.PASSWORD));
+		AccountObject account = AccountObject.confirmAccount(jsonEntity.getString(TokenFieldConsts.USERNAME), jsonEntity.getString(TokenFieldConsts.PASSWORD));
 		
 		if (account == null) {
 			return "";
 		}
 		
 		// create Token Object
-		TokenObject token = new TokenObject(account.getId(), jsonEntity.getString(TokenEnum.PLATFORM_TYPE));
+		TokenObject token = new TokenObject();
+		token.setAccountObjectId(account.getId());
+		token.setPlatformType(jsonEntity.getString(TokenFieldConsts.PLATFORM_TYPE));
+		token.rehash();
 		token.save();
 		
 		// create Response JSONObject
 		JSONObject respEntity = new JSONObject();
-		respEntity.put(TokenEnum.PUBLIC_TOKEN, token.getPublicToken())
-		          .put(TokenEnum.PRIVATE_TOKEN, token.getPrivateToken())
-		          .put(TokenEnum.SERVER_TIME, System.currentTimeMillis());
+		respEntity.put(TokenFieldConsts.PUBLIC_TOKEN, token.getPublicToken())
+		          .put(TokenFieldConsts.PRIVATE_TOKEN, token.getPrivateToken())
+		          .put(TokenFieldConsts.SERVER_TIME, System.currentTimeMillis());
 		return respEntity.toString();
 	}
 	
@@ -46,7 +49,7 @@ public class LoginApi {
 	@Produces(MediaType.APPLICATION_JSON)
 	public String getServerTime() throws JSONException {
 		JSONObject respEntity = new JSONObject();
-		respEntity.put(TokenEnum.SERVER_TIME, System.currentTimeMillis());
+		respEntity.put(TokenFieldConsts.SERVER_TIME, System.currentTimeMillis());
 		return respEntity.toString();
 	}
 }

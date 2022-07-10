@@ -1,11 +1,15 @@
 package ntut.csie.ezScrum.dao.consts;
 
-public class TokenEnum {
-	public static String TABLE_NAME = "token";
-	public static final String ID = "id";
+public class TokenFieldConsts {
+	
+	private TokenFieldConsts() {}
+	
+	public static final String TABLE_NAME = "token";
+	
+	public static final String OBJECT_ID = "object_id";
 	public static final String USERNAME = "username";
 	public static final String PASSWORD = "password";
-	public static final String ACCOUNT_ID = "account_id";
+	public static final String ACCOUNT_OBJECT_ID = "account_object_id";
     public static final String PUBLIC_TOKEN = "public_token";
     public static final String PRIVATE_TOKEN = "private_token";
     public static final String PLATFORM_TYPE = "platform_type";
