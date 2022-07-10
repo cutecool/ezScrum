@@ -1,64 +1,74 @@
 package ntut.csie.ezScrum.dao.po;
 
-import java.util.ArrayList;
-
-import ntut.csie.ezScrum.dao.TagDAO;
-import ntut.csie.ezScrum.dao.consts.TagEnum;
-
 import org.codehaus.jettison.json.JSONException;
 import org.codehaus.jettison.json.JSONObject;
 
-public class TagObject implements IBaseObject{
-	private final static int DEFAULT_VALUE = -1;
-	private static long mProjectId = -1;
-	private long mId = -1;
-	private long mCreateTime = -1;
-	private long mUpdateTime = -1;
-	private String mName = "";
-	
-	public TagObject(long id, String name, long projectId) {
-		mId = id;
-		mName = name;
-		mProjectId = projectId;
-	}
+import ntut.csie.ezScrum.dao.TagDAO;
+import ntut.csie.ezScrum.dao.consts.TagFieldConsts;
+import ntut.csie.ezScrum.dao.exception.DaoCheckException;
 
-	public TagObject(String name, long projectId) {
-		mName = name;
-		mProjectId = projectId;
+public class TagObject implements IBaseObject {
+	
+	private long objectId;
+	private long viewId;
+	private String name;
+	private long projectId;
+	private long createTime;
+	private long updateTime;
+	
+	public TagObject() {}
+	
+	public long getObjectId() {
+		return objectId;
 	}
 	
-	public long getId() {
-		return mId;
+	public TagObject setObjectId(long id) {
+		this.objectId = id;
+		return this;
+	}
+	
+	public long getViewId() {
+		return viewId;
+	}
+	
+	public TagObject setViewId(long viewId) {
+		this.viewId = viewId;
+		return this;
 	}
 	
 	public long getProjectId() {
-		return mProjectId;
+		return projectId;
+	}
+	
+	public TagObject setProjectId(long projectId) {
+		this.projectId = projectId;
+		return this;
 	}
 	
 	public String getName() {
-		return mName;
+		return name;
 	}
 	
 	public TagObject setName(String tagName) {
-		mName = tagName;
+		this.name = tagName;
 		return this;
 	}
 	
 	public long getCreateTime() {
-		return mCreateTime;
+		return createTime;
 	}
 
 	public TagObject setCreateTime(long createTime) {
-		mCreateTime = createTime;
+		this.createTime = createTime;
 		return this;
 	}
 	
 	public long getUpdateTime() {
-		return mUpdateTime;
+		return updateTime;
 	}
 
 	public TagObject setUpdateTime(long updateTime) {
-		mUpdateTime = updateTime;
+		this.updateTime = updateTime;
 		return this;
 	}
 	
@@ -66,21 +76,12 @@ public class TagObject implements IBaseObject{
 	 * get Tag by tagId
 	 */
 	public static TagObject get(long id){
-		return TagDAO.getInstance().get(id);
-	}
-	
-	/**
-	 * get Tag by tag name
-	 */
-	public static TagObject get(String name){
-		return TagDAO.getInstance().getTagInProjectByName(mProjectId, name);
-	}
-	
-	/**
-	 * get Tags in project
-	 */
-	public static ArrayList<TagObject> getTags(){
-		 return TagDAO.getInstance().getTagsByProjectId(mProjectId);
+		try {
+			return TagDAO.getInstance().get(id);
+		} catch (DaoCheckException e) {
+			e.printStackTrace();
+		}
+		return null;
 	}
 	
 	@Override
@@ -88,58 +89,65 @@ public class TagObject implements IBaseObject{
 		if (exists()) {
 			doUpdate();
 		} else {
-			doCreate();
+			try {
+				doCreate();
+			} catch (DaoCheckException e) {
+				e.printStackTrace();
+			}
 		}
     }
 
 	@Override
 	public void reload() {
-		if (exists()) {
-			TagObject tag = TagDAO.getInstance().get(mId);
+		try {
+			TagObject tag = TagDAO.getInstance().get(objectId);
 			resetData(tag);
+		} catch (DaoCheckException ex) {
+			ex.printStackTrace();
 		}
 	}
 
 	@Override
 	public boolean delete() {
-		boolean success = TagDAO.getInstance().delete(mId);
-		if (success) {
-			mId = DEFAULT_VALUE;
-		}
-		return success;
+		return TagDAO.getInstance().delete(objectId);
 	}
 
 	private boolean exists() {
-		TagObject tag = TagDAO.getInstance().get(mId);
-		return tag != null;
+		try {
+			TagObject tag = TagDAO.getInstance().get(objectId);
+			return tag != null;
+		} catch (DaoCheckException ex) {
+			ex.printStackTrace();
+		}
+		return false;
 	}
 	
 	private void resetData(TagObject tag) {
-		mId = tag.getId();
-		mProjectId = tag.getProjectId();
+		objectId = tag.getObjectId();
+		projectId = tag.getProjectId();
 		setName(tag.getName());
 		setCreateTime(tag.getCreateTime());
 		setUpdateTime(tag.getUpdateTime());
 	}
 	
-	private void doCreate() {
-		mId = TagDAO.getInstance().create(this);
+	private void doCreate() throws DaoCheckException {
+		objectId = TagDAO.getInstance().create(this);
 		reload();
 	}
 
 	private void doUpdate() {
-		mUpdateTime = System.currentTimeMillis();
+		updateTime = System.currentTimeMillis();
 		TagDAO.getInstance().update(this);
 	}
 
 	@Override
     public JSONObject toJSON() throws JSONException {
 		JSONObject tagJson = new JSONObject();
-		tagJson.put(TagEnum.ID, mId);
-		tagJson.put(TagEnum.NAME, mName);
-		tagJson.put(TagEnum.PROJECT_ID, mProjectId);
-		tagJson.put(TagEnum.CREATE_TIME, mCreateTime);
-		tagJson.put(TagEnum.UPDATE_TIME, mUpdateTime);
+		tagJson.put(TagFieldConsts.OBJECT_ID, objectId);
+		tagJson.put(TagFieldConsts.NAME, name);
+		tagJson.put(TagFieldConsts.PROJECT_ID, projectId);
+		tagJson.put(TagFieldConsts.CREATE_TIME, createTime);
+		tagJson.put(TagFieldConsts.UPDATE_TIME, updateTime);
 	    return tagJson;
     }
 

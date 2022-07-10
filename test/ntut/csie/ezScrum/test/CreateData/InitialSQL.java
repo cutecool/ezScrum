@@ -278,4 +278,42 @@ public class InitialSQL {
 				"INSERT INTO `unplanned` VALUES(9, 6, 'UNPLANNED_9', 345, 13, 3, 'TEST_NOTE', 'STATUS_DONE', 1, 1, 1650806920885, 1650806920885);");
 		dbHelper.doSQL(sqlStats);
 	}
+	
+	public void createTagData() throws SQLException {
+		List<String> sqlStats = 
+		Arrays.asList(
+				"INSERT INTO `tag` VALUES(1, 111, 'TEST_TAG_1', 1, 1650806920883, 1650806920883);",
+				"INSERT INTO `tag` VALUES(2, 222, 'TEST_TAG_2', 2, 1650806920884, 1650806920884);",
+				"INSERT INTO `tag` VALUES(3, 333, 'TEST_TAG_3', 1, 1650806920885, 1650806920885);");
+		dbHelper.doSQL(sqlStats);
+	}
+	
+	public void create9TagData() throws SQLException {
+		List<String> sqlStats = 
+		Arrays.asList(
+				"INSERT INTO `tag` VALUES(1, 111, 'TEST_TAG_1', 1, 1650806920883, 1650806920883);",
+				"INSERT INTO `tag` VALUES(2, 222, 'TEST_TAG_2', 2, 1650806920884, 1650806920884);",
+				"INSERT INTO `tag` VALUES(3, 333, 'TEST_TAG_3', 1, 1650806920885, 1650806920885);",
+				"INSERT INTO `tag` VALUES(4, 444, 'TEST_TAG_4', 1, 1650806920886, 1650806920886);",
+				"INSERT INTO `tag` VALUES(5, 555, 'TEST_TAG_5', 2, 1650806920887, 1650806920887);",
+				"INSERT INTO `tag` VALUES(6, 666, 'TEST_TAG_6', 1, 1650806920888, 1650806920888);",
+				"INSERT INTO `tag` VALUES(7, 777, 'TEST_TAG_7', 1, 1650806920889, 1650806920889);",
+				"INSERT INTO `tag` VALUES(8, 888, 'TEST_TAG_8', 2, 1650806920880, 1650806920880);",
+				"INSERT INTO `tag` VALUES(9, 999, 'TEST_TAG_9', 1, 1650806920881, 1650806920881);");
+		dbHelper.doSQL(sqlStats);
+	}
+	
+	public void createStoryTagRelationData() throws SQLException {
+		List<String> sqlStats = 
+		Arrays.asList(
+				"INSERT INTO `story_tag_relation` VALUES(1, 1, 111, 1);",
+				"INSERT INTO `story_tag_relation` VALUES(2, 2, 222, 2);",
+				"INSERT INTO `story_tag_relation` VALUES(3, 3, 333, 1);",
+				"INSERT INTO `story_tag_relation` VALUES(4, 4, 333, 1);",
+				"INSERT INTO `story_tag_relation` VALUES(5, 3, 444, 1);",
+				"INSERT INTO `story_tag_relation` VALUES(6, 4, 444, 1);",
+				"INSERT INTO `story_tag_relation` VALUES(7, 5, 555, 2);",
+				"INSERT INTO `story_tag_relation` VALUES(8, 6, 222, 2);");
+		dbHelper.doSQL(sqlStats);
+	}
 }

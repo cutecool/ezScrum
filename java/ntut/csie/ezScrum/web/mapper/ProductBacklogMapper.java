@@ -86,7 +86,7 @@ public class ProductBacklogMapper {
 	}
 
 	public StoryObject addStory(long projectId, StoryInfo storyInfo) {
-		ArrayList<Long> tagsId = getTagsIdByTagsName(storyInfo.tags);
+		List<Long> tagsId = getTagsIdByTagsName(storyInfo.tags);
 		StoryObject story = new StoryObject();
 		story.setName(storyInfo.name)
 		     .setEstimate(storyInfo.estimate)
@@ -132,9 +132,9 @@ public class ProductBacklogMapper {
 
 	// 新增自訂分類標籤
 	public long addNewTag(String name) {
-		TagObject tag = new TagObject(name, mProject.getId());
-		tag.save();
-		return tag.getId();
+		TagObject tag = new TagObject();
+		tag.setName(name).setProjectId(mProject.getId()).save();
+		return tag.getObjectId();
 	}
 
 	// 刪除自訂分類標籤
@@ -212,14 +212,14 @@ public class ProductBacklogMapper {
 		return attachFiles;
 	}
 	
-	private ArrayList<Long> getTagsIdByTagsName(String originTagsName){
+	private List<Long> getTagsIdByTagsName(String originTagsName){
 		// process story info tag String
-		ArrayList<Long> tagsId = new ArrayList<Long>();
+		List<Long> tagsId = new ArrayList<>();
 		if (originTagsName != null && originTagsName.length() > 0) {
 			for (String tagName : originTagsName.split(",")) {
-				TagObject tag = TagObject.get(tagName);
+				TagObject tag = mProject.getTagByName(tagName);
 				if (tag != null) {
-					tagsId.add(tag.getId());
+					tagsId.add(tag.getObjectId());
 				}
 			}
 		}

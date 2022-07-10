@@ -3,14 +3,14 @@ package ntut.csie.ezScrum.dao.po;
 import static org.junit.Assert.assertEquals;
 import static org.junit.Assert.assertTrue;
 
-import ntut.csie.ezScrum.dao.po.TagObject;
+import org.junit.After;
+import org.junit.Before;
+import org.junit.Test;
+
 import ntut.csie.ezScrum.issue.sql.service.core.Configuration;
 import ntut.csie.ezScrum.refactoring.manager.ProjectManager;
 import ntut.csie.ezScrum.test.CreateData.CreateProject;
 import ntut.csie.ezScrum.test.CreateData.InitialSQL;
-import org.junit.After;
-import org.junit.Before;
-import org.junit.Test;
 
 public class TagObjectTest {
 	private Configuration mConfig = null;
@@ -52,23 +52,23 @@ public class TagObjectTest {
 	
 	@Test
 	public void testSave_CreateANewTag() {
-		TagObject tag = new TagObject("TEST_NAME", mProjectId);
-		tag.save();
-		assertEquals(1, tag.getId());
+		TagObject tag = new TagObject();
+		tag.setName("TEST_NAME").setProjectId(mProjectId).save();
+		assertEquals(1, tag.getObjectId());
 		assertEquals("TEST_NAME", tag.getName());
 		assertEquals(1, tag.getProjectId());
 	}
 	
 	@Test
 	public void testSave_UpdateTag() {
-		TagObject tag = new TagObject("TEST_NAME", mProjectId);
-		tag.save();
-		assertEquals(1, tag.getId());
+		TagObject tag = new TagObject();
+		tag.setName("TEST_NAME").setProjectId(mProjectId).save();
+		assertEquals(1, tag.getObjectId());
 		assertEquals("TEST_NAME", tag.getName());
 		assertEquals(1, tag.getProjectId());
 		tag.setName("TEST_NEW_NAME");
 		tag.save();
-		assertEquals(1, tag.getId());
+		assertEquals(1, tag.getObjectId());
 		assertEquals("TEST_NEW_NAME", tag.getName());
 		assertEquals(1, tag.getProjectId());
 	}
@@ -80,8 +80,8 @@ public class TagObjectTest {
 		String tagNewName = "TEST_TAG_NAME_1_new";
 		
 		// create tag
-		TagObject tag = new TagObject(tagName, mProjectId);
-		tag.save();
+		TagObject tag = new TagObject();
+		tag.setName(tagName).setProjectId(mProjectId).save();
 		
 		assertEquals(tagName, tag.getName());
 		assertEquals(mProjectId, tag.getProjectId());
@@ -102,8 +102,8 @@ public class TagObjectTest {
 		String tagName = "TEST_TAG_NAME_1";
 
 		// create tag
-		TagObject tag = new TagObject(tagName, mProjectId);
-		tag.save();
+		TagObject tag = new TagObject();
+		tag.setName(tagName).setProjectId(mProjectId).save();
 		
 		assertEquals(tagName, tag.getName());
 		assertEquals(mProjectId, tag.getProjectId());
@@ -111,6 +111,6 @@ public class TagObjectTest {
 		// delete tag
 		boolean deleteStatus = tag.delete();
 		assertTrue(deleteStatus);
-		assertEquals(-1, tag.getId());
+		assertEquals(-1, tag.getObjectId());
 	}
 }

@@ -75,7 +75,7 @@ public class AjaxDeleteTagActionTest extends MockStrutsTestCase {
 		// ================ set request info ========================
 		ArrayList<TagObject> tags = mCT.getTagList();
 		request.setHeader("Referer", "?PID=" + mCP.getProjectList().get(0).getName());
-		addRequestParameter("tagId", String.valueOf(tags.get(0).getId()));
+		addRequestParameter("tagId", String.valueOf(tags.get(0).getObjectId()));
 		// ================ set session info ========================
 		request.getSession().setAttribute("UserSession", mConfig.getUserSession());
 		// ================ 執行 action ======================
@@ -88,7 +88,7 @@ public class AjaxDeleteTagActionTest extends MockStrutsTestCase {
 		StringBuilder sb = new StringBuilder();
 		sb.append("<TagList><Result>success</Result>");
 		sb.append("<IssueTag>");
-		sb.append("<Id>" + tags.get(0).getId() + "</Id>");
+		sb.append("<Id>" + tags.get(0).getObjectId() + "</Id>");
 		sb.append("</IssueTag>");
 		sb.append("</TagList>");
 		

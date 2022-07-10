@@ -53,12 +53,6 @@ public class ProjectObject implements IBaseObject {
 		mName = name;
 	}
 	
-	@Deprecated
-	public ProjectObject(long id, String name) {
-		mId = id;
-		mName = name;
-	}
-	
 	public ProjectObject setName(String name) {
 		this.mName = name;
 		return this;
@@ -260,11 +254,21 @@ public class ProjectObject implements IBaseObject {
 	 * @return
 	 */
 	public TagObject getTagByName(String name){
-		return TagDAO.getInstance().getTagInProjectByName(mId, name);
+		try {
+			return TagDAO.getInstance().getTagByNameInSpecificProject(mId, name);
+		} catch (DaoCheckException e) {
+			e.printStackTrace();
+		}
+		return null;
 	}
 	
 	public List<TagObject> getTags() {
-		return TagDAO.getInstance().getTagsByProjectId(mId);
+		try {
+			return TagDAO.getInstance().getTagsOfProject(mId);
+		} catch (DaoCheckException e) {
+			e.printStackTrace();
+		}
+		return Collections.emptyList();
 	}
 	
 	public List<ReleaseObject> getReleases() {
@@ -272,8 +276,8 @@ public class ProjectObject implements IBaseObject {
 			return ReleaseDao.getInstance().getReleasesByProjectId(mId);
 		} catch (DaoCheckException e) {
 			e.printStackTrace();
-			return new ArrayList<>();
 		}
+		return Collections.emptyList();
 	}
 	
 	@Override

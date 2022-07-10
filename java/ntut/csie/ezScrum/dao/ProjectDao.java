@@ -75,6 +75,7 @@ public class ProjectDao extends AbstractDao<ProjectObject, ProjectObject> {
 
 	public long createScrumRole(long projectId, RoleEnum role, ScrumRole scrumRole) {
 		long createTime = System.currentTimeMillis();
+		
 		IQueryValueSet valueSet = new MySQLQuerySet();
 		valueSet.addTableName(ScrumRoleFieldConsts.TABLE_NAME);
 		valueSet.addInsertValue(ScrumRoleFieldConsts.PROJECT_ID, projectId);
@@ -90,6 +91,7 @@ public class ProjectDao extends AbstractDao<ProjectObject, ProjectObject> {
 		valueSet.addInsertValue(ScrumRoleFieldConsts.ACCESS_EDIT_PROJECT, scrumRole.getEditProject());
 		valueSet.addInsertValue(ScrumRoleFieldConsts.CREATE_TIME, createTime);
 		valueSet.addInsertValue(ScrumRoleFieldConsts.UPDATE_TIME, createTime);
+		
 		String query = valueSet.getInsertQuery();
 		return mControl.executeInsert(query);
 	}
@@ -99,6 +101,7 @@ public class ProjectDao extends AbstractDao<ProjectObject, ProjectObject> {
 		valueSet.addTableName(ScrumRoleFieldConsts.TABLE_NAME);
 		valueSet.addEqualCondition(ScrumRoleFieldConsts.PROJECT_ID, id);
 		valueSet.addEqualCondition(ScrumRoleFieldConsts.ROLE, String.valueOf(role.ordinal()));
+		
 		String query = valueSet.getSelectQuery();
 		try (ResultSet result = mControl.executeQuery(query)) {
 			if (result.first()) {
@@ -138,6 +141,7 @@ public class ProjectDao extends AbstractDao<ProjectObject, ProjectObject> {
 		valueSet.addInsertValue(ScrumRoleFieldConsts.ACCESS_TASKBOARD, scrumRole.getAccessTaskBoard());
 		valueSet.addInsertValue(ScrumRoleFieldConsts.ACCESS_EDIT_PROJECT, scrumRole.getEditProject());
 		valueSet.addInsertValue(ScrumRoleFieldConsts.UPDATE_TIME, System.currentTimeMillis());
+		
 		String query = valueSet.getUpdateQuery();
 		return mControl.executeUpdate(query);
 	}
@@ -147,6 +151,7 @@ public class ProjectDao extends AbstractDao<ProjectObject, ProjectObject> {
 		IQueryValueSet valueSet = new MySQLQuerySet();
 		valueSet.addTableName(ProjectFieldsConsts.TABLE_NAME);
 		valueSet.addEqualCondition(ProjectFieldsConsts.ID, id);
+		
 		String query = valueSet.getSelectQuery();
 		ProjectObject project = null;
 		try (ResultSet result = mControl.executeQuery(query)) {
@@ -163,8 +168,8 @@ public class ProjectDao extends AbstractDao<ProjectObject, ProjectObject> {
 		IQueryValueSet valueSet = new MySQLQuerySet();
 		valueSet.addTableName(ProjectFieldsConsts.TABLE_NAME);
 		valueSet.addTextFieldEqualCondition(ProjectFieldsConsts.NAME, name);
-		String query = valueSet.getSelectQuery();
 
+		String query = valueSet.getSelectQuery();
 		ProjectObject project = null;
 		try (ResultSet result = mControl.executeQuery(query);) {
 			if (result.next()) {
@@ -179,6 +184,7 @@ public class ProjectDao extends AbstractDao<ProjectObject, ProjectObject> {
 	public List<ProjectObject> getAllProjects() {
 		IQueryValueSet valueSet = new MySQLQuerySet();
 		valueSet.addTableName(ProjectFieldsConsts.TABLE_NAME);
+		
 		String query = valueSet.getSelectQuery();
 		List<ProjectObject> projects = new ArrayList<>();
 		try (ResultSet result = mControl.executeQuery(query)) {
@@ -194,6 +200,7 @@ public class ProjectDao extends AbstractDao<ProjectObject, ProjectObject> {
 	@Override
 	public boolean update(ProjectObject project) {
 		long updateTime = System.currentTimeMillis();
+		
 		IQueryValueSet valueSet = new MySQLQuerySet();
 		valueSet.addTableName(ProjectFieldsConsts.TABLE_NAME);
 		valueSet.addInsertValue(ProjectFieldsConsts.COMMENT, project.getComment());
@@ -201,8 +208,8 @@ public class ProjectDao extends AbstractDao<ProjectObject, ProjectObject> {
 		valueSet.addInsertValue(ProjectFieldsConsts.ATTATCH_MAX_SIZE, project.getAttachFileSize());
 		valueSet.addInsertValue(ProjectFieldsConsts.UPDATE_TIME, updateTime);
 		valueSet.addEqualCondition(ProjectFieldsConsts.ID, project.getId());
-		String query = valueSet.getUpdateQuery();
 
+		String query = valueSet.getUpdateQuery();
 		return mControl.executeUpdate(query);
 	}
 
@@ -211,6 +218,7 @@ public class ProjectDao extends AbstractDao<ProjectObject, ProjectObject> {
 		IQueryValueSet valueSet = new MySQLQuerySet();
 		valueSet.addTableName(ProjectFieldsConsts.TABLE_NAME);
 		valueSet.addEqualCondition(ProjectFieldsConsts.ID, id);
+		
 		String query = valueSet.getDeleteQuery();
 		return mControl.executeUpdate(query);
 	}

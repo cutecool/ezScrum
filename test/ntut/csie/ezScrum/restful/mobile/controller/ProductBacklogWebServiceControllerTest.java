@@ -3,12 +3,14 @@ package ntut.csie.ezScrum.restful.mobile.controller;
 import static org.junit.Assert.assertEquals;
 
 import java.io.ByteArrayInputStream;
+import java.io.IOException;
 import java.nio.charset.StandardCharsets;
 import java.util.ArrayList;
 import java.util.List;
 
 import org.apache.commons.codec.binary.Base64;
 import org.apache.http.HttpResponse;
+import org.apache.http.client.ClientProtocolException;
 import org.apache.http.client.HttpClient;
 import org.apache.http.client.methods.HttpDelete;
 import org.apache.http.client.methods.HttpGet;
@@ -17,6 +19,7 @@ import org.apache.http.entity.BasicHttpEntity;
 import org.apache.http.impl.client.HttpClientBuilder;
 import org.apache.http.util.EntityUtils;
 import org.codehaus.jettison.json.JSONArray;
+import org.codehaus.jettison.json.JSONException;
 import org.codehaus.jettison.json.JSONObject;
 import org.junit.After;
 import org.junit.Before;
@@ -28,6 +31,7 @@ import com.sun.net.httpserver.HttpServer;
 import ntut.csie.ezScrum.dao.StoryDao;
 import ntut.csie.ezScrum.dao.TagDAO;
 import ntut.csie.ezScrum.dao.consts.IssueType;
+import ntut.csie.ezScrum.dao.exception.DaoCheckException;
 import ntut.csie.ezScrum.dao.po.HistoryObject;
 import ntut.csie.ezScrum.dao.po.ProjectObject;
 import ntut.csie.ezScrum.dao.po.StoryObject;
@@ -206,12 +210,12 @@ public class ProductBacklogWebServiceControllerTest {
 			.put("tags", "QOQ,QAQ");
 		
 		// create tags
-		TagObject tag1 = new TagObject("QOQ", mProject.getId());
-		tag1.save();
-		TagObject tag2 = new TagObject("QAQ", mProject.getId());
-		tag2.save();
-		TagObject tag3 = new TagObject("QWQ", mProject.getId());
-		tag3.save();
+		TagObject tag1 = new TagObject();
+		tag1.setName("QOQ").setProjectId(mProject.getId()).save();
+		TagObject tag2 = new TagObject();
+		tag2.setName("QAQ").setProjectId(mProject.getId()).save();
+		TagObject tag3 = new TagObject();
+		tag3.setName("QWQ").setProjectId(mProject.getId()).save();
 		
 		String URL = String.format(API_URL, mProjectName, "update", mUsername, mPassword);
 		HttpPost httpPost = new HttpPost(URL);
@@ -286,28 +290,28 @@ public class ProductBacklogWebServiceControllerTest {
 	}
 	
 	@Test
-	public void testGetTagList() throws Exception {
+	public void testGetTagList() throws ClientProtocolException, IOException, DaoCheckException, JSONException {
 		// create tags
-		TagObject tag1 = new TagObject("QOQ", mProject.getId());
-		tag1.save();
-		TagObject tag2 = new TagObject("QAQ", mProject.getId());
-		tag2.save();
-		TagObject tag3 = new TagObject("QWQ", mProject.getId());
-		tag3.save();
+		TagObject tag1 = new TagObject();
+		tag1.setName("QOQ").setProjectId(mProject.getId()).save();
+		TagObject tag2 = new TagObject();
+		tag2.setName("QAQ").setProjectId(mProject.getId()).save();
+		TagObject tag3 = new TagObject();
+		tag3.setName("QWQ").setProjectId(mProject.getId()).save();
 		
 		String URL = String.format(API_URL, mProjectName, "taglist", mUsername, mPassword);
 		HttpGet httpGet = new HttpGet(URL);
 		HttpResponse httpResponse = mHttpClient.execute(httpGet);
 		String response = EntityUtils.toString(httpResponse.getEntity(), "utf-8");
 		
-		ArrayList<TagObject> tags = TagDAO.getInstance().getTagsByProjectId(mProject.getId());
+		List<TagObject> tags = TagDAO.getInstance().getTagsOfProject(mProject.getId());
 		
 		JSONObject responseJson = new JSONObject(response);
 		JSONArray tagsJson = responseJson.getJSONArray("tags");
 		for (int i = 0; i < tagsJson.length(); i++) {
 			TagObject tag = tags.get(i);
 			JSONObject tagJson = tagsJson.getJSONObject(i);
-			assertEquals(tag.getId(), tagJson.getLong("id"));
+			assertEquals(tag.getObjectId(), tagJson.getLong("id"));
 			assertEquals(tag.getName(), tagJson.getString("name"));
 			assertEquals(mProject.getId(), tagJson.getLong("project_id"));
 		}

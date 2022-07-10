@@ -2,6 +2,10 @@ package ntut.csie.ezScrum.web.action.backlog;
 
 import java.io.File;
 
+import org.junit.After;
+import org.junit.Before;
+import org.junit.Test;
+
 import ntut.csie.ezScrum.dao.TagDAO;
 import ntut.csie.ezScrum.dao.po.ProjectObject;
 import ntut.csie.ezScrum.dao.po.StoryObject;
@@ -11,11 +15,6 @@ import ntut.csie.ezScrum.refactoring.manager.ProjectManager;
 import ntut.csie.ezScrum.test.CreateData.CreateProductBacklog;
 import ntut.csie.ezScrum.test.CreateData.CreateProject;
 import ntut.csie.ezScrum.test.CreateData.InitialSQL;
-
-import org.junit.After;
-import org.junit.Before;
-import org.junit.Test;
-
 import servletunit.struts.MockStrutsTestCase;
 
 public class AjaxRemoveStoryTagActionTest extends MockStrutsTestCase {
@@ -86,17 +85,17 @@ public class AjaxRemoveStoryTagActionTest extends MockStrutsTestCase {
 		// Story
 		StoryObject story = mCPB.getStories().get(0);
 		// create tag
-		TagObject tag = new TagObject("TEST_STORY_TAG", mProject.getId());
-		tag.save();
+		TagObject tag = new TagObject();
+		tag.setName("TEST_STORY_TAG").setProjectId(mProject.getId()).save();
 		
 		// add tag to story
-		TagDAO.getInstance().addTagToStory(story.getId(), tag.getId());
+		TagDAO.getInstance().addTagToStory(story.getId(), tag.getObjectId(), mProject.getId());
 		// assert tag exist
 		assertEquals(1, story.getTags().size());
 
 		// ================== set parameter info ====================
 		addRequestParameter("storyId", String.valueOf(story.getId()));
-		addRequestParameter("tagId", String.valueOf(tag.getId()));
+		addRequestParameter("tagId", String.valueOf(tag.getObjectId()));
 
 		// ================ set session info ========================
 		request.getSession().setAttribute("UserSession", mConfig.getUserSession());

@@ -7,6 +7,15 @@ import static org.junit.Assert.assertTrue;
 import java.util.ArrayList;
 import java.util.Date;
 import java.util.LinkedHashMap;
+import java.util.List;
+import java.util.Map;
+
+import org.codehaus.jettison.json.JSONArray;
+import org.codehaus.jettison.json.JSONException;
+import org.codehaus.jettison.json.JSONObject;
+import org.junit.After;
+import org.junit.Before;
+import org.junit.Test;
 
 import ntut.csie.ezScrum.dao.po.AccountObject;
 import ntut.csie.ezScrum.dao.po.ProjectObject;
@@ -26,13 +35,6 @@ import ntut.csie.ezScrum.web.dataInfo.StoryInfo;
 import ntut.csie.ezScrum.web.dataInfo.TaskInfo;
 import ntut.csie.ezScrum.web.helper.ProductBacklogHelper;
 import ntut.csie.ezScrum.web.helper.SprintBacklogHelper;
-
-import org.codehaus.jettison.json.JSONArray;
-import org.codehaus.jettison.json.JSONException;
-import org.codehaus.jettison.json.JSONObject;
-import org.junit.After;
-import org.junit.Before;
-import org.junit.Test;
 
 public class TranslationTest {
 	private CreateProject mCP;
@@ -160,8 +162,8 @@ public class TranslationTest {
 			// Tag data
 			String tagName = "TEST_TAG_NAME";
 			// create tag
-			TagObject tag = new TagObject(tagName, project.getId());
-			tag.save();
+			TagObject tag = new TagObject();
+			tag.setName(tagName).setProjectId(project.getId()).save();
 			// Story Data
 			StoryObject story = mCPB.getStories().get(i);
 			StoryInfo storyInfo = new StoryInfo();
@@ -212,8 +214,8 @@ public class TranslationTest {
 			// Tag data
 			String tagName = "TEST_TAG_NAME";
 			// create tag
-			TagObject tag = new TagObject(tagName, project.getId());
-			tag.save();
+			TagObject tag = new TagObject();
+			tag.setName(tagName).setProjectId(project.getId()).save();
 			// Story Data
 			StoryObject story = mCPB.getStories().get(i);
 			StoryInfo storyInfo = new StoryInfo();
@@ -396,13 +398,13 @@ public class TranslationTest {
 
 		ProjectObject project = ProjectObject.get(mProject.getName());
 		ProductBacklogHelper productBacklogHelper = new ProductBacklogHelper(project);
-		ArrayList<StoryObject> stories = new ArrayList<StoryObject>();
+		List<StoryObject> stories = new ArrayList<>();
 
 		// setting stories
 		for (int i = 0; i < mCPB.getStories().size(); i++) {
 			// create tag
-			TagObject tag = new TagObject(tagName, project.getId());
-			tag.save();
+			TagObject tag = new TagObject();
+			tag.setName(tagName).setProjectId(project.getId()).save();
 			// Story Data
 			StoryObject story = mCPB.getStories().get(i);
 			StoryInfo storyInfo = new StoryInfo();
@@ -515,8 +517,8 @@ public class TranslationTest {
 		
 		// Test Account
 		String TEST_ACCOUNT_NAME = "TEST_ACCOUNT_NAME";
-		AccountObject account = new AccountObject(TEST_ACCOUNT_NAME);
-		account.save();
+		AccountObject account = new AccountObject();
+		account.setUsername(TEST_ACCOUNT_NAME).save();
 		
 		for (int i = 0; i < mCT.getTaskList().size(); i++) {
 			// Task Data
@@ -660,8 +662,8 @@ public class TranslationTest {
 	
 	@Test
 	public void testTranslateBurndownChartDataToJson_WithEmptyData() throws JSONException {
-		LinkedHashMap<Date, Double> dateToStoryIdealPoint = new LinkedHashMap<Date, Double>();	// Story的理想線
-		LinkedHashMap<Date, Double> dateToStoryPoint = new LinkedHashMap<Date, Double>();	// Story的真實線
+		Map<Date, Double> dateToStoryIdealPoint = new LinkedHashMap<>();	// Story的理想線
+		Map<Date, Double> dateToStoryPoint = new LinkedHashMap<>();	// Story的真實線
 		String result = Translation.translateBurndownChartDataToJson(dateToStoryIdealPoint, dateToStoryPoint);
 		JSONObject actualJson = new JSONObject(result);
 		assertTrue(actualJson.getBoolean("success"));
@@ -671,15 +673,16 @@ public class TranslationTest {
 	
 	@Test
 	public void testJoin() {
-		ArrayList<TagObject> tags = new ArrayList<TagObject>();
+		List<TagObject> tags = new ArrayList<>();
 		assertEquals("", Translation.Join(tags, ";"));
 	}
 	
 	@Test
 	public void testJoin_WithMoreTags() {
-		ArrayList<TagObject> tags = new ArrayList<TagObject>();
+		List<TagObject> tags = new ArrayList<>();
 		for (int i = 1; i <= 5; i++) {
-			TagObject tag = new TagObject("Tag" + String.valueOf(i), mProject.getId());
+			TagObject tag = new TagObject();
+			tag.setName("Tag" + i).setProjectId(mProject.getId());
 			tags.add(tag);
 		}
 		assertEquals("Tag1;Tag2;Tag3;Tag4;Tag5", Translation.Join(tags, ";"));

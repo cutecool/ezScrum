@@ -149,6 +149,36 @@ public class SequenceDao extends AbstractDao<SequenceObject, SequenceObject> {
 		return issueId;
 	}
 	
+	public long getCurrentTagId(long projectId) throws DaoCheckException {
+		String query = String.format("select currval_tag_id(%d);", projectId);
+		
+		long tagId = 0;
+		try (ResultSet result = mControl.executeQuery(query)) {
+			if (result.next()) {
+				tagId = result.getLong(1);
+			}
+		} catch (SQLException ex) {
+			throw new DaoCheckException(ex);
+		}
+		
+		return tagId;
+	}
+	
+	public long increaseTagId(long projectId) throws DaoCheckException {
+		String query = String.format("select nextval_tag_id(%d);", projectId);
+		
+		long tagId = 0;
+		try (ResultSet result = mControl.executeQuery(query)) {
+			if (result.next()) {
+				tagId = result.getLong(1);
+			}
+		} catch (SQLException ex) {
+			throw new DaoCheckException(ex);
+		}
+		
+		return tagId;
+	}
+	
 	@Override
 	public boolean update(SequenceObject dataObject) throws DaoCheckException {
 		throw new DaoCheckException("Function not support");

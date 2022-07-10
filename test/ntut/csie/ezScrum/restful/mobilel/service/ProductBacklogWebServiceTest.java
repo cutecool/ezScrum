@@ -215,12 +215,12 @@ public class ProductBacklogWebServiceTest {
 		service.createStory(storyJson.toString());
 		
 		// create tags
-		TagObject tag1 = new TagObject("QOQ", mProject.getId());
-		tag1.save();
-		TagObject tag2 = new TagObject("QAQ", mProject.getId());
-		tag2.save();
-		TagObject tag3 = new TagObject("QWQ", mProject.getId());
-		tag3.save();
+		TagObject tag1 = new TagObject();
+		tag1.setName("QQQ").setProjectId(mProject.getId()).save();
+		TagObject tag2 = new TagObject();
+		tag2.setName("QAQ").setProjectId(mProject.getId()).save();
+		TagObject tag3 = new TagObject();
+		tag3.setName("QWQ").setProjectId(mProject.getId()).save();
 		
 		storyJson = new JSONObject();
 		storyJson
@@ -297,9 +297,9 @@ public class ProductBacklogWebServiceTest {
 		JSONArray tagsJson = responseJson.getJSONArray("tags");
 
 		for (int i = 0; i < tagsJson.length(); i++) {
-			JSONObject JSONObject = (JSONObject) tagsJson.get(i);
-			assertEquals(String.valueOf(tags.get(i).getId()), JSONObject.get("id"));
-			assertEquals(String.valueOf(tags.get(i).getName()), JSONObject.get("tagName"));
+			JSONObject jsonObject = (JSONObject) tagsJson.get(i);
+			assertEquals(String.valueOf(tags.get(i).getObjectId()), jsonObject.get("id"));
+			assertEquals(String.valueOf(tags.get(i).getName()), jsonObject.get("tagName"));
 		}
 	}
 
@@ -330,11 +330,11 @@ public class ProductBacklogWebServiceTest {
 			JSONArray historiesJson = historyJson.getJSONArray("histories");
 
 			for (int j = 0; j < historiesJson.length(); j++) {
-				JSONObject JSONObject = historiesJson.getJSONObject(j);
-				assertEquals(histories.get(j).getIssueId(), JSONObject.getInt("issue_id"));
-				assertEquals(histories.get(j).getIssueType(), JSONObject.getInt("issue_type"));
-				assertEquals(histories.get(j).getHistoryType(), JSONObject.getInt("type"));
-				assertEquals(histories.get(j).getDescription(), JSONObject.getString("description"));
+				JSONObject jsonObject = historiesJson.getJSONObject(j);
+				assertEquals(histories.get(j).getIssueId(), jsonObject.getInt("issue_id"));
+				assertEquals(histories.get(j).getIssueType(), jsonObject.getInt("issue_type"));
+				assertEquals(histories.get(j).getHistoryType(), jsonObject.getInt("type"));
+				assertEquals(histories.get(j).getDescription(), jsonObject.getString("description"));
 			}
 		}
 	}

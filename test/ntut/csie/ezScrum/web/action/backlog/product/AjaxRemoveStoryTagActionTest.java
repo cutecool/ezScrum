@@ -96,7 +96,7 @@ public class AjaxRemoveStoryTagActionTest extends MockStrutsTestCase {
 		ArrayList<TagObject> tags = mCT.getTagList();
 		
 		request.setHeader("Referer", "?PID=" + mCP.getProjectList().get(0).getName());
-		addRequestParameter("tagId", String.valueOf(tags.get(0).getId()));
+		addRequestParameter("tagId", String.valueOf(tags.get(0).getObjectId()));
 		addRequestParameter("storyId", String.valueOf(storyIds.get(0)));
 		String expectedStoryName = mCPB.getStories().get(0).getName();
 		int expectedStoryImportance = mCPB.getStories().get(0).getImportance();

@@ -56,6 +56,7 @@ public class AccountDao extends AbstractDao<AccountObject, AccountObject> {
 		IQueryValueSet valueSet = new MySQLQuerySet();
 		valueSet.addTableName(AccountFieldsConsts.TABLE_NAME);
 		valueSet.addEqualCondition(AccountFieldsConsts.ID, id);
+		
 		String query = valueSet.getSelectQuery();
 		AccountObject account = null;
 		try (ResultSet result = mControl.executeQuery(query)) {
@@ -72,6 +73,7 @@ public class AccountDao extends AbstractDao<AccountObject, AccountObject> {
 		IQueryValueSet valueSet = new MySQLQuerySet();
 		valueSet.addTableName(AccountFieldsConsts.TABLE_NAME);
 		valueSet.addTextFieldEqualCondition(AccountFieldsConsts.ACCOUNT, username);
+		
 		String query = valueSet.getSelectQuery();
 		AccountObject accountObject = null;
 		try (ResultSet result = mControl.executeQuery(query)) {
@@ -87,6 +89,7 @@ public class AccountDao extends AbstractDao<AccountObject, AccountObject> {
 	public List<AccountObject> getAllAccounts() {
 		IQueryValueSet valueSet = new MySQLQuerySet();
 		valueSet.addTableName(AccountFieldsConsts.TABLE_NAME);
+		
 		String query = valueSet.getSelectQuery();
 		List<AccountObject> accounts = new ArrayList<>();
 		try (ResultSet result = mControl.executeQuery(query)) {
@@ -102,6 +105,7 @@ public class AccountDao extends AbstractDao<AccountObject, AccountObject> {
 	@Override
 	public boolean update(AccountObject account) {
 		long updateTime = System.currentTimeMillis();
+		
 		IQueryValueSet valueSet = new MySQLQuerySet();
 		valueSet.addTableName(AccountFieldsConsts.TABLE_NAME);
 		valueSet.addEqualCondition(AccountFieldsConsts.ID, account.getId());
@@ -112,8 +116,8 @@ public class AccountDao extends AbstractDao<AccountObject, AccountObject> {
 		}
 		valueSet.addInsertValue(AccountFieldsConsts.ENABLE, account.getEnable() ? 1 : 0);
 		valueSet.addInsertValue(AccountFieldsConsts.UPDATE_TIME, updateTime);
-		String query = valueSet.getUpdateQuery();
 
+		String query = valueSet.getUpdateQuery();
 		return mControl.executeUpdate(query);
 	}
 
@@ -122,6 +126,7 @@ public class AccountDao extends AbstractDao<AccountObject, AccountObject> {
 		IQueryValueSet valueSet = new MySQLQuerySet();
 		valueSet.addTableName(AccountFieldsConsts.TABLE_NAME);
 		valueSet.addEqualCondition(AccountFieldsConsts.ID, id);
+		
 		String query = valueSet.getDeleteQuery();
 		return mControl.executeUpdate(query);
 	}
@@ -132,9 +137,9 @@ public class AccountDao extends AbstractDao<AccountObject, AccountObject> {
 		valueSet.addTextFieldEqualCondition(AccountFieldsConsts.ACCOUNT, username);
 		valueSet.addTextFieldEqualCondition(AccountFieldsConsts.PASSWORD, passwordMd5);
 		valueSet.addEqualCondition(AccountFieldsConsts.ENABLE, 1);
+		
 		String query = valueSet.getSelectQuery();
 		AccountObject account = null;
-
 		try (ResultSet result = mControl.executeQuery(query)) {
 			while (result.next())
 				account = convertAccount(result);
@@ -146,6 +151,7 @@ public class AccountDao extends AbstractDao<AccountObject, AccountObject> {
 	
 	public Long createProjectRole(long projectId, long accountId, RoleEnum role) {
 		long createTime = System.currentTimeMillis();
+		
 		IQueryValueSet valueSet = new MySQLQuerySet();
 		valueSet.addTableName(ProjectRoleFieldConsts.TABLE_NAME);
 		valueSet.addInsertValue(ProjectRoleFieldConsts.PROJECT_ID, projectId);
@@ -153,6 +159,7 @@ public class AccountDao extends AbstractDao<AccountObject, AccountObject> {
 		valueSet.addInsertValue(ProjectRoleFieldConsts.ROLE, String.valueOf(role.ordinal()));
 		valueSet.addInsertValue(ProjectRoleFieldConsts.CREATE_TIME, createTime);
 		valueSet.addInsertValue(ProjectRoleFieldConsts.UPDATE_TIME, createTime);
+		
 		String query = valueSet.getInsertQuery();
 		return mControl.executeInsert(query);
 	}
@@ -161,8 +168,8 @@ public class AccountDao extends AbstractDao<AccountObject, AccountObject> {
 		IQueryValueSet valueSet = new MySQLQuerySet();
 		valueSet.addTableName(ProjectRoleFieldConsts.TABLE_NAME);
 		valueSet.addEqualCondition(ProjectRoleFieldConsts.ACCOUNT_ID, accountId);
-		String query = valueSet.getSelectQuery();
 		
+		String query = valueSet.getSelectQuery();
 		List<ProjectRole> roles = new ArrayList<>();
 		try (ResultSet result = mControl.executeQuery(query)) {
 			while (result.next()) {
@@ -189,6 +196,7 @@ public class AccountDao extends AbstractDao<AccountObject, AccountObject> {
 		valueSet.addEqualCondition(ProjectRoleFieldConsts.PROJECT_ID, projectId);
 		valueSet.addEqualCondition(ProjectRoleFieldConsts.ACCOUNT_ID, accountId);
 		valueSet.addEqualCondition(ProjectRoleFieldConsts.ROLE, role.ordinal());
+		
 		String query = valueSet.getDeleteQuery();
 		return mControl.executeUpdate(query);
 	}
@@ -199,6 +207,7 @@ public class AccountDao extends AbstractDao<AccountObject, AccountObject> {
 		valueSet.addTableName(SystemFieldConsts.TABLE_NAME);
 		valueSet.addInsertValue(SystemFieldConsts.ACCOUNT_ID, accountId);
 		valueSet.addInsertValue(SystemFieldConsts.ROLE, role);
+		
 		String query = valueSet.getInsertQuery();
 		return mControl.executeInsert(query);
 	}
@@ -207,8 +216,8 @@ public class AccountDao extends AbstractDao<AccountObject, AccountObject> {
 		IQueryValueSet valueSet = new MySQLQuerySet();
 		valueSet.addTableName(SystemFieldConsts.TABLE_NAME);
 		valueSet.addEqualCondition(SystemFieldConsts.ACCOUNT_ID, accountId);
-		String query = valueSet.getSelectQuery();
 		
+		String query = valueSet.getSelectQuery();
 		SystemRole role = null;
 		try (ResultSet result = mControl.executeQuery(query)) {
 			if (result.next()) {
@@ -227,6 +236,7 @@ public class AccountDao extends AbstractDao<AccountObject, AccountObject> {
 		IQueryValueSet valueSet = new MySQLQuerySet();
 		valueSet.addTableName(SystemFieldConsts.TABLE_NAME);
 		valueSet.addEqualCondition(SystemFieldConsts.ACCOUNT_ID, accountId);
+		
 		String query = valueSet.getDeleteQuery();
 		return mControl.executeUpdate(query);
 	}
@@ -238,8 +248,8 @@ public class AccountDao extends AbstractDao<AccountObject, AccountObject> {
 		valueSet.addCrossJoinMultiCondition(AccountFieldsConsts.TABLE_NAME,
 				ProjectRoleFieldConsts.ACCOUNT_ID, AccountFieldsConsts.TABLE_NAME + '.'
 						+ AccountFieldsConsts.ID, AccountFieldsConsts.ENABLE, "1");
-		String query = valueSet.getSelectQuery();
 
+		String query = valueSet.getSelectQuery();
 		List<AccountObject> members = new ArrayList<>();
 		try (ResultSet result = mControl.executeQuery(query)) {
 			while (result.next()) {

@@ -17,13 +17,6 @@ import ntut.csie.ezScrum.dao.StoryDao;
 import ntut.csie.ezScrum.dao.TagDAO;
 import ntut.csie.ezScrum.dao.consts.IssueType;
 import ntut.csie.ezScrum.dao.exception.DaoCheckException;
-import ntut.csie.ezScrum.dao.po.AttachFileObject;
-import ntut.csie.ezScrum.dao.po.HistoryObject;
-import ntut.csie.ezScrum.dao.po.ProjectObject;
-import ntut.csie.ezScrum.dao.po.SprintObject;
-import ntut.csie.ezScrum.dao.po.StoryObject;
-import ntut.csie.ezScrum.dao.po.TagObject;
-import ntut.csie.ezScrum.dao.po.TaskObject;
 import ntut.csie.ezScrum.issue.sql.service.core.Configuration;
 import ntut.csie.ezScrum.refactoring.manager.ProjectManager;
 import ntut.csie.ezScrum.test.CreateData.CreateProject;
@@ -190,14 +183,14 @@ public class StoryObjectTest {
 
 		assertEquals(0, story.getTasksBySpecificStory().size());
 
-		TaskObject task1 = new TaskObject(mProjectId);
+		TaskObject task1 = new TaskObject();
 		task1.setName("TASK_NAME_1").setNotes("TASK_NOTE_1").setEstimate(2)
-				.setStoryId(story.getId());
+				.setStoryId(story.getId()).setProjectId(mProjectId);
 		task1.save();
 
-		TaskObject task2 = new TaskObject(mProjectId);
+		TaskObject task2 = new TaskObject();
 		task2.setName("TASK_NAME_2").setNotes("TASK_NOTE_2").setEstimate(3)
-				.setStoryId(story.getId());
+				.setStoryId(story.getId()).setProjectId(mProjectId);
 		task2.save();
 
 		List<TaskObject> tasks = story.getTasksBySpecificStory();
@@ -218,17 +211,17 @@ public class StoryObjectTest {
 	public void testAddTag() {
 		StoryObject story = createStory();
 		
-		TagObject tag1 = new TagObject("TAG_1", mProjectId);
-		tag1.save();
+		TagObject tag1 = new TagObject();
+		tag1.setName("TAG_1").setProjectId(mProjectId).save();
 		
-		TagObject tag2 = new TagObject("TAG_2", mProjectId);
-		tag2.save();
+		TagObject tag2 = new TagObject();
+		tag2.setName("TAG_2").setProjectId(mProjectId).save();
 		
-		story.addTag(tag1.getId());
+		story.addTag(tag1.getObjectId());
 		story.save();
 		assertEquals(1, story.getTags().size());
 		
-		story.addTag(tag2.getId());
+		story.addTag(tag2.getObjectId());
 		story.save();
 		assertEquals(2, story.getTags().size());
 		
@@ -242,25 +235,25 @@ public class StoryObjectTest {
 	public void testRemoveTag() {
 		StoryObject story = createStory();
 		
-		TagObject tag1 = new TagObject("TAG_1", mProjectId);
-		tag1.save();
+		TagObject tag1 = new TagObject();
+		tag1.setName("TAG_1").setProjectId(mProjectId).save();
 		
-		TagObject tag2 = new TagObject("TAG_2", mProjectId);
-		tag2.save();
+		TagObject tag2 = new TagObject();
+		tag2.setName("TAG_2").setProjectId(mProjectId).save();
 		
-		TagDAO.getInstance().addTagToStory(story.getId(), tag1.getId());
-		TagDAO.getInstance().addTagToStory(story.getId(), tag2.getId());		
+		TagDAO.getInstance().addTagToStory(story.getId(), tag1.getObjectId(), mProjectId);
+		TagDAO.getInstance().addTagToStory(story.getId(), tag2.getObjectId(), mProjectId);		
 		
 		// test non-exist tag id
 		story.removeTag(10);
 		story.save();
 		assertEquals(2, story.getTags().size());
 		
-		story.removeTag(tag1.getId());
+		story.removeTag(tag1.getObjectId());
 		story.save();
 		assertEquals(1, story.getTags().size());
 		
-		story.removeTag(tag2.getId());
+		story.removeTag(tag2.getObjectId());
 		story.save();
 		assertEquals(0, story.getTags().size());
 	}
@@ -273,10 +266,10 @@ public class StoryObjectTest {
 		StoryObject story = createStory();
 		// add 3 tags
 		for (int i = 0; i < 3; i++) {
-			TagObject tag = new TagObject(storyTagName + (i + 1), mProjectId);
-			tag.save();
+			TagObject tag = new TagObject();
+			tag.setName(storyTagName + (i + 1)).setProjectId(mProjectId).save();
 			// add tag to story
-			story.addTag(tag.getId());
+			story.addTag(tag.getObjectId());
 			story.save();
 		}
 		
@@ -297,13 +290,14 @@ public class StoryObjectTest {
 		// create story
 		StoryObject story = createStory();
 		// List
-		ArrayList<Long> tagIds = new ArrayList<Long>();
+		List<Long> tagIds = new ArrayList<>();
 		// add 3 tags
 		for (int i = 0; i < 3; i++) {
-			TagObject tag = new TagObject(storyTagName + (i + 1), mProjectId);
-			tag.save();
+			TagObject tag = new TagObject();
+			tag.setName(storyTagName + (i + 1)).setProjectId(mProjectId).save();
+			
 			// add tag to List
-			tagIds.add(tag.getId());
+			tagIds.add(tag.getObjectId());
 		}
 		
 		// SetTags
@@ -329,20 +323,20 @@ public class StoryObjectTest {
 		List<Long> tagIds1 = new ArrayList<>();
 		List<Long> tagIds2 = new ArrayList<>();
 		// create 3 tags
-		TagObject tag1 = new TagObject(storyTagName + 1, mProjectId);
-		tag1.save();
-		TagObject tag2 = new TagObject(storyTagName + 2, mProjectId);
-		tag2.save();
-		TagObject tag3 = new TagObject(storyTagName + 3, mProjectId);
-		tag3.save();
+		TagObject tag1 = new TagObject();
+		tag1.setName(storyTagName + 1).setProjectId(mProjectId).save();
+		TagObject tag2 = new TagObject();
+		tag2.setName(storyTagName + 2).setProjectId(mProjectId).save();
+		TagObject tag3 = new TagObject();
+		tag3.setName(storyTagName + 3).setProjectId(mProjectId).save();
 		
 		// add tag1 & tag2 to List1
-		tagIds1.add(tag1.getId());
-		tagIds1.add(tag2.getId());
+		tagIds1.add(tag1.getObjectId());
+		tagIds1.add(tag2.getObjectId());
 		
 		// add tag2 & tag3 to List2
-		tagIds2.add(tag2.getId());
-		tagIds2.add(tag3.getId());
+		tagIds2.add(tag2.getObjectId());
+		tagIds2.add(tag3.getObjectId());
 		
 		// SetTags 1
 		story.setTags(tagIds1);
@@ -387,8 +381,8 @@ public class StoryObjectTest {
 	@Test
 	public void testContainsTask() {
 		StoryObject story = createStory();
-		TaskObject task = new TaskObject(mProjectId);
-		task.save();
+		TaskObject task = new TaskObject();
+		task.setProjectId(mProjectId).save();
 		assertFalse(story.containsTask(task));
 		task.setStoryId(story.getId());
 		task.save();
@@ -424,19 +418,22 @@ public class StoryObjectTest {
 		StoryObject story = new StoryObject();
 		story.setProjectId(mProjectId).save();
 		
-		TaskObject task1 = new TaskObject(mProjectId);
+		TaskObject task1 = new TaskObject();
 		task1.setStoryId(story.getId())
 		     .setEstimate(1)
+		     .setProjectId(mProjectId)
 		     .save();
 		
-		TaskObject task2 = new TaskObject(mProjectId);
+		TaskObject task2 = new TaskObject();
 		task2.setStoryId(story.getId())
 		     .setEstimate(2)
+		     .setProjectId(mProjectId)
 		     .save();
 
-		TaskObject task3 = new TaskObject(mProjectId);
+		TaskObject task3 = new TaskObject();
 		task3.setStoryId(story.getId())
 		     .setEstimate(3)
+		     .setProjectId(mProjectId)
 		     .save();
 		
 		double totalEstimatePoint = story.getTotalTaskPoints();
@@ -448,19 +445,22 @@ public class StoryObjectTest {
 		StoryObject story = new StoryObject();
 		story.setProjectId(mProjectId).save();
 		
-		TaskObject task1 = new TaskObject(mProjectId);
+		TaskObject task1 = new TaskObject();
 		task1.setStoryId(story.getId())
 		     .setEstimate(1)
+		     .setProjectId(mProjectId)
 		     .save();
 		
-		TaskObject task2 = new TaskObject(mProjectId);
+		TaskObject task2 = new TaskObject();
 		task2.setStoryId(story.getId())
 		     .setEstimate(2)
+		     .setProjectId(mProjectId)
 		     .save();
 
-		TaskObject task3 = new TaskObject(mProjectId);
+		TaskObject task3 = new TaskObject();
 		task3.setStoryId(story.getId())
 		     .setEstimate(3)
+		     .setProjectId(mProjectId)
 		     .save();
 		
 		assertEquals(6.0, story.getTaskRemainsPoints());

@@ -93,7 +93,7 @@ public class AjaxGetTagListActionTest extends MockStrutsTestCase {
 
 		for(TagObject tag: tags){
 			sb.append("<IssueTag>");
-			sb.append("<Id>" + tag.getId() + "</Id>");
+			sb.append("<Id>" + tag.getObjectId() + "</Id>");
 			sb.append("<Name>" + TranslateSpecialChar.translateXMLChar(tag.getName()) + "</Name>");
 			sb.append("</IssueTag>");
 		}

@@ -25,6 +25,7 @@ import ntut.csie.ezScrum.dao.consts.SequenceFieldConsts;
 import ntut.csie.ezScrum.dao.consts.SprintFieldConsts;
 import ntut.csie.ezScrum.dao.consts.StoryFieldConsts;
 import ntut.csie.ezScrum.dao.consts.SystemFieldConsts;
+import ntut.csie.ezScrum.dao.consts.TagFieldConsts;
 import ntut.csie.ezScrum.dao.consts.TaskFieldConsts;
 import ntut.csie.ezScrum.dao.consts.UnplannedFieldConsts;
 import ntut.csie.ezScrum.dao.po.AccountObject;
@@ -37,6 +38,7 @@ import ntut.csie.ezScrum.dao.po.SequenceObject;
 import ntut.csie.ezScrum.dao.po.SprintObject;
 import ntut.csie.ezScrum.dao.po.StoryObject;
 import ntut.csie.ezScrum.dao.po.SystemRole;
+import ntut.csie.ezScrum.dao.po.TagObject;
 import ntut.csie.ezScrum.dao.po.TaskObject;
 import ntut.csie.ezScrum.dao.po.UnplannedObject;
 import ntut.csie.ezScrum.dao.status.UnplannedStatus;
@@ -458,6 +460,29 @@ public class BaseDaoTest {
 			logger.error("Failed to get unplanned data. ex: {}", ex.getMessage(), ex);
 		}
 		return unplannedFromDB;
+	}
+	
+	protected TagObject getTagById(long id) {
+		IQueryValueSet valueSet = new MySQLQuerySet();
+		valueSet.addTableName(TagFieldConsts.TABLE_NAME);
+		valueSet.addEqualCondition(TagFieldConsts.OBJECT_ID, id);
+		
+		String query = valueSet.getSelectQuery();
+		TagObject tagFromDB = null;
+		try (ResultSet result = initialSql.doSqlQuery(query)) {
+			if (result.next()) {
+				tagFromDB = new TagObject();
+				tagFromDB.setObjectId(result.getLong(TagFieldConsts.OBJECT_ID))
+						 .setViewId(result.getLong(TagFieldConsts.VIEW_ID))
+						 .setProjectId(result.getLong(TagFieldConsts.PROJECT_ID))
+						 .setName(result.getString(TagFieldConsts.NAME))
+						 .setCreateTime(result.getLong(TagFieldConsts.CREATE_TIME))
+						 .setUpdateTime(result.getLong(TagFieldConsts.UPDATE_TIME));
+			}
+		} catch (SQLException ex) {
+			logger.error("Failed to get tag data. ex: {}", ex.getMessage(), ex);
+		}
+		return tagFromDB;
 	}
 	
 	private static Long toLong(BigInteger value) {

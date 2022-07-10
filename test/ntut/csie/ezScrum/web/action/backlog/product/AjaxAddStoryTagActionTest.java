@@ -83,7 +83,7 @@ public class AjaxAddStoryTagActionTest extends MockStrutsTestCase {
 		ArrayList<TagObject> tags = mCT.getTagList();
 		
 		request.setHeader("Referer", "?PID=" + mCP.getProjectList().get(0).getName());
-		addRequestParameter("tagId", String.valueOf(tags.get(0).getId()));
+		addRequestParameter("tagId", String.valueOf(tags.get(0).getObjectId()));
 		addRequestParameter("storyId", String.valueOf(storyIDList.get(0)));
 		long expectedStoryId = mCPB.getStoryIds().get(0);
 		String expectedStoryName = mCPB.getStories().get(0).getName();

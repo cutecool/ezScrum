@@ -359,7 +359,7 @@ public class ProductBacklogMapperTest {
 	}
 	
 	@Test
-	public void testAddNewTag() {
+	public void testAddNewTag() throws DaoCheckException {
 		// get project
 		ProjectObject project = mCP.getAllProjects().get(0);
 		// test data
@@ -375,25 +375,25 @@ public class ProductBacklogMapperTest {
 	}
 	
 	@Test
-	public void testDeleteTag() {
+	public void testDeleteTag() throws DaoCheckException {
 		// get project
 		ProjectObject project = mCP.getAllProjects().get(0);
 		// test data
 		String tagName = "TEST_TAG_NAME_1";
 		// create tag
-		TagObject tag = new TagObject(tagName, project.getId());
-		tag.save();
+		TagObject tag = new TagObject();
+		tag.setName(tagName).setProjectId(project.getId()).save();
 
 		// get story
 		StoryObject story = mCPB.getStories().get(0);
 		// add tag
-		story.addTag(tag.getId());
-		TagObject tagObject = TagDAO.getInstance().get(tag.getId());
+		story.addTag(tag.getObjectId());
+		TagObject tagObject = TagDAO.getInstance().get(tag.getObjectId());
 		assertNotNull(tagObject);
 		// deleteTag
-		mProductBacklogMapper.deleteTag(tag.getId());
+		mProductBacklogMapper.deleteTag(tag.getObjectId());
 		// assert
-		tagObject = TagDAO.getInstance().get(tag.getId());
+		tagObject = TagDAO.getInstance().get(tag.getObjectId());
 		assertNull(tagObject);
 	}
 	
@@ -405,8 +405,8 @@ public class ProductBacklogMapperTest {
 		String tagName = "TEST_TAG_NAME_";
 		// create 3 tag
 		for (int i = 0; i < 3; i++) {
-			TagObject tag = new TagObject(tagName + (i + 1), project.getId());
-			tag.save();
+			TagObject tag = new TagObject();
+			tag.setName(tagName + (i + 1)).setProjectId(project.getId()).save();
 		}
 		
 		// getTags
@@ -420,20 +420,20 @@ public class ProductBacklogMapperTest {
 	}
 	
 	@Test
-	public void testAddTagToStory() {
+	public void testAddTagToStory() throws DaoCheckException {
 		// get project
 		ProjectObject project = mCP.getAllProjects().get(0);
 		// test data
 		String tagName = "TEST_TAG_NAME_1";
 		// create tag
-		TagObject tag = new TagObject(tagName, project.getId());
-		tag.save();
+		TagObject tag = new TagObject();
+		tag.setName(tagName).setProjectId(project.getId()).save();
 
 		// get story
 		StoryObject story = mCPB.getStories().get(0);
 		// addStoryTag
-		mProductBacklogMapper.addTagToStory(story.getId(), tag.getId());
-		TagObject tagObject = TagDAO.getInstance().get(tag.getId());
+		mProductBacklogMapper.addTagToStory(story.getId(), tag.getObjectId());
+		TagObject tagObject = TagDAO.getInstance().get(tag.getObjectId());
 		assertNotNull(tagObject);
 	}
 	
@@ -444,33 +444,33 @@ public class ProductBacklogMapperTest {
 		// test data
 		String tagName = "TEST_TAG_NAME_1";
 		// create tag
-		TagObject tag = new TagObject(tagName, project.getId());
-		tag.save();
+		TagObject tag = new TagObject();
+		tag.setName(tagName).setProjectId(project.getId()).save();
 		
 		// get story
 		StoryObject story = mCPB.getStories().get(0);
 		// add tag
-		story.addTag(tag.getId());
+		story.addTag(tag.getObjectId());
 		story.save();
 		// remove story tag
-		mProductBacklogMapper.removeTagFromStory(story.getId(), tag.getId());
+		mProductBacklogMapper.removeTagFromStory(story.getId(), tag.getObjectId());
 		assertEquals(0, story.getTags().size());
 	}
 	
 	@Test
-	public void testUpdateTag() {
+	public void testUpdateTag() throws DaoCheckException {
 		// get project
 		ProjectObject project = mCP.getAllProjects().get(0);
 		// test data
 		String tagName = "TEST_TAG_NAME_1";
 		String newTagName = "TEST_TAG_NAME_NEW";
 		// create tag
-		TagObject tag = new TagObject(tagName, project.getId());
-		tag.save();
+		TagObject tag = new TagObject();
+		tag.setName(tagName).setProjectId(project.getId()).save();
 		
 		// test Update Tag
-		mProductBacklogMapper.updateTag(tag.getId(), newTagName);
-		TagObject tagObject = TagDAO.getInstance().get(tag.getId());
+		mProductBacklogMapper.updateTag(tag.getObjectId(), newTagName);
+		TagObject tagObject = TagDAO.getInstance().get(tag.getObjectId());
 		// assert
 		assertNotNull(tagObject);
 		assertEquals(newTagName, tagObject.getName());
@@ -483,8 +483,8 @@ public class ProductBacklogMapperTest {
 		// test data
 		String tagName = "TEST_TAG_NAME_1";
 		// create tag
-		TagObject tag = new TagObject(tagName, project.getId());
-		tag.save();
+		TagObject tag = new TagObject();
+		tag.setName(tagName).setProjectId(project.getId()).save();
 		
 		// test isTagExist
 		boolean isTagExist = mProductBacklogMapper.isTagExisting(tagName);
@@ -502,8 +502,8 @@ public class ProductBacklogMapperTest {
 		// test data
 		String tagName = "TEST_TAG_NAME_1";
 		// create tag
-		TagObject tag = new TagObject(tagName, project.getId());
-		tag.save();
+		TagObject tag = new TagObject();
+		tag.setName(tagName).setProjectId(project.getId()).save();
 		
 		// test get tag by name
 		TagObject targetTag = mProductBacklogMapper.getTagByName(tagName);

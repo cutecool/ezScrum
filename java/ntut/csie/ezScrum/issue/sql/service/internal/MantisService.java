@@ -20,13 +20,11 @@ import org.slf4j.LoggerFactory;
 
 import ntut.csie.ezScrum.dao.AttachFileDao;
 import ntut.csie.ezScrum.dao.HistoryDAO;
-import ntut.csie.ezScrum.dao.TagDAO;
 import ntut.csie.ezScrum.dao.TaskDao;
 import ntut.csie.ezScrum.dao.consts.IssueType;
 import ntut.csie.ezScrum.dao.exception.DaoCheckException;
 import ntut.csie.ezScrum.dao.po.AttachFileObject;
 import ntut.csie.ezScrum.dao.po.HistoryObject;
-import ntut.csie.ezScrum.dao.po.ProjectObject;
 import ntut.csie.ezScrum.dao.po.TagObject;
 import ntut.csie.ezScrum.dao.po.TaskObject;
 import ntut.csie.ezScrum.issue.core.IIssue;
@@ -1259,53 +1257,45 @@ public class MantisService extends AbstractMantisService implements IITSService 
 	
 	@Override
     public long addNewTag(String name, String projectName) {
-	    return TagDAO.getInstance().create(new TagObject(name, ProjectObject.get(projectName).getId()));
+	    return 0;
     }
 
 	@Override
     public void deleteTag(long id, String projectName) {
-	    // TODO Auto-generated method stub
     }
 
 	@Override
     public ArrayList<TagObject> getTagList(String projectName) {
-	    // TODO Auto-generated method stub
 	    return null;
     }
 
 	@Override
     public void addStoryTag(String storyID, long tagID) {
-	    // TODO Auto-generated method stub
 	    
     }
 
 	@Override
     public void removeStoryTag(String storyID, long tagID) {
-	    // TODO Auto-generated method stub
 	    
     }
 
 	@Override
     public List<IStory> getStorys(String name) {
-	    // TODO Auto-generated method stub
 	    return null;
     }
 
 	@Override
     public void updateTag(long tagId, String tagName, String projectName) {
-	    // TODO Auto-generated method stub
 	    
     }
 
 	@Override
     public boolean isTagExist(String name, String projectName) {
-	    // TODO Auto-generated method stub
 	    return false;
     }
 
 	@Override
     public TagObject getTagByName(String name, String projectName) {
-	    // TODO Auto-generated method stub
 	    return null;
     }
 }

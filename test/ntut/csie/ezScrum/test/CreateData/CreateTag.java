@@ -35,8 +35,8 @@ public class CreateTag {
 			mProductBacklogMapper = new ProductBacklogMapper(mProject);
 			long projectId = ProjectDao.getInstance().get(mProject.getName()).getId();
 			for (int tagIndex = 0; tagIndex < mTagCount; tagIndex++) {
-				TagObject tag = new TagObject(TEST_TAG_NAME + Integer.toString(tagIndex + 1), projectId);
-				tag.save();
+				TagObject tag = new TagObject();
+				tag.setName(TEST_TAG_NAME + Integer.toString(tagIndex + 1)).setProjectId(projectId).save();
 				mTags.add(tag);
 			}
 			System.out.println("Project "

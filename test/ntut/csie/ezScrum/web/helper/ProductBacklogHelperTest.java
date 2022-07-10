@@ -167,13 +167,13 @@ public class ProductBacklogHelperTest {
 
 		assertEquals(tag1.getName(), mProductBacklogHelper1.getTagByName("Tag")
 				.getName());
-		assertEquals(tag1.getId(), mProductBacklogHelper1.getTagByName("Tag")
-				.getId());
+		assertEquals(tag1.getObjectId(), mProductBacklogHelper1.getTagByName("Tag")
+				.getObjectId());
 
 		assertEquals(tag2.getName(),
 				mProductBacklogHelper1.getTagByName("Project1_Tag1").getName());
-		assertEquals(tag2.getId(),
-				mProductBacklogHelper1.getTagByName("Project1_Tag1").getId());
+		assertEquals(tag2.getObjectId(),
+				mProductBacklogHelper1.getTagByName("Project1_Tag1").getObjectId());
 	}
 
 	@Test
@@ -188,9 +188,9 @@ public class ProductBacklogHelperTest {
 
 		// 刪除 Tag
 		mProductBacklogHelper1.deleteTag(mProductBacklogHelper1.getTagByName(
-				"Tag").getId());
+				"Tag").getObjectId());
 		mProductBacklogHelper1.deleteTag(mProductBacklogHelper1.getTagByName(
-				"Project1_Tag1").getId());
+				"Project1_Tag1").getObjectId());
 
 		// 確認不存在
 		assertFalse(mProductBacklogHelper1.isTagExist("Tag"));
@@ -222,7 +222,7 @@ public class ProductBacklogHelperTest {
 
 		// 將 Project1_Tag1 修改為新名稱
 		long project1Tag1Id = mProductBacklogHelper1.getTagByName(
-				"Project1_Tag1").getId();
+				"Project1_Tag1").getObjectId();
 		mProductBacklogMapper1.updateTag(project1Tag1Id, "Project1_Tag");
 
 		// 判斷原本的 Tag 不存在 修改後的 Tag 存在
@@ -232,7 +232,7 @@ public class ProductBacklogHelperTest {
 		// 將 Project2 中的 Project2_Tag1 修改為與 Project1 中的 Tag 名稱一樣
 		// 確認兩個名稱相同的 Tag id 一樣
 		long project2Tag1Id = mProductBacklogHelper2.getTagByName(
-				"Project2_Tag1").getId();
+				"Project2_Tag1").getObjectId();
 		mProductBacklogMapper2.updateTag(project2Tag1Id, "Tag");
 
 		// 判斷原本的 Tag 不存在 修改後的 Tag 存在
@@ -252,11 +252,11 @@ public class ProductBacklogHelperTest {
 		mProductBacklogHelper2.addNewTag("Project2_Tag1");
 
 		// 將 Story 加上 Tag
-		long tag1P1Id = mProductBacklogHelper1.getTagByName("Tag").getId();
+		long tag1P1Id = mProductBacklogHelper1.getTagByName("Tag").getObjectId();
 		long tag2P1Id = mProductBacklogHelper1.getTagByName("Project1_Tag1")
-				.getId();
+				.getObjectId();
 		long tag1P2Id = mProductBacklogHelper2.getTagByName("Project2_Tag1")
-				.getId();
+				.getObjectId();
 
 		long story1Id = mProductBacklogLogic1.getStories().get(0).getId();
 		long story2Id = mProductBacklogLogic2.getStories().get(0).getId();
@@ -275,17 +275,17 @@ public class ProductBacklogHelperTest {
 		assertEquals(2, story1Tags.size());
 		assertEquals(1, story2Tags.size());
 
-		assertEquals(mProductBacklogHelper1.getTagByName("Tag").getId(),
-				story1Tags.get(0).getId());
+		assertEquals(mProductBacklogHelper1.getTagByName("Tag").getObjectId(),
+				story1Tags.get(0).getObjectId());
 		assertEquals(mProductBacklogHelper1.getTagByName("Tag").getName(),
 				story1Tags.get(0).getName());
 		assertEquals(mProductBacklogHelper1.getTagByName("Project1_Tag1")
-				.getId(), story1Tags.get(1).getId());
+				.getObjectId(), story1Tags.get(1).getObjectId());
 		assertEquals(mProductBacklogHelper1.getTagByName("Project1_Tag1")
 				.getName(), story1Tags.get(1).getName());
 
 		assertEquals(mProductBacklogHelper2.getTagByName("Project2_Tag1")
-				.getId(), story2Tags.get(0).getId());
+				.getObjectId(), story2Tags.get(0).getObjectId());
 		assertEquals(mProductBacklogHelper2.getTagByName("Project2_Tag1")
 				.getName(), story2Tags.get(0).getName());
 	}
@@ -302,11 +302,11 @@ public class ProductBacklogHelperTest {
 		mProductBacklogHelper2.addNewTag("Project2_Tag1");
 
 		// 將 Story 加上 Tag
-		long tag1P1Id = mProductBacklogHelper1.getTagByName("Tag").getId();
+		long tag1P1Id = mProductBacklogHelper1.getTagByName("Tag").getObjectId();
 		long tag2P1Id = mProductBacklogHelper1.getTagByName("Project1_Tag1")
-				.getId();
+				.getObjectId();
 		long tag1P2Id = mProductBacklogHelper2.getTagByName("Project2_Tag1")
-				.getId();
+				.getObjectId();
 
 		long story1Id = mProductBacklogLogic1.getStories().get(0).getId();
 		long story2Id = mProductBacklogLogic2.getStories().get(0).getId();
@@ -325,17 +325,17 @@ public class ProductBacklogHelperTest {
 		assertEquals(2, story1Tags.size());
 		assertEquals(1, story2Tags.size());
 
-		assertEquals(mProductBacklogHelper1.getTagByName("Tag").getId(),
-				story1Tags.get(0).getId());
+		assertEquals(mProductBacklogHelper1.getTagByName("Tag").getObjectId(),
+				story1Tags.get(0).getObjectId());
 		assertEquals(mProductBacklogHelper1.getTagByName("Tag").getName(),
 				story1Tags.get(0).getName());
 		assertEquals(mProductBacklogHelper1.getTagByName("Project1_Tag1")
-				.getId(), story1Tags.get(1).getId());
+				.getObjectId(), story1Tags.get(1).getObjectId());
 		assertEquals(mProductBacklogHelper1.getTagByName("Project1_Tag1")
 				.getName(), story1Tags.get(1).getName());
 
 		assertEquals(mProductBacklogHelper2.getTagByName("Project2_Tag1")
-				.getId(), story2Tags.get(0).getId());
+				.getObjectId(), story2Tags.get(0).getObjectId());
 		assertEquals(mProductBacklogHelper2.getTagByName("Project2_Tag1")
 				.getName(), story2Tags.get(0).getName());
 
@@ -353,8 +353,8 @@ public class ProductBacklogHelperTest {
 		assertEquals(1, story1Tags.size());
 		assertEquals(0, story2Tags.size());
 
-		assertEquals(mProductBacklogHelper1.getTagByName("Tag").getId(),
-				story1Tags.get(0).getId());
+		assertEquals(mProductBacklogHelper1.getTagByName("Tag").getObjectId(),
+				story1Tags.get(0).getObjectId());
 		assertEquals(mProductBacklogHelper1.getTagByName("Tag").getName(),
 				story1Tags.get(0).getName());
 	}
@@ -372,7 +372,7 @@ public class ProductBacklogHelperTest {
 		mProductBacklogHelper2.addNewTag("Tag");
 
 		// 將 Story 加上 Tag
-		long tagId = mProductBacklogHelper1.getTagByName("Tag").getId();
+		long tagId = mProductBacklogHelper1.getTagByName("Tag").getObjectId();
 		long story1Id = mProductBacklogLogic1.getStories().get(0).getId();
 		long story2Id = mProductBacklogLogic2.getStories().get(0).getId();
 
@@ -390,7 +390,7 @@ public class ProductBacklogHelperTest {
 		assertFalse(mProductBacklogHelper1.isTagExist("Tag"));
 		assertTrue(mProductBacklogHelper1.isTagExist("ModifyTag"));
 
-		assertEquals(modifyTag.getId(), story1Tag.getId());
+		assertEquals(modifyTag.getObjectId(), story1Tag.getObjectId());
 		assertEquals(modifyTag.getName(), story1Tag.getName());
 
 		// 確認 Project2 的 Tag 存在且與 Story 的 Tag 不會被變更
@@ -399,7 +399,7 @@ public class ProductBacklogHelperTest {
 
 		assertTrue(mProductBacklogHelper2.isTagExist("Tag"));
 
-		assertEquals(story2Tag.getId(), story2Tag.getId());
+		assertEquals(story2Tag.getObjectId(), story2Tag.getObjectId());
 		assertEquals(story2Tag.getName(), story2Tag.getName());
 	}
 
@@ -416,8 +416,8 @@ public class ProductBacklogHelperTest {
 		mProductBacklogHelper2.addNewTag("Tag");
 
 		// 將 Story 加上 Tag
-		long tagId1 = mProductBacklogHelper1.getTagByName("Tag").getId();
-		long tagId2 = mProductBacklogHelper2.getTagByName("Tag").getId();
+		long tagId1 = mProductBacklogHelper1.getTagByName("Tag").getObjectId();
+		long tagId2 = mProductBacklogHelper2.getTagByName("Tag").getObjectId();
 
 		StoryObject story1 = mProductBacklogLogic1.getStories().get(0);
 		StoryObject story2 = mProductBacklogLogic2.getStories().get(0);
@@ -446,7 +446,7 @@ public class ProductBacklogHelperTest {
 		TagObject tag = mProductBacklogHelper2.getTagByName("Tag");
 
 		assertEquals(1, story2Tags.size());
-		assertEquals(tag.getId(), story2Tags.get(0).getId());
+		assertEquals(tag.getObjectId(), story2Tags.get(0).getObjectId());
 		assertEquals(tag.getName(), story2Tags.get(0).getName());
 	}
 
@@ -751,8 +751,8 @@ public class ProductBacklogHelperTest {
 	public void testDeleteStory() {
 		long projectId = mCP.getAllProjects().get(0).getId();
 		for (int i = 0; i < 3; i++) {
-			StoryObject story = new StoryObject(projectId);
-			story.setName("Story_" + i).setNotes("Story_" + i);
+			StoryObject story = new StoryObject();
+			story.setName("Story_" + i).setNotes("Story_" + i).setProjectId(projectId);
 			story.save();
 		}
 
@@ -879,9 +879,8 @@ public class ProductBacklogHelperTest {
 		// Test Tag Name
 		String TEST_TAG_NAME = "TEST_TAG_NAME";
 		// Create Tag
-		TagObject newTag = new TagObject(TEST_TAG_NAME, mCP.getAllProjects()
-				.get(0).getId());
-		newTag.save();
+		TagObject newTag = new TagObject();
+		newTag.setName(TEST_TAG_NAME).setProjectId(mCP.getAllProjects().get(0).getId()).save();
 
 		// assemble test Tag Response text
 		StringBuilder expectResponse = new StringBuilder();
@@ -903,9 +902,8 @@ public class ProductBacklogHelperTest {
 		// Test Tag Name
 		String TEST_TAG_NAME = "TEST_TAG_NAME,";
 		// Create Tag
-		TagObject newTag = new TagObject(TEST_TAG_NAME, mCP.getAllProjects()
-				.get(0).getId());
-		newTag.save();
+		TagObject newTag = new TagObject();
+		newTag.setName(TEST_TAG_NAME).setProjectId(mCP.getAllProjects().get(0).getId()).save();
 
 		// assemble test Tag Response text
 		StringBuilder expectResponse = new StringBuilder();
@@ -927,21 +925,20 @@ public class ProductBacklogHelperTest {
 		// Test Tag Name
 		String TEST_TAG_NAME = "TEST_TAG_NAME";
 		// Create Tag
-		TagObject newTag = new TagObject(TEST_TAG_NAME, mCP.getAllProjects()
-				.get(0).getId());
-		newTag.save();
+		TagObject newTag = new TagObject();
+		newTag.setName(TEST_TAG_NAME).setProjectId(mCP.getAllProjects().get(0).getId()).save();
 
 		// assemble test Tag Response text
 		StringBuilder expectResponse = new StringBuilder();
 		expectResponse.append("<TagList><Result>success</Result>");
 		expectResponse.append("<IssueTag>");
-		expectResponse.append("<Id>" + newTag.getId() + "</Id>");
+		expectResponse.append("<Id>" + newTag.getObjectId() + "</Id>");
 		expectResponse.append("</IssueTag>");
 		expectResponse.append("</TagList>");
 
 		// call GetAddNewTagResponsetext
 		StringBuilder actualResponse = mProductBacklogHelper1
-				.getDeleteTagReponseText(newTag.getId());
+				.getDeleteTagReponseText(newTag.getObjectId());
 
 		// assert
 		assertEquals(expectResponse.toString(), actualResponse.toString());
@@ -956,8 +953,8 @@ public class ProductBacklogHelperTest {
 		// Test Tag Name
 		String TEST_TAG_NAME = "TEST_TAG_NAME";
 		// Create Tag
-		TagObject newTag = new TagObject(TEST_TAG_NAME, mCP.getAllProjects().get(0).getId());
-		newTag.save();
+		TagObject newTag = new TagObject();
+		newTag.setName(TEST_TAG_NAME).setProjectId(mCP.getAllProjects().get(0).getId()).save();
 		// Get Story
 		StoryObject story = mCPB.getStories().get(0);
 
@@ -992,7 +989,7 @@ public class ProductBacklogHelperTest {
 		expectResponse.put("Stories", jsonStroies);
 
 		// getAddStoryTagResponseText
-		StringBuilder actualResponse = mProductBacklogHelper1.getAddStoryTagResponseText(story.getId(), newTag.getId());
+		StringBuilder actualResponse = mProductBacklogHelper1.getAddStoryTagResponseText(story.getId(), newTag.getObjectId());
 		// assert
 		assertEquals(expectResponse.toString(), actualResponse.toString());
 	}
@@ -1005,9 +1002,8 @@ public class ProductBacklogHelperTest {
 		// Test Tag Name
 		String TEST_TAG_NAME = "TEST_TAG_NAME";
 		// Create Tag
-		TagObject newTag = new TagObject(TEST_TAG_NAME, mCP.getAllProjects()
-				.get(0).getId());
-		newTag.save();
+		TagObject newTag = new TagObject();
+		newTag.setName(TEST_TAG_NAME).setProjectId(mCP.getAllProjects().get(0).getId()).save();
 		// Get Story
 		StoryObject story = mCPB.getStories().get(0);
 
@@ -1042,7 +1038,7 @@ public class ProductBacklogHelperTest {
 		expectResponse.put("Stories", jsonStroies);
 
 		// getAddStoryTagResponseText
-		StringBuilder actualResponse = mProductBacklogHelper1.getRemoveStoryTagResponseText(story.getId(), newTag.getId());
+		StringBuilder actualResponse = mProductBacklogHelper1.getRemoveStoryTagResponseText(story.getId(), newTag.getObjectId());
 		// assert
 		assertEquals(expectResponse.toString(), actualResponse.toString());
 	}
@@ -1059,8 +1055,8 @@ public class ProductBacklogHelperTest {
 		// Test filter type
 		String TEST_FILETER_TYPE = "DETAIL";
 		// Create Tag
-		TagObject newTag = new TagObject(TEST_TAG_NAME, mCP.getAllProjects().get(0).getId());
-		newTag.save();
+		TagObject newTag = new TagObject();
+		newTag.setName(TEST_TAG_NAME).setProjectId(mCP.getAllProjects().get(0).getId()).save();
 
 		// assemble test json data
 		JSONObject expectResponse = new JSONObject();

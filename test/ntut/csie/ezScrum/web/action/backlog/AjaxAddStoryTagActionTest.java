@@ -2,6 +2,10 @@ package ntut.csie.ezScrum.web.action.backlog;
 
 import java.io.File;
 
+import org.junit.After;
+import org.junit.Before;
+import org.junit.Test;
+
 import ntut.csie.ezScrum.dao.po.ProjectObject;
 import ntut.csie.ezScrum.dao.po.StoryObject;
 import ntut.csie.ezScrum.dao.po.TagObject;
@@ -11,11 +15,6 @@ import ntut.csie.ezScrum.test.CreateData.CreateProductBacklog;
 import ntut.csie.ezScrum.test.CreateData.CreateProject;
 import ntut.csie.ezScrum.test.CreateData.CreateSprint;
 import ntut.csie.ezScrum.test.CreateData.InitialSQL;
-
-import org.junit.After;
-import org.junit.Before;
-import org.junit.Test;
-
 import servletunit.struts.MockStrutsTestCase;
 
 public class AjaxAddStoryTagActionTest extends MockStrutsTestCase {
@@ -91,14 +90,14 @@ public class AjaxAddStoryTagActionTest extends MockStrutsTestCase {
 		// test data
 		String newTagName = "TEST_TAG_NAME";
 		// create new tag
-		TagObject tag = new TagObject(newTagName, mProject.getId());
-		tag.save();
+		TagObject tag = new TagObject();
+		tag.setName(newTagName).setProjectId(mProject.getId()).save();
 		// Story
 		StoryObject story = mCPB.getStories().get(0);
 		
 		// ================== set parameter info ====================
 		addRequestParameter("storyId", String.valueOf(story.getId()));
-		addRequestParameter("tagId", String.valueOf(tag.getId()));
+		addRequestParameter("tagId", String.valueOf(tag.getObjectId()));
 		
 		// ================ set session info ========================
 		request.getSession().setAttribute("UserSession", mConfig.getUserSession());
@@ -113,7 +112,7 @@ public class AjaxAddStoryTagActionTest extends MockStrutsTestCase {
 		
 		// assert
 		assertEquals(1, story.getTags().size());
-		assertEquals(tag.getId(), story.getTags().get(0).getId());
+		assertEquals(tag.getObjectId(), story.getTags().get(0).getObjectId());
 	}
 
 	@Test

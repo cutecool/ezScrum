@@ -3,65 +3,71 @@ package ntut.csie.ezScrum.dao;
 import java.sql.ResultSet;
 import java.sql.SQLException;
 import java.util.ArrayList;
+import java.util.List;
 
-import ntut.csie.ezScrum.dao.consts.StoryTagRelationEnum;
-import ntut.csie.ezScrum.dao.consts.TagEnum;
+import ntut.csie.ezScrum.dao.consts.StoryTagRelationFieldConsts;
+import ntut.csie.ezScrum.dao.consts.TagFieldConsts;
+import ntut.csie.ezScrum.dao.exception.DaoCheckException;
 import ntut.csie.ezScrum.dao.po.TagObject;
 import ntut.csie.ezScrum.issue.sql.service.core.IQueryValueSet;
 import ntut.csie.ezScrum.issue.sql.service.internal.MySQLQuerySet;
 
-public class TagDAO extends AbstractDao<TagObject, TagObject>{
-	private static TagDAO sInstance = null;
+public class TagDAO extends AbstractDao<TagObject, TagObject> {
 	
-	public static TagDAO getInstance(){
-		if(sInstance == null){
+	private static TagDAO sInstance = null;
+
+	public static TagDAO getInstance() {
+		if (sInstance == null) {
 			sInstance = new TagDAO();
 		}
 		return sInstance;
 	}
 
 	@Override
-    public long create(TagObject tag) {
-		IQueryValueSet valueSet = new MySQLQuerySet();
+	public long create(TagObject tag) throws DaoCheckException {
 		long currentTime = System.currentTimeMillis();
-		valueSet.addTableName(TagEnum.TABLE_NAME);
-		valueSet.addInsertValue(TagEnum.NAME, tag.getName());
-		valueSet.addInsertValue(TagEnum.PROJECT_ID, tag.getProjectId());
-		valueSet.addInsertValue(TagEnum.CREATE_TIME, currentTime);
-		valueSet.addInsertValue(TagEnum.UPDATE_TIME, currentTime);
+		long tagId = SequenceDao.getInstance().increaseTagId(tag.getProjectId());
+
+		IQueryValueSet valueSet = new MySQLQuerySet();
+		valueSet.addTableName(TagFieldConsts.TABLE_NAME);
+		valueSet.addInsertValue(TagFieldConsts.VIEW_ID, tagId);
+		valueSet.addInsertValue(TagFieldConsts.NAME, tag.getName());
+		valueSet.addInsertValue(TagFieldConsts.PROJECT_ID, tag.getProjectId());
+		valueSet.addInsertValue(TagFieldConsts.CREATE_TIME, currentTime);
+		valueSet.addInsertValue(TagFieldConsts.UPDATE_TIME, currentTime);
+
 		String query = valueSet.getInsertQuery();
-		System.out.println(query);
-		long id = mControl.executeInsert(query);
-		return id;
-    }
+		return mControl.executeInsert(query);
+	}
 
 	@Override
-    public TagObject get(long id) {
+    public TagObject get(long id) throws DaoCheckException {
 		IQueryValueSet valueSet = new MySQLQuerySet();
-		valueSet.addTableName(TagEnum.TABLE_NAME);
-		valueSet.addEqualCondition(TagEnum.ID, id);
+		valueSet.addTableName(TagFieldConsts.TABLE_NAME);
+		valueSet.addEqualCondition(TagFieldConsts.OBJECT_ID, id);
+		
 		String query = valueSet.getSelectQuery();
-		ResultSet result = mControl.executeQuery(query);
-		TagObject tagObject = null;
-		try {
+		TagObject tag = null;
+		try (ResultSet result = mControl.executeQuery(query)) {
 			if (result.next()) {
-				tagObject = convert(result);
+				tag = convert(result);
 			}
-		} catch (SQLException e) {
-			e.printStackTrace();
-		} finally {
-			closeResultSet(result);
+		} catch (SQLException ex) {
+			throw new DaoCheckException(ex);
 		}
-		return tagObject;
+		return tag;
     }
 
 	@Override
 	public boolean update(TagObject tag) {
+		long updateTime = System.currentTimeMillis();
+		
 		IQueryValueSet valueSet = new MySQLQuerySet();
-		valueSet.addTableName(TagEnum.TABLE_NAME);
-		valueSet.addEqualCondition(TagEnum.ID, tag.getId());
-		valueSet.addInsertValue(TagEnum.NAME, tag.getName());
-		valueSet.addInsertValue(TagEnum.UPDATE_TIME, tag.getUpdateTime());
+		valueSet.addTableName(TagFieldConsts.TABLE_NAME);
+		valueSet.addEqualCondition(TagFieldConsts.OBJECT_ID, tag.getObjectId());
+		valueSet.addInsertValue(TagFieldConsts.NAME, tag.getName());
+		valueSet.addInsertValue(TagFieldConsts.UPDATE_TIME, updateTime);
+		
 		String query = valueSet.getUpdateQuery();
 		return mControl.executeUpdate(query);
 	}
@@ -69,103 +75,97 @@ public class TagDAO extends AbstractDao<TagObject, TagObject>{
 	@Override
 	public boolean delete(long id) {
 		IQueryValueSet valueSet = new MySQLQuerySet();
-		valueSet.addTableName(TagEnum.TABLE_NAME);
-		valueSet.addEqualCondition(TagEnum.ID, id);
+		valueSet.addTableName(TagFieldConsts.TABLE_NAME);
+		valueSet.addEqualCondition(TagFieldConsts.OBJECT_ID, id);
+		
 		String query = valueSet.getDeleteQuery();
 		return mControl.executeUpdate(query);
 	}
 	
-	public TagObject getTagInProjectByName(long projectId, String name) {
+	public TagObject getTagByNameInSpecificProject(long projectId, String name) throws DaoCheckException {
 		IQueryValueSet valueSet = new MySQLQuerySet();
-		valueSet.addTableName(TagEnum.TABLE_NAME);
-		valueSet.addEqualCondition(TagEnum.PROJECT_ID, Long.toString(projectId));
-		valueSet.addTextFieldEqualCondition(TagEnum.NAME, name);
+		valueSet.addTableName(TagFieldConsts.TABLE_NAME);
+		valueSet.addEqualCondition(TagFieldConsts.PROJECT_ID, projectId);
+		valueSet.addTextFieldEqualCondition(TagFieldConsts.NAME, name);
+		
 		String query = valueSet.getSelectQuery();
-		ResultSet result = mControl.executeQuery(query);
 		TagObject tag = null;
-		try {
+		try (ResultSet result = mControl.executeQuery(query)) {
 			if (result.next()) {
 				tag = convert(result);
 			}
-		} catch (SQLException e) {
-			e.printStackTrace();
-		}
-		finally {
-			closeResultSet(result);
+		} catch (SQLException ex) {
+			throw new DaoCheckException(ex);
 		}
 		return tag;
 	}
 	
-	// 取得自訂分類標籤列表
-	public ArrayList<TagObject> getTagsByProjectId(long projectId) {
+	public List<TagObject> getTagsOfProject(long projectId) throws DaoCheckException {
 		IQueryValueSet valueSet = new MySQLQuerySet();
-		valueSet.addTableName(TagEnum.TABLE_NAME);
-		valueSet.addEqualCondition(TagEnum.PROJECT_ID, String.valueOf(projectId));
+		valueSet.addTableName(TagFieldConsts.TABLE_NAME);
+		valueSet.addEqualCondition(TagFieldConsts.PROJECT_ID, String.valueOf(projectId));
+		
 		String query = valueSet.getSelectQuery();
-		ResultSet result = mControl.executeQuery(query);
-		ArrayList<TagObject> tags = new ArrayList<TagObject>();
-		try {
+		List<TagObject> tags = new ArrayList<>();
+		try (ResultSet result = mControl.executeQuery(query)) {
 			while (result.next()) {
-				TagObject tag = convert(result);
-				tags.add(tag);
+				tags.add(convert(result));
 			}
-		} catch (SQLException e) {
-			e.printStackTrace();
-		}
-		finally {
-			closeResultSet(result);
+		} catch (SQLException ex) {
+			throw new DaoCheckException(ex);
 		}
 		return tags;
 	}
 	
-	public ArrayList<TagObject> getTagsByStoryId(long storyId) {
-		ArrayList<TagObject> tags = new ArrayList<TagObject>();
-		StringBuilder query = new StringBuilder();
-		query.append("Select ").append(TagEnum.TABLE_NAME).append(".* from ").append(StoryTagRelationEnum.TABLE_NAME).append(", ")
-		.append(TagEnum.TABLE_NAME).append(" where ").append(StoryTagRelationEnum.TABLE_NAME).append(".").append(StoryTagRelationEnum.STORY_ID)
-		.append(" = ").append(storyId).append(" AND ").append(StoryTagRelationEnum.TABLE_NAME).append(".").append(StoryTagRelationEnum.TAG_ID)
-		.append(" = ").append(TagEnum.TABLE_NAME).append(".").append(TagEnum.ID).append(" order by ").append(StoryTagRelationEnum.TABLE_NAME).append(".")
-		.append(StoryTagRelationEnum.ID).append(" ASC");
-		ResultSet result = mControl.executeQuery(query.toString());
-		try {
+	public List<TagObject> getTagsOfStory(long storyUniqueId) throws DaoCheckException {
+		String query = 
+		String.format("select A.* from %s as A inner join %s as B" + 
+				" on B.%s=%d and B.%s=A.%s order by A.%s ASC",
+				TagFieldConsts.TABLE_NAME, StoryTagRelationFieldConsts.TABLE_NAME,
+				StoryTagRelationFieldConsts.STORY_OBJECT_ID, storyUniqueId,
+				StoryTagRelationFieldConsts.TAG_OBJECT_ID, TagFieldConsts.OBJECT_ID,
+				TagFieldConsts.OBJECT_ID);
+		
+		List<TagObject> tags = new ArrayList<>();
+		try (ResultSet result = mControl.executeQuery(query)) {
 			while(result.next()) {
 				tags.add(convert(result));
 			}
-		} catch (SQLException e) {
-			e.printStackTrace();
-		} finally {
-			closeResultSet(result);
+		} catch (SQLException ex) {
+			throw new DaoCheckException(ex);
 		}
 		return tags;
 	}
 	
-	public void addTagToStory(long storyId, long tagId) {
+	public void addTagToStory(long storyObjectId, long tagObjectId, long projectObjectId) {
 		IQueryValueSet valueSet = new MySQLQuerySet();
-		valueSet.addTableName(StoryTagRelationEnum.TABLE_NAME);
-		valueSet.addInsertValue(StoryTagRelationEnum.STORY_ID, storyId);
-		valueSet.addInsertValue(StoryTagRelationEnum.TAG_ID, tagId);
+		valueSet.addTableName(StoryTagRelationFieldConsts.TABLE_NAME);
+		valueSet.addInsertValue(StoryTagRelationFieldConsts.STORY_OBJECT_ID, storyObjectId);
+		valueSet.addInsertValue(StoryTagRelationFieldConsts.TAG_OBJECT_ID, tagObjectId);
+		valueSet.addInsertValue(StoryTagRelationFieldConsts.PROJECT_OBJECT_ID, projectObjectId);
+		
 		String query = valueSet.getInsertQuery();
 		mControl.executeInsert(query);
 	}
 	
-	public boolean removeTagFromStory(long storyId, long tagId) {
+	public boolean removeTagFromStory(long storyObjectId, long tagObjectId) {
 		IQueryValueSet valueSet = new MySQLQuerySet();
-		valueSet.addTableName(StoryTagRelationEnum.TABLE_NAME);
-		valueSet.addEqualCondition(StoryTagRelationEnum.STORY_ID, storyId);
-		valueSet.addEqualCondition(StoryTagRelationEnum.TAG_ID, tagId);
+		valueSet.addTableName(StoryTagRelationFieldConsts.TABLE_NAME);
+		valueSet.addEqualCondition(StoryTagRelationFieldConsts.STORY_OBJECT_ID, storyObjectId);
+		valueSet.addEqualCondition(StoryTagRelationFieldConsts.TAG_OBJECT_ID, tagObjectId);
+
 		String query = valueSet.getDeleteQuery();
 		return mControl.executeUpdate(query);
 	}
 	
-	public static TagObject convert(ResultSet result) throws SQLException {
-		long id = result.getLong(TagEnum.ID);
-		String name = result.getString(TagEnum.NAME);
-		long projectId = result.getLong(TagEnum.PROJECT_ID);
-		long createTime = result.getLong(TagEnum.CREATE_TIME);
-		long updateTime = result.getLong(TagEnum.UPDATE_TIME);
-		TagObject tag = new TagObject(id, name, projectId);
-		tag.setCreateTime(createTime)
-			.setUpdateTime(updateTime);
+	private TagObject convert(ResultSet result) throws SQLException {
+		TagObject tag = new TagObject();
+		tag.setObjectId(result.getLong(TagFieldConsts.OBJECT_ID))
+		   .setViewId(result.getLong(TagFieldConsts.VIEW_ID))
+		   .setProjectId(result.getLong(TagFieldConsts.PROJECT_ID))
+		   .setName(result.getString(TagFieldConsts.NAME))
+		   .setCreateTime(result.getLong(TagFieldConsts.CREATE_TIME))
+		   .setUpdateTime(result.getLong(TagFieldConsts.UPDATE_TIME));
 		return tag;
 	}
 }

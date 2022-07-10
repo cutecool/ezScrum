@@ -118,7 +118,7 @@ public class ProductBacklogHelper {
 			sb.append("<TagList><Result>success</Result>");
 			for (int i = 0; i < tags.size(); i++) {
 				sb.append("<IssueTag>");
-				sb.append("<Id>" + tags.get(i).getId() + "</Id>");
+				sb.append("<Id>" + tags.get(i).getObjectId() + "</Id>");
 				sb.append("<Name>" + TranslateSpecialChar.translateXMLChar(tags.get(i).getName()) + "</Name>");
 				sb.append("</IssueTag>");
 			}
@@ -152,7 +152,7 @@ public class ProductBacklogHelper {
 
 			sb.append("<Tags><Result>true</Result>");
 			sb.append("<IssueTag>");
-			sb.append("<Id>" + tag.getId() + "</Id>");
+			sb.append("<Id>" + tag.getObjectId() + "</Id>");
 			sb.append("<Name>" + TranslateSpecialChar.translateXMLChar(tag.getName()) + "</Name>");
 			sb.append("</IssueTag>");
 			sb.append("</Tags>");

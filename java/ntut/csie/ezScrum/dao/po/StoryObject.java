@@ -11,6 +11,8 @@ import org.apache.commons.collections.CollectionUtils;
 import org.codehaus.jettison.json.JSONArray;
 import org.codehaus.jettison.json.JSONException;
 import org.codehaus.jettison.json.JSONObject;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 
 import ntut.csie.ezScrum.dao.AttachFileDao;
 import ntut.csie.ezScrum.dao.HistoryDAO;
@@ -22,6 +24,9 @@ import ntut.csie.ezScrum.dao.consts.StoryFieldConsts;
 import ntut.csie.ezScrum.dao.exception.DaoCheckException;
 
 public class StoryObject implements IBaseObject {
+	
+	private static Logger logger = LoggerFactory.getLogger(StoryObject.class);
+	
 	public static final int STATUS_UNCHECK = 0;
 	public static final int STATUS_DONE = 1;
 	public static final int NO_PARENT = -1;
@@ -256,18 +261,23 @@ public class StoryObject implements IBaseObject {
 			return AttachFileDao.getInstance().getAttachFilesByStoryId(id);
 		} catch (DaoCheckException e) {
 			e.printStackTrace();
-			return Collections.emptyList();
 		}
+		return Collections.emptyList();
 	}
 	
 	public List<TagObject> getTags() {
-		return TagDAO.getInstance().getTagsByStoryId(id);
+		try {
+			return TagDAO.getInstance().getTagsOfStory(id);
+		} catch (DaoCheckException e) {
+			e.printStackTrace();
+		}
+		return Collections.emptyList();
 	}
 	
 	public List<Long> getTagsId() {
 		ArrayList<Long> tagsId = new ArrayList<>();
 		for (TagObject tag : getTags()) {
-			tagsId.add(tag.getId());
+			tagsId.add(tag.getObjectId());
 		}
 		return tagsId;
 	}
@@ -598,24 +608,24 @@ public class StoryObject implements IBaseObject {
 	private boolean isTagExistingInStory(long tagId) {
 		List<TagObject> tags = getTags();
 		for (TagObject tag : tags) {
-			if (tag.getId() == tagId) {
+			if (tag.getObjectId() == tagId) {
 				return true;
 			}
 		}
 		return false;
 	}
 	
-	private void removeTagFromDB(long tagId) {
+	private void removeTagFromDB(long tagId) throws DaoCheckException {
 		TagObject tag = TagDAO.getInstance().get(tagId);
 		if (tag != null && isTagExistingInStory(tagId)) {
 			TagDAO.getInstance().removeTagFromStory(id, tagId);
 		}
 	}
 	
-	private void addTagToDB(long tagId) {
+	private void addTagToDB(long tagId) throws DaoCheckException {
 		TagObject tag = TagDAO.getInstance().get(tagId);
 		if (tag != null && !isTagExistingInStory(tagId)) {
-			TagDAO.getInstance().addTagToStory(id, tagId);			
+			TagDAO.getInstance().addTagToStory(id, tagId, projectId);			
 		}
 	}
 	
@@ -624,18 +634,26 @@ public class StoryObject implements IBaseObject {
 		if (mUpdateTags) {
 			List<Long> oldTags = new ArrayList<>();
 			for (TagObject tag : getTags()) {
-				oldTags.add(tag.getId());
+				oldTags.add(tag.getObjectId());
 			}
 			
 			Collection<Long> deleteTags = CollectionUtils.subtract(oldTags, mCacheTagsId);
 			Collection<Long> addTags = CollectionUtils.subtract(mCacheTagsId, oldTags);
 			
 			for (Long tagId : deleteTags) {
-				removeTagFromDB(tagId);
+				try {
+					removeTagFromDB(tagId);
+				} catch (DaoCheckException ex) {
+					logger.debug("Failed to remove tag. ex: {}", ex.getMessage(), ex);
+				}
 			}
 			
 			for (Long tagId : addTags) {
-				addTagToDB(tagId);
+				try {
+					addTagToDB(tagId);
+				} catch (DaoCheckException ex) {
+					logger.debug("Failed to add tag. ex: {}", ex.getMessage(), ex);
+				}
 			}
 			
 			mCacheTagsId = new ArrayList<>();
