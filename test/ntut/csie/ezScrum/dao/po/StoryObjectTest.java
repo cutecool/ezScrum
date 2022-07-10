@@ -14,7 +14,7 @@ import org.junit.Test;
 
 import ntut.csie.ezScrum.dao.AttachFileDao;
 import ntut.csie.ezScrum.dao.StoryDao;
-import ntut.csie.ezScrum.dao.TagDAO;
+import ntut.csie.ezScrum.dao.TagDao;
 import ntut.csie.ezScrum.dao.consts.IssueType;
 import ntut.csie.ezScrum.dao.exception.DaoCheckException;
 import ntut.csie.ezScrum.issue.sql.service.core.Configuration;
@@ -241,8 +241,8 @@ public class StoryObjectTest {
 		TagObject tag2 = new TagObject();
 		tag2.setName("TAG_2").setProjectId(mProjectId).save();
 		
-		TagDAO.getInstance().addTagToStory(story.getId(), tag1.getObjectId(), mProjectId);
-		TagDAO.getInstance().addTagToStory(story.getId(), tag2.getObjectId(), mProjectId);		
+		TagDao.getInstance().addTagToStory(story.getId(), tag1.getObjectId(), mProjectId);
+		TagDao.getInstance().addTagToStory(story.getId(), tag2.getObjectId(), mProjectId);		
 		
 		// test non-exist tag id
 		story.removeTag(10);

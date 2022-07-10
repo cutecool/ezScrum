@@ -42,7 +42,7 @@ public class TagDaoTest extends BaseDaoTest {
 		tag.setName(tagName).setProjectId(projectId);
 		
 		// When
-		long id = TagDAO.getInstance().create(tag);
+		long id = TagDao.getInstance().create(tag);
 
 		// Then
 		TagObject tagFromDB = getTagById(id);
@@ -61,7 +61,7 @@ public class TagDaoTest extends BaseDaoTest {
 		initialSql.createTagData();
 		
 		// When
-		TagObject tag = TagDAO.getInstance().get(ID);
+		TagObject tag = TagDao.getInstance().get(ID);
 
 		// Then
 		assertNotNull(tag);
@@ -82,14 +82,14 @@ public class TagDaoTest extends BaseDaoTest {
 		String name = "Update_Tag";
 		
 		// When
-		TagObject tag = TagDAO.getInstance().get(ID);
+		TagObject tag = TagDao.getInstance().get(ID);
 		Thread.sleep(100);
 		tag.setName(name);
-		boolean result = TagDAO.getInstance().update(tag);
+		boolean result = TagDao.getInstance().update(tag);
 		assertTrue(result);
 		
 		// Then
-		TagObject tagFromDB = TagDAO.getInstance().get(ID);
+		TagObject tagFromDB = TagDao.getInstance().get(ID);
 		assertEquals(ID, tagFromDB.getObjectId());
 		assertEquals(tag.getViewId(), tagFromDB.getViewId());
 		assertEquals(name, tagFromDB.getName());
@@ -104,11 +104,11 @@ public class TagDaoTest extends BaseDaoTest {
 		initialSql.createTagData();
 		
 		// When
-		boolean result = TagDAO.getInstance().delete(1);
+		boolean result = TagDao.getInstance().delete(1);
 		
 		// Then
 		assertTrue(result);
-		TagObject tag = TagDAO.getInstance().get(1);
+		TagObject tag = TagDao.getInstance().get(1);
 		assertNull(tag);
 	}
 	
@@ -120,7 +120,7 @@ public class TagDaoTest extends BaseDaoTest {
 		initialSql.createTagData();
 		
 		// When
-		TagObject tag = TagDAO.getInstance().getTagByNameInSpecificProject(projectId, tagName);
+		TagObject tag = TagDao.getInstance().getTagByNameInSpecificProject(projectId, tagName);
 		
 		// assert
 		assertNotNull(tag);
@@ -135,7 +135,7 @@ public class TagDaoTest extends BaseDaoTest {
 		final Long projectId = 2L;
 		
 		// When
-		List<TagObject> tags = TagDAO.getInstance().getTagsOfProject(projectId);
+		List<TagObject> tags = TagDao.getInstance().getTagsOfProject(projectId);
 		
 		// Then
 		assertEquals(3, tags.size());
@@ -152,7 +152,7 @@ public class TagDaoTest extends BaseDaoTest {
 		initialSql.createStoryTagRelationData();
 		
 		// When
-		List<TagObject> tags = TagDAO.getInstance().getTagsOfStory(storyUniqueId);
+		List<TagObject> tags = TagDao.getInstance().getTagsOfStory(storyUniqueId);
 		
 		// Then
 		assertEquals(2, tags.size());
@@ -170,11 +170,11 @@ public class TagDaoTest extends BaseDaoTest {
 		initialSql.createTagData();
 		
 		// When
-		TagDAO.getInstance().addTagToStory(storyObjectId, tag1ObjectId, projectId);
-		TagDAO.getInstance().addTagToStory(storyObjectId, tag2ObjectId, projectId);
+		TagDao.getInstance().addTagToStory(storyObjectId, tag1ObjectId, projectId);
+		TagDao.getInstance().addTagToStory(storyObjectId, tag2ObjectId, projectId);
 		
 		// Then
-		List<TagObject> tags = TagDAO.getInstance().getTagsOfStory(storyObjectId);
+		List<TagObject> tags = TagDao.getInstance().getTagsOfStory(storyObjectId);
 		assertEquals(2, tags.size());
 		assertEquals(tag1ObjectId, tags.get(0).getObjectId());
 		assertEquals(tag2ObjectId, tags.get(1).getObjectId());
@@ -189,11 +189,11 @@ public class TagDaoTest extends BaseDaoTest {
 		final long tagObjectId = 4;
 		
 		// When
-		boolean result = TagDAO.getInstance().removeTagFromStory(storyObjectId, tagObjectId);
+		boolean result = TagDao.getInstance().removeTagFromStory(storyObjectId, tagObjectId);
 		
 		// Then
 		assertTrue(result);
-		List<TagObject> tags = TagDAO.getInstance().getTagsOfStory(storyObjectId);
+		List<TagObject> tags = TagDao.getInstance().getTagsOfStory(storyObjectId);
 		assertEquals(1, tags.size());
 		assertEquals(3, tags.get(0).getObjectId());
 	}

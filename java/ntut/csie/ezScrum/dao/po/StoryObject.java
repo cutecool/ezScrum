@@ -17,7 +17,7 @@ import org.slf4j.LoggerFactory;
 import ntut.csie.ezScrum.dao.AttachFileDao;
 import ntut.csie.ezScrum.dao.HistoryDAO;
 import ntut.csie.ezScrum.dao.StoryDao;
-import ntut.csie.ezScrum.dao.TagDAO;
+import ntut.csie.ezScrum.dao.TagDao;
 import ntut.csie.ezScrum.dao.TaskDao;
 import ntut.csie.ezScrum.dao.consts.IssueType;
 import ntut.csie.ezScrum.dao.consts.StoryFieldConsts;
@@ -267,7 +267,7 @@ public class StoryObject implements IBaseObject {
 	
 	public List<TagObject> getTags() {
 		try {
-			return TagDAO.getInstance().getTagsOfStory(id);
+			return TagDao.getInstance().getTagsOfStory(id);
 		} catch (DaoCheckException e) {
 			e.printStackTrace();
 		}
@@ -616,16 +616,16 @@ public class StoryObject implements IBaseObject {
 	}
 	
 	private void removeTagFromDB(long tagId) throws DaoCheckException {
-		TagObject tag = TagDAO.getInstance().get(tagId);
+		TagObject tag = TagDao.getInstance().get(tagId);
 		if (tag != null && isTagExistingInStory(tagId)) {
-			TagDAO.getInstance().removeTagFromStory(id, tagId);
+			TagDao.getInstance().removeTagFromStory(id, tagId);
 		}
 	}
 	
 	private void addTagToDB(long tagId) throws DaoCheckException {
-		TagObject tag = TagDAO.getInstance().get(tagId);
+		TagObject tag = TagDao.getInstance().get(tagId);
 		if (tag != null && !isTagExistingInStory(tagId)) {
-			TagDAO.getInstance().addTagToStory(id, tagId, projectId);			
+			TagDao.getInstance().addTagToStory(id, tagId, projectId);			
 		}
 	}
 	

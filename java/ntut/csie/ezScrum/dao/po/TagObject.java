@@ -3,7 +3,7 @@ package ntut.csie.ezScrum.dao.po;
 import org.codehaus.jettison.json.JSONException;
 import org.codehaus.jettison.json.JSONObject;
 
-import ntut.csie.ezScrum.dao.TagDAO;
+import ntut.csie.ezScrum.dao.TagDao;
 import ntut.csie.ezScrum.dao.consts.TagFieldConsts;
 import ntut.csie.ezScrum.dao.exception.DaoCheckException;
 
@@ -77,7 +77,7 @@ public class TagObject implements IBaseObject {
 	 */
 	public static TagObject get(long id){
 		try {
-			return TagDAO.getInstance().get(id);
+			return TagDao.getInstance().get(id);
 		} catch (DaoCheckException e) {
 			e.printStackTrace();
 		}
@@ -100,7 +100,7 @@ public class TagObject implements IBaseObject {
 	@Override
 	public void reload() {
 		try {
-			TagObject tag = TagDAO.getInstance().get(objectId);
+			TagObject tag = TagDao.getInstance().get(objectId);
 			resetData(tag);
 		} catch (DaoCheckException ex) {
 			ex.printStackTrace();
@@ -109,12 +109,12 @@ public class TagObject implements IBaseObject {
 
 	@Override
 	public boolean delete() {
-		return TagDAO.getInstance().delete(objectId);
+		return TagDao.getInstance().delete(objectId);
 	}
 
 	private boolean exists() {
 		try {
-			TagObject tag = TagDAO.getInstance().get(objectId);
+			TagObject tag = TagDao.getInstance().get(objectId);
 			return tag != null;
 		} catch (DaoCheckException ex) {
 			ex.printStackTrace();
@@ -131,13 +131,13 @@ public class TagObject implements IBaseObject {
 	}
 	
 	private void doCreate() throws DaoCheckException {
-		objectId = TagDAO.getInstance().create(this);
+		objectId = TagDao.getInstance().create(this);
 		reload();
 	}
 
 	private void doUpdate() {
 		updateTime = System.currentTimeMillis();
-		TagDAO.getInstance().update(this);
+		TagDao.getInstance().update(this);
 	}
 
 	@Override

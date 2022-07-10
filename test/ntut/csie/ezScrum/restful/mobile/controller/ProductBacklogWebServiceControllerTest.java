@@ -29,7 +29,7 @@ import com.sun.jersey.api.container.httpserver.HttpServerFactory;
 import com.sun.net.httpserver.HttpServer;
 
 import ntut.csie.ezScrum.dao.StoryDao;
-import ntut.csie.ezScrum.dao.TagDAO;
+import ntut.csie.ezScrum.dao.TagDao;
 import ntut.csie.ezScrum.dao.consts.IssueType;
 import ntut.csie.ezScrum.dao.exception.DaoCheckException;
 import ntut.csie.ezScrum.dao.po.HistoryObject;
@@ -304,7 +304,7 @@ public class ProductBacklogWebServiceControllerTest {
 		HttpResponse httpResponse = mHttpClient.execute(httpGet);
 		String response = EntityUtils.toString(httpResponse.getEntity(), "utf-8");
 		
-		List<TagObject> tags = TagDAO.getInstance().getTagsOfProject(mProject.getId());
+		List<TagObject> tags = TagDao.getInstance().getTagsOfProject(mProject.getId());
 		
 		JSONObject responseJson = new JSONObject(response);
 		JSONArray tagsJson = responseJson.getJSONArray("tags");

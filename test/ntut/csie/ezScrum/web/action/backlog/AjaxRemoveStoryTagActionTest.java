@@ -6,7 +6,7 @@ import org.junit.After;
 import org.junit.Before;
 import org.junit.Test;
 
-import ntut.csie.ezScrum.dao.TagDAO;
+import ntut.csie.ezScrum.dao.TagDao;
 import ntut.csie.ezScrum.dao.po.ProjectObject;
 import ntut.csie.ezScrum.dao.po.StoryObject;
 import ntut.csie.ezScrum.dao.po.TagObject;
@@ -89,7 +89,7 @@ public class AjaxRemoveStoryTagActionTest extends MockStrutsTestCase {
 		tag.setName("TEST_STORY_TAG").setProjectId(mProject.getId()).save();
 		
 		// add tag to story
-		TagDAO.getInstance().addTagToStory(story.getId(), tag.getObjectId(), mProject.getId());
+		TagDao.getInstance().addTagToStory(story.getId(), tag.getObjectId(), mProject.getId());
 		// assert tag exist
 		assertEquals(1, story.getTags().size());
 

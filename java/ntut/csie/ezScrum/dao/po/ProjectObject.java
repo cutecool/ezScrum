@@ -15,7 +15,7 @@ import ntut.csie.ezScrum.dao.ProjectDao;
 import ntut.csie.ezScrum.dao.ReleaseDao;
 import ntut.csie.ezScrum.dao.SprintDao;
 import ntut.csie.ezScrum.dao.StoryDao;
-import ntut.csie.ezScrum.dao.TagDAO;
+import ntut.csie.ezScrum.dao.TagDao;
 import ntut.csie.ezScrum.dao.TaskDao;
 import ntut.csie.ezScrum.dao.UnplannedDao;
 import ntut.csie.ezScrum.dao.consts.ProjectFieldsConsts;
@@ -255,7 +255,7 @@ public class ProjectObject implements IBaseObject {
 	 */
 	public TagObject getTagByName(String name){
 		try {
-			return TagDAO.getInstance().getTagByNameInSpecificProject(mId, name);
+			return TagDao.getInstance().getTagByNameInSpecificProject(mId, name);
 		} catch (DaoCheckException e) {
 			e.printStackTrace();
 		}
@@ -264,7 +264,7 @@ public class ProjectObject implements IBaseObject {
 	
 	public List<TagObject> getTags() {
 		try {
-			return TagDAO.getInstance().getTagsOfProject(mId);
+			return TagDao.getInstance().getTagsOfProject(mId);
 		} catch (DaoCheckException e) {
 			e.printStackTrace();
 		}

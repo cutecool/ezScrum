@@ -16,7 +16,7 @@ import org.junit.Before;
 import org.junit.Test;
 
 import ntut.csie.ezScrum.dao.StoryDao;
-import ntut.csie.ezScrum.dao.TagDAO;
+import ntut.csie.ezScrum.dao.TagDao;
 import ntut.csie.ezScrum.dao.TaskDao;
 import ntut.csie.ezScrum.dao.consts.IssueType;
 import ntut.csie.ezScrum.dao.exception.DaoCheckException;
@@ -368,7 +368,7 @@ public class ProductBacklogMapperTest {
 		// addNewTag
 		long tagId = mProductBacklogMapper.addNewTag(tagName);
 		assertNotSame(-1, tagId);
-		TagObject tagObject = TagDAO.getInstance().get(tagId);
+		TagObject tagObject = TagDao.getInstance().get(tagId);
 		// assert
 		assertEquals(tagName, tagObject.getName());
 		assertEquals(project.getId(), tagObject.getProjectId());
@@ -388,12 +388,12 @@ public class ProductBacklogMapperTest {
 		StoryObject story = mCPB.getStories().get(0);
 		// add tag
 		story.addTag(tag.getObjectId());
-		TagObject tagObject = TagDAO.getInstance().get(tag.getObjectId());
+		TagObject tagObject = TagDao.getInstance().get(tag.getObjectId());
 		assertNotNull(tagObject);
 		// deleteTag
 		mProductBacklogMapper.deleteTag(tag.getObjectId());
 		// assert
-		tagObject = TagDAO.getInstance().get(tag.getObjectId());
+		tagObject = TagDao.getInstance().get(tag.getObjectId());
 		assertNull(tagObject);
 	}
 	
@@ -433,7 +433,7 @@ public class ProductBacklogMapperTest {
 		StoryObject story = mCPB.getStories().get(0);
 		// addStoryTag
 		mProductBacklogMapper.addTagToStory(story.getId(), tag.getObjectId());
-		TagObject tagObject = TagDAO.getInstance().get(tag.getObjectId());
+		TagObject tagObject = TagDao.getInstance().get(tag.getObjectId());
 		assertNotNull(tagObject);
 	}
 	
@@ -470,7 +470,7 @@ public class ProductBacklogMapperTest {
 		
 		// test Update Tag
 		mProductBacklogMapper.updateTag(tag.getObjectId(), newTagName);
-		TagObject tagObject = TagDAO.getInstance().get(tag.getObjectId());
+		TagObject tagObject = TagDao.getInstance().get(tag.getObjectId());
 		// assert
 		assertNotNull(tagObject);
 		assertEquals(newTagName, tagObject.getName());

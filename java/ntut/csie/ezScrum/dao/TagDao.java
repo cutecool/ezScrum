@@ -12,13 +12,13 @@ import ntut.csie.ezScrum.dao.po.TagObject;
 import ntut.csie.ezScrum.issue.sql.service.core.IQueryValueSet;
 import ntut.csie.ezScrum.issue.sql.service.internal.MySQLQuerySet;
 
-public class TagDAO extends AbstractDao<TagObject, TagObject> {
+public class TagDao extends AbstractDao<TagObject, TagObject> {
 	
-	private static TagDAO sInstance = null;
+	private static TagDao sInstance = null;
 
-	public static TagDAO getInstance() {
+	public static TagDao getInstance() {
 		if (sInstance == null) {
-			sInstance = new TagDAO();
+			sInstance = new TagDao();
 		}
 		return sInstance;
 	}
