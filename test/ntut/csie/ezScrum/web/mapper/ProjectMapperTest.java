@@ -13,12 +13,10 @@ import org.junit.Before;
 import org.junit.Test;
 
 import ntut.csie.ezScrum.dao.ProjectDao;
-import ntut.csie.ezScrum.dao.SerialNumberDAO;
 import ntut.csie.ezScrum.dao.consts.ProjectFieldsConsts;
 import ntut.csie.ezScrum.dao.enums.RoleEnum;
 import ntut.csie.ezScrum.dao.po.AccountObject;
 import ntut.csie.ezScrum.dao.po.ProjectObject;
-import ntut.csie.ezScrum.dao.po.SerialNumberObject;
 import ntut.csie.ezScrum.issue.sql.service.core.Configuration;
 import ntut.csie.ezScrum.issue.sql.service.core.IQueryValueSet;
 import ntut.csie.ezScrum.issue.sql.service.internal.MySQLQuerySet;
@@ -34,7 +32,7 @@ public class ProjectMapperTest{
 	private ProjectMapper mProjectMapper;
 
 	@Before
-    public void setUp() throws Exception {
+    public void setUp() {
 		mConfig = new Configuration();
 		mConfig.setTestMode(true);
 		mConfig.save();
@@ -51,7 +49,7 @@ public class ProjectMapperTest{
     }
 
 	@After
-	public void tearDown() throws Exception {
+	public void tearDown() {
 		InitialSQL ini = new InitialSQL(mConfig);
 		ini.exe();
 		
@@ -62,11 +60,6 @@ public class ProjectMapperTest{
 		// 讓 config 回到  Production 模式
 		mConfig.setTestMode(false);
 		mConfig.save();
-		
-		ini = null;
-		mConfig = null;
-		mControl = null;
-		mProjectMapper = null;
     }
 	
 	@Test
@@ -149,7 +142,8 @@ public class ProjectMapperTest{
 		String email = "TEST_ACCOUNT_EMAIL";
 		String password = "TEST_ACCOUNT_PASSWORD";
 		
-		AccountObject account = new AccountObject(accountName);
+		AccountObject account = new AccountObject();
+		account.setUsername(accountName);
 		account.setNickName(nickName);
 		account.setEmail(email);
 		account.setPassword(password);
@@ -175,7 +169,8 @@ public class ProjectMapperTest{
 		String email = "TEST_ACCOUNT_EMAIL";
 		String password = "TEST_ACCOUNT_PASSWORD";
 		
-		AccountObject account = new AccountObject(accountName);
+		AccountObject account = new AccountObject();
+		account.setUsername(accountName);
 		account.setNickName(nickName);
 		account.setEmail(email);
 		account.setPassword(password);
@@ -202,7 +197,8 @@ public class ProjectMapperTest{
 		String email = "TEST_ACCOUNT_EMAIL";
 		String password = "TEST_ACCOUNT_PASSWORD";
 		
-		AccountObject account = new AccountObject(accountName);
+		AccountObject account = new AccountObject();
+		account.setUsername(accountName);
 		account.setNickName(nickName);
 		account.setEmail(email);
 		account.setPassword(password);
@@ -230,8 +226,9 @@ public class ProjectMapperTest{
 		projectInfo.manager = "TEST_PROJECT_MANAGER";
 		projectInfo.attachFileSize = 2048L;
 
-		ProjectObject project = new ProjectObject(projectInfo.name);
+		ProjectObject project = new ProjectObject();
 		project
+			.setName(projectInfo.name)
 			.setComment(projectInfo.common)
 			.setManager(projectInfo.manager)
 			.setAttachFileSize(projectInfo.attachFileSize)
@@ -240,7 +237,5 @@ public class ProjectMapperTest{
 		
 		// 新建 project，也把 serial number 建起來
 		mProjectId = project.getId();
-		SerialNumberDAO serialnumberDAO = SerialNumberDAO.getInstance();
-		serialnumberDAO.create(new SerialNumberObject(mProjectId, 0, 0, 0, 0, 0, 0));
 	}
 }
