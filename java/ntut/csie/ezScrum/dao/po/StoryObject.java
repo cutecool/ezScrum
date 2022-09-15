@@ -15,7 +15,7 @@ import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
 import ntut.csie.ezScrum.dao.AttachFileDao;
-import ntut.csie.ezScrum.dao.HistoryDAO;
+import ntut.csie.ezScrum.dao.HistoryDao;
 import ntut.csie.ezScrum.dao.StoryDao;
 import ntut.csie.ezScrum.dao.TagDao;
 import ntut.csie.ezScrum.dao.TaskDao;
@@ -240,7 +240,7 @@ public class StoryObject implements IBaseObject {
 		if (histories == null) {
 			histories = new ArrayList<>();
 			try {
-				histories.addAll(HistoryDAO.getInstance().getByIssue(storyObjectId, IssueType.STORY));
+				histories.addAll(HistoryDao.getInstance().getByIssue(storyObjectId, IssueType.STORY));
 			} catch (DaoCheckException ex) {
 				ex.printStackTrace();
 			}
@@ -379,7 +379,7 @@ public class StoryObject implements IBaseObject {
 	private void reloadHistory() {
 		histories = new ArrayList<>();
 		try {
-			histories.addAll(HistoryDAO.getInstance().getByIssue(storyObjectId, IssueType.STORY));
+			histories.addAll(HistoryDao.getInstance().getByIssue(storyObjectId, IssueType.STORY));
 		} catch (DaoCheckException ex) {
 			ex.printStackTrace();
 		}
@@ -387,7 +387,7 @@ public class StoryObject implements IBaseObject {
 
 	@Override
 	public boolean delete() {
-		HistoryDAO.getInstance().deleteByIssue(storyObjectId, IssueType.STORY);
+		HistoryDao.getInstance().deleteByIssue(storyObjectId, IssueType.STORY);
 		boolean success = StoryDao.getInstance().delete(storyObjectId);
 		if (success) {
 			storyObjectId = DEFAULT_VALUE;
@@ -573,14 +573,14 @@ public class StoryObject implements IBaseObject {
 		HistoryObject history = new HistoryObject();
 		history.setIssueObjectId(storyObjectId).setIssueType(IssueType.STORY).setHistoryType(type)
 			.setNewValue(newValue).setCreateTime(System.currentTimeMillis());
-		HistoryDAO.getInstance().create(history);
+		HistoryDao.getInstance().create(history);
 	}
 	
 	private void addHistory(HistoryType type, String oldValue, String newValue, long specificTime) {
 		HistoryObject history = new HistoryObject();
 		history.setIssueObjectId(storyObjectId).setIssueType(IssueType.STORY).setHistoryType(type)
 			.setNewValue(newValue).setCreateTime(specificTime);
-		HistoryDAO.getInstance().create(history);
+		HistoryDao.getInstance().create(history);
 	}
 	
 	private void resetData(StoryObject story) {

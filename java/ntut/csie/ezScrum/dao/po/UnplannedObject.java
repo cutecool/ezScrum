@@ -11,7 +11,7 @@ import org.codehaus.jettison.json.JSONException;
 import org.codehaus.jettison.json.JSONObject;
 
 import ntut.csie.ezScrum.dao.AccountDao;
-import ntut.csie.ezScrum.dao.HistoryDAO;
+import ntut.csie.ezScrum.dao.HistoryDao;
 import ntut.csie.ezScrum.dao.UnplannedDao;
 import ntut.csie.ezScrum.dao.consts.UnplannedFieldConsts;
 import ntut.csie.ezScrum.dao.enums.HistoryType;
@@ -227,7 +227,7 @@ public class UnplannedObject implements IBaseObject {
 
 	public List<HistoryObject> getHistories() {
 		try {
-			return HistoryDAO.getInstance().getByIssue(objectId, IssueType.UNPLANNED);
+			return HistoryDao.getInstance().getByIssue(objectId, IssueType.UNPLANNED);
 		} catch (DaoCheckException ex) {
 			ex.printStackTrace();
 			return Collections.emptyList();
@@ -323,7 +323,7 @@ public class UnplannedObject implements IBaseObject {
 
 	@Override
 	public boolean delete() {
-		HistoryDAO.getInstance().deleteByIssue(objectId,	IssueType.UNPLANNED);
+		HistoryDao.getInstance().deleteByIssue(objectId,	IssueType.UNPLANNED);
 		return UnplannedDao.getInstance().delete(objectId);
 	}
 
@@ -429,7 +429,7 @@ public class UnplannedObject implements IBaseObject {
 		HistoryObject history = new HistoryObject();
 		history.setIssueObjectId(objectId).setIssueType(IssueType.UNPLANNED).setHistoryType(type)
 			.setNewValue(newValue).setCreateTime(System.currentTimeMillis());
-		HistoryDAO.getInstance().create(history);
+		HistoryDao.getInstance().create(history);
 	}
 
 	// add history for specific time
@@ -437,7 +437,7 @@ public class UnplannedObject implements IBaseObject {
 		HistoryObject history = new HistoryObject();
 		history.setIssueObjectId(objectId).setIssueType(IssueType.UNPLANNED).setHistoryType(type)
 			.setNewValue(newValue).setCreateTime(specificTime);
-		HistoryDAO.getInstance().create(history);
+		HistoryDao.getInstance().create(history);
 	}
 	
 	private String handleSpecialChar(String str) {

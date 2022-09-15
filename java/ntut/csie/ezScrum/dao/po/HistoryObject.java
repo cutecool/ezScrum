@@ -6,7 +6,7 @@ import org.codehaus.jettison.json.JSONException;
 import org.codehaus.jettison.json.JSONObject;
 
 import ntut.csie.ezScrum.dao.AccountDao;
-import ntut.csie.ezScrum.dao.HistoryDAO;
+import ntut.csie.ezScrum.dao.HistoryDao;
 import ntut.csie.ezScrum.dao.consts.HistoryFieldConsts;
 import ntut.csie.ezScrum.dao.enums.HistoryType;
 import ntut.csie.ezScrum.dao.enums.IssueType;
@@ -201,7 +201,7 @@ public class HistoryObject implements IBaseObject {
 
 	private boolean exists() {
 		try {
-			HistoryObject history = HistoryDAO.getInstance().get(objectId);
+			HistoryObject history = HistoryDao.getInstance().get(objectId);
 			return history != null;
 		} catch (DaoCheckException ex) {
 			ex.printStackTrace();
@@ -210,7 +210,7 @@ public class HistoryObject implements IBaseObject {
 	}
 
 	private void doCreate() {
-		objectId = HistoryDAO.getInstance().create(this);
+		objectId = HistoryDao.getInstance().create(this);
 	}
 
 	@Override

@@ -27,7 +27,7 @@ public class HistoryDaoTest extends BaseDaoTest {
 	@Rule
 	public TestName testname = new TestName();
 	
-	private HistoryDAO historyDao = HistoryDAO.getInstance();
+	private HistoryDao historyDao = HistoryDao.getInstance();
 	
 	@Before
 	public void setUp() throws SQLException {
@@ -52,7 +52,7 @@ public class HistoryDaoTest extends BaseDaoTest {
 			.setAccountObjectId(accountObjectId).setCreateTime(createTime);
 
 		// When
-		long id = HistoryDAO.getInstance().create(history);
+		long id = historyDao.create(history);
 
 		
 		// Then
@@ -75,7 +75,7 @@ public class HistoryDaoTest extends BaseDaoTest {
 		initialSql.createHistoryData();
 		
 		// When
-		HistoryObject history = HistoryDAO.getInstance().get(ID);
+		HistoryObject history = historyDao.get(ID);
 		
 		// Then
 		assertEquals(ID, history.getObjectId());
@@ -94,7 +94,7 @@ public class HistoryDaoTest extends BaseDaoTest {
 		HistoryObject history = mock(HistoryObject.class);
 		
 		// When
-		HistoryDAO.getInstance().update(history);
+		historyDao.update(history);
 	}
 	
 	@Test

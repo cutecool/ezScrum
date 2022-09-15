@@ -12,7 +12,7 @@ import org.junit.After;
 import org.junit.Before;
 import org.junit.Test;
 
-import ntut.csie.ezScrum.dao.HistoryDAO;
+import ntut.csie.ezScrum.dao.HistoryDao;
 import ntut.csie.ezScrum.dao.enums.IssueType;
 import ntut.csie.ezScrum.dao.exception.DaoCheckException;
 import ntut.csie.ezScrum.dao.po.HistoryObject;
@@ -259,7 +259,7 @@ public class ProductBacklogWebServiceTest {
 		assertTrue(stories.size() == mStoryCount - 1);
 		
 		// get History
-		HistoryDAO historyDAO = HistoryDAO.getInstance();
+		HistoryDao historyDAO = HistoryDao.getInstance();
 		List<HistoryObject> histories = historyDAO.getByIssue(mCPB.getStoryIds().get(0), IssueType.STORY);
 
 		// assert

@@ -11,7 +11,7 @@ import java.util.TreeMap;
 
 import org.jdom.Element;
 
-import ntut.csie.ezScrum.dao.HistoryDAO;
+import ntut.csie.ezScrum.dao.HistoryDao;
 import ntut.csie.ezScrum.dao.enums.HistoryType;
 import ntut.csie.ezScrum.dao.enums.IssueType;
 import ntut.csie.ezScrum.dao.exception.DaoCheckException;
@@ -598,7 +598,7 @@ public class Issue implements IIssue {
 	 */
 	public List<HistoryObject> getHistories() throws SQLException {
 		try {
-			mHistories = HistoryDAO.getInstance().getByIssue(mId, getIssueType());
+			mHistories = HistoryDao.getInstance().getByIssue(mId, getIssueType());
 		} catch (DaoCheckException e) {
 			e.printStackTrace();
 		}

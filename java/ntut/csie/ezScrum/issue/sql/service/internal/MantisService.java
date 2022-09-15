@@ -19,7 +19,7 @@ import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
 import ntut.csie.ezScrum.dao.AttachFileDao;
-import ntut.csie.ezScrum.dao.HistoryDAO;
+import ntut.csie.ezScrum.dao.HistoryDao;
 import ntut.csie.ezScrum.dao.TaskDao;
 import ntut.csie.ezScrum.dao.enums.HistoryType;
 import ntut.csie.ezScrum.dao.enums.IssueType;
@@ -811,7 +811,7 @@ public class MantisService extends AbstractMantisService implements IITSService 
 		mIssueService.removeIssue(ID);
 		mNoteService.removeNote(ID);
 		
-		HistoryDAO historyDao = HistoryDAO.getInstance();
+		HistoryDao historyDao = HistoryDao.getInstance();
 		historyDao.deleteByIssue(Long.parseLong(ID), issue.getIssueType());
 
 		// 刪除此Story與其他Sprint or Release的關係
@@ -836,7 +836,7 @@ public class MantisService extends AbstractMantisService implements IITSService 
 			getControl().execute(query);
 			
 			// 刪除History
-			HistoryDAO historyDao = HistoryDAO.getInstance();
+			HistoryDao historyDao = HistoryDao.getInstance();
 			historyDao.deleteByIssue(Long.parseLong(ID), issue.getIssueType());
 		}
 	}
@@ -854,7 +854,7 @@ public class MantisService extends AbstractMantisService implements IITSService 
 		getControl().execute(query);
 		mIssueService.removeIssue(Long.toString(taskID));
 		
-		HistoryDAO historyDao = HistoryDAO.getInstance();
+		HistoryDao historyDao = HistoryDao.getInstance();
 		historyDao.deleteByIssue(taskID, issue.getIssueType());
 	}
 

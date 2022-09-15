@@ -13,13 +13,13 @@ import ntut.csie.ezScrum.dao.po.HistoryObject;
 import ntut.csie.ezScrum.issue.sql.service.core.IQueryValueSet;
 import ntut.csie.ezScrum.issue.sql.service.internal.MySQLQuerySet;
 
-public class HistoryDAO extends AbstractDao<HistoryObject, HistoryObject> {
+public class HistoryDao extends AbstractDao<HistoryObject, HistoryObject> {
 
-	private static HistoryDAO sInstance = null;
+	private static HistoryDao sInstance = null;
 	
-	public static HistoryDAO getInstance() {
+	public static HistoryDao getInstance() {
 		if (sInstance == null) {
-			sInstance = new HistoryDAO();
+			sInstance = new HistoryDao();
 		}
 		return sInstance;
 	}

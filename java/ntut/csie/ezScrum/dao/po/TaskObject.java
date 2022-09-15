@@ -14,7 +14,7 @@ import org.codehaus.jettison.json.JSONObject;
 
 import ntut.csie.ezScrum.dao.AccountDao;
 import ntut.csie.ezScrum.dao.AttachFileDao;
-import ntut.csie.ezScrum.dao.HistoryDAO;
+import ntut.csie.ezScrum.dao.HistoryDao;
 import ntut.csie.ezScrum.dao.TaskDao;
 import ntut.csie.ezScrum.dao.consts.TaskFieldConsts;
 import ntut.csie.ezScrum.dao.enums.HistoryType;
@@ -339,7 +339,7 @@ public class TaskObject implements IBaseObject {
 		if (hostories == null) {
 			hostories = new ArrayList<>();
 			try {
-				hostories.addAll(HistoryDAO.getInstance().getByIssue(objectId, IssueType.TASK));
+				hostories.addAll(HistoryDao.getInstance().getByIssue(objectId, IssueType.TASK));
 			} catch (DaoCheckException ex) {
 				ex.printStackTrace();
 			}
@@ -446,7 +446,7 @@ public class TaskObject implements IBaseObject {
 
 	@Override
 	public boolean delete() {
-		HistoryDAO.getInstance().deleteByIssue(objectId, IssueType.TASK);
+		HistoryDao.getInstance().deleteByIssue(objectId, IssueType.TASK);
 		return TaskDao.getInstance().delete(objectId);
 	}
 
@@ -487,7 +487,7 @@ public class TaskObject implements IBaseObject {
 		HistoryObject history = new HistoryObject();
 		history.setIssueObjectId(objectId).setIssueType(IssueType.TASK)
 			.setHistoryType(HistoryType.CREATE_STORY).setCreateTime(createTime);
-		HistoryDAO.getInstance().create(history);
+		HistoryDao.getInstance().create(history);
 		// add task relation history
 		if (storyId > 0) {
 			addHistoryOfTaskAppendToStory(storyId); // for task
@@ -637,7 +637,7 @@ public class TaskObject implements IBaseObject {
 		HistoryObject history = new HistoryObject();
 		history.setIssueObjectId(issueId).setIssueType(issueType).setNewValue(newValue)
 			.setHistoryType(type).setCreateTime(time);
-		HistoryDAO.getInstance().create(history);
+		HistoryDao.getInstance().create(history);
 	}
 	
 	private String handleSpecialChar(String str) {

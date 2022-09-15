@@ -3,7 +3,7 @@ package ntut.csie.ezScrum.web.action.backlog.product;
 import java.io.File;
 import java.util.List;
 
-import ntut.csie.ezScrum.dao.HistoryDAO;
+import ntut.csie.ezScrum.dao.HistoryDao;
 import ntut.csie.ezScrum.dao.enums.IssueType;
 import ntut.csie.ezScrum.dao.exception.DaoCheckException;
 import ntut.csie.ezScrum.dao.po.HistoryObject;
@@ -90,7 +90,7 @@ public class AjaxDeleteStoryActionTest extends MockStrutsTestCase {
 		assertEquals(expectedResponseText, actualResponseText);
 		
 		// assert history should be delete also
-		HistoryDAO historyDAO = HistoryDAO.getInstance();
+		HistoryDao historyDAO = HistoryDao.getInstance();
 		List<HistoryObject> histories = historyDAO.getByIssue(CPB.getStoryIds().get(1), IssueType.STORY);
 		assertEquals(0, histories.size());
 	}

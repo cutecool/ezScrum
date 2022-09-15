@@ -4,7 +4,7 @@ import java.io.File;
 
 import org.junit.Test;
 
-import ntut.csie.ezScrum.dao.HistoryDAO;
+import ntut.csie.ezScrum.dao.HistoryDao;
 import ntut.csie.ezScrum.dao.enums.IssueType;
 import ntut.csie.ezScrum.dao.exception.DaoCheckException;
 import ntut.csie.ezScrum.dao.po.ProjectObject;
@@ -101,7 +101,7 @@ public class RemoveUnplannedItemActionTest extends MockStrutsTestCase {
 		String expected = genXML(unplannedId);
 		String actualed = response.getWriterBuffer().toString();
 		assertEquals(expected, actualed);
-		assertEquals(0, HistoryDAO.getInstance().getByIssue(unplannedId,
+		assertEquals(0, HistoryDao.getInstance().getByIssue(unplannedId,
 		        IssueType.UNPLANNED).size());
 	}
 
@@ -142,7 +142,7 @@ public class RemoveUnplannedItemActionTest extends MockStrutsTestCase {
 		String expected = genXML(unplannedId);
 		String actualed = response.getWriterBuffer().toString();
 		assertEquals(expected, actualed);
-		assertEquals(0, HistoryDAO.getInstance().getByIssue(unplannedId,
+		assertEquals(0, HistoryDao.getInstance().getByIssue(unplannedId,
 		        IssueType.UNPLANNED).size());
 
 		// (II) unplanned 2
@@ -174,7 +174,7 @@ public class RemoveUnplannedItemActionTest extends MockStrutsTestCase {
 		expected = genXML(unplannedId);
 		actualed = response.getWriterBuffer().toString();
 		assertEquals(expected, actualed);
-		assertEquals(0, HistoryDAO.getInstance().getByIssue(unplannedId,
+		assertEquals(0, HistoryDao.getInstance().getByIssue(unplannedId,
 		        IssueType.UNPLANNED).size());
 	}
 
@@ -215,7 +215,7 @@ public class RemoveUnplannedItemActionTest extends MockStrutsTestCase {
 		String expected = genXML(unplannedId);
 		String actualed = response.getWriterBuffer().toString();
 		assertEquals(expected, actualed);
-		assertEquals(0, HistoryDAO.getInstance().getByIssue(unplannedId,
+		assertEquals(0, HistoryDao.getInstance().getByIssue(unplannedId,
 		        IssueType.UNPLANNED).size());
 
 		// (II) sprint 2 unplanned 1
@@ -247,7 +247,7 @@ public class RemoveUnplannedItemActionTest extends MockStrutsTestCase {
 		expected = genXML(unplannedId);
 		actualed = response.getWriterBuffer().toString();
 		assertEquals(expected, actualed);
-		assertEquals(0, HistoryDAO.getInstance().getByIssue(unplannedId,
+		assertEquals(0, HistoryDao.getInstance().getByIssue(unplannedId,
 		        IssueType.UNPLANNED).size());
 	}
 
@@ -288,7 +288,7 @@ public class RemoveUnplannedItemActionTest extends MockStrutsTestCase {
 		String expected = genXML(unplannedId);
 		String actualed = response.getWriterBuffer().toString();
 		assertEquals(expected, actualed);
-		assertEquals(0, HistoryDAO.getInstance().getByIssue(unplannedId,
+		assertEquals(0, HistoryDao.getInstance().getByIssue(unplannedId,
 		        IssueType.UNPLANNED).size());
 
 		// (II) sprint 1, unplanned 2
@@ -320,7 +320,7 @@ public class RemoveUnplannedItemActionTest extends MockStrutsTestCase {
 		expected = genXML(unplannedId);
 		actualed = response.getWriterBuffer().toString();
 		assertEquals(expected, actualed);
-		assertEquals(0, HistoryDAO.getInstance().getByIssue(unplannedId,
+		assertEquals(0, HistoryDao.getInstance().getByIssue(unplannedId,
 		        IssueType.UNPLANNED).size());
 
 		// (III) sprint 2, unplanned 1
@@ -352,7 +352,7 @@ public class RemoveUnplannedItemActionTest extends MockStrutsTestCase {
 		expected = genXML(unplannedId);
 		actualed = response.getWriterBuffer().toString();
 		assertEquals(expected, actualed);
-		assertEquals(0, HistoryDAO.getInstance().getByIssue(unplannedId,
+		assertEquals(0, HistoryDao.getInstance().getByIssue(unplannedId,
 		        IssueType.UNPLANNED).size());
 
 		// (IV) sprint 2, unplanned 2
@@ -384,7 +384,7 @@ public class RemoveUnplannedItemActionTest extends MockStrutsTestCase {
 		expected = genXML(unplannedId);
 		actualed = response.getWriterBuffer().toString();
 		assertEquals(expected, actualed);
-		assertEquals(0, HistoryDAO.getInstance().getByIssue(unplannedId,
+		assertEquals(0, HistoryDao.getInstance().getByIssue(unplannedId,
 		        IssueType.UNPLANNED).size());
 	}
 
