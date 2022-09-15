@@ -28,7 +28,7 @@ public class UnplannedDao extends AbstractDao<UnplannedObject, UnplannedObject> 
 	@Override
     public long create(UnplannedObject unplanned) throws DaoCheckException {
 		long currentTime = System.currentTimeMillis();
-		long unplannedId = SequenceDao.getInstance().increaseIssueId(unplanned.getProjectId());
+		long unplannedId = SequenceDao.getInstance().increaseIssueId(unplanned.getProjectObjectId());
 
 		IQueryValueSet valueSet = new MySQLQuerySet();
 		valueSet.addTableName(UnplannedFieldConsts.TABLE_NAME);
@@ -39,8 +39,8 @@ public class UnplannedDao extends AbstractDao<UnplannedObject, UnplannedObject> 
 		valueSet.addInsertValue(UnplannedFieldConsts.ACTUAL, unplanned.getActual());
 		valueSet.addInsertValue(UnplannedFieldConsts.NOTES, unplanned.getNotes());
 		valueSet.addInsertValue(UnplannedFieldConsts.STATUS, unplanned.getStatus().getName());
-		valueSet.addInsertValue(UnplannedFieldConsts.PROJECT_ID, unplanned.getProjectId());
-		valueSet.addInsertValue(UnplannedFieldConsts.SPRINT_ID, unplanned.getSprintId());
+		valueSet.addInsertValue(UnplannedFieldConsts.PROJECT_ID, unplanned.getProjectObjectId());
+		valueSet.addInsertValue(UnplannedFieldConsts.SPRINT_ID, unplanned.getSprintObjectId());
 		valueSet.addInsertValue(UnplannedFieldConsts.CREATE_TIME, currentTime);
 		valueSet.addInsertValue(UnplannedFieldConsts.UPDATE_TIME, currentTime);
 		
@@ -78,9 +78,9 @@ public class UnplannedDao extends AbstractDao<UnplannedObject, UnplannedObject> 
 		valueSet.addInsertValue(UnplannedFieldConsts.ACTUAL, unplanned.getActual());
 		valueSet.addInsertValue(UnplannedFieldConsts.NOTES, unplanned.getNotes());
 		valueSet.addInsertValue(UnplannedFieldConsts.STATUS, unplanned.getStatus().getName());
-		valueSet.addInsertValue(UnplannedFieldConsts.SPRINT_ID, unplanned.getSprintId());
+		valueSet.addInsertValue(UnplannedFieldConsts.SPRINT_ID, unplanned.getSprintObjectId());
 		valueSet.addInsertValue(UnplannedFieldConsts.UPDATE_TIME, updateTime);
-		valueSet.addEqualCondition(UnplannedFieldConsts.ID, unplanned.getId());
+		valueSet.addEqualCondition(UnplannedFieldConsts.ID, unplanned.getObjectId());
 
 		String query = valueSet.getUpdateQuery();
 		return mControl.executeUpdate(query);
@@ -201,16 +201,16 @@ public class UnplannedDao extends AbstractDao<UnplannedObject, UnplannedObject> 
 		UnplannedObject unplanned = new UnplannedObject();
 		
 		UnplannedStatus status = UnplannedStatus.getStatusByName(result.getString(UnplannedFieldConsts.STATUS));
-		unplanned.setId(result.getLong(UnplannedFieldConsts.ID))
-				.setUnplannedId(result.getLong(UnplannedFieldConsts.UNPLANNED_ID))
-				.setProject(result.getLong(UnplannedFieldConsts.PROJECT_ID))
+		unplanned.setObjectId(result.getLong(UnplannedFieldConsts.ID))
+				.setViewId(result.getLong(UnplannedFieldConsts.UNPLANNED_ID))
+				.setProjectObjectId(result.getLong(UnplannedFieldConsts.PROJECT_ID))
 				.setName(result.getString(UnplannedFieldConsts.NAME))
 				.setHandlerId(result.getLong(UnplannedFieldConsts.HANDLER_ID))
 				.setEstimation(result.getInt(UnplannedFieldConsts.ESTIMATION))
 				.setActual(result.getInt(UnplannedFieldConsts.ACTUAL))
 				.setStatus(status)
 				.setNotes(result.getString(UnplannedFieldConsts.NOTES))
-				.setSprintId(result.getLong(UnplannedFieldConsts.SPRINT_ID))
+				.setSprintObjectId(result.getLong(UnplannedFieldConsts.SPRINT_ID))
 				.setCreateTime(result.getLong(UnplannedFieldConsts.CREATE_TIME))
 				.setUpdateTime(result.getLong(UnplannedFieldConsts.UPDATE_TIME));
 		return unplanned;

@@ -12,6 +12,7 @@ import org.junit.After;
 import org.junit.Before;
 import org.junit.Test;
 
+import ntut.csie.ezScrum.dao.enums.TaskStatus;
 import ntut.csie.ezScrum.dao.po.AccountObject;
 import ntut.csie.ezScrum.dao.po.ProjectObject;
 import ntut.csie.ezScrum.dao.po.SprintObject;
@@ -87,14 +88,6 @@ public class SprintBacklogLogicTest {
 		// 讓 config 回到 Production 模式
 		mConfig.setTestMode(false);
 		mConfig.save();
-
-		mSprintBacklogLogic = null;
-		mConfig = null;
-		ini = null;
-		mCP = null;
-		mCS = null;
-		mASTS = null;
-		mATTS = null;
 	}
 	
 	@Test
@@ -160,8 +153,7 @@ public class SprintBacklogLogicTest {
 				CHECKOUT_NOTE, CHECKOUT_TIME);
 		checkOutTask.reload();
 		// assert
-		assertEquals(TaskObject.STATUS_CHECK, checkOutTask.getStatus());
-		assertEquals("assigned", checkOutTask.getStatusString());
+		assertEquals(TaskStatus.CHECKOUT, checkOutTask.getStatus());
 		assertEquals(2, checkOutTask.getHandlerId());
 		assertEquals(3, checkOutTask.getPartnersId().get(0).longValue());
 		assertEquals(
@@ -191,8 +183,7 @@ public class SprintBacklogLogicTest {
 
 		// assert
 		// Task 1
-		assertEquals(TaskObject.STATUS_DONE, task.getStatus());
-		assertEquals("closed", task.getStatusString());
+		assertEquals(TaskStatus.DONE, task.getStatus());
 		assertEquals(DONE_NAME, task.getName());
 		assertEquals(DONE_NOTE, task.getNotes());
 		assertEquals(0, task.getRemains());
@@ -200,8 +191,7 @@ public class SprintBacklogLogicTest {
 				DateUtil.dayFillter(CHECKOUT_TIME, DateUtil._16DIGIT_DATE_TIME)
 						.getTime(), task.getUpdateTime());
 		// Task 2
-		assertEquals(TaskObject.STATUS_DONE, task2.getStatus());
-		assertEquals("closed", task2.getStatusString());
+		assertEquals(TaskStatus.DONE, task2.getStatus());
 		assertEquals(DONE_NAME, task2.getName());
 		assertEquals(DONE_NOTE, task2.getNotes());
 		assertEquals(0, task2.getRemains());
@@ -209,10 +199,9 @@ public class SprintBacklogLogicTest {
 				DateUtil.dayFillter(CHECKOUT_TIME, DateUtil._16DIGIT_DATE_TIME)
 						.getTime(), task2.getUpdateTime());
 		// Task 3
-		assertEquals(TaskObject.STATUS_UNCHECK, task3.getStatus());
-		assertEquals("new", task3.getStatusString());
-		assertTrue(task3.getName() != DONE_NAME);
-		assertTrue(task3.getNotes() != DONE_NOTE);
+		assertEquals(TaskStatus.UNCHECK, task3.getStatus());
+		assertTrue(!task3.getName().equals(DONE_NAME));
+		assertTrue(!task3.getNotes().equals(DONE_NOTE));
 		assertEquals(8, task3.getRemains());
 		assertTrue(DateUtil.dayFillter(CHECKOUT_TIME,
 				DateUtil._16DIGIT_DATE_TIME).getTime() != task3.getUpdateTime());

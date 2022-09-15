@@ -44,8 +44,8 @@ public class UnplannedDaoTest extends BaseDaoTest {
 		final int actual = 0;
 		
 		UnplannedObject unplanned = new UnplannedObject();
-		unplanned.setProject(projectId)
-				.setSprintId(sprintId)
+		unplanned.setProjectObjectId(projectId)
+				.setSprintObjectId(sprintId)
 				.setName(name)
 				.setNotes(note)
 				.setEstimation(estimation)
@@ -58,10 +58,10 @@ public class UnplannedDaoTest extends BaseDaoTest {
 		UnplannedObject unplannedFromDB = getUnplannedById(id);
 		Objects.requireNonNull(unplannedFromDB);
 		
-		assertEquals(1, unplannedFromDB.getId());
-		assertEquals(1, unplannedFromDB.getUnplannedId());
-		assertEquals(projectId, unplannedFromDB.getProjectId());
-		assertEquals(sprintId, unplannedFromDB.getSprintId());
+		assertEquals(1, unplannedFromDB.getObjectId());
+		assertEquals(1, unplannedFromDB.getViewId());
+		assertEquals(projectId, unplannedFromDB.getProjectObjectId());
+		assertEquals(sprintId, unplannedFromDB.getSprintObjectId());
 		assertEquals(name, unplannedFromDB.getName());
 		assertEquals(note, unplannedFromDB.getNotes());
 		assertEquals(estimation, unplannedFromDB.getEstimation());
@@ -80,13 +80,13 @@ public class UnplannedDaoTest extends BaseDaoTest {
 		UnplannedObject unplanned = UnplannedDao.getInstance().get(ID);
 				
 		// Then
-		assertEquals(ID, unplanned.getId());
-		assertEquals(222, unplanned.getUnplannedId());
+		assertEquals(ID, unplanned.getObjectId());
+		assertEquals(222, unplanned.getViewId());
 		assertEquals("UNPLANNED_2", unplanned.getName());
 		assertEquals("TEST_NOTE", unplanned.getNotes());
 		assertEquals(2, unplanned.getHandlerId());
-		assertEquals(1, unplanned.getProjectId());
-		assertEquals(1,unplanned.getSprintId());
+		assertEquals(1, unplanned.getProjectObjectId());
+		assertEquals(1,unplanned.getSprintObjectId());
 		assertEquals(5, unplanned.getEstimation());
 		assertEquals(5, unplanned.getActual());
 		assertTrue(unplanned.getCreateTime() > 0);
@@ -116,12 +116,12 @@ public class UnplannedDaoTest extends BaseDaoTest {
 
 		// Then
 		UnplannedObject unplannedFromDB = UnplannedDao.getInstance().get(ID);
-		assertEquals(ID, unplannedFromDB.getId());
-		assertEquals(unplanned.getUnplannedId(), unplannedFromDB.getUnplannedId());
+		assertEquals(ID, unplannedFromDB.getObjectId());
+		assertEquals(unplanned.getViewId(), unplannedFromDB.getViewId());
 		assertEquals(name, unplannedFromDB.getName());
 		assertEquals(note, unplannedFromDB.getNotes());
-		assertEquals(unplanned.getProjectId(), unplannedFromDB.getProjectId());
-		assertEquals(unplanned.getSprintId(), unplannedFromDB.getSprintId());
+		assertEquals(unplanned.getProjectObjectId(), unplannedFromDB.getProjectObjectId());
+		assertEquals(unplanned.getSprintObjectId(), unplannedFromDB.getSprintObjectId());
 		assertEquals(estimation, unplannedFromDB.getEstimation());
 		assertEquals(actual, unplannedFromDB.getActual());
 		assertEquals(unplanned.getCreateTime(), unplannedFromDB.getCreateTime());
@@ -153,9 +153,9 @@ public class UnplannedDaoTest extends BaseDaoTest {
 		
 		// Then
 		assertEquals(3, unplanneds.size());
-		assertEquals(1, unplanneds.get(0).getId());
-		assertEquals(3, unplanneds.get(1).getId());
-		assertEquals(9, unplanneds.get(2).getId());
+		assertEquals(1, unplanneds.get(0).getObjectId());
+		assertEquals(3, unplanneds.get(1).getObjectId());
+		assertEquals(9, unplanneds.get(2).getObjectId());
 	}
 	
 	@Test
@@ -169,12 +169,12 @@ public class UnplannedDaoTest extends BaseDaoTest {
 		
 		// Then
 		assertEquals(6, unplanneds.size());
-		assertEquals(1, unplanneds.get(0).getId());
-		assertEquals(2, unplanneds.get(1).getId());
-		assertEquals(3, unplanneds.get(2).getId());
-		assertEquals(7, unplanneds.get(3).getId());
-		assertEquals(8, unplanneds.get(4).getId());
-		assertEquals(9, unplanneds.get(5).getId());
+		assertEquals(1, unplanneds.get(0).getObjectId());
+		assertEquals(2, unplanneds.get(1).getObjectId());
+		assertEquals(3, unplanneds.get(2).getObjectId());
+		assertEquals(7, unplanneds.get(3).getObjectId());
+		assertEquals(8, unplanneds.get(4).getObjectId());
+		assertEquals(9, unplanneds.get(5).getObjectId());
 	}
 	
 	@Test

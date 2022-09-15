@@ -14,6 +14,7 @@ import org.junit.Test;
 
 import ntut.csie.ezScrum.dao.HistoryDAO;
 import ntut.csie.ezScrum.dao.enums.IssueType;
+import ntut.csie.ezScrum.dao.exception.DaoCheckException;
 import ntut.csie.ezScrum.dao.po.HistoryObject;
 import ntut.csie.ezScrum.dao.po.ProjectObject;
 import ntut.csie.ezScrum.dao.po.StoryObject;
@@ -73,14 +74,6 @@ public class ProductBacklogWebServiceTest {
 		
 		mConfig.setTestMode(false);
 		mConfig.save();
-
-		// release
-		mCP = null;
-		mCR = null;
-		mCPB = null;
-		mProject = null;
-		mConfig = null;
-		mProductBacklogHelper = null;
 	}
 
 	@Test
@@ -247,7 +240,7 @@ public class ProductBacklogWebServiceTest {
 	}
 
 	@Test
-	public void testDeleteStory() throws LogonException {
+	public void testDeleteStory() throws LogonException, DaoCheckException {
 		String username = "admin";
 		String password = "admin";
 		String projectName = mProject.getName();
@@ -267,7 +260,7 @@ public class ProductBacklogWebServiceTest {
 		
 		// get History
 		HistoryDAO historyDAO = HistoryDAO.getInstance();
-		List<HistoryObject> histories = historyDAO.getHistoriesByIssue(mCPB.getStoryIds().get(0), IssueType.STORY);
+		List<HistoryObject> histories = historyDAO.getByIssue(mCPB.getStoryIds().get(0), IssueType.STORY);
 
 		// assert
 		assertEquals(histories.size(), 0);
@@ -331,7 +324,7 @@ public class ProductBacklogWebServiceTest {
 
 			for (int j = 0; j < historiesJson.length(); j++) {
 				JSONObject jsonObject = historiesJson.getJSONObject(j);
-				assertEquals(histories.get(j).getIssueId(), jsonObject.getInt("issue_id"));
+				assertEquals(histories.get(j).getIssueObjectId(), jsonObject.getInt("issue_id"));
 				assertEquals(histories.get(j).getIssueType(), jsonObject.getInt("issue_type"));
 				assertEquals(histories.get(j).getHistoryType(), jsonObject.getInt("type"));
 				assertEquals(histories.get(j).getDescription(), jsonObject.getString("description"));

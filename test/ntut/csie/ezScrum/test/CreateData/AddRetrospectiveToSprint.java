@@ -5,7 +5,11 @@ import java.util.Date;
 import java.util.LinkedList;
 import java.util.List;
 
-import ntut.csie.ezScrum.dao.po.HistoryObject;
+import org.apache.commons.logging.Log;
+import org.apache.commons.logging.LogFactory;
+import org.jdom.Element;
+
+import ntut.csie.ezScrum.dao.enums.HistoryType;
 import ntut.csie.ezScrum.dao.po.ProjectObject;
 import ntut.csie.ezScrum.issue.core.IIssue;
 import ntut.csie.ezScrum.issue.sql.service.core.Configuration;
@@ -13,10 +17,6 @@ import ntut.csie.ezScrum.iteration.core.ScrumEnum;
 import ntut.csie.ezScrum.web.mapper.ProductBacklogMapper;
 import ntut.csie.jcis.core.util.DateUtil;
 import ntut.csie.jcis.resource.core.IProject;
-
-import org.apache.commons.logging.Log;
-import org.apache.commons.logging.LogFactory;
-import org.jdom.Element;
 
 public class AddRetrospectiveToSprint {
 	private static Log mlog = LogFactory.getLog(AddRetrospectiveToSprint.class);
@@ -134,7 +134,7 @@ public class AddRetrospectiveToSprint {
 				
 				// 最後將修改的結果更新至DB
 				productBacklogMapper.updateIssueValue(issue, true);
-				productBacklogMapper.addHistory(issue.getIssueID(), issue.getIssueType(), HistoryObject.TYPE_APPEND, oldSprintID, sprintID);
+				productBacklogMapper.addHistory(issue.getIssueID(), issue.getIssueType(), HistoryType.APPEND_TO_SPRINT, oldSprintID, sprintID);
 				// 將Stroy與Srpint對應的關係增加到StoryRelationTable
 				productBacklogMapper.updateStoryRelation(issueID, issue.getReleaseID(), sprintID, null, null, current);
 			}

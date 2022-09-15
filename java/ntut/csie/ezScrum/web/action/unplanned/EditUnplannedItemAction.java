@@ -77,10 +77,10 @@ public class EditUnplannedItemAction extends PermissionAction {
 
 		StringBuilder result = new StringBuilder();
 		result.append("<EditUnplannedItem><Result>success</Result><UnplannedItem>")
-			  .append("<Id>").append(unplanned.getId()).append("</Id>")
+			  .append("<Id>").append(unplanned.getObjectId()).append("</Id>")
 			  .append("<Link></Link>")
 			  .append("<Name>").append(TranslateSpecialChar.translateXMLChar(unplanned.getName())).append("</Name>")
-			  .append("<SprintID>").append(unplanned.getSprintId()).append("</SprintID>")
+			  .append("<SprintID>").append(unplanned.getSprintObjectId()).append("</SprintID>")
 			  .append("<Estimate>").append(unplanned.getEstimation()).append("</Estimate>")
 			  .append("<Status>").append(unplanned.getStatus().getName()).append("</Status>")
 			  .append("<ActualHour>").append(unplanned.getActual()).append("</ActualHour>")

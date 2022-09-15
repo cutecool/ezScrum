@@ -85,7 +85,7 @@ public class ShowEditUnplannedItemActionTest extends MockStrutsTestCase {
 		// ================ set initial data =======================
 		ProjectObject project = mCP.getAllProjects().get(0);
 		long unplannedId = mCUI.getUnplannedsId().get(0);
-		long sprintId = mCUI.getUnplanneds().get(0).getSprintId();
+		long sprintId = mCUI.getUnplanneds().get(0).getSprintObjectId();
 
 		// ================== set parameter info ====================
 		addRequestParameter("issueID", String.valueOf(unplannedId));
@@ -125,7 +125,7 @@ public class ShowEditUnplannedItemActionTest extends MockStrutsTestCase {
 		// ================ set initial data =======================
 		ProjectObject project = mCP.getAllProjects().get(0);
 		long unplannedId = mCUI.getUnplannedsId().get(index);
-		long sprintId = mCUI.getUnplanneds().get(index).getSprintId();
+		long sprintId = mCUI.getUnplanneds().get(index).getSprintObjectId();
 
 		// ================== set parameter info ====================
 		addRequestParameter("issueID", String.valueOf(unplannedId));
@@ -196,7 +196,7 @@ public class ShowEditUnplannedItemActionTest extends MockStrutsTestCase {
 		// ================ set initial data =======================
 		ProjectObject project = mCP.getAllProjects().get(0);
 		long unplannedId = mCUI.getUnplannedsId().get(index);
-		long sprintId = mCUI.getUnplanneds().get(index).getSprintId();
+		long sprintId = mCUI.getUnplanneds().get(index).getSprintObjectId();
 
 		// ================== set parameter info ====================
 		addRequestParameter("issueID", String.valueOf(unplannedId));
@@ -228,7 +228,7 @@ public class ShowEditUnplannedItemActionTest extends MockStrutsTestCase {
 		// ================ set initial data =======================
 		index = 1;
 		unplannedId = mCUI.getUnplannedsId().get(index);
-		sprintId = mCUI.getUnplanneds().get(index).getSprintId();
+		sprintId = mCUI.getUnplanneds().get(index).getSprintObjectId();
 
 		// ================== set parameter info ====================
 		addRequestParameter("issueID", String.valueOf(unplannedId));
@@ -268,7 +268,7 @@ public class ShowEditUnplannedItemActionTest extends MockStrutsTestCase {
 		// ================ set initial data =======================
 		ProjectObject project = mCP.getAllProjects().get(0);
 		long unplannedId = mCUI.getUnplannedsId().get(index);
-		long sprintId = mCUI.getUnplanneds().get(index).getSprintId();
+		long sprintId = mCUI.getUnplanneds().get(index).getSprintObjectId();
 
 		// ================== set parameter info ====================
 		addRequestParameter("issueID", String.valueOf(unplannedId));
@@ -300,7 +300,7 @@ public class ShowEditUnplannedItemActionTest extends MockStrutsTestCase {
 		// ================ set initial data =======================
 		index = 1;
 		unplannedId = mCUI.getUnplannedsId().get(index);
-		sprintId = mCUI.getUnplanneds().get(index).getSprintId();
+		sprintId = mCUI.getUnplanneds().get(index).getSprintObjectId();
 
 		// ================== set parameter info ====================
 		addRequestParameter("issueID", String.valueOf(unplannedId));
@@ -332,7 +332,7 @@ public class ShowEditUnplannedItemActionTest extends MockStrutsTestCase {
 		// ================ set initial data =======================
 		index = 2;
 		unplannedId = mCUI.getUnplannedsId().get(index);
-		sprintId = mCUI.getUnplanneds().get(index).getSprintId();
+		sprintId = mCUI.getUnplanneds().get(index).getSprintObjectId();
 
 		// ================== set parameter info ====================
 		addRequestParameter("issueID", String.valueOf(unplannedId));
@@ -364,7 +364,7 @@ public class ShowEditUnplannedItemActionTest extends MockStrutsTestCase {
 		// ================ set initial data =======================
 		index = 3;
 		unplannedId = mCUI.getUnplannedsId().get(index);
-		sprintId = mCUI.getUnplanneds().get(index).getSprintId();
+		sprintId = mCUI.getUnplanneds().get(index).getSprintObjectId();
 
 		// ================== set parameter info ====================
 		addRequestParameter("issueID", String.valueOf(unplannedId));

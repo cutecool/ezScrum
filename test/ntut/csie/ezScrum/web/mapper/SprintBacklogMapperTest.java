@@ -12,6 +12,7 @@ import org.junit.Assert;
 import org.junit.Before;
 import org.junit.Test;
 
+import ntut.csie.ezScrum.dao.enums.TaskStatus;
 import ntut.csie.ezScrum.dao.po.ProjectObject;
 import ntut.csie.ezScrum.dao.po.StoryObject;
 import ntut.csie.ezScrum.dao.po.TaskObject;
@@ -261,7 +262,8 @@ public class SprintBacklogMapperTest {
 
 	@Test
 	public void testGetTask() {
-		TaskObject task = null, expectTask = null;
+		TaskObject task = null;
+		TaskObject expectTask = null;
 
 		// assert first task
 		task = mSprintBacklogMapper.getTask(mATTS.getTasksId().get(0));
@@ -685,7 +687,7 @@ public class SprintBacklogMapperTest {
 
 		// assert status, default status should be UNCHECK
 		TaskObject task = mATTS.getTasks().get(0);
-		assertEquals(TaskObject.STATUS_UNCHECK, task.getStatus());
+		assertEquals(TaskStatus.UNCHECK, task.getStatus());
 		assertEquals(8, task.getRemains());
 
 		mSprintBacklogMapper.closeTask(task.getId(), closeName, closeNote,
@@ -695,7 +697,7 @@ public class SprintBacklogMapperTest {
 		assertEquals(closeName, closedTask.getName());
 		assertEquals(closeNote, closedTask.getNotes());
 		assertEquals(0, closedTask.getRemains());
-		assertEquals(TaskObject.STATUS_DONE, closedTask.getStatus());
+		assertEquals(TaskStatus.DONE, closedTask.getStatus());
 		assertEquals(specificDate.getTime(), closedTask.getUpdateTime());
 	}
 
@@ -707,8 +709,8 @@ public class SprintBacklogMapperTest {
 
 		// assert status, default status should be UNCHECK
 		TaskObject task = mATTS.getTasks().get(0);
-		task.setStatus(TaskObject.STATUS_CHECK).save();
-		assertEquals(TaskObject.STATUS_CHECK, task.getStatus());
+		task.setStatus(TaskStatus.CHECKOUT).save();
+		assertEquals(TaskStatus.CHECKOUT, task.getStatus());
 
 		mSprintBacklogMapper.resetTask(task.getId(), RESET_NAME, RESET_NOTE,
 				SPECIFIC_DATE);
@@ -716,7 +718,7 @@ public class SprintBacklogMapperTest {
 		TaskObject resetTask = TaskObject.get(task.getId());
 		assertEquals(RESET_NAME, resetTask.getName());
 		assertEquals(RESET_NOTE, resetTask.getNotes());
-		assertEquals(TaskObject.STATUS_UNCHECK, resetTask.getStatus());
+		assertEquals(TaskStatus.UNCHECK, resetTask.getStatus());
 		assertEquals(SPECIFIC_DATE.getTime(), resetTask.getUpdateTime());
 	}
 
@@ -728,8 +730,8 @@ public class SprintBacklogMapperTest {
 
 		// assert status, default status should be UNCHECK
 		TaskObject task = mATTS.getTasks().get(0);
-		task.setStatus(TaskObject.STATUS_DONE).save();
-		assertEquals(TaskObject.STATUS_DONE, task.getStatus());
+		task.setStatus(TaskStatus.DONE).save();
+		assertEquals(TaskStatus.DONE, task.getStatus());
 
 		mSprintBacklogMapper.reopenTask(task.getId(), REOPEN_NAME, REOPEN_NOTE,
 				SPECIFIC_DATE);
@@ -737,7 +739,7 @@ public class SprintBacklogMapperTest {
 		TaskObject reopenTask = TaskObject.get(task.getId());
 		assertEquals(REOPEN_NAME, reopenTask.getName());
 		assertEquals(REOPEN_NOTE, reopenTask.getNotes());
-		assertEquals(TaskObject.STATUS_CHECK, reopenTask.getStatus());
+		assertEquals(TaskStatus.CHECKOUT, reopenTask.getStatus());
 		assertEquals(SPECIFIC_DATE.getTime(), reopenTask.getUpdateTime());
 	}
 
@@ -752,7 +754,7 @@ public class SprintBacklogMapperTest {
 
 		// assert status, default status should be UNCHECK
 		TaskObject task = mATTS.getTasks().get(0);
-		assertEquals(TaskObject.STATUS_UNCHECK, task.getStatus());
+		assertEquals(TaskStatus.UNCHECK, task.getStatus());
 
 		mSprintBacklogMapper.checkOutTask(task.getId(), CHECKOUT_NAME,
 				CHECKOUT_HANDLER, CHECKOUT_PARTNERS, CHECKOUT_NOTE,
@@ -761,7 +763,7 @@ public class SprintBacklogMapperTest {
 		TaskObject checkoutTask = TaskObject.get(task.getId());
 		assertEquals(CHECKOUT_NAME, checkoutTask.getName());
 		assertEquals(CHECKOUT_NOTE, checkoutTask.getNotes());
-		assertEquals(TaskObject.STATUS_CHECK, checkoutTask.getStatus());
+		assertEquals(TaskStatus.CHECKOUT, checkoutTask.getStatus());
 		assertEquals(1L, checkoutTask.getHandlerId());
 		assertEquals(1L, checkoutTask.getPartnersId().get(0).longValue());
 		assertEquals(SPECIFIC_DATE.getTime(), checkoutTask.getUpdateTime());

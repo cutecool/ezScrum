@@ -12,7 +12,9 @@ import java.util.TreeMap;
 import org.jdom.Element;
 
 import ntut.csie.ezScrum.dao.HistoryDAO;
+import ntut.csie.ezScrum.dao.enums.HistoryType;
 import ntut.csie.ezScrum.dao.enums.IssueType;
+import ntut.csie.ezScrum.dao.exception.DaoCheckException;
 import ntut.csie.ezScrum.dao.po.AttachFileObject;
 import ntut.csie.ezScrum.dao.po.HistoryObject;
 import ntut.csie.ezScrum.dao.po.TagObject;
@@ -285,7 +287,7 @@ public class Issue implements IIssue {
 		int lastStatus = 0;
 		try {
 			for (HistoryObject history : getHistories()) {
-				if (history.getHistoryType() == HistoryObject.TYPE_STATUS) {
+				if (history.getHistoryType() == HistoryType.STATUS) {
 					if (history.getCreateTime() <= date.getTime()) {
 						lastStatus = Integer.parseInt(history.getNewValue());
 						if (lastStatus >= status) {
@@ -329,10 +331,10 @@ public class Issue implements IIssue {
 	}
 
 	private ArrayList<HistoryObject> getStatusHistories() {
-		ArrayList<HistoryObject> histories = new ArrayList<HistoryObject>();
+		ArrayList<HistoryObject> histories = new ArrayList<>();
 		try {
 			for (HistoryObject history : getHistories()) {
-				if (history.getHistoryType() == HistoryObject.TYPE_STATUS) {
+				if (history.getHistoryType() == HistoryType.STATUS) {
 					histories.add(history);
 				}
 			}
@@ -348,7 +350,7 @@ public class Issue implements IIssue {
 		
 		int status = ITSEnum.NEW_STATUS;
 		ArrayList<HistoryObject> statusHistories = getStatusHistories();
-		if (statusHistories.size() != 0) {
+		if (!statusHistories.isEmpty()) {
 			for (int i = 0; i < statusHistories.size(); i++) {
 				HistoryObject history = statusHistories.get(i);
 				if (history.getCreateTime() <= dateTime) {
@@ -362,7 +364,7 @@ public class Issue implements IIssue {
 	private void generateTagReleationHistory() {
 		@SuppressWarnings("unchecked")
 		List<Element> tags = mTagRoot.getChildren();
-		HashMap<String, Map<Date, String>> map = new HashMap<String, Map<Date, String>>();
+		HashMap<String, Map<Date, String>> map = new HashMap<>();
 		// xpath:/root/JCIS/Iteration/10
 		// xpath:/root/Tag/ChildTag/Text
 		for (Element tag : tags) {
@@ -371,7 +373,7 @@ public class Issue implements IIssue {
 			for (Element childTag : childTags) {
 				Map<Date, String> childMap = map.get(childTag.getName());
 				if (childMap == null)
-					childMap = new TreeMap<Date, String>();
+					childMap = new TreeMap<>();
 				childMap.put(DateUtil.dayFillter(tag.getAttributeValue("id"),
 						DateUtil._16DIGIT_DATE_TIME_2), childTag.getText());
 				map.put(childTag.getName(), childMap);
@@ -410,7 +412,7 @@ public class Issue implements IIssue {
 	public void addTagValue(Element element) {
 		@SuppressWarnings("unchecked")
 		List<Element> subElems = element.getChildren();
-		ArrayList<String> removeList = new ArrayList<String>();
+		List<String> removeList = new ArrayList<>();
 
 		for (Element subElem : subElems) {
 			String elementName = subElem.getName();
@@ -423,7 +425,7 @@ public class Issue implements IIssue {
 			element.removeChild(name);
 		}
 
-		if (element.getChildren().size() > 0) {
+		if (!element.getChildren().isEmpty()) {
 			mTagRoot.addContent(element);
 		}
 	}
@@ -473,7 +475,7 @@ public class Issue implements IIssue {
 
 	// 回傳所有此Tag的Value，並且每個Tag建立的時間附帶時間
 	public Map<Date, String> getTagValueList(String name) {
-		TreeMap<Date, String> map = new TreeMap<Date, String>();
+		TreeMap<Date, String> map = new TreeMap<>();
 		List<Element> historyList = mTagRoot.getChildren();
 		for (Element history : historyList) {
 			String value = history.getChildText(name);
@@ -595,7 +597,11 @@ public class Issue implements IIssue {
 	 * for ezScrum v1.8 temp function
 	 */
 	public List<HistoryObject> getHistories() throws SQLException {
-		mHistories = HistoryDAO.getInstance().getHistoriesByIssue(mId, getIssueType());
+		try {
+			mHistories = HistoryDAO.getInstance().getByIssue(mId, getIssueType());
+		} catch (DaoCheckException e) {
+			e.printStackTrace();
+		}
 		return mHistories;
 	}
 
@@ -605,65 +611,6 @@ public class Issue implements IIssue {
 	public void setHistories(List<HistoryObject> histories) {
 		mHistories = histories;
 	}
-
-//	/* 抓取Relation的關係
-//	 * 原本應該建立一個relationship的service來抓取資料 但起先Story跟task的關係使用history來取得，故此處也先以history來抓取資料
-//	 */
-//	public List<IssueRelationship> getRelationships() {
-//		//有關relation新增的歷史資料
-//		List<IIssueHistory> addRelations = new ArrayList<IIssueHistory>();
-//		for(IIssueHistory history: mIHistories){
-//			if(history.getType()==RelationEnum.RELEATIONSHIP_ADD_TYPE)
-//				addRelations.add(history);
-//		}
-//		//relation刪除的歷史資料
-//		List<IIssueHistory> delRelations = new ArrayList<IIssueHistory>();
-//		for(IIssueHistory history: mIHistories){
-//			if(history.getType()==RelationEnum.RELEATIONSHIP_DELETE_TYPE)
-//				delRelations.add(history);
-//		}		
-//	
-//		//兩者相減則可得到目前有關issue的relation資訊
-//		for(IIssueHistory history: delRelations){
-//			for(IIssueHistory history2: addRelations){
-//				if(history.getNewValue().equals(history2.getNewValue())) {
-//					addRelations.remove(history2);
-//					break;
-//				}
-//			}
-//		}
-//		
-//		List<IssueRelationship> relations = new ArrayList<IssueRelationship>();
-//		// 將history的資訊塞入至issue relation這個物件
-//		for(IIssueHistory history: addRelations){
-//			long issueId = history.getIssueID();
-//			String r_issueID = history.getNewValue();
-//			String type = history.getOldValue();
-//			IssueRelationship re = new IssueRelationship(issueId);
-//			re.setRelationIssueID(Long.valueOf(r_issueID));
-//			
-//			if(type.equals(RelationEnum.PARENT_OLD_VALUE))
-//				re.setRelationType(RelationEnum.PARENT_OF);
-//			else if(type.equals(RelationEnum.CHILD_OLD_VALUE))
-//				re.setRelationType(RelationEnum.CHILD_OF);
-//			else if(type.equals(RelationEnum.IMPLICATIONOF_OLD_VALUE))
-//				re.setRelationType(RelationEnum.IMPLICATIONOF_OF);
-//			else if(type.equals(RelationEnum.TRANSFORMBY_OLD_VALUE))
-//				re.setRelationType(RelationEnum.TRANSFORMBY_BY);
-//			else if(type.equals(RelationEnum.TRANSFORMTO_OLD_VALUE))
-//				re.setRelationType(RelationEnum.TRANSFORMTO_TO);
-//			relations.add(re);
-//		}
-//		return relations;
-//	}
-
-//	public List<IIssueHistory> getTagHistory() {
-//		return mTagHistories;
-//	}
-
-//	public void setTagHistory(ArrayList<IIssueHistory> history) {
-//		mTagHistories = history;
-//	}
 
 	@Override
 	public void addIssueNote(IIssueNote note) {
@@ -826,7 +773,7 @@ public class Issue implements IIssue {
 	public long getAssignedDate() {
 		try {
 			for (HistoryObject history : getHistories()) {
-				if (history.getHistoryType() == HistoryObject.TYPE_STATUS && 
+				if (history.getHistoryType() == HistoryType.STATUS && 
 					history.getNewValue().equals(String.valueOf(ITSEnum.ASSIGNED_STATUS)) &&
 					history.getOldValue().equals(String.valueOf(ITSEnum.NEW_STATUS))) {
 					return history.getCreateTime();
@@ -842,7 +789,7 @@ public class Issue implements IIssue {
 	public long getCloseDate() {
 		try {
 			for (HistoryObject history : getHistories()) {
-				if (history.getHistoryType() == HistoryObject.TYPE_STATUS && 
+				if (history.getHistoryType() == HistoryType.STATUS && 
 					history.getNewValue().equals(String.valueOf(ITSEnum.CLOSED_STATUS)) &&
 					history.getOldValue().equals(String.valueOf(ITSEnum.ASSIGNED_STATUS))) {
 					return history.getCreateTime();

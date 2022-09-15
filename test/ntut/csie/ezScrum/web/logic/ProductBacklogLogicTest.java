@@ -198,7 +198,7 @@ public class ProductBacklogLogicTest {
 	@Test
 	public void testGetExistingStories() {
 		assertEquals(0, mProductBacklogLogic.getExistingStories().size());
-		ArrayList<StoryObject> stories = mASTS.getStories();
+		List<StoryObject> stories = mASTS.getStories();
 		stories.get(1).setSprintId(null).save();
 		assertEquals(1, mProductBacklogLogic.getExistingStories().size());
 		StoryObject addableStory = mProductBacklogLogic.getExistingStories().get(0);

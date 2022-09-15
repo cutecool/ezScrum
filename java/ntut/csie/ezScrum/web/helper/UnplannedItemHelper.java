@@ -108,10 +108,10 @@ public class UnplannedItemHelper {
 			.append("</Sprint>");
 		for (UnplannedObject unplanned : unplanneds) {
 			result.append("<UnplannedItem>");
-			result.append("<Id>").append(unplanned.getId()).append("</Id>");
+			result.append("<Id>").append(unplanned.getObjectId()).append("</Id>");
 			result.append("<Link></Link>");
 			result.append("<Name>").append(TranslateSpecialChar.translateXMLChar(unplanned.getName())).append("</Name>");
-			result.append("<SprintID>").append(unplanned.getSprintId()).append("</SprintID>");
+			result.append("<SprintID>").append(unplanned.getSprintObjectId()).append("</SprintID>");
 			result.append("<Estimate>").append(unplanned.getEstimation()).append("</Estimate>");
 			result.append("<Status>").append(unplanned.getStatus().getName()).append("</Status>");
 			result.append("<ActualHour>").append(unplanned.getActual()).append("</ActualHour>");

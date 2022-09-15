@@ -18,10 +18,6 @@ import org.junit.Before;
 import org.junit.Test;
 
 import ntut.csie.ezScrum.dao.consts.SprintFieldConsts;
-import ntut.csie.ezScrum.dao.po.RetrospectiveObject;
-import ntut.csie.ezScrum.dao.po.SprintObject;
-import ntut.csie.ezScrum.dao.po.StoryObject;
-import ntut.csie.ezScrum.dao.po.TaskObject;
 import ntut.csie.ezScrum.issue.sql.service.core.Configuration;
 import ntut.csie.ezScrum.issue.sql.service.core.IQueryValueSet;
 import ntut.csie.ezScrum.issue.sql.service.internal.MySQLQuerySet;
@@ -182,12 +178,12 @@ public class SprintObjectTest {
 		SprintObject sprint = createSprint();
 		List<RetrospectiveObject> retrospectives = sprint.getRetrospectiveByType(RetrospectiveObject.TYPE_GOOD);
 		assertEquals(0, retrospectives.size());
-		RetrospectiveObject retrospective1 = new RetrospectiveObject(sprint.getProjectId());
-		retrospective1.setSprintId(sprint.getId()).setType(RetrospectiveObject.TYPE_GOOD).save();
-		RetrospectiveObject retrospective2 = new RetrospectiveObject(sprint.getProjectId());
-		retrospective2.setSprintId(sprint.getId()).setType(RetrospectiveObject.TYPE_IMPROVEMENT).save();
-		RetrospectiveObject retrospective3 = new RetrospectiveObject(sprint.getProjectId());
-		retrospective3.setSprintId(sprint.getId()).setType(RetrospectiveObject.TYPE_GOOD).save();
+		RetrospectiveObject retrospective1 = new RetrospectiveObject();
+		retrospective1.setSprintId(sprint.getId()).setProjectId(sprint.getProjectId()).setType(RetrospectiveObject.TYPE_GOOD).save();
+		RetrospectiveObject retrospective2 = new RetrospectiveObject();
+		retrospective2.setSprintId(sprint.getId()).setProjectId(sprint.getProjectId()).setType(RetrospectiveObject.TYPE_IMPROVEMENT).save();
+		RetrospectiveObject retrospective3 = new RetrospectiveObject();
+		retrospective3.setSprintId(sprint.getId()).setProjectId(sprint.getProjectId()).setType(RetrospectiveObject.TYPE_GOOD).save();
 		retrospectives = sprint.getRetrospectiveByType(RetrospectiveObject.TYPE_GOOD);
 		assertEquals(2, retrospectives.size());
 		assertEquals(retrospective1.getId(), retrospectives.get(0).getId());
@@ -199,12 +195,12 @@ public class SprintObjectTest {
 		SprintObject sprint = createSprint();
 		List<RetrospectiveObject> retrospectives = sprint.getRetrospectiveByType(RetrospectiveObject.TYPE_IMPROVEMENT);
 		assertEquals(0, retrospectives.size());
-		RetrospectiveObject retrospective1 = new RetrospectiveObject(sprint.getProjectId());
-		retrospective1.setSprintId(sprint.getId()).setType(RetrospectiveObject.TYPE_IMPROVEMENT).save();
-		RetrospectiveObject retrospective2 = new RetrospectiveObject(sprint.getProjectId());
-		retrospective2.setSprintId(sprint.getId()).setType(RetrospectiveObject.TYPE_GOOD).save();
-		RetrospectiveObject retrospective3 = new RetrospectiveObject(sprint.getProjectId());
-		retrospective3.setSprintId(sprint.getId()).setType(RetrospectiveObject.TYPE_IMPROVEMENT).save();
+		RetrospectiveObject retrospective1 = new RetrospectiveObject();
+		retrospective1.setSprintId(sprint.getId()).setProjectId(sprint.getProjectId()).setType(RetrospectiveObject.TYPE_IMPROVEMENT).save();
+		RetrospectiveObject retrospective2 = new RetrospectiveObject();
+		retrospective2.setSprintId(sprint.getId()).setProjectId(sprint.getProjectId()).setType(RetrospectiveObject.TYPE_GOOD).save();
+		RetrospectiveObject retrospective3 = new RetrospectiveObject();
+		retrospective3.setSprintId(sprint.getId()).setProjectId(sprint.getProjectId()).setType(RetrospectiveObject.TYPE_IMPROVEMENT).save();
 		retrospectives = sprint.getRetrospectiveByType(RetrospectiveObject.TYPE_IMPROVEMENT);
 		assertEquals(2, retrospectives.size());
 		assertEquals(retrospective1.getId(), retrospectives.get(0).getId());
@@ -214,11 +210,11 @@ public class SprintObjectTest {
 	@Test
 	public void testContainsTask() {
 		SprintObject sprint = SprintObject.get(mSprintId);
-		StoryObject story = new StoryObject(mProjectId);
-		story.setSprintId(sprint.getId());
+		StoryObject story = new StoryObject();
+		story.setSprintId(sprint.getId()).setProjectId(mProjectId);
 		story.save();
-		TaskObject task = new TaskObject(mProjectId);
-		task.save();
+		TaskObject task = new TaskObject();
+		task.setProjectId(mProjectId).save();
 		assertFalse(sprint.containsTask(task));
 		task.setStoryId(story.getId());
 		task.save();
@@ -283,20 +279,17 @@ public class SprintObjectTest {
 		sprint.setEndDate(DateUtil.stringToDate("2015/08/31"));
 		sprint.save();
 		
-		StoryObject story1 = new StoryObject(mProjectId);
-		story1.setSprintId(sprint.getId())
-			  .setEstimate(1)
-			  .save();
+		StoryObject story1 = new StoryObject();
+		story1.setSprintId(sprint.getId()).setProjectId(mProjectId)
+			  .setEstimate(1).save();
 		
-		StoryObject story2 = new StoryObject(mProjectId);
-		story2.setSprintId(sprint.getId())
-			  .setEstimate(2)
-			  .save();
+		StoryObject story2 = new StoryObject();
+		story2.setSprintId(sprint.getId()).setProjectId(mProjectId)
+			  .setEstimate(2).save();
 		
-		StoryObject story3 = new StoryObject(mProjectId);
-		story3.setSprintId(sprint.getId())
-			  .setEstimate(3)
-			  .save();
+		StoryObject story3 = new StoryObject();
+		story3.setSprintId(sprint.getId()).setProjectId(mProjectId)
+			  .setEstimate(3).save();
 		assertEquals(6, sprint.getTotalStoryPoints());
 	}
 	
@@ -308,21 +301,17 @@ public class SprintObjectTest {
 		sprint.setEndDate(DateUtil.stringToDate("2015/08/31"));
 		sprint.save();
 		
-		StoryObject story1 = new StoryObject(mProjectId);
-		story1.setSprintId(sprint.getId())
-			  .setEstimate(1)
-			  .save();
+		StoryObject story1 = new StoryObject();
+		story1.setSprintId(sprint.getId()).setProjectId(mProjectId)
+			  .setEstimate(1).save();
 		
-		StoryObject story2 = new StoryObject(mProjectId);
-		story2.setSprintId(sprint.getId())
-			  .setEstimate(2)
-			  .setStatus(StoryObject.STATUS_DONE)
-			  .save();
+		StoryObject story2 = new StoryObject();
+		story2.setSprintId(sprint.getId()).setProjectId(mProjectId)
+			  .setEstimate(2).setStatus(StoryObject.STATUS_DONE).save();
 		
-		StoryObject story3 = new StoryObject(mProjectId);
-		story3.setSprintId(sprint.getId())
-			  .setEstimate(3)
-			  .save();
+		StoryObject story3 = new StoryObject();
+		story3.setSprintId(sprint.getId()).setProjectId(mProjectId)
+			  .setEstimate(3).save();
 		assertEquals(4.0, sprint.getStoryUnclosedPoints());
 	}
 	
@@ -334,36 +323,29 @@ public class SprintObjectTest {
 		sprint.setEndDate(DateUtil.stringToDate("2015/08/31"));
 		sprint.save();
 		
-		StoryObject story1 = new StoryObject(mProjectId);
-		story1.setSprintId(sprint.getId())
-			  .setEstimate(1)
-			  .save();
+		StoryObject story1 = new StoryObject();
+		story1.setSprintId(sprint.getId()).setProjectId(mProjectId)
+			  .setEstimate(1).save();
 		
-		StoryObject story2 = new StoryObject(mProjectId);
-		story2.setSprintId(sprint.getId())
-			  .setEstimate(2)
-			  .setStatus(StoryObject.STATUS_DONE)
-			  .save();
+		StoryObject story2 = new StoryObject();
+		story2.setSprintId(sprint.getId()).setProjectId(mProjectId)
+			  .setEstimate(2).setStatus(StoryObject.STATUS_DONE).save();
 		
-		StoryObject story3 = new StoryObject(mProjectId);
-		story3.setSprintId(sprint.getId())
-			  .setEstimate(3)
-			  .save();
+		StoryObject story3 = new StoryObject();
+		story3.setSprintId(sprint.getId()).setProjectId(mProjectId)
+			  .setEstimate(3).save();
 		
-		TaskObject task1 = new TaskObject(mProjectId);
-		task1.setStoryId(story1.getId())
-		     .setEstimate(4)
-		     .save();
+		TaskObject task1 = new TaskObject();
+		task1.setStoryId(story1.getId()).setProjectId(mProjectId)
+		     .setEstimate(4).save();
 		
-		TaskObject task2 = new TaskObject(mProjectId);
-		task2.setStoryId(story2.getId())
-		     .setEstimate(5)
-		     .save();
+		TaskObject task2 = new TaskObject();
+		task2.setStoryId(story2.getId()).setProjectId(mProjectId)
+		     .setEstimate(5).save();
 		
-		TaskObject task3 = new TaskObject(mProjectId);
-		task3.setStoryId(story3.getId())
-		     .setEstimate(6)
-		     .save();
+		TaskObject task3 = new TaskObject();
+		task3.setStoryId(story3.getId()).setProjectId(mProjectId)
+		     .setEstimate(6).save();
 		assertEquals(15.0, sprint.getTotalTaskPoints());
 	}
 	
@@ -375,36 +357,29 @@ public class SprintObjectTest {
 		sprint.setEndDate(DateUtil.stringToDate("2015/08/31"));
 		sprint.save();
 		
-		StoryObject story1 = new StoryObject(mProjectId);
-		story1.setSprintId(sprint.getId())
-			  .setEstimate(1)
-			  .save();
+		StoryObject story1 = new StoryObject();
+		story1.setSprintId(sprint.getId()).setProjectId(mProjectId)
+			  .setEstimate(1).save();
 		
-		StoryObject story2 = new StoryObject(mProjectId);
-		story2.setSprintId(sprint.getId())
-			  .setEstimate(2)
-			  .setStatus(StoryObject.STATUS_DONE)
-			  .save();
+		StoryObject story2 = new StoryObject();
+		story2.setSprintId(sprint.getId()).setProjectId(mProjectId)
+			  .setEstimate(2).setStatus(StoryObject.STATUS_DONE).save();
 		
-		StoryObject story3 = new StoryObject(mProjectId);
-		story3.setSprintId(sprint.getId())
-			  .setEstimate(3)
-			  .save();
+		StoryObject story3 = new StoryObject();
+		story3.setSprintId(sprint.getId()).setProjectId(mProjectId)
+			  .setEstimate(3).save();
 		
-		TaskObject task1 = new TaskObject(mProjectId);
-		task1.setStoryId(story1.getId())
-		     .setEstimate(4)
-		     .save();
+		TaskObject task1 = new TaskObject();
+		task1.setStoryId(story1.getId()).setProjectId(mProjectId)
+		     .setEstimate(4).save();
 		
-		TaskObject task2 = new TaskObject(mProjectId);
-		task2.setStoryId(story2.getId())
-		     .setEstimate(5)
-		     .save();
+		TaskObject task2 = new TaskObject();
+		task2.setStoryId(story2.getId()).setProjectId(mProjectId)
+		     .setEstimate(5).save();
 		
-		TaskObject task3 = new TaskObject(mProjectId);
-		task3.setStoryId(story3.getId())
-		     .setEstimate(6)
-		     .save();
+		TaskObject task3 = new TaskObject();
+		task3.setStoryId(story3.getId()).setProjectId(mProjectId)
+		     .setEstimate(6).save();
 		assertEquals(15.0, sprint.getTaskRemainsPoints());
 	}
 	
@@ -426,13 +401,11 @@ public class SprintObjectTest {
 				.save();
 		
 		// create story
-		StoryObject story = new StoryObject(mProjectId);
+		StoryObject story = new StoryObject();
 		story.setSprintId(sprint.getId())
-			.setName("Test_Story")
-			.setImportance(99)
-			.setValue(98)
-			.setEstimate(20)
-			.setStatus(StoryObject.STATUS_UNCHECK)
+			.setName("Test_Story").setProjectId(mProjectId)
+			.setImportance(99).setValue(98)
+			.setEstimate(20).setStatus(StoryObject.STATUS_UNCHECK)
 			.save();
 		
 		assertTrue(sprint.containsStory(story));

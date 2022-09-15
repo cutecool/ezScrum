@@ -20,7 +20,9 @@ import ntut.csie.ezScrum.dao.StoryDao;
 import ntut.csie.ezScrum.dao.TagDao;
 import ntut.csie.ezScrum.dao.TaskDao;
 import ntut.csie.ezScrum.dao.consts.StoryFieldConsts;
+import ntut.csie.ezScrum.dao.enums.HistoryType;
 import ntut.csie.ezScrum.dao.enums.IssueType;
+import ntut.csie.ezScrum.dao.enums.TaskStatus;
 import ntut.csie.ezScrum.dao.exception.DaoCheckException;
 
 public class StoryObject implements IBaseObject {
@@ -32,7 +34,7 @@ public class StoryObject implements IBaseObject {
 	public static final int NO_PARENT = -1;
 	public static final int DEFAULT_VALUE = -1;
 	
-	private long id = DEFAULT_VALUE;
+	private long storyObjectId = DEFAULT_VALUE;
 	private long storyId = DEFAULT_VALUE;
 	private long projectId = DEFAULT_VALUE;
 	private Long sprintId;
@@ -63,22 +65,8 @@ public class StoryObject implements IBaseObject {
 		return null;
 	}
 	
-	public StoryObject() {}
-	
-	@Deprecated
-	public StoryObject(long projectId) {
-		this.projectId = projectId;
-	}
-	
-	@Deprecated
-	public StoryObject(long id, long serialId, long projectId) {
-		this.id = id;
-		this.storyId = serialId;
-		this.projectId = projectId;
-	}
-	
 	public StoryObject setId(long id) {
-		this.id = id;
+		this.storyObjectId = id;
 		return this;
 	}
 	
@@ -143,7 +131,7 @@ public class StoryObject implements IBaseObject {
 	}
 	
 	public long getId() {
-		return id;
+		return storyObjectId;
 	}
 	
 	public long getProjectId() {
@@ -188,8 +176,8 @@ public class StoryObject implements IBaseObject {
 		List<HistoryObject> histories = getHistories();
 		for (HistoryObject history : histories) {
 			long historyTime = history.getCreateTime();
-			int historyType = history.getHistoryType();
-			if (historyType == HistoryObject.TYPE_STATUS
+			HistoryType historyType = history.getHistoryType();
+			if (historyType == HistoryType.STATUS
 					&& historyTime <= lastSecondOfTheDate) {
 				String statusInHistory = history.getNewValue();
 				if (statusInHistory.equals(String.valueOf(STATUS_UNCHECK))) {
@@ -241,7 +229,7 @@ public class StoryObject implements IBaseObject {
 	
 	public List<TaskObject> getTasksBySpecificStory() {
 		try {
-			return TaskDao.getInstance().getTasksByStoryId(id);
+			return TaskDao.getInstance().getTasksByStoryId(storyObjectId);
 		} catch (DaoCheckException e) {
 			e.printStackTrace();
 		}
@@ -251,14 +239,18 @@ public class StoryObject implements IBaseObject {
 	public List<HistoryObject> getHistories() {
 		if (histories == null) {
 			histories = new ArrayList<>();
-			histories.addAll(HistoryDAO.getInstance().getHistoriesByIssue(id, IssueType.STORY));
+			try {
+				histories.addAll(HistoryDAO.getInstance().getByIssue(storyObjectId, IssueType.STORY));
+			} catch (DaoCheckException ex) {
+				ex.printStackTrace();
+			}
 		}
 		return histories;
 	}
 	
 	public List<AttachFileObject> getAttachFiles() {
 		try {
-			return AttachFileDao.getInstance().getAttachFilesByStoryId(id);
+			return AttachFileDao.getInstance().getAttachFilesByStoryId(storyObjectId);
 		} catch (DaoCheckException e) {
 			e.printStackTrace();
 		}
@@ -267,7 +259,7 @@ public class StoryObject implements IBaseObject {
 	
 	public List<TagObject> getTags() {
 		try {
-			return TagDao.getInstance().getTagsOfStory(id);
+			return TagDao.getInstance().getTagsOfStory(storyObjectId);
 		} catch (DaoCheckException e) {
 			e.printStackTrace();
 		}
@@ -295,7 +287,7 @@ public class StoryObject implements IBaseObject {
 		List<TaskObject> tasks = getTasksBySpecificStory();
 		double point = 0;
 		for (TaskObject task : tasks) {
-			if (task.getStatus() == TaskObject.STATUS_DONE) {
+			if (task.getStatus() == TaskStatus.DONE) {
 				continue;
 			}
 			point += task.getRemains();
@@ -376,7 +368,7 @@ public class StoryObject implements IBaseObject {
 	@Override
 	public void reload() {
 		try {
-			StoryObject story = StoryDao.getInstance().get(id);
+			StoryObject story = StoryDao.getInstance().get(storyObjectId);
 			resetData(story);
 		} catch (DaoCheckException e) {
 			e.printStackTrace();
@@ -386,15 +378,19 @@ public class StoryObject implements IBaseObject {
 	
 	private void reloadHistory() {
 		histories = new ArrayList<>();
-		histories.addAll(HistoryDAO.getInstance().getHistoriesByIssue(id, IssueType.STORY));
+		try {
+			histories.addAll(HistoryDAO.getInstance().getByIssue(storyObjectId, IssueType.STORY));
+		} catch (DaoCheckException ex) {
+			ex.printStackTrace();
+		}
 	}
 
 	@Override
 	public boolean delete() {
-		HistoryDAO.getInstance().deleteByIssue(id, IssueType.STORY);
-		boolean success = StoryDao.getInstance().delete(id);
+		HistoryDAO.getInstance().deleteByIssue(storyObjectId, IssueType.STORY);
+		boolean success = StoryDao.getInstance().delete(storyObjectId);
 		if (success) {
-			id = DEFAULT_VALUE;
+			storyObjectId = DEFAULT_VALUE;
 			storyId = DEFAULT_VALUE;
 			projectId = DEFAULT_VALUE;
 		}
@@ -440,7 +436,7 @@ public class StoryObject implements IBaseObject {
 		}
 		
 		storyJson
-			.put(StoryFieldConsts.ID, id)
+			.put(StoryFieldConsts.ID, storyObjectId)
 			.put(StoryFieldConsts.STORY_ID, storyId)
 			.put(StoryFieldConsts.NAME, mName)
 			.put(StoryFieldConsts.NOTES, mNotes)
@@ -460,7 +456,7 @@ public class StoryObject implements IBaseObject {
 	
 	private boolean exists() {
 		try {
-			StoryObject story = StoryDao.getInstance().get(id);
+			StoryObject story = StoryDao.getInstance().get(storyObjectId);
 			return story != null;
 		} catch (DaoCheckException e) {
 			e.printStackTrace();
@@ -470,124 +466,125 @@ public class StoryObject implements IBaseObject {
 	
 	private void doCreate() {
 		try {
-			id = StoryDao.getInstance().create(this);
+			storyObjectId = StoryDao.getInstance().create(this);
 		} catch (DaoCheckException e) {
 			e.printStackTrace();
 		}
 		saveTags();
 		reload();
-		HistoryDAO.getInstance().create(
-				new HistoryObject(id, IssueType.STORY,
-						HistoryObject.TYPE_CREATE, "", "", mCreateTime));
+		
+		addHistory(HistoryType.CREATE_STORY, "", String.valueOf(storyObjectId), mCreateTime);
 		if (sprintId != DEFAULT_VALUE) {
 			// Append this story to sprint
-			addHistory(HistoryObject.TYPE_APPEND, "", String.valueOf(sprintId), mCreateTime);
+			addHistory(HistoryType.APPEND_TO_SPRINT, "", String.valueOf(sprintId), mCreateTime);
 		}
 	}
 	
 	private void doUpdate() throws DaoCheckException {
 		mUpdateTime = System.currentTimeMillis();
-		StoryObject oldStory = StoryDao.getInstance().get(id);
+		StoryObject oldStory = StoryDao.getInstance().get(storyObjectId);
 		StoryDao.getInstance().update(this);
 		saveTags();
 		
 		if (!mName.equals(oldStory.getName())) {
-			addHistory(HistoryObject.TYPE_NAME, oldStory.getName(), mName);
+			addHistory(HistoryType.NAME, oldStory.getName(), mName);
 		}
 		if (!mNotes.equals(oldStory.getNotes())) {
-			addHistory(HistoryObject.TYPE_NOTE, oldStory.getNotes(), mNotes);
+			addHistory(HistoryType.NOTE, oldStory.getNotes(), mNotes);
 		}
 		if (!mHowToDemo.equals(oldStory.getHowToDemo())) {
-			addHistory(HistoryObject.TYPE_HOWTODEMO, oldStory.getHowToDemo(), mHowToDemo);
+			addHistory(HistoryType.HOWTODEMO, oldStory.getHowToDemo(), mHowToDemo);
 		}
 		if (mImportance != oldStory.getImportance()) {
-			addHistory(HistoryObject.TYPE_IMPORTANCE, oldStory.getImportance(), mImportance);
+			addHistory(HistoryType.IMPORTANCE, oldStory.getImportance(), mImportance);
 		}
 		if (mValue != oldStory.getValue()) {
-			addHistory(HistoryObject.TYPE_VALUE, oldStory.getValue(), mValue);
+			addHistory(HistoryType.VALUE, oldStory.getValue(), mValue);
 		}
 		if (mEstimate != oldStory.getEstimate()) {
-			addHistory(HistoryObject.TYPE_ESTIMATE, oldStory.getEstimate(), mEstimate);
+			addHistory(HistoryType.ESTIMATION, oldStory.getEstimate(), mEstimate);
 		}
 		if (mStatus != oldStory.getStatus()) {
-			addHistory(HistoryObject.TYPE_STATUS, oldStory.getStatus(), mStatus);
+			addHistory(HistoryType.STATUS, oldStory.getStatus(), mStatus);
 		}
 		if (sprintId != oldStory.getSprintId()) {
 			if (sprintId == DEFAULT_VALUE) {
 				// Remove this story from sprint
-				addHistory(HistoryObject.TYPE_REMOVE, "", String.valueOf(oldStory.getSprintId()));				
+				addHistory(HistoryType.REMOVE_FROM_SPRINT, "", String.valueOf(oldStory.getSprintId()));				
 			} else if (sprintId != DEFAULT_VALUE) {
 				// Append this story to sprint
 				if (oldStory.getSprintId() != DEFAULT_VALUE) {
-					addHistory(HistoryObject.TYPE_REMOVE, "", String.valueOf(oldStory.getSprintId()));
+					addHistory(HistoryType.REMOVE_FROM_SPRINT, "", String.valueOf(oldStory.getSprintId()));
 				}
-				addHistory(HistoryObject.TYPE_APPEND, "", String.valueOf(sprintId));
+				addHistory(HistoryType.APPEND_TO_SPRINT, "", String.valueOf(sprintId));
 			}
 		}
 	}
 	
 	private void doUpdate(long specificTime) throws DaoCheckException {
-		StoryObject oldStory = StoryDao.getInstance().get(id);
+		StoryObject oldStory = StoryDao.getInstance().get(storyObjectId);
 		StoryDao.getInstance().update(this);
 		saveTags();
 		
 		if (!mName.equals(oldStory.getName())) {
-			addHistory(HistoryObject.TYPE_NAME, oldStory.getName(), mName, specificTime);
+			addHistory(HistoryType.NAME, oldStory.getName(), mName, specificTime);
 		}
 		if (!mNotes.equals(oldStory.getNotes())) {
-			addHistory(HistoryObject.TYPE_NOTE, oldStory.getNotes(), mNotes, specificTime);
+			addHistory(HistoryType.NOTE, oldStory.getNotes(), mNotes, specificTime);
 		}
 		if (!mHowToDemo.equals(oldStory.getHowToDemo())) {
-			addHistory(HistoryObject.TYPE_HOWTODEMO, oldStory.getHowToDemo(), mHowToDemo, specificTime);
+			addHistory(HistoryType.HOWTODEMO, oldStory.getHowToDemo(), mHowToDemo, specificTime);
 		}
 		if (mImportance != oldStory.getImportance()) {
-			addHistory(HistoryObject.TYPE_IMPORTANCE, oldStory.getImportance(), mImportance, specificTime);
+			addHistory(HistoryType.IMPORTANCE, oldStory.getImportance(), mImportance, specificTime);
 		}
 		if (mValue != oldStory.getValue()) {
-			addHistory(HistoryObject.TYPE_VALUE, oldStory.getValue(), mValue, specificTime);
+			addHistory(HistoryType.VALUE, oldStory.getValue(), mValue, specificTime);
 		}
 		if (mEstimate != oldStory.getEstimate()) {
-			addHistory(HistoryObject.TYPE_ESTIMATE, oldStory.getEstimate(), mEstimate, specificTime);
+			addHistory(HistoryType.ESTIMATION, oldStory.getEstimate(), mEstimate, specificTime);
 		}
 		if (mStatus != oldStory.getStatus()) {
-			addHistory(HistoryObject.TYPE_STATUS, oldStory.getStatus(), mStatus, specificTime);
+			addHistory(HistoryType.STATUS, oldStory.getStatus(), mStatus, specificTime);
 		}
 		if (sprintId != oldStory.getSprintId()) {
 			if (sprintId == DEFAULT_VALUE) {
 				// Remove this story from sprint
-				addHistory(HistoryObject.TYPE_REMOVE, "", String.valueOf(oldStory.getSprintId()), specificTime);				
+				addHistory(HistoryType.REMOVE_FROM_SPRINT, "", String.valueOf(oldStory.getSprintId()), specificTime);				
 			} else if (sprintId != DEFAULT_VALUE) {
 				// Append this story to sprint
 				if (oldStory.getSprintId() != DEFAULT_VALUE) {
-					addHistory(HistoryObject.TYPE_REMOVE, "", String.valueOf(oldStory.getSprintId()), specificTime);
+					addHistory(HistoryType.REMOVE_FROM_SPRINT, "", String.valueOf(oldStory.getSprintId()), specificTime);
 				}
-				addHistory(HistoryObject.TYPE_APPEND, "", String.valueOf(sprintId), specificTime);
+				addHistory(HistoryType.APPEND_TO_SPRINT, "", String.valueOf(sprintId), specificTime);
 			}
 		}
 	}
 	
-	private void addHistory(int type, int oldValue, int newValue) {
+	private void addHistory(HistoryType type, int oldValue, int newValue) {
 		addHistory(type, String.valueOf(oldValue), String.valueOf(newValue));
 	}
 	
-	private void addHistory(int type, int oldValue, int newValue, long specificTime) {
+	private void addHistory(HistoryType type, int oldValue, int newValue, long specificTime) {
 		addHistory(type, String.valueOf(oldValue), String.valueOf(newValue), specificTime);
 	}
 	
-	private void addHistory(int type, String oldValue, String newValue) {
-		HistoryObject history = new HistoryObject(id, IssueType.STORY,
-				type, oldValue, newValue, System.currentTimeMillis());
+	private void addHistory(HistoryType type, String oldValue, String newValue) {
+		HistoryObject history = new HistoryObject();
+		history.setIssueObjectId(storyObjectId).setIssueType(IssueType.STORY).setHistoryType(type)
+			.setNewValue(newValue).setCreateTime(System.currentTimeMillis());
 		HistoryDAO.getInstance().create(history);
 	}
 	
-	private void addHistory(int type, String oldValue, String newValue, long specificTime) {
-		HistoryObject history = new HistoryObject(id, IssueType.STORY,
-				type, oldValue, newValue, specificTime);
+	private void addHistory(HistoryType type, String oldValue, String newValue, long specificTime) {
+		HistoryObject history = new HistoryObject();
+		history.setIssueObjectId(storyObjectId).setIssueType(IssueType.STORY).setHistoryType(type)
+			.setNewValue(newValue).setCreateTime(specificTime);
 		HistoryDAO.getInstance().create(history);
 	}
 	
 	private void resetData(StoryObject story) {
-		id = story.getId();
+		storyObjectId = story.getId();
 		projectId = story.getProjectId();
 		storyId = story.getStoryId();
 		
@@ -618,14 +615,14 @@ public class StoryObject implements IBaseObject {
 	private void removeTagFromDB(long tagId) throws DaoCheckException {
 		TagObject tag = TagDao.getInstance().get(tagId);
 		if (tag != null && isTagExistingInStory(tagId)) {
-			TagDao.getInstance().removeTagFromStory(id, tagId);
+			TagDao.getInstance().removeTagFromStory(storyObjectId, tagId);
 		}
 	}
 	
 	private void addTagToDB(long tagId) throws DaoCheckException {
 		TagObject tag = TagDao.getInstance().get(tagId);
 		if (tag != null && !isTagExistingInStory(tagId)) {
-			TagDao.getInstance().addTagToStory(id, tagId, projectId);			
+			TagDao.getInstance().addTagToStory(storyObjectId, tagId, projectId);			
 		}
 	}
 	

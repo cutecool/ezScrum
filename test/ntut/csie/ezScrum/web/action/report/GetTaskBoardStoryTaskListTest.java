@@ -74,12 +74,9 @@ public class GetTaskBoardStoryTaskListTest extends MockStrutsTestCase {
 		setContextDirectory(new File(mConfig.getBaseDirPath() + "/WebContent"));	// 設定讀取的struts-config檔案路徑
 		setServletConfigFile("/WEB-INF/struts-config.xml");
 		setRequestPathInfo("/getTaskBoardStoryTaskList");
-
-		// ============= release ==============
-		ini = null;
 	}
 
-	protected void tearDown() throws IOException, Exception {
+	protected void tearDown() throws Exception {
 	 	// 初始化 SQL
 		InitialSQL ini = new InitialSQL(mConfig);
 		ini.exe();
@@ -91,13 +88,6 @@ public class GetTaskBoardStoryTaskListTest extends MockStrutsTestCase {
 		mConfig.setTestMode(false);
 		mConfig.save();
 
-		// ============= release ==============
-		ini = null;
-		mCP = null;
-		mCS = null;
-		mGson = null;
-		mConfig = null;
-		
 		super.tearDown();
 	}
 
@@ -107,7 +97,7 @@ public class GetTaskBoardStoryTaskListTest extends MockStrutsTestCase {
 	 * - 第1個 sprint
 	 * - 所有人 ALL
 	 */
-	public void testGetTaskBoardStoryTaskList_1() throws Exception {
+	public void testGetTaskBoardStoryTaskList_1() {
 		// Sprint 加入1個 Story
 		int storyCount = 1;
 		AddStoryToSprint ASTS = new AddStoryToSprint(storyCount, 1, mCS, mCP, "EST");
@@ -161,7 +151,7 @@ public class GetTaskBoardStoryTaskListTest extends MockStrutsTestCase {
 	 * - 第1個 sprint
 	 * - 所有人 ALL
 	 */
-	public void testGetTaskBoardStoryTaskList_2() throws Exception {
+	public void testGetTaskBoardStoryTaskList_2() {
 		// Sprint 加入10個 Story
 		int storyCount = 10;
 		AddStoryToSprint ASTS = new AddStoryToSprint(storyCount, 1, mCS, mCP, "EST");
@@ -187,7 +177,7 @@ public class GetTaskBoardStoryTaskListTest extends MockStrutsTestCase {
 		HashMap<String, Object> resultMap = mGson.fromJson(result, HashMap.class);
 		ArrayList<LinkedHashTreeMap<String, Object>> storyList = (ArrayList<LinkedHashTreeMap<String, Object>>) resultMap.get("Stories");
 		Number total = (Number) resultMap.get("Total");
-		ArrayList<StoryObject> expectedStories = ASTS.getStories();
+		List<StoryObject> expectedStories = ASTS.getStories();
 		
 
 		assertEquals(true, resultMap.get("success"));
@@ -404,7 +394,7 @@ public class GetTaskBoardStoryTaskListTest extends MockStrutsTestCase {
 	 * - 第1個 sprint
 	 * - TEST_ACCOUNT_ID_1
 	 */
-	public void testGetTaskBoardStoryTaskList_AttachFile_Story() throws Exception {
+	public void testGetTaskBoardStoryTaskList_AttachFile_Story() throws IOException {
 		// Sprint 加入1個 Story
 		int storyCount = 1;
 		AddStoryToSprint ASTS = new AddStoryToSprint(storyCount, 1, mCS, mCP, "EST");
@@ -572,6 +562,6 @@ public class GetTaskBoardStoryTaskListTest extends MockStrutsTestCase {
 		assertEquals(task.getRemains(), actualTask.getInt("RemainHours"));
 		assertEquals(task.getActual(), actualTask.getInt("Actual"));
 		assertEquals(task.getNotes(), actualTask.getString("Notes"));
-		assertEquals(task.getStatusString(), actualTask.getString("Status"));
+		assertEquals(task.getStatus().getName(), actualTask.getString("Status"));
 	}
 }

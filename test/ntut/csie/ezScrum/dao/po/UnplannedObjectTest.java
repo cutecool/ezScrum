@@ -80,7 +80,7 @@ public class UnplannedObjectTest {
 		// create a unplanned
 		UnplannedObject unplanned = new UnplannedObject();
 		unplanned.setName("TEST_NAME").setEstimation(10).setActual(0)
-				.setProject(sProjectId).setSprintId(sSprintId);
+				.setProjectObjectId(sProjectId).setSprintObjectId(sSprintId);
 		unplanned.save();
 		// before testSetPartnersId
 		List<Long> partnersId = UnplannedDao.getInstance().getPartnersIdOfUnplanned(TEST_UNPLANNED_ID);
@@ -102,7 +102,7 @@ public class UnplannedObjectTest {
 		// create a unplanned
 		UnplannedObject unplanned = new UnplannedObject();
 		unplanned.setName("TEST_NAME").setEstimation(10).setActual(0)
-				.setProject(sProjectId).setSprintId(sSprintId);
+				.setProjectObjectId(sProjectId).setSprintObjectId(sSprintId);
 		unplanned.save();
 		// before testSetPartnersId
 		List<Long> partnersId = UnplannedDao.getInstance().getPartnersIdOfUnplanned(TEST_UNPLANNED_ID);
@@ -126,7 +126,7 @@ public class UnplannedObjectTest {
 		// create a unplanned
 		UnplannedObject unplanned = new UnplannedObject();
 		unplanned.setName("TEST_NAME").setEstimation(10).setActual(0)
-				.setProject(sProjectId).setSprintId(sSprintId);
+				.setProjectObjectId(sProjectId).setSprintObjectId(sSprintId);
 		unplanned.save();
 		// set two partners
 		List<Long> oldPartnersId = new ArrayList<>();
@@ -152,7 +152,7 @@ public class UnplannedObjectTest {
 		// create a unplanned
 		UnplannedObject unplanned = new UnplannedObject();
 		unplanned.setName("TEST_NAME").setEstimation(10).setActual(0)
-				.setProject(sProjectId).setSprintId(sSprintId);
+				.setProjectObjectId(sProjectId).setSprintObjectId(sSprintId);
 		unplanned.save();
 		// check status before add partner
 		List<Long> partnersId = UnplannedDao.getInstance().getPartnersIdOfUnplanned(TEST_UNPLANNED_ID);
@@ -171,7 +171,7 @@ public class UnplannedObjectTest {
 		// create a unplanned
 		UnplannedObject unplanned = new UnplannedObject();
 		unplanned.setName("TEST_NAME").setEstimation(10).setActual(0)
-				.setProject(sProjectId).setSprintId(sSprintId);
+				.setProjectObjectId(sProjectId).setSprintObjectId(sSprintId);
 		unplanned.save();
 		unplanned.addPartner(1);
 		// check status before test
@@ -192,7 +192,7 @@ public class UnplannedObjectTest {
 		// create a unplanned
 		UnplannedObject unplanned = new UnplannedObject();
 		unplanned.setName("TEST_NAME").setEstimation(10).setActual(0)
-				.setProject(sProjectId).setSprintId(sSprintId);
+				.setProjectObjectId(sProjectId).setSprintObjectId(sSprintId);
 		unplanned.save();
 		// add a partner
 		UnplannedDao.getInstance().addPartner(TEST_UNPLANNED_ID, 1, sProjectId);
@@ -213,7 +213,7 @@ public class UnplannedObjectTest {
 		// create a unplanned
 		UnplannedObject unplanned = new UnplannedObject();
 		unplanned.setName("TEST_NAME").setEstimation(10).setActual(0)
-				.setProject(sProjectId).setSprintId(sSprintId);
+				.setProjectObjectId(sProjectId).setSprintObjectId(sSprintId);
 		unplanned.save();
 		// add two partners
 		UnplannedDao.getInstance().addPartner(TEST_UNPLANNED_ID, 1, sProjectId);
@@ -236,7 +236,7 @@ public class UnplannedObjectTest {
 		// create a unplanned
 		UnplannedObject unplanned = new UnplannedObject();
 		unplanned.setName("TEST_NAME").setEstimation(10).setActual(0)
-				.setProject(sProjectId).setSprintId(sSprintId);
+				.setProjectObjectId(sProjectId).setSprintObjectId(sSprintId);
 		unplanned.save();
 		// testGetHandler
 		assertEquals(null, unplanned.getHandler());
@@ -254,7 +254,7 @@ public class UnplannedObjectTest {
 		// create a unplanned
 		UnplannedObject unplanned = new UnplannedObject();
 		unplanned.setName("TEST_NAME").setEstimation(10).setActual(0)
-			.setHandlerId(account.getId()).setProject(sProjectId).setSprintId(sSprintId);
+			.setHandlerId(account.getId()).setProjectObjectId(sProjectId).setSprintObjectId(sSprintId);
 		unplanned.save();
 		// testGetHandler
 		assertEquals(account.getId(), unplanned.getHandler().getId());
@@ -266,7 +266,7 @@ public class UnplannedObjectTest {
 		// create a unplanned
 		UnplannedObject unplanned = new UnplannedObject();
 		unplanned.setName("TEST_NAME").setEstimation(10).setActual(0)
-				.setProject(sProjectId).setSprintId(sSprintId);
+				.setProjectObjectId(sProjectId).setSprintObjectId(sSprintId);
 		unplanned.save();
 		// check status before get partners id
 		List<Long> partnersId = unplanned.getPartnersId();
@@ -286,7 +286,7 @@ public class UnplannedObjectTest {
 		// create a unplanned
 		UnplannedObject unplanned = new UnplannedObject();
 		unplanned.setName("TEST_NAME").setEstimation(10).setActual(0)
-				.setProject(sProjectId).setSprintId(sSprintId);
+				.setProjectObjectId(sProjectId).setSprintObjectId(sSprintId);
 		unplanned.save();
 		// check status before get partners id
 		List<Long> partnersId = unplanned.getPartnersId();
@@ -311,7 +311,7 @@ public class UnplannedObjectTest {
 		// create a unplanned
 		UnplannedObject unplanned = new UnplannedObject();
 		unplanned.setName("TEST_NAME").setEstimation(10).setActual(0)
-				.setProject(sProjectId).setSprintId(sSprintId);
+				.setProjectObjectId(sProjectId).setSprintObjectId(sSprintId);
 		unplanned.save();
 		// before add a partner
 		assertEquals(0, unplanned.getPartners().size());
@@ -336,7 +336,7 @@ public class UnplannedObjectTest {
 		// create a unplanned
 		UnplannedObject unplanned = new UnplannedObject();
 		unplanned.setName("TEST_NAME").setEstimation(10).setActual(0)
-				.setProject(sProjectId).setSprintId(sSprintId);
+				.setProjectObjectId(sProjectId).setSprintObjectId(sSprintId);
 		unplanned.save();
 		// before add partners
 		assertEquals(0, unplanned.getPartners().size());
@@ -366,7 +366,7 @@ public class UnplannedObjectTest {
 		// create a unplanned
 		UnplannedObject unplanned = new UnplannedObject();
 		unplanned.setName("TEST_NAME").setEstimation(10).setActual(0)
-				.setProject(sProjectId).setSprintId(sSprintId);
+				.setProjectObjectId(sProjectId).setSprintObjectId(sSprintId);
 		unplanned.save();
 		// before add a partner get partners username
 		assertEquals("", unplanned.getPartnersUsername());
@@ -390,7 +390,7 @@ public class UnplannedObjectTest {
 		// create a unplanned
 		UnplannedObject unplanned = new UnplannedObject();
 		unplanned.setName("TEST_NAME").setEstimation(10).setActual(0)
-				.setProject(sProjectId).setSprintId(sSprintId);
+				.setProjectObjectId(sProjectId).setSprintObjectId(sSprintId);
 		unplanned.save();
 		// before add partners
 		assertEquals("", unplanned.getPartnersUsername());
@@ -423,12 +423,12 @@ public class UnplannedObjectTest {
 		UnplannedObject unplanned = new UnplannedObject();
 		unplanned.setName(TEST_NAME).setNotes(TEST_NOTE).setEstimation(TEST_ESTIMATE)
 				.setActual(TEST_ACTUAL).setStatus(TEST_STATUS)
-				.setProject(sProjectId).setSprintId(sSprintId).save();
+				.setProjectObjectId(sProjectId).setSprintObjectId(sSprintId).save();
 
 		unplanned.setName(TEST_NAME_NEW).setNotes(TEST_NOTE_NEW)
 				.setEstimation(TEST_ESTIMATE_NEW).setActual(TEST_ACTUAL_NEW)
 				.setStatus(TEST_STATUS_NEW).setHandlerId(TEST_HANDLER_ID)
-				.setSprintId(TEST_SPRINT_ID).save();
+				.setSprintObjectId(TEST_SPRINT_ID).save();
 
 		assertEquals(8, unplanned.getHistories().size());
 	}
@@ -461,8 +461,8 @@ public class UnplannedObjectTest {
 		UnplannedObject unplanned = new UnplannedObject();
 		unplanned.setName(TEST_NAME).setNotes(TEST_NOTE).setEstimation(TEST_ESTIMATE)
 				.setActual(TEST_ACTUAL).setStatus(UnplannedStatus.CLOSED)
-				.setHandlerId(handler.getId()).setSprintId(TEST_SPRINT_ID)
-				.setProject(TEST_PROJECT).setSprintId(TEST_SPRINT_ID).save();
+				.setHandlerId(handler.getId()).setSprintObjectId(TEST_SPRINT_ID)
+				.setProjectObjectId(TEST_PROJECT).setSprintObjectId(TEST_SPRINT_ID).save();
 		List<Long> partners = new ArrayList<>();
 		partners.add(partner.getId());
 		unplanned.addPartner(partner.getId());
@@ -496,16 +496,16 @@ public class UnplannedObjectTest {
 	public void testSave_CreateANewUnplanned() {
 		UnplannedObject unplanned = new UnplannedObject();
 		unplanned.setName("TEST_NAME").setNotes("TEST_NOTES").setEstimation(10)
-			.setSprintId(sSprintId).setProject(sProjectId).setActual(0).save();
+			.setSprintObjectId(sSprintId).setProjectObjectId(sProjectId).setActual(0).save();
 
-		assertEquals(1, unplanned.getId());
-		assertEquals(1, unplanned.getUnplannedId());
+		assertEquals(1, unplanned.getObjectId());
+		assertEquals(1, unplanned.getViewId());
 		assertEquals("TEST_NAME", unplanned.getName());
 		assertEquals("TEST_NOTES", unplanned.getNotes());
 		assertEquals(10, unplanned.getEstimation());
 		assertEquals(0, unplanned.getActual());
-		assertEquals(sSprintId, unplanned.getSprintId());
-		assertEquals(sProjectId, unplanned.getProjectId());
+		assertEquals(sSprintId, unplanned.getSprintObjectId());
+		assertEquals(sProjectId, unplanned.getProjectObjectId());
 	}
 
 	/**
@@ -515,38 +515,38 @@ public class UnplannedObjectTest {
 	public void testSave_UpdateUnplanned() {
 		UnplannedObject unplanned = new UnplannedObject();
 		unplanned.setName("TEST_NAME").setNotes("TEST_NOTES").setEstimation(10)
-		.setSprintId(sSprintId).setProject(sProjectId).setActual(0).save();
+		.setSprintObjectId(sSprintId).setProjectObjectId(sProjectId).setActual(0).save();
 
-		assertEquals(1, unplanned.getId());
-		assertEquals(1, unplanned.getUnplannedId());
+		assertEquals(1, unplanned.getObjectId());
+		assertEquals(1, unplanned.getViewId());
 		assertEquals("TEST_NAME", unplanned.getName());
 		assertEquals("TEST_NOTES", unplanned.getNotes());
 		assertEquals(10, unplanned.getEstimation());
 		assertEquals(0, unplanned.getActual());
-		assertEquals(sSprintId, unplanned.getSprintId());
-		assertEquals(sProjectId, unplanned.getProjectId());
+		assertEquals(sSprintId, unplanned.getSprintObjectId());
+		assertEquals(sProjectId, unplanned.getProjectObjectId());
 
 		unplanned.setName("TEST_NAME2").setNotes("TEST_NOTES2").setEstimation(3)
-			.setActual(1).setSprintId(3).save();
+			.setActual(1).setSprintObjectId(3).save();
 
-		assertEquals(1, unplanned.getId());
-		assertEquals(1, unplanned.getUnplannedId());
+		assertEquals(1, unplanned.getObjectId());
+		assertEquals(1, unplanned.getViewId());
 		assertEquals("TEST_NAME2", unplanned.getName());
 		assertEquals("TEST_NOTES2", unplanned.getNotes());
 		assertEquals(3, unplanned.getEstimation());
 		assertEquals(1, unplanned.getActual());
-		assertEquals(3, unplanned.getSprintId());
-		assertEquals(sProjectId, unplanned.getProjectId());
+		assertEquals(3, unplanned.getSprintObjectId());
+		assertEquals(sProjectId, unplanned.getProjectObjectId());
 	}
 
 	@Test
 	public void testDelete() throws DaoCheckException {
 		UnplannedObject unplanned = new UnplannedObject();
 		unplanned.setName("TEST_NAME").setNotes("TEST_NOTES").setEstimation(10)
-			.setSprintId(sSprintId).setProject(sProjectId).setActual(0).save();
+			.setSprintObjectId(sSprintId).setProjectObjectId(sProjectId).setActual(0).save();
 
-		assertEquals(1, unplanned.getId());
-		assertEquals(1, unplanned.getUnplannedId());
+		assertEquals(1, unplanned.getObjectId());
+		assertEquals(1, unplanned.getViewId());
 		assertEquals("TEST_NAME", unplanned.getName());
 		assertEquals("TEST_NOTES", unplanned.getNotes());
 		assertEquals(10, unplanned.getEstimation());
@@ -555,8 +555,8 @@ public class UnplannedObjectTest {
 		boolean deleteSuccess = unplanned.delete();
 
 		assertTrue(deleteSuccess);
-		assertEquals(-1, unplanned.getId());
-		assertEquals(-1, unplanned.getUnplannedId());
+		assertEquals(-1, unplanned.getObjectId());
+		assertEquals(-1, unplanned.getViewId());
 		assertEquals(null, UnplannedDao.getInstance().get(1));
 	}
 
@@ -564,10 +564,10 @@ public class UnplannedObjectTest {
 	public void testReload() {
 		UnplannedObject unplanned = new UnplannedObject();
 		unplanned.setName("TEST_NAME").setNotes("TEST_NOTES").setEstimation(10)
-			.setSprintId(sSprintId).setProject(sProjectId).setActual(0).save();
+			.setSprintObjectId(sSprintId).setProjectObjectId(sProjectId).setActual(0).save();
 
-		assertEquals(1, unplanned.getId());
-		assertEquals(1, unplanned.getUnplannedId());
+		assertEquals(1, unplanned.getObjectId());
+		assertEquals(1, unplanned.getViewId());
 		assertEquals("TEST_NAME", unplanned.getName());
 		assertEquals("TEST_NOTES", unplanned.getNotes());
 		assertEquals(10, unplanned.getEstimation());
@@ -576,8 +576,8 @@ public class UnplannedObjectTest {
 		unplanned.setName("TEST_NAME2").setNotes("TEST_NOTES2").setEstimation(5)
 			.setActual(1);
 
-		assertEquals(1, unplanned.getId());
-		assertEquals(1, unplanned.getUnplannedId());
+		assertEquals(1, unplanned.getObjectId());
+		assertEquals(1, unplanned.getViewId());
 		assertEquals("TEST_NAME2", unplanned.getName());
 		assertEquals("TEST_NOTES2", unplanned.getNotes());
 		assertEquals(5, unplanned.getEstimation());
@@ -586,8 +586,8 @@ public class UnplannedObjectTest {
 		try {
 			unplanned.reload();
 
-			assertEquals(1, unplanned.getId());
-			assertEquals(1, unplanned.getUnplannedId());
+			assertEquals(1, unplanned.getObjectId());
+			assertEquals(1, unplanned.getViewId());
 			assertEquals("TEST_NAME", unplanned.getName());
 			assertEquals("TEST_NOTES", unplanned.getNotes());
 			assertEquals(10, unplanned.getEstimation());
@@ -604,7 +604,7 @@ public class UnplannedObjectTest {
 		// create a unplanned
 		UnplannedObject unplanned = new UnplannedObject();
 		unplanned.setName("TEST_NAME").setNotes("TEST_NOTES").setEstimation(10)
-			.setSprintId(sSprintId).setProject(sProjectId).setActual(0).save();
+			.setSprintObjectId(sSprintId).setProjectObjectId(sProjectId).setActual(0).save();
 		
 		// check unplanned status before test
 		assertEquals("new", unplanned.getStatus().getName());

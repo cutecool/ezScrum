@@ -85,9 +85,6 @@ public class ProductBacklogHelperTest {
 
 		mProductBacklogMapper1 = new ProductBacklogMapper(project1);
 		mProductBacklogMapper2 = new ProductBacklogMapper(project2);
-
-		// release
-		ini = null;
 	}
 
 	@After
@@ -102,18 +99,6 @@ public class ProductBacklogHelperTest {
 
 		mConfig.setTestMode(false);
 		mConfig.save();
-
-		// release
-		ini = null;
-		mProductBacklogHelper1 = null;
-		mProductBacklogHelper2 = null;
-		mProductBacklogLogic1 = null;
-		mProductBacklogLogic2 = null;
-		mProductBacklogMapper1 = null;
-		mProductBacklogMapper2 = null;
-		mCP = null;
-		mCPB = null;
-		mConfig = null;
 	}
 
 	@Test
@@ -504,7 +489,7 @@ public class ProductBacklogHelperTest {
 
 	// 驗證 Story 存在於 Sprint 內，被查詢時不能出現
 	@Test
-	public void testGetAddableStories1() throws Exception {
+	public void testGetAddableStories1() {
 		mCPB = new CreateProductBacklog(10, mCP);
 		mCPB.exe(); // 新增十筆 Story
 
@@ -672,7 +657,7 @@ public class ProductBacklogHelperTest {
 			assertEquals(attachFileInfo.name, attachFile.getFileName());
 			assertEquals(attachFileInfo.issueType, attachFile.getIssueType());
 		} catch (IOException e) {
-			System.out.println(e);
+			e.printStackTrace();
 			assertTrue(false);
 		}
 	}
@@ -713,7 +698,7 @@ public class ProductBacklogHelperTest {
 				assertEquals(false, deletedFile.exists());
 			}
 		} catch (IOException e) {
-			System.out.println(e);
+			e.printStackTrace();
 			assertTrue(false);
 		}
 	}
@@ -779,7 +764,7 @@ public class ProductBacklogHelperTest {
 		mCPB = new CreateProductBacklog(1, mCP);
 		mCPB.exe();
 
-		ArrayList<StoryObject> stories = mCPB.getStories();
+		List<StoryObject> stories = mCPB.getStories();
 		for (StoryObject story : stories) {
 			story.setSprintId(1L).save();
 		}

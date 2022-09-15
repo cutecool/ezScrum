@@ -21,6 +21,7 @@ import org.slf4j.LoggerFactory;
 import ntut.csie.ezScrum.dao.AttachFileDao;
 import ntut.csie.ezScrum.dao.HistoryDAO;
 import ntut.csie.ezScrum.dao.TaskDao;
+import ntut.csie.ezScrum.dao.enums.HistoryType;
 import ntut.csie.ezScrum.dao.enums.IssueType;
 import ntut.csie.ezScrum.dao.exception.DaoCheckException;
 import ntut.csie.ezScrum.dao.po.AttachFileObject;
@@ -184,9 +185,7 @@ public class MantisService extends AbstractMantisService implements IITSService 
 	}
 
 	/**
-	 * 
 	 * 測試hostname+port 是否可以正確連線
-	 * 
 	 */
 	public void testConnect() throws Exception {
 		try {
@@ -242,26 +241,33 @@ public class MantisService extends AbstractMantisService implements IITSService 
 		long issueId = mIssueService.newIssue(issue);
 		IssueType issueType = issue.getIssueType();
 		
-		HistoryObject createHisytory = new HistoryObject(
-				issueId, 
-				issueType, 
-				HistoryObject.TYPE_CREATE,
-				"",
-				"",
-				System.currentTimeMillis());
-		createHisytory.save();
+		HistoryObject createHisytory = new HistoryObject();
+		createHisytory.setIssueObjectId(issueId).setIssueType(issueType)
+			.setHistoryType(getCreateHistoryType(issueType)).setNewValue("")
+			.setCreateTime(System.currentTimeMillis()).save();
 		if (issue.getParentId() > 0) {
-			HistoryObject appendHistory = new HistoryObject(
-					issueId, 
-					issueType, 
-					HistoryObject.TYPE_APPEND,
-					"",
-					String.valueOf(issue.getParentId()),
-					System.currentTimeMillis());
-			appendHistory.save();
+			HistoryObject appendHistory = new HistoryObject();
+			appendHistory.setIssueObjectId(issueId).setIssueType(issueType)
+				.setHistoryType(HistoryType.HANDLER).setNewValue(issue.getParentId())
+				.setCreateTime(System.currentTimeMillis()).save();
 		}
 		
 		return issueId;
+	}
+	
+	private HistoryType getCreateHistoryType(IssueType issueType) {
+		switch (issueType) {
+		case TASK:
+			return HistoryType.CREATE_TASK;
+		case STORY:
+			return HistoryType.CREATE_STORY;
+		case UNPLANNED:
+			return HistoryType.CREATE_UNPLANNED;
+		case RETROSPECTIVE:
+			return HistoryType.CREATE_RETROSPECTIVE;
+		default:
+			return null;
+		}
 	}
 
 	/************************************************************
@@ -446,7 +452,7 @@ public class MantisService extends AbstractMantisService implements IITSService 
 		int projectID = getProjectID(projectName);
 		List<String> allUserList = getAllUsers();
 
-		List<String> userList = new ArrayList<String>();
+		List<String> userList = new ArrayList<>();
 		for (String username : allUserList) {
 			if (getProjectAccessLevel(getUserID(username), projectID) >= accessLevel)
 				userList.add(username);
@@ -457,7 +463,7 @@ public class MantisService extends AbstractMantisService implements IITSService 
 	}
 
 	public String[] getCategories(String projectName) {
-		List<String> categories = new ArrayList<String>();
+		List<String> categories = new ArrayList<>();
 		int projectID = getProjectID(projectName);
 
 		if (projectID > 0) {
@@ -553,8 +559,7 @@ public class MantisService extends AbstractMantisService implements IITSService 
 	}
 
 	@Override
-	public void addRelationship(long sourceId, long targetId, int type,
-			Date date) {
+	public void addRelationship(long sourceId, long targetId, int type, Date date) {
 		IQueryValueSet valueSet = new MySQLQuerySet();
 		valueSet.addTableName("mantis_bug_relationship_table");
 		valueSet.addInsertValue("source_bug_id", Long.toString(sourceId));
@@ -564,22 +569,15 @@ public class MantisService extends AbstractMantisService implements IITSService 
 		getControl().execute(query);
 		
 		if (type == ITSEnum.PARENT_RELATIONSHIP) {
-			HistoryObject addTaskHistory = new HistoryObject(
-					sourceId, 
-					IssueType.STORY, 
-					HistoryObject.TYPE_ADD,
-					"",
-					String.valueOf(targetId),
-					date.getTime());
-			addTaskHistory.save();
-			HistoryObject appendedToStoryHistory = new HistoryObject(
-					targetId, 
-					IssueType.TASK, 
-					HistoryObject.TYPE_APPEND,
-					"",
-					String.valueOf(sourceId),
-					date.getTime());
-			appendedToStoryHistory.save();
+			HistoryObject addTaskHistory = new HistoryObject();
+			addTaskHistory.setIssueObjectId(sourceId).setIssueType(IssueType.STORY)
+				.setHistoryType(HistoryType.ADD_TASK).setNewValue(targetId)
+				.setCreateTime(date.getTime()).save();
+			
+			HistoryObject appendedToStoryHistory = new HistoryObject();
+			appendedToStoryHistory.setIssueObjectId(targetId).setIssueType(IssueType.TASK)
+				.setHistoryType(HistoryType.APPEND_TO_STORY).setNewValue(sourceId)
+				.setCreateTime(date.getTime()).save();
 		}
 	}
 
@@ -598,23 +596,15 @@ public class MantisService extends AbstractMantisService implements IITSService 
 			getControl().execute(query);
 			
 			long time = System.currentTimeMillis();
-			HistoryObject dropTaskHistory = new HistoryObject(
-					sourceId, 
-					IssueType.STORY, 
-					HistoryObject.TYPE_DROP,
-					"",
-					String.valueOf(targetId),
-					time);
-			dropTaskHistory.save();
+			HistoryObject dropTaskHistory = new HistoryObject();
+			dropTaskHistory.setIssueObjectId(sourceId).setIssueType(IssueType.STORY)
+				.setHistoryType(HistoryType.DROP_TASK).setNewValue(targetId)
+				.setCreateTime(time).save();
 			
-			HistoryObject removedFromStoryHistory = new HistoryObject(
-					targetId, 
-					IssueType.TASK, 
-					HistoryObject.TYPE_REMOVE,
-					"",
-					String.valueOf(sourceId),
-					time);
-			removedFromStoryHistory.save();
+			HistoryObject removedFromStoryHistory = new HistoryObject();
+			removedFromStoryHistory.setIssueObjectId(targetId).setIssueType(IssueType.TASK)
+				.setHistoryType(HistoryType.REMOVE_FROM_STORY).setNewValue(sourceId)
+				.setCreateTime(time).save();
 		}
 	}
 
@@ -644,15 +634,10 @@ public class MantisService extends AbstractMantisService implements IITSService 
 		if (oldActor > 0) {
 			oldActorString = String.valueOf(oldActor);
 		}
-		HistoryObject handlerHistory = new HistoryObject(
-				issue.getIssueID(), 
-				issue.getIssueType(), 
-				HistoryObject.TYPE_HANDLER,
-				// issue 沒有 actor 會回傳 0, 如果 actor == 0 則存入空字串
-				oldActorString,
-				newUsername,
-				System.currentTimeMillis());
-		handlerHistory.save();
+		HistoryObject handlerHistory = new HistoryObject();
+		handlerHistory.setIssueObjectId(issue.getIssueID()).setIssueType(issue.getIssueType())
+			.setHistoryType(HistoryType.HANDLER).setNewValue(newUsername)
+			.setCreateTime(System.currentTimeMillis()).save();
 	}
 
 	@Override
@@ -675,14 +660,10 @@ public class MantisService extends AbstractMantisService implements IITSService 
 		getControl().execute(updateQuery);
 
 		// 新增歷史記錄
-		HistoryObject nameHistory = new HistoryObject(
-				issue.getIssueID(), 
-				issue.getIssueType(), 
-				HistoryObject.TYPE_NAME,
-				oldSummary,
-				name,
-				modifyDate.getTime());
-		nameHistory.save();
+		HistoryObject nameHistory = new HistoryObject();
+		nameHistory.setIssueObjectId(issue.getIssueID()).setIssueType(issue.getIssueType())
+			.setHistoryType(HistoryType.NAME).setNewValue(name)
+			.setCreateTime(modifyDate.getTime()).save();
 	}
 
 	@Override
@@ -703,14 +684,10 @@ public class MantisService extends AbstractMantisService implements IITSService 
 		getControl().execute(query);
 
 		// 新增歷史記錄,還有一個resolution的history,因為不是很重要,就暫時沒加入
-		HistoryObject statusHistory = new HistoryObject(
-				issue.getIssueID(), 
-				issue.getIssueType(), 
-				HistoryObject.TYPE_STATUS,
-				String.valueOf(oldStatus),
-				String.valueOf(ITSEnum.CLOSED_STATUS),
-				System.currentTimeMillis());
-		statusHistory.save();
+		HistoryObject statusHistory = new HistoryObject();
+		statusHistory.setIssueObjectId(issue.getIssueID()).setIssueType(issue.getIssueType())
+			.setHistoryType(HistoryType.STATUS).setNewValue(ITSEnum.CLOSED_STATUS)
+			.setCreateTime(System.currentTimeMillis()).save();
 		if (bugNote != null && !bugNote.equals("")) {
 			issue.addIssueNote(bugNote);
 			updateBugNote(issue);
@@ -719,15 +696,10 @@ public class MantisService extends AbstractMantisService implements IITSService 
 
 	public void insertBugNote(long issueId, String note) {
 		IIssue issue = getIssue(issueId);
-		mNoteService.insertBugNote(issueId, note);
-		HistoryObject statusHistory = new HistoryObject(
-				issueId,
-				issue.getIssueType(),
-				HistoryObject.TYPE_STATUS,
-				String.valueOf(ITSEnum.NEW_STATUS),
-				String.valueOf(ITSEnum.ASSIGNED_STATUS),
-				System.currentTimeMillis());
-		statusHistory.save();
+		HistoryObject statusHistory = new HistoryObject();
+		statusHistory.setIssueObjectId(issueId).setIssueType(issue.getIssueType())
+			.setHistoryType(HistoryType.STATUS).setNewValue(ITSEnum.ASSIGNED_STATUS)
+			.setCreateTime(System.currentTimeMillis()).save();
 	}
 
 	@Override
@@ -753,14 +725,10 @@ public class MantisService extends AbstractMantisService implements IITSService 
 
 		getControl().execute(query);
 		// 新增歷史記錄,還有一個resolution的history,因為不是很重要,就暫時沒加入
-		HistoryObject statusHistory = new HistoryObject(
-				issue.getIssueID(), 
-				issue.getIssueType(), 
-				HistoryObject.TYPE_STATUS,
-				String.valueOf(oldStatus),
-				String.valueOf(ITSEnum.ASSIGNED_STATUS),
-				reopenDate.getTime());
-		statusHistory.save();
+		HistoryObject statusHistory = new HistoryObject();
+		statusHistory.setIssueObjectId(issue.getIssueID()).setIssueType(issue.getIssueType())
+			.setHistoryType(HistoryType.STATUS).setNewValue(ITSEnum.ASSIGNED_STATUS)
+			.setCreateTime(reopenDate.getTime()).save();
 		if (bugNote != null && !bugNote.equals("")) {
 			Element history = new Element(ScrumEnum.HISTORY_TAG);
 			history.setAttribute(ScrumEnum.ID_HISTORY_ATTR,
@@ -770,7 +738,7 @@ public class MantisService extends AbstractMantisService implements IITSService 
 			notesElem.setText(bugNote);
 			history.addContent(notesElem);
 
-			if (history.getChildren().size() > 0) {
+			if (!history.getChildren().isEmpty()) {
 				issue.addTagValue(history);
 				// 最後將修改的結果更新至DB
 				updateBugNote(issue);
@@ -810,14 +778,10 @@ public class MantisService extends AbstractMantisService implements IITSService 
 		getControl().execute(query);
 
 		// 新增歷史記錄,還有一個 resolution 的 history ,因為不是很重要,就暫時沒加入
-		HistoryObject statusHistory = new HistoryObject(
-				issue.getIssueID(), 
-				issue.getIssueType(), 
-				HistoryObject.TYPE_STATUS,
-				String.valueOf(oldStatus),
-				String.valueOf(ITSEnum.NEW_STATUS),
-				resetDate.getTime());
-		statusHistory.save();
+		HistoryObject statusHistory = new HistoryObject();
+		statusHistory.setIssueObjectId(issue.getIssueID()).setIssueType(issue.getIssueType())
+			.setHistoryType(HistoryType.STATUS).setNewValue(ITSEnum.NEW_STATUS)
+			.setCreateTime(resetDate.getTime()).save();
 		if (bugNote != null && !bugNote.equals("")) {
 			Element history = new Element(ScrumEnum.HISTORY_TAG);
 			history.setAttribute(ScrumEnum.ID_HISTORY_ATTR,
@@ -827,7 +791,7 @@ public class MantisService extends AbstractMantisService implements IITSService 
 			notesElem.setText(bugNote);
 			history.addContent(notesElem);
 
-			if (history.getChildren().size() > 0) {
+			if (!history.getChildren().isEmpty()) {
 				issue.addTagValue(history);
 				// 最後將修改的結果更新至DB
 				updateBugNote(issue);
@@ -835,22 +799,9 @@ public class MantisService extends AbstractMantisService implements IITSService 
 		}
 	}
 
-//	public void updateHistoryModifiedDate(long issueID, long historyID,
-//			Date date) {
-//		if (historyID < Long.parseLong("20000000000000")) {
-//			mHistoryService.updateHistoryModifiedDate(historyID, date);
-//		} else {
-//			mNoteService.updateHistoryModifiedDate(this.getIssue(issueID),
-//					historyID, date);
-//		}
-//	}
-
 	@Override
 	public void updateIssueContent(IIssue modifiedIssue) {
 		mIssueService.updateIssueContent(modifiedIssue);
-		// m_noteService.insertBugNote(modifiedIssue.getIssueID(), modifiedIssue
-		// .getIssueNotes().get(0).getText());
-		// 未修改與修改後的issue比較,更新history
 	}
 
 	public void removeIssue(String ID) {

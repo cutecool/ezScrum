@@ -13,6 +13,7 @@ import java.util.Map;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
+import ntut.csie.ezScrum.dao.enums.TaskStatus;
 import ntut.csie.ezScrum.dao.po.ProjectObject;
 import ntut.csie.ezScrum.dao.po.SprintObject;
 import ntut.csie.ezScrum.dao.po.StoryObject;
@@ -202,7 +203,7 @@ public class TaskBoard {
 				// 取得這個Story底下的Task點數
 				List<TaskObject> tasks = storyTaskMap.get(story);
 				for (TaskObject task : tasks) {
-					if(task.getStatus(dueDate) == TaskObject.STATUS_DONE) {
+					if(task.getStatus(dueDate) == TaskStatus.DONE) {
 						continue;
 					}
 					point[1] += getTaskPoint(dueDate, task);
@@ -233,7 +234,7 @@ public class TaskBoard {
 				List<TaskObject> tasks = dropStoryTaskMap.get(story);
 				for (TaskObject task : tasks) {
 					// 已經closed的task就不用算他的點數啦
-					if (task.getStatus(dueDate) == TaskObject.STATUS_DONE) {
+					if (task.getStatus(dueDate) == TaskStatus.DONE) {
 						continue;
 					}
 					point[1] += getTaskPoint(dueDate, task);

@@ -3,6 +3,7 @@ package ntut.csie.ezScrum.web.action.report;
 import java.io.File;
 import java.util.Calendar;
 
+import ntut.csie.ezScrum.dao.enums.TaskStatus;
 import ntut.csie.ezScrum.dao.po.AccountObject;
 import ntut.csie.ezScrum.dao.po.ProjectObject;
 import ntut.csie.ezScrum.dao.po.StoryObject;
@@ -66,9 +67,6 @@ public class ReopenIssueActionTest extends MockStrutsTestCase {
 																					// 檔案路徑
 		setServletConfigFile("/WEB-INF/struts-config.xml");
 		setRequestPathInfo("/reopenIssue");
-
-		// ============= release ==============
-		ini = null;
 	}
 
 	protected void tearDown() throws Exception {
@@ -83,14 +81,6 @@ public class ReopenIssueActionTest extends MockStrutsTestCase {
 		mConfig.save();
 
 		super.tearDown();
-
-		// ============= release ==============
-		ini = null;
-		mCP = null;
-		mCS = null;
-		mASTS = null;
-		mATTS = null;
-		mConfig = null;
 	}
 
 	// 測試Task ReOpen時的狀況
@@ -144,13 +134,7 @@ public class ReopenIssueActionTest extends MockStrutsTestCase {
 				.append("\"}").append("}");
 		String actualResponseText = response.getWriterBuffer().toString();
 		assertEquals(expectedResponseText.toString(), actualResponseText);
-		assertEquals(TaskObject.STATUS_CHECK, task.getStatus()); // 判斷Task狀態是不是回到assigned了
-
-		// ============= release ==============
-		project = null;
-		sprintBacklogLogic = null;
-		sprintBacklogMapper = null;
-		task = null;
+		assertEquals(TaskStatus.CHECKOUT, task.getStatus()); // 判斷Task狀態是不是回到assigned了
 	}
 
 	// 測試Story ReOpen時的狀況
@@ -197,11 +181,5 @@ public class ReopenIssueActionTest extends MockStrutsTestCase {
 		String actualResponseText = response.getWriterBuffer().toString();
 		assertEquals(expectedResponseText.toString(), actualResponseText);
 		assertEquals(StoryObject.STATUS_UNCHECK, story.getStatus()); // 判斷Story狀態是不是回到new了
-
-		// ============= release ==============
-		project = null;
-		sprintBacklogLogic = null;
-		sprintBacklogMapper = null;
-		story = null;
 	}
 }

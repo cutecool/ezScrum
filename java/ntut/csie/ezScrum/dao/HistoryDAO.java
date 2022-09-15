@@ -5,18 +5,16 @@ import java.sql.SQLException;
 import java.util.ArrayList;
 import java.util.List;
 
-import org.slf4j.Logger;
-import org.slf4j.LoggerFactory;
-
 import ntut.csie.ezScrum.dao.consts.HistoryFieldConsts;
+import ntut.csie.ezScrum.dao.enums.HistoryType;
 import ntut.csie.ezScrum.dao.enums.IssueType;
+import ntut.csie.ezScrum.dao.exception.DaoCheckException;
 import ntut.csie.ezScrum.dao.po.HistoryObject;
 import ntut.csie.ezScrum.issue.sql.service.core.IQueryValueSet;
 import ntut.csie.ezScrum.issue.sql.service.internal.MySQLQuerySet;
 
 public class HistoryDAO extends AbstractDao<HistoryObject, HistoryObject> {
 
-	private static Logger logger = LoggerFactory.getLogger(HistoryDAO.class);
 	private static HistoryDAO sInstance = null;
 	
 	public static HistoryDAO getInstance() {
@@ -28,91 +26,93 @@ public class HistoryDAO extends AbstractDao<HistoryObject, HistoryObject> {
 
 	@Override
 	public long create(HistoryObject historyInfo) {
+		long currentTime = System.currentTimeMillis();
+		
 		IQueryValueSet valueSet = new MySQLQuerySet();
 		valueSet.addTableName(HistoryFieldConsts.TABLE_NAME);
-		valueSet.addInsertValue(HistoryFieldConsts.ISSUE_ID, historyInfo.getIssueId());
+		valueSet.addInsertValue(HistoryFieldConsts.ISSUE_OBJECT_ID, historyInfo.getIssueObjectId());
 		valueSet.addInsertValue(HistoryFieldConsts.ISSUE_TYPE, historyInfo.getIssueType().getIndex());
-		valueSet.addInsertValue(HistoryFieldConsts.HISTORY_TYPE, historyInfo.getHistoryType());
-		valueSet.addInsertValue(HistoryFieldConsts.PROJECT_ID, historyInfo.getOldValue());
+		valueSet.addInsertValue(HistoryFieldConsts.HISTORY_TYPE, historyInfo.getHistoryType().getIndex());
 		valueSet.addInsertValue(HistoryFieldConsts.NEW_VALUE, historyInfo.getNewValue());
-		valueSet.addInsertValue(HistoryFieldConsts.CREATE_TIME, historyInfo.getCreateTime());
-		String query = valueSet.getInsertQuery();
+		valueSet.addInsertValue(HistoryFieldConsts.PROJECT_OBJECT_ID, historyInfo.getProjectObjectId());
+		valueSet.addInsertValue(HistoryFieldConsts.ACCOUNT_OBJECT_ID, historyInfo.getAccountObjectId());
+		valueSet.addInsertValue(HistoryFieldConsts.CREATE_TIME, currentTime);
 
+		String query = valueSet.getInsertQuery();
 		return mControl.executeInsert(query);
 	}
 
 	@Override
-	public HistoryObject get(long id) {
+	public HistoryObject get(long historyObjectId) throws DaoCheckException {
 		IQueryValueSet valueSet = new MySQLQuerySet();
 		valueSet.addTableName(HistoryFieldConsts.TABLE_NAME);
-		valueSet.addEqualCondition(HistoryFieldConsts.ID, id);
+		valueSet.addEqualCondition(HistoryFieldConsts.OBJECT_ID, historyObjectId);
+
 		String query = valueSet.getSelectQuery();
-
-		ResultSet result = mControl.executeQuery(query);
-
 		HistoryObject history = null;
-		try {
+		try (ResultSet result = mControl.executeQuery(query)) {
 			if (result.next()) {
 				history = convert(result);
 			}
-		} catch (SQLException e) {
-			e.printStackTrace();
+		} catch (SQLException ex) {
+			throw new DaoCheckException(ex);
 		}
 		return history;
 	}
 
 	@Override
 	public boolean update(HistoryObject object) {
-		return false;
+		throw new UnsupportedOperationException();
 	}
 
 	@Override
-	public boolean delete(long id) {
+	public boolean delete(long historyObjectId) {
 		IQueryValueSet valueSet = new MySQLQuerySet();
 		valueSet.addTableName(HistoryFieldConsts.TABLE_NAME);
-		valueSet.addEqualCondition(HistoryFieldConsts.ID, id);
+		valueSet.addEqualCondition(HistoryFieldConsts.OBJECT_ID, historyObjectId);
+		
 		String query = valueSet.getDeleteQuery();
-		return mControl.execute(query);
+		return mControl.executeUpdate(query);
 	}
 
-	public List<HistoryObject> getHistoriesByIssue(long issueId, IssueType issueType) {
+	public List<HistoryObject> getByIssue(long issueObjectId, IssueType issueType) throws DaoCheckException {
 		IQueryValueSet valueSet = new MySQLQuerySet();
 		valueSet.addTableName(HistoryFieldConsts.TABLE_NAME);
-		valueSet.addEqualCondition(HistoryFieldConsts.ISSUE_ID, issueId);
+		valueSet.addEqualCondition(HistoryFieldConsts.ISSUE_OBJECT_ID, issueObjectId);
 		valueSet.addEqualCondition(HistoryFieldConsts.ISSUE_TYPE, issueType.getIndex());
-		valueSet.setOrderBy(HistoryFieldConsts.CREATE_TIME, MySQLQuerySet.ASC_ORDER);
-		String query = valueSet.getSelectQuery();
+		valueSet.setOrderBy(HistoryFieldConsts.CREATE_TIME, IQueryValueSet.ASC_ORDER);
 		
+		String query = valueSet.getSelectQuery();
 		List<HistoryObject> histories = new ArrayList<>();
 		try (ResultSet result = mControl.executeQuery(query)) {
 			while (result.next()) {
 				histories.add(convert(result));
 			}
 		} catch (SQLException ex) {
-			logger.error("ex: {}", ex.getMessage(), ex);
+			throw new DaoCheckException(ex);
 		}
 		return histories;
 	}
 	
-	public boolean deleteByIssue(long issueId, IssueType issueType) {
+	public boolean deleteByIssue(long issueObjectId, IssueType issueType) {
 		IQueryValueSet valueSet = new MySQLQuerySet();
 		valueSet.addTableName(HistoryFieldConsts.TABLE_NAME);
-		valueSet.addEqualCondition(HistoryFieldConsts.ISSUE_ID, issueId);
+		valueSet.addEqualCondition(HistoryFieldConsts.ISSUE_OBJECT_ID, issueObjectId);
 		valueSet.addEqualCondition(HistoryFieldConsts.ISSUE_TYPE, issueType.getIndex());
+		
 		String query = valueSet.getDeleteQuery();
-		return mControl.execute(query);
+		return mControl.executeUpdate(query);
 	}
 
 	private HistoryObject convert(ResultSet result) throws SQLException {
 		HistoryObject history = new HistoryObject();
-		history.setId(result.getLong(HistoryFieldConsts.ID))
-				.setIssueId(result.getLong(HistoryFieldConsts.ISSUE_ID))
-				.setUserId(result.getLong(HistoryFieldConsts.USER_ID))
-				.setFieldName(result.getString(HistoryFieldConsts.FIELD_NAME))
-				.setNewValue(result.getString(HistoryFieldConsts.NEW_VALUE))
+		history.setObjectId(result.getLong(HistoryFieldConsts.OBJECT_ID))
+				.setIssueObjectId(result.getLong(HistoryFieldConsts.ISSUE_OBJECT_ID))
 				.setIssueType(IssueType.getTypeByIndex(result.getInt(HistoryFieldConsts.ISSUE_TYPE)))
-				.setHistoryType(result.getInt(HistoryFieldConsts.HISTORY_TYPE))
-				.setProjectId(result.getLong(HistoryFieldConsts.PROJECT_ID))
+				.setHistoryType(HistoryType.getTypeByIndex(result.getInt(HistoryFieldConsts.HISTORY_TYPE)))
+				.setNewValue(result.getString(HistoryFieldConsts.NEW_VALUE))
+				.setProjectObjectId(result.getLong(HistoryFieldConsts.PROJECT_OBJECT_ID))
+				.setAccountObjectId(result.getLong(HistoryFieldConsts.ACCOUNT_OBJECT_ID))
 				.setCreateTime(result.getLong(HistoryFieldConsts.CREATE_TIME));
 		return history;
 	}

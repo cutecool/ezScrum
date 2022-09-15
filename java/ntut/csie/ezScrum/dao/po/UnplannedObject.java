@@ -3,6 +3,7 @@ package ntut.csie.ezScrum.dao.po;
 import java.util.ArrayList;
 import java.util.Collections;
 import java.util.List;
+import java.util.Objects;
 
 import org.apache.commons.collections.CollectionUtils;
 import org.codehaus.jettison.json.JSONArray;
@@ -13,16 +14,17 @@ import ntut.csie.ezScrum.dao.AccountDao;
 import ntut.csie.ezScrum.dao.HistoryDAO;
 import ntut.csie.ezScrum.dao.UnplannedDao;
 import ntut.csie.ezScrum.dao.consts.UnplannedFieldConsts;
+import ntut.csie.ezScrum.dao.enums.HistoryType;
 import ntut.csie.ezScrum.dao.enums.IssueType;
 import ntut.csie.ezScrum.dao.enums.UnplannedStatus;
 import ntut.csie.ezScrum.dao.exception.DaoCheckException;
 
 public class UnplannedObject implements IBaseObject {
 
-	private long id;
-	private long serialId;
-	private long projectId;
-	private long sprintId;
+	private long objectId;
+	private long viewId;
+	private long projectObjectId;
+	private long sprintObjectId;
 	private long handlerId;
 	private String name;
 	private String notes;
@@ -41,26 +43,18 @@ public class UnplannedObject implements IBaseObject {
 		return null;
 	}
 	
-	public UnplannedObject() {}
-	
-	@Deprecated
-	public UnplannedObject(long sprintId, long projectId) {
-		this.sprintId = sprintId;
-		this.projectId = projectId;
-	}
-	
-	public UnplannedObject setId(long id) {
-		this.id = id;
+	public UnplannedObject setObjectId(long objectId) {
+		this.objectId = objectId;
 		return this;
 	}
 	
-	public UnplannedObject setUnplannedId(long unplannedId) {
-		this.serialId = unplannedId;
+	public UnplannedObject setViewId(long viewId) {
+		this.viewId = viewId;
 		return this;
 	}
 	
-	public UnplannedObject setProject(long projectId) {
-		this.projectId = projectId;
+	public UnplannedObject setProjectObjectId(long projectObjectId) {
+		this.projectObjectId = projectObjectId;
 		return this;
 	}
 	
@@ -94,8 +88,8 @@ public class UnplannedObject implements IBaseObject {
 		return this;
 	}
 
-	public UnplannedObject setSprintId(long sprintId) {
-		this.sprintId = sprintId;
+	public UnplannedObject setSprintObjectId(long sprintObjectId) {
+		this.sprintObjectId = sprintObjectId;
 		return this;
 	}
 
@@ -127,22 +121,22 @@ public class UnplannedObject implements IBaseObject {
 
 	public void addPartner(long partnerId) {
 		try {
-			UnplannedDao.getInstance().addPartner(id, partnerId, projectId);
+			UnplannedDao.getInstance().addPartner(objectId, partnerId, projectObjectId);
 		} catch (DaoCheckException e) {
 			e.printStackTrace();
 		}
 	}
 
 	public void removePartner(long partnerId) {
-		UnplannedDao.getInstance().removePartner(id, partnerId);
+		UnplannedDao.getInstance().removePartner(objectId, partnerId);
 	}
 
-	public long getId() {
-		return id;
+	public long getObjectId() {
+		return objectId;
 	}
 
-	public long getUnplannedId() {
-		return serialId;
+	public long getViewId() {
+		return viewId;
 	}
 
 	public String getName() {
@@ -180,12 +174,12 @@ public class UnplannedObject implements IBaseObject {
 		return status;
 	}
 
-	public long getProjectId() {
-		return projectId;
+	public long getProjectObjectId() {
+		return projectObjectId;
 	}
 
-	public long getSprintId() {
-		return sprintId;
+	public long getSprintObjectId() {
+		return sprintObjectId;
 	}
 
 	public long getCreateTime() {
@@ -198,7 +192,7 @@ public class UnplannedObject implements IBaseObject {
 
 	public List<Long> getPartnersId() {
 		try {
-			return UnplannedDao.getInstance().getPartnersIdOfUnplanned(id);
+			return UnplannedDao.getInstance().getPartnersIdOfUnplanned(objectId);
 		} catch (DaoCheckException e) {
 			e.printStackTrace();
 		}
@@ -232,7 +226,12 @@ public class UnplannedObject implements IBaseObject {
 	}
 
 	public List<HistoryObject> getHistories() {
-		return HistoryDAO.getInstance().getHistoriesByIssue(id, IssueType.UNPLANNED);
+		try {
+			return HistoryDAO.getInstance().getByIssue(objectId, IssueType.UNPLANNED);
+		} catch (DaoCheckException ex) {
+			ex.printStackTrace();
+			return Collections.emptyList();
+		}
 	}
 
 	@Override
@@ -252,12 +251,12 @@ public class UnplannedObject implements IBaseObject {
 		unplanned.put(UnplannedFieldConsts.NAME, name)
 				.put(UnplannedFieldConsts.ESTIMATION, estimation)
 				.put(UnplannedFieldConsts.ACTUAL, actual)
-				.put(UnplannedFieldConsts.SPRINT_ID, sprintId)
-				.put(UnplannedFieldConsts.PROJECT_ID, projectId)
+				.put(UnplannedFieldConsts.SPRINT_ID, sprintObjectId)
+				.put(UnplannedFieldConsts.PROJECT_ID, projectObjectId)
 				.put(UnplannedFieldConsts.NOTES, notes)
 				.put(UnplannedFieldConsts.STATUS, status)
-				.put(UnplannedFieldConsts.UNPLANNED_ID, serialId)
-				.put(UnplannedFieldConsts.ID, id)
+				.put(UnplannedFieldConsts.UNPLANNED_ID, viewId)
+				.put(UnplannedFieldConsts.ID, objectId)
 				.put(UnplannedFieldConsts.CREATE_TIME, createTime)
 				.put(UnplannedFieldConsts.UPDATE_TIME, updateTime)
 				.put("partners", partners)
@@ -315,7 +314,7 @@ public class UnplannedObject implements IBaseObject {
 	@Override
 	public void reload() {
 		try {
-			UnplannedObject unplanned = UnplannedDao.getInstance().get(id);
+			UnplannedObject unplanned = UnplannedDao.getInstance().get(objectId);
 			resetData(unplanned);
 		} catch (DaoCheckException ex) {
 			ex.printStackTrace();
@@ -324,13 +323,13 @@ public class UnplannedObject implements IBaseObject {
 
 	@Override
 	public boolean delete() {
-		HistoryDAO.getInstance().deleteByIssue(id,	IssueType.UNPLANNED);
-		return UnplannedDao.getInstance().delete(id);
+		HistoryDAO.getInstance().deleteByIssue(objectId,	IssueType.UNPLANNED);
+		return UnplannedDao.getInstance().delete(objectId);
 	}
 
 	private boolean exists() {
 		try {
-			UnplannedObject unplanned = UnplannedDao.getInstance().get(id);
+			UnplannedObject unplanned = UnplannedDao.getInstance().get(objectId);
 			return unplanned != null;
 		} catch (DaoCheckException ex) {
 			ex.printStackTrace();
@@ -339,12 +338,12 @@ public class UnplannedObject implements IBaseObject {
 	}
 
 	private void resetData(UnplannedObject unplanned) {
-		id = unplanned.getId();
-		serialId = unplanned.getUnplannedId();
-		projectId = unplanned.getProjectId();
+		objectId = unplanned.getObjectId();
+		viewId = unplanned.getViewId();
+		projectObjectId = unplanned.getProjectObjectId();
 		setName(unplanned.getName());
 		setNotes(unplanned.getNotes());
-		setSprintId(unplanned.getSprintId());
+		setSprintObjectId(unplanned.getSprintObjectId());
 		setEstimation(unplanned.getEstimation());
 		setActual(unplanned.getActual());
 		setHandlerId(unplanned.getHandlerId());
@@ -354,100 +353,90 @@ public class UnplannedObject implements IBaseObject {
 	}
 
 	private void doCreate() throws DaoCheckException {
-		id = UnplannedDao.getInstance().create(this);
+		objectId = UnplannedDao.getInstance().create(this);
 		// 為了拿到 update time 來新增 history, 所以需要 reload 一次從 DB 拿回時間
 		reload();
-		HistoryDAO.getInstance().create(
-				new HistoryObject(id, IssueType.UNPLANNED,
-						HistoryObject.TYPE_CREATE, "", "", createTime));
+		addHistory(HistoryType.CREATE_UNPLANNED, "Unplanned #" + objectId, createTime);
 	}
 
 	private void doUpdate() {
-		UnplannedObject oldUnplanned = UnplannedObject.get(id);
+		UnplannedObject oldUnplanned = UnplannedObject.get(objectId);
+		Objects.requireNonNull(oldUnplanned);
 
 		UnplannedDao.getInstance().update(this);
 		if (!name.equals(oldUnplanned.getName())) {
-			addHistory(HistoryObject.TYPE_NAME, oldUnplanned.getName(), name);
+			addHistory(HistoryType.NAME, name);
 		}
 		if (!notes.equals(oldUnplanned.getNotes())) {
-			addHistory(HistoryObject.TYPE_NOTE, oldUnplanned.getNotes(), notes);
+			addHistory(HistoryType.NOTE, notes);
 		}
 		if (status != oldUnplanned.getStatus()) {
-			addHistory(HistoryObject.TYPE_STATUS, oldUnplanned.getStatus().getName(), status.getName());
+			addHistory(HistoryType.STATUS, status.getName());
 		}
 		if (estimation != oldUnplanned.getEstimation()) {
-			addHistory(HistoryObject.TYPE_ESTIMATE, oldUnplanned.getEstimation(),
-					estimation);
+			addHistory(HistoryType.ESTIMATION, estimation);
 		}
 		if (actual != oldUnplanned.getActual()) {
-			addHistory(HistoryObject.TYPE_ACTUAL, oldUnplanned.getActual(), actual);
+			addHistory(HistoryType.ACTUAL, actual);
 		}
-		if (sprintId != oldUnplanned.getSprintId()) {
-			addHistory(HistoryObject.TYPE_SPRINTID, oldUnplanned.getSprintId(), sprintId);
+		if (sprintObjectId != oldUnplanned.getSprintObjectId()) {
+			addHistory(HistoryType.SPRINTID, sprintObjectId);
 		}
 		if (handlerId != oldUnplanned.getHandlerId()) {
-			addHistory(HistoryObject.TYPE_HANDLER, oldUnplanned.getHandlerId(),
-					handlerId);
+			addHistory(HistoryType.HANDLER, handlerId);
 		}
 	}
 
 	// for specific time update
 	private void doUpdate(long specificTime) {
-		UnplannedObject oldUnplanned = UnplannedObject.get(id);
+		UnplannedObject oldUnplanned = UnplannedObject.get(objectId);
+		Objects.requireNonNull(oldUnplanned);
 		
 		UnplannedDao.getInstance().update(this);
 		if (!name.equals(oldUnplanned.getName())) {
-			addHistory(HistoryObject.TYPE_NAME, oldUnplanned.getName(), name,
-					specificTime);
+			addHistory(HistoryType.NAME, name, specificTime);
 		}
 		if (!notes.equals(oldUnplanned.getNotes())) {
-			addHistory(HistoryObject.TYPE_NOTE, oldUnplanned.getNotes(), notes,
-					specificTime);
+			addHistory(HistoryType.NOTE, notes, specificTime);
 		}
 		if (estimation != oldUnplanned.getEstimation()) {
-			addHistory(HistoryObject.TYPE_ESTIMATE, oldUnplanned.getEstimation(),
-					estimation, specificTime);
+			addHistory(HistoryType.ESTIMATION, estimation, specificTime);
 		}
 		if (actual != oldUnplanned.getActual()) {
-			addHistory(HistoryObject.TYPE_ACTUAL, oldUnplanned.getActual(), actual,
-					specificTime);
+			addHistory(HistoryType.ACTUAL, actual, specificTime);
 		}
 		if (status != oldUnplanned.getStatus()) {
-			addHistory(HistoryObject.TYPE_STATUS, oldUnplanned.getStatus().getName(), status.getName(),
-					specificTime);
+			addHistory(HistoryType.STATUS, status.getName(), specificTime);
 		}
-		if (sprintId != oldUnplanned.getSprintId()) {
-			addHistory(HistoryObject.TYPE_SPRINTID, oldUnplanned.getSprintId(), sprintId,
-					specificTime);
+		if (sprintObjectId != oldUnplanned.getSprintObjectId()) {
+			addHistory(HistoryType.SPRINTID, sprintObjectId, specificTime);
 		}
 		if (handlerId != oldUnplanned.getHandlerId()) {
-			addHistory(HistoryObject.TYPE_HANDLER, oldUnplanned.getHandlerId(),
-					handlerId, specificTime);
+			addHistory(HistoryType.HANDLER, handlerId, specificTime);
 		}
 	}
 
-	private void addHistory(int type, long oldValue, long newValue) {
-		addHistory(type, String.valueOf(oldValue), String.valueOf(newValue));
+	private void addHistory(HistoryType type, long newValue) {
+		addHistory(type, String.valueOf(newValue));
 	}
 
 	// add history for specific time
-	private void addHistory(int type, long oldValue, long newValue,
-			long specificTime) {
-		addHistory(type, String.valueOf(oldValue), String.valueOf(newValue),
-				specificTime);
+	private void addHistory(HistoryType type, long newValue, long specificTime) {
+		addHistory(type, String.valueOf(newValue), specificTime);
 	}
 
-	private void addHistory(int type, String oldValue, String newValue) {
-		HistoryObject history = new HistoryObject(id, IssueType.UNPLANNED,
-				type, oldValue, newValue, System.currentTimeMillis());
+	private void addHistory(HistoryType type, String newValue) {
+		HistoryObject history = new HistoryObject();
+		history.setIssueObjectId(objectId).setIssueType(IssueType.UNPLANNED).setHistoryType(type)
+			.setNewValue(newValue).setCreateTime(System.currentTimeMillis());
 		HistoryDAO.getInstance().create(history);
 	}
 
 	// add history for specific time
-	private void addHistory(int type, String oldValue, String newValue,
-			long specificTime) {
-		HistoryObject history = new HistoryObject(id, IssueType.UNPLANNED,
-				type, oldValue, newValue, specificTime);
+	private void addHistory(HistoryType type, String newValue, long specificTime) {
+		HistoryObject history = new HistoryObject();
+		history.setIssueObjectId(objectId).setIssueType(IssueType.UNPLANNED).setHistoryType(type)
+			.setNewValue(newValue).setCreateTime(specificTime);
 		HistoryDAO.getInstance().create(history);
 	}
 	

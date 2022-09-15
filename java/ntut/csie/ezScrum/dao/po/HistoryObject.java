@@ -1,8 +1,6 @@
 package ntut.csie.ezScrum.dao.po;
 
-import java.text.SimpleDateFormat;
 import java.util.Date;
-import java.util.HashMap;
 
 import org.codehaus.jettison.json.JSONException;
 import org.codehaus.jettison.json.JSONObject;
@@ -10,68 +8,37 @@ import org.codehaus.jettison.json.JSONObject;
 import ntut.csie.ezScrum.dao.AccountDao;
 import ntut.csie.ezScrum.dao.HistoryDAO;
 import ntut.csie.ezScrum.dao.consts.HistoryFieldConsts;
+import ntut.csie.ezScrum.dao.enums.HistoryType;
 import ntut.csie.ezScrum.dao.enums.IssueType;
+import ntut.csie.ezScrum.dao.exception.DaoCheckException;
+import ntut.csie.ezScrum.util.DateUtil;
 
 public class HistoryObject implements IBaseObject {
-	public static final int TYPE_CREATE = 1;
-	public static final int TYPE_NAME = 2;
-	public static final int TYPE_ESTIMATE = 3;
-	public static final int TYPE_REMAIMS = 4;
-	public static final int TYPE_ACTUAL = 5;
-	public static final int TYPE_IMPORTANCE = 6;
-	public static final int TYPE_VALUE = 7;
-	public static final int TYPE_ATTACH_FILE = 11;
-	public static final int TYPE_STATUS = 12;
-	public static final int TYPE_HANDLER = 13;
-	public static final int TYPE_SPECIFIC_TIME = 14;
-	public static final int TYPE_DROP = 15; // Drop from parent (for task
-	                                        // history)
-	public static final int TYPE_APPEND = 16; // Append to parent (for task
-	                                          // history)
-	public static final int TYPE_ADD = 17; // Add Child (for story history)
-	public static final int TYPE_REMOVE = 18; // Remove Child (for story
-	                                          // history)
-	public static final int TYPE_NOTE = 19;
-	public static final int TYPE_HOWTODEMO = 20;
-	public static final int TYPE_PARTNERS = 21;
-	public static final int TYPE_SPRINTID = 22;
-
-	private long mId;
-	private long mIssueId;
-	private long userId;
+	
+	private long objectId;
+	private long issueObjectId;
+	private long accountObjectId;
+	private long projectObjectId;
 	private String fieldName;
-	private String mNewValue;
+	private String newValue;
 	private IssueType issueType;
-	private long projectId;
-	private long mCreateTime;
+	private HistoryType historyType;
+	private long createTime;
 	
-	private int mHistoryType;
-	private String mOldValue = "";
+	private String oldValue = "";
 
-	public HistoryObject() {}
-
-	public HistoryObject(long issueId, IssueType issueType, int historyType,
-	        String oldValue, String newValue, long createTime) {
-		setIssueId(issueId);
-		setIssueType(issueType);
-		setHistoryType(historyType);
-		setOldValue(oldValue);
-		setNewValue(newValue);
-		setCreateTime(createTime);
-	}
-
-	public HistoryObject setId(long id) {
-		mId = id;
+	public HistoryObject setObjectId(long objectId) {
+		this.objectId = objectId;
 		return this;
 	}
 
-	public HistoryObject setIssueId(long issueId) {
-		mIssueId = issueId;
+	public HistoryObject setIssueObjectId(long issueObjectId) {
+		this.issueObjectId = issueObjectId;
 		return this;
 	}
 	
-	public HistoryObject setUserId(long userId) {
-		this.userId = userId;
+	public HistoryObject setAccountObjectId(long accountObjectId) {
+		this.accountObjectId = accountObjectId;
 		return this;
 	}
 	
@@ -85,41 +52,46 @@ public class HistoryObject implements IBaseObject {
 		return this;
 	}
 
-	public HistoryObject setHistoryType(int historyType) {
-		mHistoryType = historyType;
+	public HistoryObject setHistoryType(HistoryType historyType) {
+		this.historyType = historyType;
 		return this;
 	}
 
 	public HistoryObject setOldValue(String oldValue) {
-		mOldValue = oldValue;
+		this.oldValue = oldValue;
+		return this;
+	}
+	
+	public HistoryObject setNewValue(long newValue) {
+		this.newValue = String.valueOf(newValue);
 		return this;
 	}
 
 	public HistoryObject setNewValue(String newValue) {
-		mNewValue = newValue;
+		this.newValue = newValue;
 		return this;
 	}
 	
-	public HistoryObject setProjectId(long projectId) {
-		this.projectId = projectId;
+	public HistoryObject setProjectObjectId(long projectObjectId) {
+		this.projectObjectId = projectObjectId;
 		return this;
 	}
 
 	public HistoryObject setCreateTime(long createTime) {
-		mCreateTime = createTime;
+		this.createTime = createTime;
 		return this;
 	}
 
-	public long getId() {
-		return mId;
+	public long getObjectId() {
+		return objectId;
 	}
 
-	public long getIssueId() {
-		return mIssueId;
+	public long getIssueObjectId() {
+		return issueObjectId;
 	}
 	
-	public long getUserId() {
-		return userId;
+	public long getAccountObjectId() {
+		return accountObjectId;
 	}
 	
 	public String getFieldName() {
@@ -130,222 +102,115 @@ public class HistoryObject implements IBaseObject {
 		return issueType;
 	}
 
-	public int getHistoryType() {
-		return mHistoryType;
+	public HistoryType getHistoryType() {
+		return historyType;
 	}
 
 	public String getOldValue() {
-		return mOldValue;
+		return oldValue;
 	}
 
 	public String getNewValue() {
-		return mNewValue;
+		return newValue;
 	}
 	
-	public long getProjectId() {
-		return projectId;
+	public long getProjectObjectId() {
+		return projectObjectId;
 	}
 
 	public String getDescription() {
-		switch (mHistoryType) {
-			case TYPE_CREATE:
-				return getCreateDesc();
-			case TYPE_NAME:
-				return getQuoteDesc();
-			case TYPE_ESTIMATE:
-				return getNormalDesc();
-			case TYPE_REMAIMS:
-				return getNormalDesc();
-			case TYPE_ACTUAL:
-				return getNormalDesc();
-			case TYPE_IMPORTANCE:
-				return getNormalDesc();
-			case TYPE_VALUE:
-				return getNormalDesc();
-			case TYPE_ATTACH_FILE:
-				return getAttachFileDesc();
-			case TYPE_STATUS:
-				return getStatusDesc();
-			case TYPE_HANDLER:
-				return getHandlerDesc();
-			case TYPE_SPECIFIC_TIME:
-				return getNormalDesc();
-			case TYPE_NOTE:
-				return getQuoteDesc();
-			case TYPE_ADD:
-				return getAddChildDesc();
-			case TYPE_APPEND:
-				return getAppendParentDesc();
-			case TYPE_DROP:
-				return getDropChildDesc();
-			case TYPE_REMOVE:
-				return getRemoveParentDesc();
-			case TYPE_SPRINTID:
-				return getSprintDesc();
+		switch (historyType) {
+			case CREATE_TASK:
+			case CREATE_STORY:
+			case CREATE_UNPLANNED:
+			case CREATE_RETROSPECTIVE:
+				return getCreateDescription();
+			case NAME:
+			case NOTE:
+				return getValueChangeDescriptionWithQuote();
+			case ESTIMATION:
+			case REMAINS:
+			case ACTUAL:
+			case IMPORTANCE:
+			case VALUE:
+			case SPECIFIC_TIME:
+			case STATUS:
+				return getValueChangeDescription();
+			case HANDLER:
+				return getHandlerDescription();
+			case ATTACH_FILE:
+			case ADD_TASK:
+			case DROP_TASK:
+			case APPEND_TO_STORY:
+			case APPEND_TO_SPRINT:
+			case REMOVE_FROM_STORY:
+			case REMOVE_FROM_SPRINT:
+			case SPRINTID:
+				return getNormalDescription();
+			default:
+				return "";
 		}
-		return "";
 	}
 
-	public String getHistoryTypeString() {
-		switch (mHistoryType) {
-			case TYPE_NAME:
-				return "Name";
-			case TYPE_ESTIMATE:
-				return "Estimate";
-			case TYPE_REMAIMS:
-				return "Remains";
-			case TYPE_ACTUAL:
-				return "Actual Hour";
-			case TYPE_IMPORTANCE:
-				return "Importance";
-			case TYPE_VALUE:
-				return "Value";
-			case TYPE_ATTACH_FILE:
-				return "Attach File";
-			case TYPE_STATUS:
-				return "Status";
-			case TYPE_HANDLER:
-				return "Handler";
-			case TYPE_SPECIFIC_TIME:
-				return "Specific Time";
-			case TYPE_NOTE:
-				return "Note";
-			case TYPE_HOWTODEMO:
-				return "How To Demo";
-		}
-		return "";
+	private String getCreateDescription() {
+		return historyType.getDescription() + issueObjectId;
+	}
+	
+	private String getNormalDescription() {
+		return historyType.getDescription() + newValue;
 	}
 
-	private String getAttachFileDesc() {
-		return "Attach a file: " + mNewValue;
+	private String getValueChangeDescription() {
+		return String.format("Change [%s] to %s", historyType.getDescription(), newValue);
+	}
+	
+	private String getValueChangeDescriptionWithQuote() {
+		return String.format("Change [%s] to \"%s\"", historyType.getDescription(), newValue);
 	}
 
-	private String getNormalDesc() {
-		return String.format("%s => %s", mOldValue, mNewValue);
-	}
-
-	private String getQuoteDesc() {
-		return String.format("\"%s\" => \"%s\"", mOldValue, mNewValue);
-	}
-
-	private String getHandlerDesc() {
-		if (mOldValue.equals("-1") && !mNewValue.equals("-1")) {
+	private String getHandlerDescription() {
+		if (oldValue.equals("-1") && !newValue.equals("-1")) {
 			return AccountDao.getInstance()
-			        .get(Long.parseLong(mNewValue)).getUsername();
+			        .get(Long.parseLong(newValue)).getUsername();
 		}
 
-		if (!mOldValue.equals("-1") && mNewValue.equals("-1")) {
+		if (!oldValue.equals("-1") && newValue.equals("-1")) {
 			String newUsername = AccountDao.getInstance()
-			        .get(Long.parseLong(mOldValue)).getUsername();
+			        .get(Long.parseLong(oldValue)).getUsername();
 			return "Remove handler " + newUsername;
 		}
 
-		if (!mOldValue.equals("-1") && !mNewValue.equals("-1")) {
-			AccountObject oldUser = AccountDao.getInstance().get(Long.parseLong(mOldValue));
-			AccountObject newUser = AccountDao.getInstance().get(Long.parseLong(mNewValue));
-			String oldUsername = "";
+		if (!oldValue.equals("-1") && !newValue.equals("-1")) {
+			AccountObject newUser = AccountDao.getInstance().get(Long.parseLong(newValue));
 			String newUsername = "";
-			if (oldUser != null) {
-				oldUsername = oldUser.getUsername();
-			}
-
 			if (newUser != null) {
 				newUsername = newUser.getUsername();
 			}
-			return oldUsername + " => " + newUsername;
+			return historyType.getDescription() + newUsername;
 		}
 		return "";
-	}
-
-	private String getStatusDesc() {
-		HashMap<String, String> map = new HashMap<>();
-		if (issueType == IssueType.TASK) {
-			map.put(String.valueOf(TaskObject.STATUS_UNCHECK), "Not Check Out");
-			map.put(String.valueOf(TaskObject.STATUS_CHECK), "Check Out");
-			map.put(String.valueOf(TaskObject.STATUS_DONE), "Done");
-		} else if (issueType == IssueType.STORY) {
-			map.put(String.valueOf(StoryObject.STATUS_UNCHECK), "Not Check Out");
-			map.put(String.valueOf(StoryObject.STATUS_DONE), "Done");
-		} else {
-			map.put(String.valueOf(TaskObject.STATUS_UNCHECK), "Not Check Out");
-			map.put(String.valueOf(TaskObject.STATUS_CHECK), "Check Out");
-			map.put(String.valueOf(TaskObject.STATUS_DONE), "Done");
-		}
-
-		return map.get(mOldValue) + " => " + map.get(mNewValue);
-	}
-
-	private String getCreateDesc() {
-		String desc = "";
-		switch (issueType) {
-			case STORY:
-				desc = "Create Story #" + mIssueId;
-				break;
-			case TASK:
-				desc = "Create Task #" + mIssueId;
-				break;
-			case UNPLANNED:
-				desc = "Create Unplanned #" + mIssueId;
-				break;
-			case RETROSPECTIVE:
-				desc = "Create Retrospective #" + mIssueId;
-				break;
-		}
-		return desc;
-	}
-
-	private String getAppendParentDesc() {
-		if (issueType == IssueType.TASK) {
-			return "Append to Story #" + mNewValue;
-		} else if (issueType == IssueType.STORY) {
-			return "Append to Sprint #" + mNewValue;
-		}
-		return "";
-	}
-
-	private String getRemoveParentDesc() {
-		if (issueType == IssueType.TASK) {
-			return "Remove from Story #" + mNewValue;
-		} else if (issueType == IssueType.STORY) {
-			return "Remove from Sprint #" + mNewValue;
-		}
-		return "";
-	}
-
-	private String getAddChildDesc() {
-		if (issueType == IssueType.STORY) {
-			return "Add Task #" + mNewValue;
-		}
-		return "";
-	}
-
-	private String getDropChildDesc() {
-		if (issueType == IssueType.STORY) {
-			return "Drop Task #" + mNewValue;
-		}
-		return "";
-	}
-
-	private String getSprintDesc() {
-		return String.format("Sprint #%s => Sprint #%s", mOldValue, mNewValue);
 	}
 
 	public long getCreateTime() {
-		return mCreateTime;
+		return createTime;
 	}
 
 	public String getFormattedModifiedTime() {
-		SimpleDateFormat sdf = new SimpleDateFormat("yyyy/MM/dd-hh:mm:ss");
-		return sdf.format(new Date(mCreateTime));
+		return DateUtil.format16ByDate(new Date(createTime));
 	}
 
 	private boolean exists() {
-		HistoryObject history = HistoryDAO.getInstance().get(mId);
-		return history != null;
+		try {
+			HistoryObject history = HistoryDAO.getInstance().get(objectId);
+			return history != null;
+		} catch (DaoCheckException ex) {
+			ex.printStackTrace();
+		}
+		return false;
 	}
 
 	private void doCreate() {
-		mId = HistoryDAO.getInstance().create(this);
+		objectId = HistoryDAO.getInstance().create(this);
 	}
 
 	@Override
@@ -366,11 +231,13 @@ public class HistoryObject implements IBaseObject {
 	@Override
 	public JSONObject toJSON() throws JSONException {
 		JSONObject historyJson = new JSONObject();
-		historyJson.put(HistoryFieldConsts.ID, getId())
-		        .put(HistoryFieldConsts.ISSUE_ID, getIssueId())
+		historyJson.put(HistoryFieldConsts.OBJECT_ID, getObjectId())
+		        .put(HistoryFieldConsts.ISSUE_OBJECT_ID, getIssueObjectId())
 		        .put(HistoryFieldConsts.ISSUE_TYPE, getIssueType())
 		        .put(HistoryFieldConsts.HISTORY_TYPE, getHistoryType())
-		        .put(HistoryFieldConsts.FIELD_NAME, getDescription())
+		        .put(HistoryFieldConsts.NEW_VALUE, getNewValue())
+		        .put(HistoryFieldConsts.PROJECT_OBJECT_ID, getProjectObjectId())
+		        .put(HistoryFieldConsts.ACCOUNT_OBJECT_ID, getAccountObjectId())
 		        .put(HistoryFieldConsts.CREATE_TIME, getCreateTime());
 		return historyJson;
 	}

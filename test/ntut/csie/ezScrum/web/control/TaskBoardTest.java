@@ -11,6 +11,7 @@ import org.junit.After;
 import org.junit.Before;
 import org.junit.Test;
 
+import ntut.csie.ezScrum.dao.enums.TaskStatus;
 import ntut.csie.ezScrum.dao.po.ProjectObject;
 import ntut.csie.ezScrum.dao.po.SprintObject;
 import ntut.csie.ezScrum.dao.po.StoryObject;
@@ -87,17 +88,6 @@ public class TaskBoardTest {
 		// 讓 config 回到  Production 模式
 		mConfig.setTestMode(false);
 		mConfig.save();
-		
-		// release
-		mCP = null;
-		mCS = null;
-		mASTS = null;
-		mATTS = null;
-		mTaskBoard = null;
-		projectManager = null;
-		mConfig = null;
-		mSprintBacklogLogic = null;
-		mSprintBacklogMapper = null;
 	}
 
 	// TaskBoard getStories 照 Importance 排序測試1
@@ -222,11 +212,11 @@ public class TaskBoardTest {
 		calendar.add(Calendar.WEEK_OF_YEAR, -interval);
 		
 		// Create a project
-		ProjectObject project = new ProjectObject(projectName);
-		project.save();
+		ProjectObject project = new ProjectObject();
+		project.setName(projectName).save();
 		
 		// Create a sprint
-		SprintObject sprint = new SprintObject(project.getId());
+		SprintObject sprint = new SprintObject();
 		sprint.setStartDate(calendar.getTime())
 		      .setAvailableHours(availableHours)
 		      .setInterval(interval)
@@ -234,20 +224,23 @@ public class TaskBoardTest {
 		      .setGoal(sprintGoal)
 		      .setDemoDate(endDay)
 		      .setEndDate(endDay)
+		      .setProjectId(project.getId())
 		      .save();
 		
 		// Create a story
-		StoryObject story = new StoryObject(project.getId());
+		StoryObject story = new StoryObject();
 		story.setName(storyName)
 			 .setEstimate(storyEstimate)
 			 .setSprintId(sprint.getId())
+			 .setProjectId(project.getId())
 			 .save();
 		
 		// Create a task
-		TaskObject task = new TaskObject(project.getId());
+		TaskObject task = new TaskObject();
 		task.setName(taskName)
 			.setEstimate(taskEstimate)
 			.setStoryId(story.getId())
+			.setProjectId(project.getId())
 			.save();
 		
 		// Create TaskBoard
@@ -265,7 +258,7 @@ public class TaskBoardTest {
 		// Day 3 - Done all Task and Story
 		calendar.add(Calendar.DAY_OF_YEAR, 1);
 		task.setRemains(0)
-		    .setStatus(TaskObject.STATUS_DONE)
+		    .setStatus(TaskStatus.DONE)
 	        .save(calendar.getTimeInMillis());
 		
 		story.setStatus(StoryObject.STATUS_DONE)

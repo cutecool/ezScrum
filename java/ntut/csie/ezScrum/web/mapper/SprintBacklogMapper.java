@@ -9,6 +9,7 @@ import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
 import ntut.csie.ezScrum.dao.SprintDao;
+import ntut.csie.ezScrum.dao.enums.TaskStatus;
 import ntut.csie.ezScrum.dao.exception.DaoCheckException;
 import ntut.csie.ezScrum.dao.po.ProjectObject;
 import ntut.csie.ezScrum.dao.po.SprintObject;
@@ -298,7 +299,7 @@ public class SprintBacklogMapper {
 		TaskObject task = TaskObject.get(id);
 		if (task != null) {
 			task.setName(name).setHandlerId(handlerId).setPartnersId(partners)
-					.setNotes(notes).setStatus(TaskObject.STATUS_CHECK)
+					.setNotes(notes).setStatus(TaskStatus.CHECKOUT)
 					.save(specificDate.getTime());
 		}
 	}
@@ -318,7 +319,7 @@ public class SprintBacklogMapper {
 		TaskObject task = TaskObject.get(id);
 		if (task != null) {
 			task.setName(name).setNotes(notes).setActual(actual)
-					.setStatus(TaskObject.STATUS_DONE).setRemains(0)
+					.setStatus(TaskStatus.DONE).setRemains(0)
 					.setUpdateTime(specificDate.getTime())
 					.save(specificDate.getTime());
 		}
@@ -336,8 +337,8 @@ public class SprintBacklogMapper {
 		TaskObject task = TaskObject.get(id);
 		if (task != null) {
 			task.setName(name).setNotes(notes)
-					.setStatus(TaskObject.STATUS_CHECK)
-					.save(specificDate.getTime());
+				.setStatus(TaskStatus.CHECKOUT)
+				.save(specificDate.getTime());
 		}
 	}
 
@@ -354,9 +355,9 @@ public class SprintBacklogMapper {
 		TaskObject task = TaskObject.get(id);
 		if (task != null) {
 			task.setName(name).setNotes(notes).setHandlerId(noHandler)
-					.setPartnersId(new ArrayList<>())
-					.setStatus(TaskObject.STATUS_UNCHECK)
-					.save(specificDate.getTime());
+				.setPartnersId(new ArrayList<>())
+				.setStatus(TaskStatus.UNCHECK)
+				.save(specificDate.getTime());
 		}
 	}
 }

@@ -39,23 +39,21 @@ public class SprintBacklogTreeStructureTest {
 		
 		InitialSQL ini = new InitialSQL(mConfig);
 		ini.exe();// 初始化 SQL
-		ini = null;
 		
 		// create project
 		mCP = new CreateProject(mPROJECT_COUNT);
 		mCP.exeCreate();
 		mProjectId = mCP.getAllProjects().get(0).getId();
 		// create story
-		mStory = new StoryObject(mProjectId);
-		mStory.save();
+		mStory = new StoryObject();
+		mStory.setProjectId(mProjectId).save();
 		// create handler
-		mHandler = new AccountObject("account_handler");
-		mHandler.save();
+		mHandler = new AccountObject();
+		mHandler.setUsername("account_handler").save();
 		// create a task
-		mTask = new TaskObject(mProjectId);
-		mTask.setHandlerId(mHandler.getId());
-		mTask.setEstimate(10);
-		mTask.save();
+		mTask = new TaskObject();
+		mTask.setHandlerId(mHandler.getId()).setEstimate(10)
+			 .setProjectId(mProjectId).save();
 		mSprintBacklogLogic = new SprintBacklogLogic(mCP.getAllProjects().get(0));
 	}
 
@@ -71,14 +69,6 @@ public class SprintBacklogTreeStructureTest {
 		// 讓 config 回到  Production 模式
 		mConfig.setTestMode(false);
 		mConfig.save();
-		
-		ini = null;
-		mCP = null;
-		mStory = null;
-		mTask = null;
-		mHandler = null;
-		mSprintBacklogLogic = null;
-		mConfig = null;
 	}
 
 	/*-----------------------------------------------------------

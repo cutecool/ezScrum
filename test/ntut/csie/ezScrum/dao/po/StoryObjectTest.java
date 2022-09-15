@@ -15,6 +15,7 @@ import org.junit.Test;
 import ntut.csie.ezScrum.dao.AttachFileDao;
 import ntut.csie.ezScrum.dao.StoryDao;
 import ntut.csie.ezScrum.dao.TagDao;
+import ntut.csie.ezScrum.dao.enums.HistoryType;
 import ntut.csie.ezScrum.dao.enums.IssueType;
 import ntut.csie.ezScrum.dao.exception.DaoCheckException;
 import ntut.csie.ezScrum.issue.sql.service.core.Configuration;
@@ -34,7 +35,7 @@ public class StoryObjectTest {
 	private long mProjectId = -1;
 
 	@Before
-	public void setUp() throws Exception {
+	public void setUp() {
 		mConfig = new Configuration();
 		mConfig.setTestMode(true);
 		mConfig.save();
@@ -60,9 +61,6 @@ public class StoryObjectTest {
 		// 讓 config 回到 Production 模式
 		mConfig.setTestMode(false);
 		mConfig.save();
-
-		mConfig = null;
-		mCP = null;
 	}
 
 	@Test
@@ -126,54 +124,54 @@ public class StoryObjectTest {
 		assertEquals(11, histories.size());
 
 		HistoryObject history = histories.get(0);
-		assertEquals(HistoryObject.TYPE_CREATE, history.getHistoryType());
+		assertEquals(HistoryType.CREATE_STORY, history.getHistoryType());
 		assertEquals("", history.getNewValue());
 
 		history = histories.get(1);
-		assertEquals(HistoryObject.TYPE_APPEND, history.getHistoryType());
+		assertEquals(HistoryType.APPEND_TO_SPRINT, history.getHistoryType());
 		assertEquals("1", history.getNewValue());
 
 		history = histories.get(2);
-		assertEquals(HistoryObject.TYPE_NAME, history.getHistoryType());
+		assertEquals(HistoryType.NAME, history.getHistoryType());
 		assertEquals("TEST_NAME", history.getOldValue());
 		assertEquals("TEST_NAME2", history.getNewValue());
 
 		history = histories.get(3);
-		assertEquals(HistoryObject.TYPE_NOTE, history.getHistoryType());
+		assertEquals(HistoryType.NOTE, history.getHistoryType());
 		assertEquals("TEST_NOTE", history.getOldValue());
 		assertEquals("TEST_NOTE2", history.getNewValue());
 
 		history = histories.get(4);
-		assertEquals(HistoryObject.TYPE_HOWTODEMO, history.getHistoryType());
+		assertEquals(HistoryType.HOWTODEMO, history.getHistoryType());
 		assertEquals("TEST_HOW_TO_DEMO", history.getOldValue());
 		assertEquals("TEST_HOW_TO_DEMO2", history.getNewValue());
 
 		history = histories.get(5);
-		assertEquals(HistoryObject.TYPE_IMPORTANCE, history.getHistoryType());
+		assertEquals(HistoryType.IMPORTANCE, history.getHistoryType());
 		assertEquals("1", history.getOldValue());
 		assertEquals("2", history.getNewValue());
 
 		history = histories.get(6);
-		assertEquals(HistoryObject.TYPE_VALUE, history.getHistoryType());
+		assertEquals(HistoryType.VALUE, history.getHistoryType());
 		assertEquals("2", history.getOldValue());
 		assertEquals("3", history.getNewValue());
 
 		history = histories.get(7);
-		assertEquals(HistoryObject.TYPE_ESTIMATE, history.getHistoryType());
+		assertEquals(HistoryType.ESTIMATION, history.getHistoryType());
 		assertEquals("3", history.getOldValue());
 		assertEquals("4", history.getNewValue());
 
 		history = histories.get(8);
-		assertEquals(HistoryObject.TYPE_STATUS, history.getHistoryType());
+		assertEquals(HistoryType.STATUS, history.getHistoryType());
 		assertEquals("1", history.getOldValue());
 		assertEquals("0", history.getNewValue());
 
 		history = histories.get(9);
-		assertEquals(HistoryObject.TYPE_REMOVE, history.getHistoryType());
+		assertEquals(HistoryType.REMOVE_FROM_SPRINT, history.getHistoryType());
 		assertEquals("1", history.getNewValue());
 
 		history = histories.get(10);
-		assertEquals(HistoryObject.TYPE_APPEND, history.getHistoryType());
+		assertEquals(HistoryType.APPEND_TO_SPRINT, history.getHistoryType());
 		assertEquals("2", history.getNewValue());
 	}
 

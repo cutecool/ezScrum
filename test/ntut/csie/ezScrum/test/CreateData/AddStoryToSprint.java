@@ -1,6 +1,7 @@
 package ntut.csie.ezScrum.test.CreateData;
 
 import java.util.ArrayList;
+import java.util.List;
 
 import org.apache.commons.logging.Log;
 import org.apache.commons.logging.LogFactory;
@@ -14,7 +15,7 @@ public class AddStoryToSprint {
 	private int mSprintCount;
 	private int mProjectCount;
 	private CreateProject mCP;
-	private ArrayList<StoryObject> mStories = new ArrayList<StoryObject>();
+	private List<StoryObject> mStories = new ArrayList<>();
 
 	/**
 	 * Add story to sprint construct
@@ -58,11 +59,11 @@ public class AddStoryToSprint {
 		return mSprintCount;
 	}
 
-	public ArrayList<StoryObject> getStories() {
+	public List<StoryObject> getStories() {
 		return mStories;
 	}
 
-	public void exe() throws Exception {
+	public void exe() {
 		for (int i = 0; i < mProjectCount; i++) {
 			ProjectObject project = mCP.getAllProjects().get(i);
 			// 對每個 sprint 加入 mStoryCount 個 stories

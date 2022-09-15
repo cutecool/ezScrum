@@ -15,6 +15,7 @@ import org.junit.After;
 import org.junit.Before;
 import org.junit.Test;
 
+import ntut.csie.ezScrum.dao.enums.TaskStatus;
 import ntut.csie.ezScrum.dao.po.AccountObject;
 import ntut.csie.ezScrum.dao.po.ProjectObject;
 import ntut.csie.ezScrum.dao.po.StoryObject;
@@ -46,7 +47,6 @@ public class SprintBacklogHelperTest {
 		// 初始化 SQL
 		InitialSQL ini = new InitialSQL(mConfig);
 		ini.exe();
-		ini = null;
 
 		// create test data
 		int PROJECT_COUNT = 1;
@@ -76,7 +76,7 @@ public class SprintBacklogHelperTest {
 	}
 
 	@After
-	public void tearDown() throws Exception {
+	public void tearDown() {
 		InitialSQL ini = new InitialSQL(mConfig);
 		ini.exe();
 
@@ -87,13 +87,6 @@ public class SprintBacklogHelperTest {
 		// 讓 config 回到 Production 模式
 		mConfig.setTestMode(false);
 		mConfig.save();
-
-		ini = null;
-		mCP = null;
-		mCS = null;
-		mASTS = null;
-		mATTS = null;
-		mSprintBacklogHelper = null;
 	}
 
 	@Test
@@ -113,7 +106,7 @@ public class SprintBacklogHelperTest {
 		// check task status
 		assertNull(task.getStoryId());
 		assertEquals(-1, task.getHandlerId());
-		assertEquals(TaskObject.STATUS_UNCHECK, task.getStatus());
+		assertEquals(TaskStatus.UNCHECK, task.getStatus());
 	}
 
 	@Test
@@ -433,7 +426,7 @@ public class SprintBacklogHelperTest {
 
 	@Test
 	public void testGetStoriesInSprintResponseText() {
-		ArrayList<StoryObject> stories = mASTS.getStories();
+		List<StoryObject> stories = mASTS.getStories();
 		String actualResponse = mSprintBacklogHelper.getStoriesInSprintResponseText(
 				stories).toString();
 

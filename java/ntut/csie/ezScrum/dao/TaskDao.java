@@ -9,6 +9,7 @@ import java.util.List;
 import ntut.csie.ezScrum.dao.consts.IssuePartnerRelationConsts;
 import ntut.csie.ezScrum.dao.consts.TaskFieldConsts;
 import ntut.csie.ezScrum.dao.enums.IssueType;
+import ntut.csie.ezScrum.dao.enums.TaskStatus;
 import ntut.csie.ezScrum.dao.exception.DaoCheckException;
 import ntut.csie.ezScrum.dao.po.TaskObject;
 import ntut.csie.ezScrum.issue.sql.service.core.IQueryValueSet;
@@ -39,7 +40,7 @@ public class TaskDao extends AbstractDao<TaskObject, TaskObject> {
 		valueSet.addInsertValue(TaskFieldConsts.REMAIN, task.getRemains());
 		valueSet.addInsertValue(TaskFieldConsts.ACTUAL, task.getActual());
 		valueSet.addInsertValue(TaskFieldConsts.NOTES, task.getNotes());
-		valueSet.addInsertValue(TaskFieldConsts.STATUS, task.getStatus());
+		valueSet.addInsertValue(TaskFieldConsts.STATUS, task.getStatus().getIndex());
 		valueSet.addInsertValue(TaskFieldConsts.PROJECT_ID, task.getProjectId());
 		valueSet.addInsertValue(TaskFieldConsts.STORY_ID, task.getStoryId());
 		valueSet.addInsertValue(TaskFieldConsts.CREATE_TIME, currentTime);
@@ -79,7 +80,7 @@ public class TaskDao extends AbstractDao<TaskObject, TaskObject> {
 		valueSet.addInsertValue(TaskFieldConsts.REMAIN, task.getRemains());
 		valueSet.addInsertValue(TaskFieldConsts.ACTUAL, task.getActual());
 		valueSet.addInsertValue(TaskFieldConsts.NOTES, task.getNotes());
-		valueSet.addInsertValue(TaskFieldConsts.STATUS, task.getStatus());
+		valueSet.addInsertValue(TaskFieldConsts.STATUS, task.getStatus().getIndex());
 		valueSet.addInsertValue(TaskFieldConsts.STORY_ID, task.getStoryId());
 		valueSet.addInsertValue(TaskFieldConsts.UPDATE_TIME, updateTime);
 		valueSet.addEqualCondition(TaskFieldConsts.ID, task.getId());
@@ -211,19 +212,11 @@ public class TaskDao extends AbstractDao<TaskObject, TaskObject> {
 			.setEstimate(result.getInt(TaskFieldConsts.ESTIMATION))
 			.setRemains(result.getInt(TaskFieldConsts.REMAIN))
 			.setActual(result.getInt(TaskFieldConsts.ACTUAL))
-			.setStatus(convertStatus(result.getString(TaskFieldConsts.STATUS)))
+			.setStatus(TaskStatus.getStatusByName(result.getString(TaskFieldConsts.STATUS)))
 			.setNotes(result.getString(TaskFieldConsts.NOTES))
 			.setStoryId(toLong((BigInteger)result.getObject(TaskFieldConsts.STORY_ID)))
 			.setCreateTime(result.getLong(TaskFieldConsts.CREATE_TIME))
 			.setUpdateTime(result.getLong(TaskFieldConsts.UPDATE_TIME));
 		return task;
-	}
-	
-	private static int convertStatus(String statusStr) {
-		try {
-			return Integer.valueOf(statusStr);
-		} catch (NumberFormatException ex) {
-			return 0;
-		}
 	}
 }

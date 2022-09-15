@@ -33,8 +33,8 @@ public class EditUnplannedItem {
 	public void exe() {
 		for (UnplannedObject unplanned :  mCU.getUnplanneds()) {
 			UnplannedInfo unplannedInfo = new UnplannedInfo();
-			unplannedInfo.id = unplanned.getId();
-			unplannedInfo.sprintId = unplanned.getSprintId();
+			unplannedInfo.id = unplanned.getObjectId();
+			unplannedInfo.sprintId = unplanned.getSprintObjectId();
 			unplannedInfo.name = unplanned.getName();
 			unplannedInfo.notes = TEST_NOTE;
 			unplannedInfo.status = unplanned.getStatus();
@@ -53,8 +53,8 @@ public class EditUnplannedItem {
 	public void exe_CHECKOUT() {
 		for (UnplannedObject unplanned :  mCU.getUnplanneds()) {
 			UnplannedInfo unplannedInfo = new UnplannedInfo();
-			unplannedInfo.id = unplanned.getId();
-			unplannedInfo.sprintId = unplanned.getSprintId();
+			unplannedInfo.id = unplanned.getObjectId();
+			unplannedInfo.sprintId = unplanned.getSprintObjectId();
 			unplannedInfo.name = unplanned.getName();
 			unplannedInfo.notes = TEST_NOTE;
 			unplannedInfo.status = UnplannedStatus.ASSIGNED;
@@ -73,8 +73,8 @@ public class EditUnplannedItem {
 	public void exe_DONE() {
 		for (UnplannedObject unplanned : mCU.getUnplanneds()) {
 			UnplannedInfo unplannedInfo = new UnplannedInfo();
-			unplannedInfo.id = unplanned.getId();
-			unplannedInfo.sprintId = unplanned.getSprintId();
+			unplannedInfo.id = unplanned.getObjectId();
+			unplannedInfo.sprintId = unplanned.getSprintObjectId();
 			unplannedInfo.name = unplanned.getName();
 			unplannedInfo.notes = TEST_NOTE;
 			unplannedInfo.status = UnplannedStatus.CLOSED;

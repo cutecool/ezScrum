@@ -3,8 +3,7 @@ package ntut.csie.ezScrum.dao.enums;
 public enum UnplannedStatus {
 	NEW(1, "new"),
 	ASSIGNED(2, "assigned"),
-	CLOSED(3, "closed"),
-	UNKNOWN(0, "unknown");
+	CLOSED(3, "closed");
 	
 	private int index;
 	private String name;
@@ -27,7 +26,7 @@ public enum UnplannedStatus {
 			if (index == status.getIndex())
 				return status;
 		}
-		return UNKNOWN;
+		return null;
 	}
 	
 	public static UnplannedStatus getStatusByName(String name) {
@@ -35,6 +34,6 @@ public enum UnplannedStatus {
 			if (name.equals(status.getName()))
 				return status;
 		}
-		return UNKNOWN;
+		return null;
 	}
 }

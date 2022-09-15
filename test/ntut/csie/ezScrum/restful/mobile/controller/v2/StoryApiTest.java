@@ -4,7 +4,7 @@ import static org.junit.Assert.assertEquals;
 
 import java.io.ByteArrayInputStream;
 import java.io.IOException;
-import java.util.ArrayList;
+import java.nio.charset.StandardCharsets;
 import java.util.List;
 
 import org.apache.http.HttpResponse;
@@ -58,7 +58,7 @@ public class StoryApiTest extends TestableApi {
 	private ProjectObject mProject;
 
 	@Before
-	public void setUp() throws Exception {
+	public void setUp() throws IOException {
 		// change to test mode
 		mConfig = new Configuration();
 		mConfig.setTestMode(true);
@@ -117,16 +117,10 @@ public class StoryApiTest extends TestableApi {
 		
 		// stop server
 		mServer.stop(0);
-
-		// release
-		mCP = null;
-		mCS = null;
-		mProject = null;
-		mConfig = null;
 	}
 
 	@Test
-	public void testPost() throws Exception {
+	public void testPost() throws JSONException, IOException {
 		// 預設已經新增五個 stories
 		List<StoryObject> stories = mProject.getStories();
 		assertEquals(5, stories.size());
@@ -142,7 +136,7 @@ public class StoryApiTest extends TestableApi {
 		BasicHttpEntity entity = new BasicHttpEntity();
 		entity.setContent(new ByteArrayInputStream(storyJson.toString()
 				.getBytes()));
-		entity.setContentEncoding("utf-8");
+		entity.setContentEncoding(StandardCharsets.UTF_8.name());
 		HttpPost httpPost = new HttpPost(API_URL);
 		httpPost.setEntity(entity);
 		setHeaders(httpPost, mAccountId, mPlatformType);
@@ -173,12 +167,12 @@ public class StoryApiTest extends TestableApi {
 		BasicHttpEntity entity = new BasicHttpEntity();
 		entity.setContent(new ByteArrayInputStream(storyJson.toString()
 				.getBytes()));
-		entity.setContentEncoding("utf-8");
+		entity.setContentEncoding(StandardCharsets.UTF_8.name());
 		HttpPut httpPut = new HttpPut(API_URL + "/" + story.getId());
 		httpPut.setEntity(entity);
 		setHeaders(httpPut, mAccountId, mPlatformType);
 		HttpResponse httpResponse = mClient.execute(httpPut);
-		String result = EntityUtils.toString(httpResponse.getEntity(), "utf-8");
+		String result = EntityUtils.toString(httpResponse.getEntity(), StandardCharsets.UTF_8.name());
 		
 		System.out.println(result);
 		JSONObject response = new JSONObject(result);
@@ -208,7 +202,7 @@ public class StoryApiTest extends TestableApi {
 		setHeaders(httpGet, mAccountId, mPlatformType);
 		HttpResponse httpResponse = mClient.execute(httpGet);
 		String response = EntityUtils.toString(httpResponse.getEntity(),
-				"utf-8");
+				StandardCharsets.UTF_8.name());
 
 		JSONObject storyJson = new JSONObject(response);
 		assertEquals(story.getId(), storyJson.getLong("id"));
@@ -229,9 +223,9 @@ public class StoryApiTest extends TestableApi {
 		setHeaders(httpGet, mAccountId, mPlatformType);
 		HttpResponse httpResponse = mClient.execute(httpGet);
 		String response = EntityUtils.toString(httpResponse.getEntity(),
-				"utf-8");
+				StandardCharsets.UTF_8.name());
 
-		ArrayList<StoryObject> stories = mCPB.getStories();
+		List<StoryObject> stories = mCPB.getStories();
 
 		JSONObject storiesJson = new JSONObject(response);
 		for (int i = 0; i < stories.size(); i++) {

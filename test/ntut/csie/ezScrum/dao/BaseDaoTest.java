@@ -14,6 +14,7 @@ import org.slf4j.LoggerFactory;
 
 import ntut.csie.ezScrum.dao.consts.AccountFieldsConsts;
 import ntut.csie.ezScrum.dao.consts.AttachFileConsts;
+import ntut.csie.ezScrum.dao.consts.HistoryFieldConsts;
 import ntut.csie.ezScrum.dao.consts.ProjectFieldsConsts;
 import ntut.csie.ezScrum.dao.consts.ProjectRoleFieldConsts;
 import ntut.csie.ezScrum.dao.consts.ReleaseFieldConsts;
@@ -27,11 +28,14 @@ import ntut.csie.ezScrum.dao.consts.TagFieldConsts;
 import ntut.csie.ezScrum.dao.consts.TaskFieldConsts;
 import ntut.csie.ezScrum.dao.consts.TokenFieldConsts;
 import ntut.csie.ezScrum.dao.consts.UnplannedFieldConsts;
+import ntut.csie.ezScrum.dao.enums.HistoryType;
 import ntut.csie.ezScrum.dao.enums.IssueType;
 import ntut.csie.ezScrum.dao.enums.RoleEnum;
+import ntut.csie.ezScrum.dao.enums.TaskStatus;
 import ntut.csie.ezScrum.dao.enums.UnplannedStatus;
 import ntut.csie.ezScrum.dao.po.AccountObject;
 import ntut.csie.ezScrum.dao.po.AttachFileObject;
+import ntut.csie.ezScrum.dao.po.HistoryObject;
 import ntut.csie.ezScrum.dao.po.ProjectObject;
 import ntut.csie.ezScrum.dao.po.ProjectRole;
 import ntut.csie.ezScrum.dao.po.ReleaseObject;
@@ -358,7 +362,7 @@ public class BaseDaoTest {
 						.setEstimate(result.getInt(TaskFieldConsts.ESTIMATION))
 						.setRemains(result.getInt(TaskFieldConsts.REMAIN))
 						.setActual(result.getInt(TaskFieldConsts.ACTUAL))
-						.setStatus(convertStatus(result.getString(TaskFieldConsts.STATUS)))
+						.setStatus(TaskStatus.getStatusByName(result.getString(TaskFieldConsts.STATUS)))
 						.setNotes(result.getString(TaskFieldConsts.NOTES))
 						.setStoryId(toLong((BigInteger)result.getObject(TaskFieldConsts.STORY_ID)))
 						.setCreateTime(result.getLong(TaskFieldConsts.CREATE_TIME))
@@ -426,14 +430,6 @@ public class BaseDaoTest {
 		return retrospectiveFromDB;
 	}
 	
-	private static int convertStatus(String statusStr) {
-		try {
-			return Integer.valueOf(statusStr);
-		} catch (NumberFormatException ex) {
-			return 0;
-		}
-	}
-	
 	protected UnplannedObject getUnplannedById(long id) {
 		IQueryValueSet valueSet = new MySQLQuerySet();
 		valueSet.addTableName(UnplannedFieldConsts.TABLE_NAME);
@@ -445,16 +441,16 @@ public class BaseDaoTest {
 			if (result.next()) {
 				unplannedFromDB = new UnplannedObject();
 				UnplannedStatus status = UnplannedStatus.getStatusByName(result.getString(UnplannedFieldConsts.STATUS));
-				unplannedFromDB.setId(result.getLong(UnplannedFieldConsts.ID))
-								.setUnplannedId(result.getLong(UnplannedFieldConsts.UNPLANNED_ID))
-								.setProject(result.getLong(UnplannedFieldConsts.PROJECT_ID))
+				unplannedFromDB.setObjectId(result.getLong(UnplannedFieldConsts.ID))
+								.setViewId(result.getLong(UnplannedFieldConsts.UNPLANNED_ID))
+								.setProjectObjectId(result.getLong(UnplannedFieldConsts.PROJECT_ID))
 								.setName(result.getString(UnplannedFieldConsts.NAME))
 								.setHandlerId(result.getLong(UnplannedFieldConsts.HANDLER_ID))
 								.setEstimation(result.getInt(UnplannedFieldConsts.ESTIMATION))
 								.setActual(result.getInt(UnplannedFieldConsts.ACTUAL))
 								.setStatus(status)
 								.setNotes(result.getString(UnplannedFieldConsts.NOTES))
-								.setSprintId(result.getLong(UnplannedFieldConsts.SPRINT_ID))
+								.setSprintObjectId(result.getLong(UnplannedFieldConsts.SPRINT_ID))
 								.setCreateTime(result.getLong(UnplannedFieldConsts.CREATE_TIME))
 								.setUpdateTime(result.getLong(UnplannedFieldConsts.UPDATE_TIME));
 			}
@@ -509,6 +505,31 @@ public class BaseDaoTest {
 			logger.error("Failed to get token data. ex: {}", ex.getMessage(), ex);
 		}
 		return tokenFromDB;
+	}
+	
+	protected HistoryObject getHistoryById(long id) {
+		IQueryValueSet valueSet = new MySQLQuerySet();
+		valueSet.addTableName(HistoryFieldConsts.TABLE_NAME);
+		valueSet.addEqualCondition(HistoryFieldConsts.OBJECT_ID, id);
+		
+		String query = valueSet.getSelectQuery();
+		HistoryObject historyFromDB = null;
+		try (ResultSet result = initialSql.doSqlQuery(query)) {
+			if (result.next()) {
+				historyFromDB = new HistoryObject();
+				historyFromDB.setObjectId(result.getLong(HistoryFieldConsts.OBJECT_ID))
+						.setIssueObjectId(result.getLong(HistoryFieldConsts.ISSUE_OBJECT_ID))
+						.setIssueType(IssueType.getTypeByIndex(result.getInt(HistoryFieldConsts.ISSUE_TYPE)))
+						.setHistoryType(HistoryType.getTypeByIndex(result.getInt(HistoryFieldConsts.HISTORY_TYPE)))
+						.setNewValue(result.getString(HistoryFieldConsts.NEW_VALUE))
+						.setProjectObjectId(result.getLong(HistoryFieldConsts.PROJECT_OBJECT_ID))
+						.setAccountObjectId(result.getLong(HistoryFieldConsts.ACCOUNT_OBJECT_ID))
+						.setCreateTime(result.getLong(HistoryFieldConsts.CREATE_TIME));
+			}
+		} catch (SQLException ex) {
+			logger.error("Failed to get history data. ex: {}", ex.getMessage(), ex);
+		}
+		return historyFromDB;
 	}
 	
 	private static Long toLong(BigInteger value) {

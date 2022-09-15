@@ -169,7 +169,6 @@ public class DateUtil {
 		return format.parse(text);
 	}
 
-	// �N�ɶ��h���ѥH�U����T
 	public static Date dayFilter(Date date) {
 		SimpleDateFormat format = new SimpleDateFormat(_8DIGIT_DATE_1);
 		return dayFilter(format.format(date));

@@ -5,12 +5,10 @@ import static org.junit.Assert.assertEquals;
 import java.io.ByteArrayInputStream;
 import java.io.IOException;
 import java.nio.charset.StandardCharsets;
-import java.util.ArrayList;
 import java.util.List;
 
 import org.apache.commons.codec.binary.Base64;
 import org.apache.http.HttpResponse;
-import org.apache.http.client.ClientProtocolException;
 import org.apache.http.client.HttpClient;
 import org.apache.http.client.methods.HttpDelete;
 import org.apache.http.client.methods.HttpGet;
@@ -30,9 +28,9 @@ import com.sun.net.httpserver.HttpServer;
 
 import ntut.csie.ezScrum.dao.StoryDao;
 import ntut.csie.ezScrum.dao.TagDao;
+import ntut.csie.ezScrum.dao.enums.HistoryType;
 import ntut.csie.ezScrum.dao.enums.IssueType;
 import ntut.csie.ezScrum.dao.exception.DaoCheckException;
-import ntut.csie.ezScrum.dao.po.HistoryObject;
 import ntut.csie.ezScrum.dao.po.ProjectObject;
 import ntut.csie.ezScrum.dao.po.StoryObject;
 import ntut.csie.ezScrum.dao.po.TagObject;
@@ -61,7 +59,7 @@ public class ProductBacklogWebServiceControllerTest {
 	private String mProjectName;
 
 	@Before
-	public void setUp() throws Exception {
+	public void setUp() throws IOException {
 		// start server
 		mServer = HttpServerFactory.create(SERVER_URL);
 		mServer.start();
@@ -106,22 +104,16 @@ public class ProductBacklogWebServiceControllerTest {
 		
 		mConfig.setTestMode(false);
 		mConfig.save();
-
-		// release
-		mCP = null;
-		mCPB = null;
-		mProject = null;
-		mConfig = null;
 	}
 
 	@Test
-	public void testGetProductBacklogList() throws Exception {
+	public void testGetProductBacklogList() throws IOException, JSONException {
 		String URL = String.format(API_URL, mProjectName, "storylist", mUsername, mPassword);
 		HttpGet httpGet = new HttpGet(URL);
 		HttpResponse httpResponse = mHttpClient.execute(httpGet);
 		String response = EntityUtils.toString(httpResponse.getEntity(), "utf-8");
 		
-		ArrayList<StoryObject> stories = mCPB.getStories();
+		List<StoryObject> stories = mCPB.getStories();
 		
 		JSONObject storiesJson = new JSONObject(response);
 		for (int i = 0; i < stories.size(); i++) {
@@ -161,7 +153,7 @@ public class ProductBacklogWebServiceControllerTest {
 	}
 	
 	@Test
-	public void testCreateStory() throws Exception {
+	public void testCreateStory() throws JSONException, IOException {
 		JSONObject storyJson = new JSONObject();
 		storyJson
 			.put("name", "TEST_STORY")
@@ -195,7 +187,7 @@ public class ProductBacklogWebServiceControllerTest {
 	}
 	
 	@Test
-	public void testUpdateStory() throws Exception {
+	public void testUpdateStory() throws JSONException, IOException, DaoCheckException {
 		JSONObject storyJson = new JSONObject();
 		storyJson
 			.put("id", 1)
@@ -275,7 +267,7 @@ public class ProductBacklogWebServiceControllerTest {
 	}
 	
 	@Test
-	public void testDeleteStory() throws Exception {
+	public void testDeleteStory() throws IOException, JSONException, DaoCheckException {
 		StoryObject story = mCPB.getStories().get(0);
 		String URL = String.format(API_URL, mProjectName, "storylist/" + story.getId(), mUsername, mPassword);
 		HttpDelete httpDelete = new HttpDelete(URL);
@@ -290,7 +282,7 @@ public class ProductBacklogWebServiceControllerTest {
 	}
 	
 	@Test
-	public void testGetTagList() throws ClientProtocolException, IOException, DaoCheckException, JSONException {
+	public void testGetTagList() throws IOException, DaoCheckException, JSONException {
 		// create tags
 		TagObject tag1 = new TagObject();
 		tag1.setName("QOQ").setProjectId(mProject.getId()).save();
@@ -318,7 +310,7 @@ public class ProductBacklogWebServiceControllerTest {
 	}
 	
 	@Test
-	public void testGetStoryHistory() throws Exception {
+	public void testGetStoryHistory() throws IOException, JSONException {
 		StoryObject story = mCPB.getStories().get(0);
 		
 		String URL = String.format(API_URL, mProjectName, story.getId() + "/history", mUsername, mPassword);
@@ -334,6 +326,6 @@ public class ProductBacklogWebServiceControllerTest {
 		assertEquals("Create Story #1", historyJson.getString("description"));
 		assertEquals(story.getId(), historyJson.getLong("issue_id"));
 		assertEquals(IssueType.STORY, historyJson.getInt("issue_type"));
-		assertEquals(HistoryObject.TYPE_CREATE, historyJson.getInt("type"));
+		assertEquals(HistoryType.CREATE_STORY, historyJson.getInt("type"));
 	}
 }

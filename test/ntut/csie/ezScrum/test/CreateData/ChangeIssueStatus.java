@@ -3,6 +3,7 @@ package ntut.csie.ezScrum.test.CreateData;
 import java.text.SimpleDateFormat;
 import java.util.ArrayList;
 import java.util.Date;
+import java.util.List;
 
 import ntut.csie.ezScrum.dao.po.ProjectObject;
 import ntut.csie.ezScrum.dao.po.StoryObject;
@@ -14,13 +15,13 @@ import ntut.csie.ezScrum.web.mapper.SprintBacklogMapper;
 import ntut.csie.jcis.core.util.DateUtil;
 
 public class ChangeIssueStatus {
-	private ArrayList<TaskObject> mTasks = new ArrayList<TaskObject>();
-	private ArrayList<StoryObject> mStories = new ArrayList<StoryObject>();
+	private List<TaskObject> mTasks = new ArrayList<>();
+	private List<StoryObject> mStories = new ArrayList<>();
 	private CreateProject mCP;
 	private Date mSetDoneDate = null;
 	private Configuration mConfiguration = new Configuration();
 	
-	public <E> ChangeIssueStatus(ArrayList<E> issues, CreateProject CP) {
+	public <E> ChangeIssueStatus(List<E> issues, CreateProject CP) {
 		for(Object object : issues){
 			if (object instanceof StoryObject) {
 				StoryObject story = (StoryObject) object;

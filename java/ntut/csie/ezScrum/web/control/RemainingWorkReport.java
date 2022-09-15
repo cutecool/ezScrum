@@ -10,6 +10,7 @@ import java.util.List;
 import java.util.Map;
 import java.util.TreeMap;
 
+import ntut.csie.ezScrum.dao.enums.TaskStatus;
 import ntut.csie.ezScrum.dao.po.ProjectObject;
 import ntut.csie.ezScrum.dao.po.StoryObject;
 import ntut.csie.ezScrum.dao.po.TaskObject;
@@ -22,6 +23,7 @@ import ntut.csie.ezScrum.iteration.core.ScrumEnum;
 import ntut.csie.ezScrum.pic.core.IUserSession;
 import ntut.csie.ezScrum.restful.mobile.support.ConvertRemainingWorkReport;
 import ntut.csie.ezScrum.restful.mobile.support.IScrumReport;
+import ntut.csie.ezScrum.util.DateUtil;
 import ntut.csie.ezScrum.web.helper.SprintPlanHelper;
 import ntut.csie.ezScrum.web.iternal.ISummaryEnum;
 import ntut.csie.ezScrum.web.logic.SprintBacklogLogic;
@@ -31,8 +33,8 @@ import ntut.csie.jcis.core.util.ChartUtil;
 import ntut.csie.jcis.resource.core.IProject;
 
 public class RemainingWorkReport {
-	final private String mNAME = ISummaryEnum.REMAININGWORK_SUMMARY_NAME;
-	final private long mOneDay = 24 * 3600 * 1000;
+	private final String mNAME = ISummaryEnum.REMAININGWORK_SUMMARY_NAME;
+	private final long mOneDay = 24 * 3600 * 1000;
 	private ProjectObject mProject;
 	private Date mChartStartDate = null;
 	private Date mChartEndDate = null;
@@ -40,17 +42,17 @@ public class RemainingWorkReport {
 	private IITSService mIITS;
 	private String mCategory;
 	private Configuration mConfiguration;
-	private final static String REMAININGWORK_CHART_FILE1 = "RemainingWork1.png";
-	private final static String REMAININGWORK_CHART_FILE2 = "RemainingWork2.png";
+	private static final String REMAININGWORK_CHART_FILE1 = "RemainingWork1.png";
+	private static final String REMAININGWORK_CHART_FILE2 = "RemainingWork2.png";
 	private String mChartPath = "";
 	private int mAssignedQuantity;
 	private int mTotalQuantity;
 	private int mDoneQuantity;
 	private int mNonAssignQuantity;
 	private long mSprintId;
-	private Map<Date, Integer> mNonAssignMap = new TreeMap<Date, Integer>();
-	private Map<Date, Integer> mAssignedMap = new TreeMap<Date, Integer>();
-	private Map<Date, Integer> mDoneMap = new TreeMap<Date, Integer>();
+	private Map<Date, Integer> mNonAssignMap = new TreeMap<>();
+	private Map<Date, Integer> mAssignedMap = new TreeMap<>();
+	private Map<Date, Integer> mDoneMap = new TreeMap<>();
 	private Date mToday = new Date();
 
 	public RemainingWorkReport(ProjectObject project, IUserSession userSession, String category, long sprintid) {
@@ -138,28 +140,25 @@ public class RemainingWorkReport {
 	}
 
 	private void countTaskStatusChange(List<TaskObject> tasks, Date date) {
-		int doneCount = 0, assignCount = 0, nonCount = 0;
+		int doneCount = 0;
+		int assignCount = 0;
+		int nonCount = 0;
 		if (date.getTime() != mToday.getTime()) {
 			// 當日期不為當天時，要做處理
-			SimpleDateFormat format = new SimpleDateFormat("yyyy/MM/dd");
-			String dateFormat = format.format(date);
-			try {
-				date = format.parse(dateFormat);	// 去除分秒格式
-			} catch (ParseException e) {
-				e.printStackTrace();
-			}
+			String dateFormat = DateUtil.dateToString(date);
+			date = DateUtil.stringToDate(dateFormat);			// 去除分秒格式
 			date = new Date(date.getTime() + 24 * 3599999);		// 當天日期加上 23:59:59，這樣計算出來的報表才是當日所有
 		}
 		if (tasks != null) {
 			for (TaskObject task : tasks) {
 				switch (task.getStatus(date)) {
-					case TaskObject.STATUS_UNCHECK:
+					case UNCHECK:
 						nonCount++;
 						break;
-					case TaskObject.STATUS_CHECK:
+					case CHECKOUT:
 						assignCount++;
 						break;
-					case TaskObject.STATUS_DONE:
+					case DONE:
 						doneCount++;
 						break;
 					default:
@@ -192,16 +191,13 @@ public class RemainingWorkReport {
 	}
 
 	private void countStoryStatusChange(List<StoryObject> stories, Date date) {
-		int doneCount = 0, assignCount = 0, nonCount = 0;
+		int doneCount = 0;
+		int assignCount = 0;
+		int nonCount = 0;
 		if (date.getTime() != mToday.getTime()) {
 			// 當日期不為當天時，要做處理
-			SimpleDateFormat format = new SimpleDateFormat("yyyy/MM/dd");
-			String dateFormat = format.format(date);
-			try {
-				date = format.parse(dateFormat);	// 去除分秒格式
-			} catch (ParseException e) {
-				e.printStackTrace();
-			}
+			String dateFormat = DateUtil.dateToString(date);
+			date = DateUtil.stringToDate(dateFormat);			// 去除分秒格式
 			date = new Date(date.getTime() + 24 * 3599999);		// 當天日期加上 23:59:59，這樣計算出來的報表才是當日所有
 		}
 		boolean flag = false;
@@ -217,8 +213,8 @@ public class RemainingWorkReport {
 					doneCount++;
 					flag = true;
 					break;
-				} else if (task.getStatus(date) == TaskObject.STATUS_CHECK
-				        || task.getStatus(date) == TaskObject.STATUS_DONE) {
+				} else if (task.getStatus(date) == TaskStatus.CHECKOUT
+				        || task.getStatus(date) == TaskStatus.DONE) {
 					assignCount++;
 					flag = true;
 					break;
@@ -240,7 +236,7 @@ public class RemainingWorkReport {
 		mIITS.openConnect();
 		IIssue[] issues = mIITS.getIssues(mProject.getName());
 		mIITS.closeConnect();
-		List<IIssue> tempIssues = new ArrayList<IIssue>();
+		List<IIssue> tempIssues = new ArrayList<>();
 		for (IIssue issue : issues) {
 			if (issue.getCategory().equals(mCategory)) {
 				tempIssues.add(issue);
@@ -262,16 +258,13 @@ public class RemainingWorkReport {
 	}
 	
 	private void countIssueStatusChange(List<IIssue> issues, Date date) {
-		int doneCount = 0, assignCount = 0, nonCount = 0;
+		int doneCount = 0;
+		int assignCount = 0;
+		int nonCount = 0;
 		if (date.getTime() != mToday.getTime()) {
 			// 當日期不為當天時，要做處理
-			SimpleDateFormat format = new SimpleDateFormat("yyyy/MM/dd");
-			String dateFormat = format.format(date);
-			try {
-				date = format.parse(dateFormat);	// 去除分秒格式
-			} catch (ParseException e) {
-				e.printStackTrace();
-			}
+			String dateFormat = DateUtil.dateToString(date);
+			date = DateUtil.stringToDate(dateFormat);			// 去除分秒格式
 			date = new Date(date.getTime() + 24 * 3599999);		// 當天日期加上 23:59:59，這樣計算出來的報表才是當日所有
 		}
 		if (issues != null) {

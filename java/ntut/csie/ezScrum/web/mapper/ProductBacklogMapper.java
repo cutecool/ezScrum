@@ -5,6 +5,7 @@ import java.util.ArrayList;
 import java.util.Date;
 import java.util.List;
 
+import ntut.csie.ezScrum.dao.enums.HistoryType;
 import ntut.csie.ezScrum.dao.enums.IssueType;
 import ntut.csie.ezScrum.dao.po.AttachFileObject;
 import ntut.csie.ezScrum.dao.po.HistoryObject;
@@ -247,27 +248,27 @@ public class ProductBacklogMapper {
 		
 		if (addHistory) {
 			if (!newIssue.getSummary().equals(oldIssue.getSummary())) {
-				addHistory(issueId, newIssue.getIssueType(), HistoryObject.TYPE_NAME,
+				addHistory(issueId, newIssue.getIssueType(), HistoryType.NAME,
 						oldIssue.getSummary(), newIssue.getSummary());
 			}
 			if (!newIssue.getValue().equals(oldIssue.getValue())) {
-				addHistory(issueId, newIssue.getIssueType(), HistoryObject.TYPE_VALUE,
+				addHistory(issueId, newIssue.getIssueType(), HistoryType.VALUE,
 						oldIssue.getValue(), newIssue.getValue());
 			}
 			if (!newIssue.getImportance().equals(oldIssue.getImportance())) {
-				addHistory(issueId, newIssue.getIssueType(), HistoryObject.TYPE_IMPORTANCE,
+				addHistory(issueId, newIssue.getIssueType(), HistoryType.IMPORTANCE,
 						oldIssue.getImportance(), newIssue.getImportance());
 			}
 			if (!newIssue.getEstimated().equals(oldIssue.getEstimated())) {
-				addHistory(issueId, newIssue.getIssueType(), HistoryObject.TYPE_ESTIMATE,
+				addHistory(issueId, newIssue.getIssueType(), HistoryType.ESTIMATION,
 						oldIssue.getEstimated(), newIssue.getEstimated());
 			}
 			if (!newIssue.getHowToDemo().equals(oldIssue.getHowToDemo())) {
-				addHistory(issueId, newIssue.getIssueType(), HistoryObject.TYPE_HOWTODEMO,
+				addHistory(issueId, newIssue.getIssueType(), HistoryType.HOWTODEMO,
 						oldIssue.getHowToDemo(), newIssue.getHowToDemo());
 			}
 			if (!newIssue.getNotes().equals(oldIssue.getNotes())) {
-				addHistory(issueId, newIssue.getIssueType(), HistoryObject.TYPE_NOTE,
+				addHistory(issueId, newIssue.getIssueType(), HistoryType.NOTE,
 						oldIssue.getNotes(), newIssue.getNotes());
 			}
 		}
@@ -278,11 +279,11 @@ public class ProductBacklogMapper {
 	
 	// will remove
 	@ Deprecated
-	public void addHistory(long issueId, IssueType issueType, int historyType,
+	public void addHistory(long issueId, IssueType issueType, HistoryType historyType,
 			String oldValue, String newValue) {
-		HistoryObject history = new HistoryObject(issueId, issueType, historyType,
-				oldValue, newValue, System.currentTimeMillis());
-		history.save();
+		HistoryObject history = new HistoryObject();
+		history.setIssueObjectId(issueId).setIssueType(issueType).setHistoryType(historyType)
+			.setNewValue(newValue).setCreateTime(System.currentTimeMillis()).save();
 	}
 	
 	// will remove

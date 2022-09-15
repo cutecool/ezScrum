@@ -5,6 +5,7 @@ import java.util.Calendar;
 import java.util.Collections;
 import java.util.Date;
 import java.util.List;
+import java.util.Objects;
 
 import org.apache.commons.collections.CollectionUtils;
 import org.codehaus.jettison.json.JSONArray;
@@ -16,28 +17,26 @@ import ntut.csie.ezScrum.dao.AttachFileDao;
 import ntut.csie.ezScrum.dao.HistoryDAO;
 import ntut.csie.ezScrum.dao.TaskDao;
 import ntut.csie.ezScrum.dao.consts.TaskFieldConsts;
+import ntut.csie.ezScrum.dao.enums.HistoryType;
 import ntut.csie.ezScrum.dao.enums.IssueType;
+import ntut.csie.ezScrum.dao.enums.TaskStatus;
 import ntut.csie.ezScrum.dao.exception.DaoCheckException;
 
 public class TaskObject implements IBaseObject {
-	public static final int STATUS_UNCHECK = 1;
-	public static final int STATUS_CHECK = 2;
-	public static final int STATUS_DONE = 3;
-	public static final int NO_PARENT = -1;
-	private static final int DEFAULT_VALUE = -1;
-	private long id = DEFAULT_VALUE;
-	private long taskId = DEFAULT_VALUE;
-	private long projectId = DEFAULT_VALUE;
+	
+	private long objectId;
+	private long viewId;
+	private long projectId;
 	private Long storyId;
-	private long mHandlerId = DEFAULT_VALUE;
-	private String mName = "";
-	private String mNotes = "";
+	private long handlerId;
+	private String name = "";
+	private String notes = "";
 	private int estimation = 0;
-	private int mRemains = 0;
-	private int mActual = 0;
-	private int mStatus = STATUS_UNCHECK;
-	private long mCreateTime = DEFAULT_VALUE;
-	private long mUpdateTime = DEFAULT_VALUE;
+	private int remains = 0;
+	private int actual = 0;
+	private TaskStatus status = TaskStatus.UNCHECK;
+	private long createTime;
+	private long updateTime;
 	
 	private List<HistoryObject> hostories;
 
@@ -59,12 +58,12 @@ public class TaskObject implements IBaseObject {
 	}
 
 	public TaskObject setId(long id) {
-		this.id = id;
+		this.objectId = id;
 		return this;
 	}
 
 	public TaskObject setTaskId(long taskId) {
-		this.taskId = taskId;
+		this.viewId = taskId;
 		return this;
 	}
 
@@ -74,37 +73,37 @@ public class TaskObject implements IBaseObject {
 	}
 	
 	public TaskObject setName(String name) {
-		mName = handleSpecialChar(name);
+		this.name = handleSpecialChar(name);
 		return this;
 	}
 
 	public TaskObject setHandlerId(long handlerId) {
-		mHandlerId = handlerId;
+		this.handlerId = handlerId;
 		return this;
 	}
 
 	public TaskObject setEstimate(int estimate) {
-		estimation = estimate;
+		this.estimation = estimate;
 		return this;
 	}
 
 	public TaskObject setRemains(int remains) {
-		mRemains = remains;
+		this.remains = remains;
 		return this;
 	}
 
 	public TaskObject setActual(int actual) {
-		mActual = actual;
+		this.actual = actual;
 		return this;
 	}
 
 	public TaskObject setNotes(String notes) {
-		mNotes = handleSpecialChar(notes);
+		this.notes = handleSpecialChar(notes);
 		return this;
 	}
 
-	public TaskObject setStatus(int status) {
-		mStatus = status;
+	public TaskObject setStatus(TaskStatus status) {
+		this.status = status;
 		return this;
 	}
 
@@ -114,12 +113,12 @@ public class TaskObject implements IBaseObject {
 	}
 
 	public TaskObject setCreateTime(long createtime) {
-		mCreateTime = createtime;
+		this.createTime = createtime;
 		return this;
 	}
 
 	public TaskObject setUpdateTime(long updatetime) {
-		mUpdateTime = updatetime;
+		this.updateTime = updatetime;
 		return this;
 	}
 
@@ -141,34 +140,34 @@ public class TaskObject implements IBaseObject {
 
 	public void addPartner(long partnerId) {
 		try {
-			TaskDao.getInstance().addPartner(id, partnerId, projectId);
+			TaskDao.getInstance().addPartner(objectId, partnerId, projectId);
 		} catch (DaoCheckException e) {
 			e.printStackTrace();
 		}
 	}
 
 	public void removePartner(long partnerId) {
-		TaskDao.getInstance().removePartner(id, partnerId);
+		TaskDao.getInstance().removePartner(objectId, partnerId);
 	}
 
 	public long getId() {
-		return id;
+		return objectId;
 	}
 
 	public long getTaskId() {
-		return taskId;
+		return viewId;
 	}
 
 	public String getName() {
-		return mName;
+		return name;
 	}
 
 	public long getHandlerId() {
-		return mHandlerId;
+		return handlerId;
 	}
 
 	public AccountObject getHandler() {
-		return AccountDao.getInstance().get(mHandlerId);
+		return AccountDao.getInstance().get(handlerId);
 	}
 
 	public int getEstimate() {
@@ -176,38 +175,35 @@ public class TaskObject implements IBaseObject {
 	}
 
 	public int getRemains() {
-		return mRemains;
+		return remains;
 	}
 
 	public int getActual() {
-		return mActual;
+		return actual;
 	}
 
 	public String getNotes() {
-		return mNotes;
+		return notes;
 	}
 
-	public int getStatus() {
-		return mStatus;
+	public TaskStatus getStatus() {
+		return status;
 	}
 
-	public int getStatus(Date date) {
+	public TaskStatus getStatus(Date date) {
 		long lastSecondOfTheDate = getLastMillisecondOfDate(date);
-		int status = STATUS_UNCHECK;
+		TaskStatus status = this.status;
 		for (HistoryObject history : getHistories()) {
 			long historyTime = history.getCreateTime();
-			int historyType = history.getHistoryType();
-			if (historyType == HistoryObject.TYPE_STATUS
-					&& historyTime <= lastSecondOfTheDate) {
+			HistoryType historyType = history.getHistoryType();
+			if (historyType == HistoryType.STATUS && historyTime <= lastSecondOfTheDate) {
 				String statusInHistory = history.getNewValue();
-				if (statusInHistory.equals(String.valueOf(STATUS_CHECK))) {
-					status = STATUS_CHECK;
-				} else if (history.getNewValue().equals(
-						String.valueOf(STATUS_DONE))) {
-					status = STATUS_DONE;
-				} else if (history.getNewValue().equals(
-						String.valueOf(STATUS_UNCHECK))) {
-					status = STATUS_UNCHECK;
+				if (statusInHistory.equals(TaskStatus.CHECKOUT.getName())) {
+					status = TaskStatus.CHECKOUT;
+				} else if (history.getNewValue().equals(TaskStatus.DONE.getName())) {
+					status = TaskStatus.DONE;
+				} else if (history.getNewValue().equals(TaskStatus.UNCHECK.getName())) {
+					status = TaskStatus.UNCHECK;
 				}
 			}
 		}
@@ -217,13 +213,15 @@ public class TaskObject implements IBaseObject {
 	/*
 	 * 之後要拔掉,為了符合目前的IIssue
 	 */
+	@Deprecated
 	public String getStatusString() {
-		if (mStatus == STATUS_UNCHECK) {
-			return "new";
-		} else if (mStatus == STATUS_CHECK) {
-			return "assigned";
-		} else {
-			return "closed";
+		switch(status) {
+		case UNCHECK:
+			return TaskStatus.UNCHECK.getName();
+		case CHECKOUT:
+			return TaskStatus.CHECKOUT.getName();
+		default:
+			return TaskStatus.DONE.getName();
 		}
 	}
 
@@ -231,9 +229,8 @@ public class TaskObject implements IBaseObject {
 		long doneTime = 0;
 		for (HistoryObject history : getHistories()) {
 			long historyTime = history.getCreateTime();
-			if (history.getHistoryType() == HistoryObject.TYPE_STATUS
-					&& history.getNewValue()
-							.equals(String.valueOf(STATUS_DONE))) {
+			if (history.getHistoryType() == HistoryType.STATUS &&
+				history.getNewValue().equals(TaskStatus.DONE.getName())) {
 				if (doneTime < historyTime) {
 					doneTime = historyTime;
 				}
@@ -260,11 +257,11 @@ public class TaskObject implements IBaseObject {
 
 	public double getRemains(Date date) {
 		long lastSecondOfTheDate = getLastMillisecondOfDate(date);
-		double remains = mRemains;
+		double remains = this.remains;
 		List<HistoryObject> histories = getHistories();
 		List<HistoryObject> remainsHistories = new ArrayList<>();
 		for (HistoryObject history : histories) {
-			if (history.getHistoryType() == HistoryObject.TYPE_REMAIMS) {
+			if (history.getHistoryType() == HistoryType.REMAINS) {
 				remainsHistories.add(history);
 			}
 		}
@@ -296,16 +293,16 @@ public class TaskObject implements IBaseObject {
 	}
 
 	public long getCreateTime() {
-		return mCreateTime;
+		return createTime;
 	}
 
 	public long getUpdateTime() {
-		return mUpdateTime;
+		return updateTime;
 	}
 
 	public List<Long> getPartnersId() {
 		try {
-			return TaskDao.getInstance().getPartnersIdOfTask(id);
+			return TaskDao.getInstance().getPartnersIdOfTask(objectId);
 		} catch (DaoCheckException e) {
 			e.printStackTrace();
 		}
@@ -341,14 +338,18 @@ public class TaskObject implements IBaseObject {
 	public List<HistoryObject> getHistories() {
 		if (hostories == null) {
 			hostories = new ArrayList<>();
-			hostories.addAll(HistoryDAO.getInstance().getHistoriesByIssue(id, IssueType.TASK));
+			try {
+				hostories.addAll(HistoryDAO.getInstance().getByIssue(objectId, IssueType.TASK));
+			} catch (DaoCheckException ex) {
+				ex.printStackTrace();
+			}
 		}
 		return hostories;
 	}
 
 	public List<AttachFileObject> getAttachFiles() {
 		try {
-			return AttachFileDao.getInstance().getAttachFilesByTaskId(id);
+			return AttachFileDao.getInstance().getAttachFilesByTaskId(objectId);
 		} catch (DaoCheckException e) {
 			e.printStackTrace();
 			return Collections.emptyList();
@@ -374,14 +375,14 @@ public class TaskObject implements IBaseObject {
 			historyJsonArray.put(history.toJSON());
 		}
 		
-		taskJson.put(TaskFieldConsts.NAME, mName).put(TaskFieldConsts.ESTIMATION, estimation)
-				.put(TaskFieldConsts.ACTUAL, mActual).put(TaskFieldConsts.STORY_ID, storyId)
+		taskJson.put(TaskFieldConsts.NAME, name).put(TaskFieldConsts.ESTIMATION, estimation)
+				.put(TaskFieldConsts.ACTUAL, actual).put(TaskFieldConsts.STORY_ID, storyId)
 				.put(TaskFieldConsts.PROJECT_ID, projectId)
-				.put(TaskFieldConsts.NOTES, mNotes).put(TaskFieldConsts.REMAIN, mRemains)
-				.put(TaskFieldConsts.STATUS, mStatus)
-				.put(TaskFieldConsts.TASK_ID, taskId).put(TaskFieldConsts.ID, id)
-				.put(TaskFieldConsts.CREATE_TIME, mCreateTime)
-				.put(TaskFieldConsts.UPDATE_TIME, mUpdateTime)
+				.put(TaskFieldConsts.NOTES, notes).put(TaskFieldConsts.REMAIN, remains)
+				.put(TaskFieldConsts.STATUS, status)
+				.put(TaskFieldConsts.TASK_ID, viewId).put(TaskFieldConsts.ID, objectId)
+				.put(TaskFieldConsts.CREATE_TIME, createTime)
+				.put(TaskFieldConsts.UPDATE_TIME, updateTime)
 				.put("partners", partnerJsonArray).put("attach_files", attachFileJsonArray)
 				.put("histories", historyJsonArray);
 
@@ -422,7 +423,7 @@ public class TaskObject implements IBaseObject {
 	 */
 	public void save(long specificTime) {
 		if (exists()) {
-			mUpdateTime = specificTime;
+			updateTime = specificTime;
 			doUpdate(specificTime);
 		} else {
 			try {
@@ -436,7 +437,7 @@ public class TaskObject implements IBaseObject {
 	@Override
 	public void reload() {
 		try {
-			TaskObject task = TaskDao.getInstance().get(id);
+			TaskObject task = TaskDao.getInstance().get(objectId);
 			resetData(task);
 		} catch (DaoCheckException e) {
 			e.printStackTrace();
@@ -445,19 +446,13 @@ public class TaskObject implements IBaseObject {
 
 	@Override
 	public boolean delete() {
-		HistoryDAO.getInstance().deleteByIssue(id, IssueType.TASK);
-		boolean success = TaskDao.getInstance().delete(id);
-		if (success) {
-			id = DEFAULT_VALUE;
-			taskId = DEFAULT_VALUE;
-			projectId = DEFAULT_VALUE;
-		}
-		return success;
+		HistoryDAO.getInstance().deleteByIssue(objectId, IssueType.TASK);
+		return TaskDao.getInstance().delete(objectId);
 	}
 
 	private boolean exists() {
 		try {
-			TaskObject task = TaskDao.getInstance().get(id);
+			TaskObject task = TaskDao.getInstance().get(objectId);
 			return task != null;
 		} catch (DaoCheckException e) {
 			e.printStackTrace();
@@ -466,8 +461,8 @@ public class TaskObject implements IBaseObject {
 	}
 
 	private void resetData(TaskObject task) {
-		id = task.getId();
-		taskId = task.getTaskId();
+		objectId = task.getId();
+		viewId = task.getTaskId();
 		projectId = task.getProjectId();
 		setName(task.getName());
 		setNotes(task.getNotes());
@@ -483,183 +478,171 @@ public class TaskObject implements IBaseObject {
 
 	private void doCreate() throws DaoCheckException {
 		// default remains hour should equal to estimate
-		mRemains = estimation;
+		remains = estimation;
 
-		id = TaskDao.getInstance().create(this);
+		objectId = TaskDao.getInstance().create(this);
 		// 為了拿到 update time 來新增 history, 所以需要 reload 一次從 DB 拿回時間
 		reload();
-		HistoryDAO.getInstance().create(
-				new HistoryObject(id, IssueType.TASK,
-						HistoryObject.TYPE_CREATE, "", "", mCreateTime));
+		
+		HistoryObject history = new HistoryObject();
+		history.setIssueObjectId(objectId).setIssueType(IssueType.TASK)
+			.setHistoryType(HistoryType.CREATE_STORY).setCreateTime(createTime);
+		HistoryDAO.getInstance().create(history);
 		// add task relation history
 		if (storyId > 0) {
-			addHistoryOfAddRelation(storyId, id);
+			addHistoryOfTaskAppendToStory(storyId); // for task
+			addHitoryOfStoryAddTask(storyId); // for story
 		}
 	}
 
 	private void doUpdate() {
-		mUpdateTime = System.currentTimeMillis();
-		TaskObject oldTask = TaskObject.get(id);
+		updateTime = System.currentTimeMillis();
+		TaskObject oldTask = TaskObject.get(objectId);
+		Objects.requireNonNull(oldTask);
 
 		TaskDao.getInstance().update(this);
-		if (!mName.equals(oldTask.getName())) {
-			addHistory(HistoryObject.TYPE_NAME, oldTask.getName(), mName);
+		if (!name.equals(oldTask.getName())) {
+			addHistoryForTask(HistoryType.NAME, name);
 		}
-		if (!mNotes.equals(oldTask.getNotes())) {
-			addHistory(HistoryObject.TYPE_NOTE, oldTask.getNotes(), mNotes);
+		if (!notes.equals(oldTask.getNotes())) {
+			addHistoryForTask(HistoryType.NOTE, notes);
 		}
-		if (mStatus != oldTask.getStatus()) {
-			addHistory(HistoryObject.TYPE_STATUS, oldTask.getStatus(), mStatus);
+		if (status != oldTask.getStatus()) {
+			addHistoryForTask(HistoryType.STATUS, status.getName());
 		}
 		if (estimation != oldTask.getEstimate()) {
-			addHistory(HistoryObject.TYPE_ESTIMATE, oldTask.getEstimate(),
-					estimation);
+			addHistoryForTask(HistoryType.ESTIMATION, estimation);
 		}
-		if (mActual != oldTask.getActual()) {
-			addHistory(HistoryObject.TYPE_ACTUAL, oldTask.getActual(), mActual);
+		if (actual != oldTask.getActual()) {
+			addHistoryForTask(HistoryType.ACTUAL, actual);
 		}
-		if (mRemains != oldTask.getRemains()) {
-			addHistory(HistoryObject.TYPE_REMAIMS, oldTask.getRemains(),
-					mRemains);
+		if (remains != oldTask.getRemains()) {
+			addHistoryForTask(HistoryType.REMAINS,	remains);
 		}
-		if (storyId != oldTask.getStoryId()) {
-			// task drop from story
+		if (!storyId.equals(oldTask.getStoryId())) {
 			if (storyId <= 0 && oldTask.getStoryId() > 0) {
-				addHistoryOfTaskRemoveFromStory(oldTask.getStoryId(), id); // for task
-				addHistoryOfStoryDropTask(oldTask.getStoryId(), id); // for
-																		// story
+				addHistoryOfTaskRemoveFromStory(oldTask.getStoryId()); // for task
+				addHistoryOfStoryDropTask(oldTask.getStoryId()); // for story
 			}
 			// task append to story
 			else if (storyId > 0 && oldTask.getStoryId() <= 0) {
-				addHistoryOfAddRelation(storyId, id);
+				addHistoryOfTaskAppendToStory(storyId); // for task
+				addHitoryOfStoryAddTask(storyId); // for story
 			}
 		}
-		if (mHandlerId != oldTask.getHandlerId()) {
-			addHistory(HistoryObject.TYPE_HANDLER, oldTask.getHandlerId(),
-					mHandlerId);
+		if (handlerId != oldTask.getHandlerId()) {
+			addHistoryForTask(HistoryType.HANDLER, handlerId);
 		}
 	}
 
 	// for specific time update
 	private void doUpdate(long specificTime) {
-		TaskObject oldTask = TaskObject.get(id);
+		TaskObject oldTask = TaskObject.get(objectId);
+		Objects.requireNonNull(oldTask);
+		
 		TaskDao.getInstance().update(this);
-		if (!mName.equals(oldTask.getName())) {
-			addHistory(HistoryObject.TYPE_NAME, oldTask.getName(), mName,
-					specificTime);
+		if (!name.equals(oldTask.getName())) {
+			addHistoryForTaskWithTime(HistoryType.NAME, name, specificTime);
 		}
-		if (!mNotes.equals(oldTask.getNotes())) {
-			addHistory(HistoryObject.TYPE_NOTE, oldTask.getNotes(), mNotes,
-					specificTime);
+		if (!notes.equals(oldTask.getNotes())) {
+			addHistoryForTaskWithTime(HistoryType.NOTE, notes, specificTime);
 		}
 		if (estimation != oldTask.getEstimate()) {
-			addHistory(HistoryObject.TYPE_ESTIMATE, oldTask.getEstimate(),
-					estimation, specificTime);
+			addHistoryForTaskWithTime(HistoryType.ESTIMATION, estimation, specificTime);
 		}
-		if (mActual != oldTask.getActual()) {
-			addHistory(HistoryObject.TYPE_ACTUAL, oldTask.getActual(), mActual,
-					specificTime);
+		if (actual != oldTask.getActual()) {
+			addHistoryForTaskWithTime(HistoryType.ACTUAL, actual, specificTime);
 		}
-		if (mRemains != oldTask.getRemains()) {
-			addHistory(HistoryObject.TYPE_REMAIMS, oldTask.getRemains(),
-					mRemains, specificTime);
+		if (remains != oldTask.getRemains()) {
+			addHistoryForTaskWithTime(HistoryType.REMAINS, remains, specificTime);
 		}
-		if (mStatus != oldTask.getStatus()) {
-			addHistory(HistoryObject.TYPE_STATUS, oldTask.getStatus(), mStatus,
-					specificTime);
+		if (status != oldTask.getStatus()) {
+			addHistoryForTaskWithTime(HistoryType.STATUS, status.getName(), specificTime);
 		}
-		if (storyId != oldTask.getStoryId()) {
+		if (!storyId.equals(oldTask.getStoryId())) {
 			// task drop from story
 			if (storyId <= 0 && oldTask.getStoryId() > 0) {
-				addHistoryOfTaskRemoveFromStory(oldTask.getStoryId(), id, specificTime); // for
-																				// task
-				addHistoryOfStoryRemoveTask(oldTask.getStoryId(), id,
-						specificTime); // for story
+				addHistoryOfTaskRemoveFromStory(oldTask.getStoryId(), specificTime); // for task
+				addHistoryOfStoryDropTask(oldTask.getStoryId(), specificTime); // for story
 			}
 			// task append to story
 			else if (storyId > 0 && oldTask.getStoryId() <= 0) {
-				addHistoryOfAddRelation(storyId, id, specificTime);
+				addHistoryOfTaskAppendToStory(storyId, specificTime);
+				addHitoryOfStoryAddTask(storyId, specificTime);
 			}
 		}
-		if (mHandlerId != oldTask.getHandlerId()) {
-			addHistory(HistoryObject.TYPE_HANDLER, oldTask.getHandlerId(),
-					mHandlerId, specificTime);
+		if (handlerId != oldTask.getHandlerId()) {
+			addHistoryForTaskWithTime(HistoryType.HANDLER, handlerId, specificTime);
 		}
 	}
 
-	private void addHistoryOfAddRelation(long storyId, long taskId) {
-		addHistory(HistoryObject.TYPE_APPEND, "", String.valueOf(storyId));
-		HistoryObject history = new HistoryObject(storyId,
-				IssueType.STORY, HistoryObject.TYPE_ADD, "",
-				String.valueOf(id), System.currentTimeMillis());
-		HistoryDAO.getInstance().create(history);
+	private void addHistoryOfTaskAppendToStory(long storyId) {
+		addHistoryForTask(HistoryType.APPEND_TO_STORY, storyId);
+	}
+	
+	private void addHitoryOfStoryAddTask(long storyId) {
+		addHistoryForStory(HistoryType.ADD_TASK, storyId, String.valueOf(objectId));
 	}
 
-	// addHistoryOfAddRelation for specific time
-	private void addHistoryOfAddRelation(long storyId, long taskId,
-			long specificTime) {
-		addHistory(HistoryObject.TYPE_APPEND, "", String.valueOf(storyId));
-		HistoryObject history = new HistoryObject(storyId,
-				IssueType.STORY, HistoryObject.TYPE_ADD, "",
-				String.valueOf(id), specificTime);
-		HistoryDAO.getInstance().create(history);
+	private void addHistoryOfTaskRemoveFromStory(long storyId) {
+		addHistoryForTask(HistoryType.REMOVE_FROM_STORY, storyId);
 	}
 
-	private void addHistoryOfTaskRemoveFromStory(long storyId, long taskId) {
-		addHistory(HistoryObject.TYPE_REMOVE, "", String.valueOf(storyId));
+	private void addHistoryOfStoryDropTask(long storyId) {
+		addHistoryForStory(HistoryType.DROP_TASK, storyId, String.valueOf(objectId));
 	}
 
-	// addHistoryOfTaskDropFromStory for specific time
-	private void addHistoryOfTaskRemoveFromStory(long storyId, long taskId,
-			long specificTime) {
-		addHistory(HistoryObject.TYPE_REMOVE, "", String.valueOf(storyId),
-				specificTime);
+	private void addHistoryForTask(HistoryType type, long newValue) {
+		addHistoryForTask(type, String.valueOf(newValue));
 	}
 
-	private void addHistoryOfStoryDropTask(long storyId, long taskId) {
-		HistoryObject history = new HistoryObject(storyId,
-				IssueType.STORY, HistoryObject.TYPE_DROP, "",
-				String.valueOf(id), System.currentTimeMillis());
-		HistoryDAO.getInstance().create(history);
+	private void addHistoryForTask(HistoryType type, String newValue) {
+		addHistoryToDB(objectId, IssueType.TASK, newValue, type, System.currentTimeMillis());
 	}
-
-	// addHistoryOfStoryRemoveTask for specific time
-	private void addHistoryOfStoryRemoveTask(long storyId, long taskId,
-			long specificTime) {
-		HistoryObject history = new HistoryObject(storyId,
-				IssueType.STORY, HistoryObject.TYPE_REMOVE, "",
-				String.valueOf(id), specificTime);
-		HistoryDAO.getInstance().create(history);
-	}
-
-	private void addHistory(int type, long oldValue, long newValue) {
-		addHistory(type, String.valueOf(oldValue), String.valueOf(newValue));
+	
+	private void addHistoryForStory(HistoryType type, long storyId, String newValue) {
+		addHistoryToDB(storyId, IssueType.STORY, newValue, type, System.currentTimeMillis());
 	}
 
 	// add history for specific time
-	private void addHistory(int type, long oldValue, long newValue,
-			long specificTime) {
-		addHistory(type, String.valueOf(oldValue), String.valueOf(newValue),
-				specificTime);
+	private void addHistoryOfTaskAppendToStory(long storyId, long specificTime) {
+		addHistoryForTaskWithTime(HistoryType.APPEND_TO_STORY, String.valueOf(storyId), specificTime);
 	}
-
-	private void addHistory(int type, String oldValue, String newValue) {
-		HistoryObject history = new HistoryObject(id, IssueType.TASK,
-				type, oldValue, newValue, System.currentTimeMillis());
-		HistoryDAO.getInstance().create(history);
+	
+	private void addHitoryOfStoryAddTask(long storyId, long specificTime) {
+		addHistoryForStoryWithTime(HistoryType.ADD_TASK, storyId, String.valueOf(objectId), specificTime);
 	}
-
-	// add history for specific time
-	private void addHistory(int type, String oldValue, String newValue,
-			long specificTime) {
-		HistoryObject history = new HistoryObject(id, IssueType.TASK,
-				type, oldValue, newValue, specificTime);
+	
+	private void addHistoryOfTaskRemoveFromStory(long storyId, long specificTime) {
+		addHistoryForTaskWithTime(HistoryType.REMOVE_FROM_STORY, String.valueOf(storyId), specificTime);
+	}
+	
+	private void addHistoryOfStoryDropTask(long storyId, long specificTime) {
+		addHistoryForStoryWithTime(HistoryType.DROP_TASK, storyId, String.valueOf(objectId), specificTime);
+	}
+	
+	private void addHistoryForTaskWithTime(HistoryType type, long newValue, long specificTime) {
+		addHistoryForTaskWithTime(type, String.valueOf(newValue), specificTime);
+	}
+	
+	private void addHistoryForTaskWithTime(HistoryType type, String newValue, long specificTime) {
+		addHistoryToDB(objectId, IssueType.TASK, newValue, type, specificTime);
+	}
+	
+	private void addHistoryForStoryWithTime(HistoryType type, long storyId, String newValue, long specificTime) {
+		addHistoryToDB(storyId, IssueType.STORY, newValue, type, specificTime);
+	}
+	
+	private void addHistoryToDB(long issueId, IssueType issueType, String newValue, HistoryType type, long time) {
+		HistoryObject history = new HistoryObject();
+		history.setIssueObjectId(issueId).setIssueType(issueType).setNewValue(newValue)
+			.setHistoryType(type).setCreateTime(time);
 		HistoryDAO.getInstance().create(history);
 	}
 	
 	private String handleSpecialChar(String str) {
-		if (str.contains("\n")) {
-			str = str.replaceAll("\n", "<br/>");
+		if (str.contains(System.lineSeparator())) {
+			str = str.replace(System.lineSeparator(), "<br/>");
 		}
 		return str;
 	}

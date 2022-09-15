@@ -17,6 +17,7 @@ import org.junit.After;
 import org.junit.Before;
 import org.junit.Test;
 
+import ntut.csie.ezScrum.dao.enums.TaskStatus;
 import ntut.csie.ezScrum.dao.po.AccountObject;
 import ntut.csie.ezScrum.dao.po.ProjectObject;
 import ntut.csie.ezScrum.dao.po.StoryObject;
@@ -77,9 +78,6 @@ public class TranslationTest {
 
 		// 為了不讓 SQL 跑太快而沒有正確更新值進去
 		Thread.sleep(500);
-
-		// ============= release ==============
-		ini = null;
 	}
 
 	@After
@@ -95,15 +93,6 @@ public class TranslationTest {
 		// 讓 config 回到 Production 模式
 		mConfig.setTestMode(false);
 		mConfig.save();
-
-		// ============= release ==============
-		ini = null;
-		mCP = null;
-		mCS = null;
-		mCT = null;
-		mCPB = null;
-		mConfig = null;
-		mProject = null;
 	}
 
 	@Test
@@ -254,7 +243,7 @@ public class TranslationTest {
 	public void testTranslateStoryToJson2() throws Exception {
 		ProjectObject project = ProjectObject.get(mProject.getName());
 		ProductBacklogHelper productBacklogHelper = new ProductBacklogHelper(project);
-		ArrayList<StoryObject> stories = new ArrayList<StoryObject>();
+		List<StoryObject> stories = new ArrayList<>();
 
 		// initial data
 		for (int i = 0; i < 10; i++) {
@@ -289,7 +278,7 @@ public class TranslationTest {
 			assertTrue(actualSB.toString().contains("BACKLOG"));
 		}
 
-		ArrayList<StoryObject> doneStories = new ArrayList<StoryObject>();
+		List<StoryObject> doneStories = new ArrayList<>();
 		for (int i = 0; i < 4; i++) {
 			doneStories.add(stories.get(i));
 		}
@@ -465,7 +454,7 @@ public class TranslationTest {
 			taskInfo.actual = 13;
 			taskInfo.remains = 13;
 			taskInfo.projectId = project.getId();
-			taskInfo.status = TaskObject.STATUS_UNCHECK;
+			taskInfo.status = TaskStatus.UNCHECK;
 			sprintBacklogHelper.updateTask(taskInfo, "", "");
 			task = sprintBacklogHelper.getTask(taskInfo.taskId);
 			
@@ -475,7 +464,7 @@ public class TranslationTest {
 			assertTrue(actualText.contains("\"Id\":" + task.getId()));
 			assertTrue(actualText.contains("\"Name\":\"" + taskInfo.name + "\""));
 			assertTrue(actualText.contains("\"Estimate\":" + task.getEstimate()));
-			assertTrue(actualText.contains("\"Status\":\"" + task.getStatusString() + "\""));
+			assertTrue(actualText.contains("\"Status\":\"" + task.getStatus().getName() + "\""));
 			assertTrue(actualText.contains("\"Notes\":\"" + task.getNotes() + "\""));
 			assertTrue(actualText.contains("\"Attach\":false"));
 		}
@@ -531,7 +520,7 @@ public class TranslationTest {
 			taskInfo.actual = 13;
 			taskInfo.remains = 13;
 			taskInfo.projectId = project.getId();
-			taskInfo.status = TaskObject.STATUS_UNCHECK;
+			taskInfo.status = TaskStatus.UNCHECK;
 			sprintBacklogHelper.updateTask(taskInfo, TEST_ACCOUNT_NAME, "");
 			task = sprintBacklogHelper.getTask(taskInfo.taskId);
 			
@@ -612,8 +601,8 @@ public class TranslationTest {
 	
 	@Test
 	public void testTranslateBurndownChartDataToJson() throws JSONException {
-		LinkedHashMap<Date, Double> dateToStoryIdealPoint = new LinkedHashMap<Date, Double>();	// Story的理想線
-		LinkedHashMap<Date, Double> dateToStoryPoint = new LinkedHashMap<Date, Double>();	// Story的真實線
+		Map<Date, Double> dateToStoryIdealPoint = new LinkedHashMap<>();	// Story的理想線
+		Map<Date, Double> dateToStoryPoint = new LinkedHashMap<>();	// Story的真實線
 		Date date1 = DateUtil.dayFillter("2015/04/06-13:14:01", DateUtil._8DIGIT_DATE_1);
 		Date date2 = DateUtil.dayFillter("2015/04/07-10:14:01", DateUtil._8DIGIT_DATE_1);
 		Date date3 = DateUtil.dayFillter("2015/04/08-15:14:01", DateUtil._8DIGIT_DATE_1);

@@ -17,12 +17,10 @@ import ntut.csie.ezScrum.dao.AttachFileDao;
 import ntut.csie.ezScrum.dao.TaskDao;
 import ntut.csie.ezScrum.dao.consts.AccountFieldsConsts;
 import ntut.csie.ezScrum.dao.consts.TaskFieldConsts;
+import ntut.csie.ezScrum.dao.enums.HistoryType;
 import ntut.csie.ezScrum.dao.enums.IssueType;
+import ntut.csie.ezScrum.dao.enums.TaskStatus;
 import ntut.csie.ezScrum.dao.exception.DaoCheckException;
-import ntut.csie.ezScrum.dao.po.AccountObject;
-import ntut.csie.ezScrum.dao.po.AttachFileObject;
-import ntut.csie.ezScrum.dao.po.HistoryObject;
-import ntut.csie.ezScrum.dao.po.TaskObject;
 import ntut.csie.ezScrum.issue.sql.service.core.Configuration;
 import ntut.csie.ezScrum.refactoring.manager.ProjectManager;
 import ntut.csie.ezScrum.test.CreateData.CreateProject;
@@ -402,12 +400,18 @@ public class TaskObjectTest {
 
 	@Test
 	public void testGetHistories() {
-		String TEST_NAME = "TEST_NAME", TEST_NAME_NEW = "TEST_NAME_NEW";
-		String TEST_NOTE = "TEST_NOTE", TEST_NOTE_NEW = "TEST_NOTE_NEW";
-		int TEST_ESTIMATE = 1, TEST_ESTIMATE_NEW = 2;
-		int TEST_ACTUAL = 3, TEST_ACTUAL_NEW = 4;
-		int TEST_REMAIN = 5, TEST_REMAIN_NEW = 6;
-		int TEST_STATUS = TaskObject.STATUS_UNCHECK, TEST_STATUS_NEW = TaskObject.STATUS_DONE;
+		String TEST_NAME = "TEST_NAME";
+		String TEST_NAME_NEW = "TEST_NAME_NEW";
+		String TEST_NOTE = "TEST_NOTE";
+		String TEST_NOTE_NEW = "TEST_NOTE_NEW";
+		int TEST_ESTIMATE = 1;
+		int TEST_ESTIMATE_NEW = 2;
+		int TEST_ACTUAL = 3;
+		int TEST_ACTUAL_NEW = 4;
+		int TEST_REMAIN = 5;
+		int TEST_REMAIN_NEW = 6;
+		TaskStatus TEST_STATUS = TaskStatus.UNCHECK;
+		TaskStatus TEST_STATUS_NEW = TaskStatus.DONE;
 		long TEST_HANDLER = 1;
 		long TEST_STORY_ID = 2;
 
@@ -431,7 +435,7 @@ public class TaskObjectTest {
 		int TEST_ESTIMATE = 1;
 		int TEST_ACTUAL = 3;
 		int TEST_REMAIN = 5;
-		int TEST_STATUS = TaskObject.STATUS_UNCHECK;
+		TaskStatus TEST_STATUS = TaskStatus.UNCHECK;
 		long TEST_STORY_ID = 2;
 		long TEST_STORY_ID_NO_PARENT = -1;
 
@@ -443,9 +447,9 @@ public class TaskObjectTest {
 		task.setStoryId(TEST_STORY_ID_NO_PARENT).save();
 
 		assertEquals(3, task.getHistories().size());
-		assertEquals(HistoryObject.TYPE_CREATE, task.getHistories().get(0).getHistoryType());
-		assertEquals(HistoryObject.TYPE_APPEND, task.getHistories().get(1).getHistoryType());
-		assertEquals(HistoryObject.TYPE_REMOVE, task.getHistories().get(2).getHistoryType());
+		assertEquals(HistoryType.CREATE_TASK, task.getHistories().get(0).getHistoryType());
+		assertEquals(HistoryType.APPEND_TO_STORY, task.getHistories().get(1).getHistoryType());
+		assertEquals(HistoryType.REMOVE_FROM_STORY, task.getHistories().get(2).getHistoryType());
 	}
 
 	@Test
@@ -462,7 +466,7 @@ public class TaskObjectTest {
 		TaskObject task = new TaskObject();
 		task.setName(TEST_NAME).setNotes(TEST_NOTE).setEstimate(TEST_ESTIMATE)
 				.setActual(TEST_ACTUAL).setRemains(TEST_REMAIN)
-				.setStatus(TaskObject.STATUS_DONE).setStoryId(TEST_STORY_ID)
+				.setStatus(TaskStatus.DONE).setStoryId(TEST_STORY_ID)
 				.setProjectId(TEST_PROJECT).save();
 
 		// create a attach file
@@ -495,7 +499,7 @@ public class TaskObjectTest {
 		TaskObject task = new TaskObject();
 		task.setName(TEST_NAME).setNotes(TEST_NOTE).setEstimate(TEST_ESTIMATE)
 				.setActual(TEST_ACTUAL).setRemains(TEST_REMAIN)
-				.setStatus(TaskObject.STATUS_DONE).setStoryId(TEST_STORY_ID)
+				.setStatus(TaskStatus.DONE).setStoryId(TEST_STORY_ID)
 				.setProjectId(TEST_PROJECT).save();
 
 		// first attach file
@@ -556,7 +560,7 @@ public class TaskObjectTest {
 		TaskObject task = new TaskObject();
 		task.setName(TEST_NAME).setNotes(TEST_NOTE).setEstimate(TEST_ESTIMATE)
 				.setActual(TEST_ACTUAL).setRemains(TEST_REMAIN)
-				.setStatus(TaskObject.STATUS_DONE).setProjectId(TEST_PROJECT)
+				.setStatus(TaskStatus.DONE).setProjectId(TEST_PROJECT)
 				.setHandlerId(handler.getId()).setStoryId(TEST_STORY_ID).save();
 		ArrayList<Long> partners = new ArrayList<>();
 		partners.add(partner.getId());
@@ -705,18 +709,18 @@ public class TaskObjectTest {
 		task.save();
 		// check task status before test
 		Date specificDate = DateUtil.dayFillter("2015/02/04", DateUtil._8DIGIT_DATE_1);
-		assertEquals(TaskObject.STATUS_UNCHECK, task.getStatus(specificDate));
+		assertEquals(TaskStatus.UNCHECK, task.getStatus(specificDate));
 		// create a check task out history
 		Date changeStatusDate = DateUtil.dayFillter("2015/02/04-13:14:01", DateUtil._16DIGIT_DATE_TIME);
 		HistoryObject history = new HistoryObject();
-		history.setIssueId(task.getId()).setIssueType(IssueType.TASK)
-				.setHistoryType(HistoryObject.TYPE_STATUS)
+		history.setIssueObjectId(task.getId()).setIssueType(IssueType.TASK)
+				.setHistoryType(HistoryType.STATUS)
 				.setOldValue(String.valueOf(task.getStatus()))
-				.setNewValue(String.valueOf(TaskObject.STATUS_CHECK))
+				.setNewValue(String.valueOf(TaskStatus.CHECKOUT))
 				.setCreateTime(changeStatusDate.getTime());
 		history.save();
 		// check task status after add a history
-		assertEquals(TaskObject.STATUS_CHECK, task.getStatus(specificDate));
+		assertEquals(TaskStatus.CHECKOUT, task.getStatus(specificDate));
 	}
 	
 	@Test
@@ -727,27 +731,27 @@ public class TaskObjectTest {
 		task.save();
 		// check task status before test
 		Date specificDate = DateUtil.dayFillter("2015/02/04", DateUtil._8DIGIT_DATE_1);
-		assertEquals(TaskObject.STATUS_UNCHECK, task.getStatus(specificDate));
+		assertEquals(TaskStatus.UNCHECK, task.getStatus(specificDate));
 		// create check task out history1
 		Date changeStatusDate1 = DateUtil.dayFillter("2015/02/04-13:14:01", DateUtil._16DIGIT_DATE_TIME);
 		HistoryObject history1 = new HistoryObject();
-		history1.setIssueId(task.getId()).setIssueType(IssueType.TASK)
-				.setHistoryType(HistoryObject.TYPE_STATUS)
+		history1.setIssueObjectId(task.getId()).setIssueType(IssueType.TASK)
+				.setHistoryType(HistoryType.STATUS)
 				.setOldValue(String.valueOf(task.getStatus()))
-				.setNewValue(String.valueOf(TaskObject.STATUS_CHECK))
+				.setNewValue(String.valueOf(TaskStatus.CHECKOUT))
 				.setCreateTime(changeStatusDate1.getTime());
 		history1.save();
 		// create check task out history2
 		Date changeStatusDate2 = DateUtil.dayFillter("2015/02/04-16:14:01", DateUtil._16DIGIT_DATE_TIME);
 		HistoryObject history2 = new HistoryObject();
-		history2.setIssueId(task.getId()).setIssueType(IssueType.TASK)
-				.setHistoryType(HistoryObject.TYPE_STATUS)
+		history2.setIssueObjectId(task.getId()).setIssueType(IssueType.TASK)
+				.setHistoryType(HistoryType.STATUS)
 				.setOldValue(String.valueOf(task.getStatus()))
-				.setNewValue(String.valueOf(TaskObject.STATUS_DONE))
+				.setNewValue(String.valueOf(TaskStatus.DONE))
 				.setCreateTime(changeStatusDate2.getTime());
 		history2.save();
 		// check task status after add two change status histories
-		assertEquals(TaskObject.STATUS_DONE, task.getStatus(specificDate));
+		assertEquals(TaskStatus.DONE, task.getStatus(specificDate));
 	}
 
 	/*
@@ -760,16 +764,13 @@ public class TaskObjectTest {
 		task.setName("TEST_NAME").setEstimate(10).setActual(0).setProjectId(mProjectId);
 		task.save();
 		// check task status before test
-		assertEquals("new", task.getStatusString());
+		task.setStatus(TaskStatus.UNCHECK);
 		// check task status after check it out
-		task.setStatus(TaskObject.STATUS_CHECK);
-		assertEquals("assigned", task.getStatusString());
+		task.setStatus(TaskStatus.CHECKOUT);
 		// check task status after close it
-		task.setStatus(TaskObject.STATUS_DONE);
-		assertEquals("closed", task.getStatusString());
+		task.setStatus(TaskStatus.DONE);
 		// check task status after reopen it
-		task.setStatus(TaskObject.STATUS_UNCHECK);
-		assertEquals("new", task.getStatusString());
+		task.setStatus(TaskStatus.UNCHECK);
 	}
 
 	@Test
@@ -783,10 +784,10 @@ public class TaskObjectTest {
 		// create a close task history
 		Date specificDate = DateUtil.dayFillter("2015/02/04-13:15:01", DateUtil._16DIGIT_DATE_TIME);
 		HistoryObject history = new HistoryObject();
-		history.setIssueId(task.getId()).setIssueType(IssueType.TASK)
-				.setHistoryType(HistoryObject.TYPE_STATUS)
+		history.setIssueObjectId(task.getId()).setIssueType(IssueType.TASK)
+				.setHistoryType(HistoryType.STATUS)
 				.setOldValue(String.valueOf(task.getStatus()))
-				.setNewValue(String.valueOf(TaskObject.STATUS_DONE))
+				.setNewValue(String.valueOf(TaskStatus.DONE))
 				.setCreateTime(specificDate.getTime());
 		history.save();
 		// check task status after close task
@@ -804,19 +805,19 @@ public class TaskObjectTest {
 		// create a close task history
 		Date specificDate1 = DateUtil.dayFillter("2015/02/04-13:15:01", DateUtil._16DIGIT_DATE_TIME);
 		HistoryObject history1 = new HistoryObject();
-		history1.setIssueId(task.getId()).setIssueType(IssueType.TASK)
-				.setHistoryType(HistoryObject.TYPE_STATUS)
+		history1.setIssueObjectId(task.getId()).setIssueType(IssueType.TASK)
+				.setHistoryType(HistoryType.STATUS)
 				.setOldValue(String.valueOf(task.getStatus()))
-				.setNewValue(String.valueOf(TaskObject.STATUS_DONE))
+				.setNewValue(String.valueOf(TaskStatus.DONE))
 				.setCreateTime(specificDate1.getTime());
 		history1.save();
 		// create a close task history
 		Date specificDate2 = DateUtil.dayFillter("2015/02/04-13:15:02", DateUtil._16DIGIT_DATE_TIME);
 		HistoryObject history2 = new HistoryObject();
-		history2.setIssueId(task.getId()).setIssueType(IssueType.TASK)
-				.setHistoryType(HistoryObject.TYPE_STATUS)
+		history2.setIssueObjectId(task.getId()).setIssueType(IssueType.TASK)
+				.setHistoryType(HistoryType.STATUS)
 				.setOldValue(String.valueOf(task.getStatus()))
-				.setNewValue(String.valueOf(TaskObject.STATUS_DONE))
+				.setNewValue(String.valueOf(TaskStatus.DONE))
 				.setCreateTime(specificDate2.getTime());
 		history2.save();
 		// check task status after close task
@@ -834,19 +835,19 @@ public class TaskObjectTest {
 		// create a close task history
 		Date specificDate1 = DateUtil.dayFillter("2015/02/04-13:15:01", DateUtil._16DIGIT_DATE_TIME);
 		HistoryObject history1 = new HistoryObject();
-		history1.setIssueId(task.getId()).setIssueType(IssueType.TASK)
-				.setHistoryType(HistoryObject.TYPE_STATUS)
+		history1.setIssueObjectId(task.getId()).setIssueType(IssueType.TASK)
+				.setHistoryType(HistoryType.STATUS)
 				.setOldValue(String.valueOf(task.getStatus()))
-				.setNewValue(String.valueOf(TaskObject.STATUS_DONE))
+				.setNewValue(String.valueOf(TaskStatus.DONE))
 				.setCreateTime(specificDate1.getTime());
 		history1.save();
 		// create a close task history
 		Date specificDate2 = DateUtil.dayFillter("2015/02/06-09:05:01", DateUtil._16DIGIT_DATE_TIME);
 		HistoryObject history2 = new HistoryObject();
-		history2.setIssueId(task.getId()).setIssueType(IssueType.TASK)
-				.setHistoryType(HistoryObject.TYPE_STATUS)
+		history2.setIssueObjectId(task.getId()).setIssueType(IssueType.TASK)
+				.setHistoryType(HistoryType.STATUS)
 				.setOldValue(String.valueOf(task.getStatus()))
-				.setNewValue(String.valueOf(TaskObject.STATUS_DONE))
+				.setNewValue(String.valueOf(TaskStatus.DONE))
 				.setCreateTime(specificDate2.getTime());
 		history2.save();
 		// check task status after close task
@@ -865,8 +866,8 @@ public class TaskObjectTest {
 		// create a update task remains history
 		Date changeStatusDate = DateUtil.dayFillter("2015/02/04-13:14:01", DateUtil._16DIGIT_DATE_TIME);
 		HistoryObject history = new HistoryObject();
-		history.setIssueId(task.getId()).setIssueType(IssueType.TASK)
-				.setHistoryType(HistoryObject.TYPE_REMAIMS)
+		history.setIssueObjectId(task.getId()).setIssueType(IssueType.TASK)
+				.setHistoryType(HistoryType.REMAINS)
 				.setOldValue(String.valueOf(task.getRemains()))
 				.setNewValue(String.valueOf(5))
 				.setCreateTime(changeStatusDate.getTime());
@@ -887,8 +888,8 @@ public class TaskObjectTest {
 		// create a update task remains history1
 		Date changeRemainsDate1 = DateUtil.dayFillter("2015/02/04-13:14:01", DateUtil._16DIGIT_DATE_TIME);
 		HistoryObject history1 = new HistoryObject();
-		history1.setIssueId(task.getId()).setIssueType(IssueType.TASK)
-				.setHistoryType(HistoryObject.TYPE_REMAIMS)
+		history1.setIssueObjectId(task.getId()).setIssueType(IssueType.TASK)
+				.setHistoryType(HistoryType.REMAINS)
 				.setOldValue(String.valueOf(task.getRemains()))
 				.setNewValue(String.valueOf(5))
 				.setCreateTime(changeRemainsDate1.getTime());
@@ -896,8 +897,8 @@ public class TaskObjectTest {
 		// create a update task remains history2
 		Date changeRemainsDate2 = DateUtil.dayFillter("2015/02/04-16:14:01", DateUtil._16DIGIT_DATE_TIME);
 		HistoryObject history2 = new HistoryObject();
-		history2.setIssueId(task.getId()).setIssueType(IssueType.TASK)
-				.setHistoryType(HistoryObject.TYPE_REMAIMS)
+		history2.setIssueObjectId(task.getId()).setIssueType(IssueType.TASK)
+				.setHistoryType(HistoryType.REMAINS)
 				.setOldValue(String.valueOf(5))
 				.setNewValue(String.valueOf(8))
 				.setCreateTime(changeRemainsDate2.getTime());
@@ -918,8 +919,8 @@ public class TaskObjectTest {
 		// create a update task remains history1
 		Date changeRemainsDate1 = DateUtil.dayFillter("2015/02/05", DateUtil._8DIGIT_DATE_1);
 		HistoryObject history1 = new HistoryObject();
-		history1.setIssueId(task.getId()).setIssueType(IssueType.TASK)
-				.setHistoryType(HistoryObject.TYPE_REMAIMS)
+		history1.setIssueObjectId(task.getId()).setIssueType(IssueType.TASK)
+				.setHistoryType(HistoryType.REMAINS)
 				.setOldValue(String.valueOf(10))
 				.setNewValue(String.valueOf(9))
 				.setCreateTime(changeRemainsDate1.getTime());
@@ -927,8 +928,8 @@ public class TaskObjectTest {
 		// create a update task remains history2
 		Date changeRemainsDate2 = DateUtil.dayFillter("2015/02/06", DateUtil._8DIGIT_DATE_1);
 		HistoryObject history2 = new HistoryObject();
-		history2.setIssueId(task.getId()).setIssueType(IssueType.TASK)
-				.setHistoryType(HistoryObject.TYPE_REMAIMS)
+		history2.setIssueObjectId(task.getId()).setIssueType(IssueType.TASK)
+				.setHistoryType(HistoryType.REMAINS)
 				.setOldValue(String.valueOf(9))
 				.setNewValue(String.valueOf(8))
 				.setCreateTime(changeRemainsDate2.getTime());
@@ -936,8 +937,8 @@ public class TaskObjectTest {
 		// create a update task remains history3
 		Date changeRemainsDate3 = DateUtil.dayFillter("2015/02/07", DateUtil._8DIGIT_DATE_1);
 		HistoryObject history3 = new HistoryObject();
-		history3.setIssueId(task.getId()).setIssueType(IssueType.TASK)
-				.setHistoryType(HistoryObject.TYPE_REMAIMS)
+		history3.setIssueObjectId(task.getId()).setIssueType(IssueType.TASK)
+				.setHistoryType(HistoryType.REMAINS)
 				.setOldValue(String.valueOf(8))
 				.setNewValue(String.valueOf(7))
 				.setCreateTime(changeRemainsDate3.getTime());
@@ -945,8 +946,8 @@ public class TaskObjectTest {
 		// create a update task remains history4
 		Date changeRemainsDate4 = DateUtil.dayFillter("2015/02/08", DateUtil._8DIGIT_DATE_1);
 		HistoryObject history4 = new HistoryObject();
-		history4.setIssueId(task.getId()).setIssueType(IssueType.TASK)
-				.setHistoryType(HistoryObject.TYPE_REMAIMS)
+		history4.setIssueObjectId(task.getId()).setIssueType(IssueType.TASK)
+				.setHistoryType(HistoryType.REMAINS)
 				.setOldValue(String.valueOf(7))
 				.setNewValue(String.valueOf(6))
 				.setCreateTime(changeRemainsDate4.getTime());
@@ -970,8 +971,8 @@ public class TaskObjectTest {
 		// create a update task remains history1
 		Date changeRemainsDate1 = DateUtil.dayFillter("2015/02/03", DateUtil._8DIGIT_DATE_1);
 		HistoryObject history1 = new HistoryObject();
-		history1.setIssueId(task.getId()).setIssueType(IssueType.TASK)
-				.setHistoryType(HistoryObject.TYPE_REMAIMS)
+		history1.setIssueObjectId(task.getId()).setIssueType(IssueType.TASK)
+				.setHistoryType(HistoryType.REMAINS)
 				.setOldValue(String.valueOf(13))
 				.setNewValue(String.valueOf(8))
 				.setCreateTime(changeRemainsDate1.getTime());
@@ -979,8 +980,8 @@ public class TaskObjectTest {
 		// create a update task remains history2
 		Date changeRemainsDate2 = DateUtil.dayFillter("2015/02/05", DateUtil._8DIGIT_DATE_1);
 		HistoryObject history2 = new HistoryObject();
-		history2.setIssueId(task.getId()).setIssueType(IssueType.TASK)
-				.setHistoryType(HistoryObject.TYPE_REMAIMS)
+		history2.setIssueObjectId(task.getId()).setIssueType(IssueType.TASK)
+				.setHistoryType(HistoryType.REMAINS)
 				.setOldValue(String.valueOf(8))
 				.setNewValue(String.valueOf(6))
 				.setCreateTime(changeRemainsDate2.getTime());
@@ -988,8 +989,8 @@ public class TaskObjectTest {
 		// create a update task remains history3
 		Date changeRemainsDate3 = DateUtil.dayFillter("2015/02/06", DateUtil._8DIGIT_DATE_1);
 		HistoryObject history3 = new HistoryObject();
-		history3.setIssueId(task.getId()).setIssueType(IssueType.TASK)
-				.setHistoryType(HistoryObject.TYPE_REMAIMS)
+		history3.setIssueObjectId(task.getId()).setIssueType(IssueType.TASK)
+				.setHistoryType(HistoryType.REMAINS)
 				.setOldValue(String.valueOf(6))
 				.setNewValue(String.valueOf(3))
 				.setCreateTime(changeRemainsDate3.getTime());

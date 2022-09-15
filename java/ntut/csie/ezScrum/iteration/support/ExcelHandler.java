@@ -129,12 +129,13 @@ public class ExcelHandler {
 
 	// 判斷xls中的story是否符合格式需求，若否則將stories清空且記錄errorLog。
 	private void checkStories() {
-		stories = new ArrayList<StoryObject>();
+		stories = new ArrayList<>();
 		// 一行一行加入至stories
 		for (int i = 1; i < mRows; i++) {
 			Cell[] cells = mSheet.getRow(i);
 			if (!isContentAllNull(cells)) {
-				StoryObject story = new StoryObject(mProjectId);
+				StoryObject story = new StoryObject();
+				story.setProjectId(mProjectId);
 				for (int j = 0; j < mColumns; j++) {
 					Cell titleCell = mSheet.getCell(j, 0);
 					String title = titleCell.getContents();

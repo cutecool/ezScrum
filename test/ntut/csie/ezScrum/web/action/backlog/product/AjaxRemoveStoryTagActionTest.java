@@ -1,8 +1,7 @@
 package ntut.csie.ezScrum.web.action.backlog.product;
 
 import java.io.File;
-import java.io.IOException;
-import java.util.ArrayList;
+import java.util.List;
 
 import ntut.csie.ezScrum.dao.po.TagObject;
 import ntut.csie.ezScrum.issue.sql.service.core.Configuration;
@@ -50,12 +49,9 @@ public class AjaxRemoveStoryTagActionTest extends MockStrutsTestCase {
 		setContextDirectory(new File(mConfig.getBaseDirPath() + "/WebContent")); 
 		setServletConfigFile("/WEB-INF/struts-config.xml");
 		setRequestPathInfo(mActionPath);
-		
-		// ============= release ==============
-		ini = null;
 	}
 	
-	protected void tearDown() throws IOException, Exception {
+	protected void tearDown() throws Exception {
 		//	刪除資料庫
 		InitialSQL ini = new InitialSQL(mConfig);
 		ini.exe();
@@ -68,13 +64,6 @@ public class AjaxRemoveStoryTagActionTest extends MockStrutsTestCase {
 		mConfig.save();
 
 		super.tearDown();
-		
-		ini = null;
-		projectManager = null;
-		mCP = null;
-		mCT = null;
-		mCPB = null;
-		mConfig = null;
 	}
 	
 	/**
@@ -92,8 +81,8 @@ public class AjaxRemoveStoryTagActionTest extends MockStrutsTestCase {
 		mCT.attachTagToStory(mCPB);
 		
 		// ================ set request info ========================
-		ArrayList<Long> storyIds = mCPB.getStoryIds();
-		ArrayList<TagObject> tags = mCT.getTagList();
+		List<Long> storyIds = mCPB.getStoryIds();
+		List<TagObject> tags = mCT.getTagList();
 		
 		request.setHeader("Referer", "?PID=" + mCP.getProjectList().get(0).getName());
 		addRequestParameter("tagId", String.valueOf(tags.get(0).getObjectId()));

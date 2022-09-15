@@ -5,6 +5,7 @@ import java.util.List;
 
 import ntut.csie.ezScrum.dao.HistoryDAO;
 import ntut.csie.ezScrum.dao.enums.IssueType;
+import ntut.csie.ezScrum.dao.exception.DaoCheckException;
 import ntut.csie.ezScrum.dao.po.HistoryObject;
 import ntut.csie.ezScrum.issue.sql.service.core.Configuration;
 import ntut.csie.ezScrum.refactoring.manager.ProjectManager;
@@ -44,8 +45,6 @@ public class AjaxDeleteStoryActionTest extends MockStrutsTestCase {
 		setContextDirectory( new File(mConfig.getBaseDirPath()+ "/WebContent") );
 		setServletConfigFile("/WEB-INF/struts-config.xml");
 		setRequestPathInfo( mAction );
-		
-		ini = null;
 	}
 
 	@Override
@@ -62,14 +61,9 @@ public class AjaxDeleteStoryActionTest extends MockStrutsTestCase {
 		mConfig.save();
 
 		super.tearDown();
-		
-		ini = null;
-		projectManager = null;
-		mCP = null;
-		mConfig = null;
 	}
 	
-	public void testDeleteStory() {
+	public void testDeleteStory() throws DaoCheckException {
 		int storyCount = 2;
 		CreateProductBacklog CPB = new CreateProductBacklog(storyCount, mCP);
 		CPB.exe();
@@ -97,7 +91,7 @@ public class AjaxDeleteStoryActionTest extends MockStrutsTestCase {
 		
 		// assert history should be delete also
 		HistoryDAO historyDAO = HistoryDAO.getInstance();
-		List<HistoryObject> histories = historyDAO.getHistoriesByIssue(CPB.getStoryIds().get(1), IssueType.STORY);
+		List<HistoryObject> histories = historyDAO.getByIssue(CPB.getStoryIds().get(1), IssueType.STORY);
 		assertEquals(0, histories.size());
 	}
 }

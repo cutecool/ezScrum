@@ -29,16 +29,17 @@ public class UnplannedItemMapper {
 	}
 
 	public long addUnplanned(long projectId, long sprintId, UnplannedInfo unplannedInfo) {
-		UnplannedObject unplanned = new UnplannedObject(sprintId, projectId);
+		UnplannedObject unplanned = new UnplannedObject();
 		unplanned.setName(unplannedInfo.name).setNotes(unplannedInfo.notes)
 			.setEstimation(unplannedInfo.estimate).setStatus(unplannedInfo.status)
 			.setActual(unplannedInfo.actual).setHandlerId(unplannedInfo.handlerId)
+			.setSprintObjectId(sprintId).setProjectObjectId(projectId)
 			.setCreateTime(unplannedInfo.specificTime).save();
 		
 		for (long partnerId : unplannedInfo.partnersId) {
 			unplanned.addPartner(partnerId);
 		}
-		return unplanned.getId();
+		return unplanned.getObjectId();
 	}
 
 	public void updateUnplanned(long unplannedId, UnplannedInfo unplannedInfo) {
@@ -47,7 +48,7 @@ public class UnplannedItemMapper {
 			unplanned.setName(unplannedInfo.name).setNotes(unplannedInfo.notes)
 			.setEstimation(unplannedInfo.estimate).setActual(unplannedInfo.actual)
 			.setHandlerId(unplannedInfo.handlerId).setPartnersId(unplannedInfo.partnersId)
-			.setStatus(unplannedInfo.status).setSprintId(unplannedInfo.sprintId)
+			.setStatus(unplannedInfo.status).setSprintObjectId(unplannedInfo.sprintId)
 			.setUpdateTime(unplannedInfo.specificTime).save();
 		}
 	}

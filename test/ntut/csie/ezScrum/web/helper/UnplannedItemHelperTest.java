@@ -44,9 +44,6 @@ public class UnplannedItemHelperTest {
 
 		mProject = mCP.getAllProjects().get(0);
 		mUnplannedHelper = new UnplannedItemHelper(mProject);
-
-		// release
-		ini = null;
 	}
 
 	@After
@@ -61,17 +58,11 @@ public class UnplannedItemHelperTest {
 
 		mConfig.setTestMode(false);
 		mConfig.save();
-
-		// release
-		ini = null;
-		mCP = null;
-		mCS = null;
-		mConfig = null;
 	}
 
 	@Test
 	public void testGetListXML_ThereIsNoAnySprint() {
-		ArrayList<UnplannedObject> unplanneds = new ArrayList<UnplannedObject>();
+		List<UnplannedObject> unplanneds = new ArrayList<>();
 		String selectSprint = "-1";
 
 		String expected = genXML(selectSprint, unplanneds);
@@ -147,7 +138,7 @@ public class UnplannedItemHelperTest {
 		mCUI = new CreateUnplannedItem(3, mCP, mCS);
 		mCUI.exe();
 
-		ArrayList<UnplannedObject> unplanneds = mCUI.getUnplanneds();
+		List<UnplannedObject> unplanneds = mCUI.getUnplanneds();
 		String selectSprint = "ALL";
 
 		String expected = genXML(selectSprint, unplanneds);
@@ -163,10 +154,10 @@ public class UnplannedItemHelperTest {
 		        .append("</Sprint>");
 		for (UnplannedObject unplanned : unplanneds) {
 			result.append("<UnplannedItem>")
-			        .append("<Id>").append(unplanned.getId()).append("</Id>")
+			        .append("<Id>").append(unplanned.getObjectId()).append("</Id>")
 			        .append("<Link></Link>")
 			        .append("<Name>").append(TranslateSpecialChar.translateXMLChar(unplanned.getName())).append("</Name>")
-			        .append("<SprintID>").append(unplanned.getSprintId()).append("</SprintID>")
+			        .append("<SprintID>").append(unplanned.getSprintObjectId()).append("</SprintID>")
 			        .append("<Estimate>").append(unplanned.getEstimation()).append("</Estimate>")
 			        .append("<Status>").append(unplanned.getStatus().getName()).append("</Status>")
 			        .append("<ActualHour>").append(unplanned.getActual()).append("</ActualHour>")

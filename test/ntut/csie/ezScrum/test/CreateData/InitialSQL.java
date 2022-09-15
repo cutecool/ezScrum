@@ -327,4 +327,16 @@ public class InitialSQL {
 				"INSERT INTO `token` VALUES(4, 22, 'PUBLIC_KEY', 'PRIVATE_KEY', 'PLATFORM2', 1650806920886, 1650806920886);");
 		dbHelper.doSQL(sqlStats);
 	}
+	
+	public void createHistoryData() throws SQLException {
+		List<String> sqlStats =
+		Arrays.asList(
+				"INSERT INTO `history` VALUES(1, 11, 1, 51, null, 1, 123, 1650806920883);",
+				"INSERT INTO `history` VALUES(2, 11, 1, 2, '13', 1, 123, 1650806920884);",
+				"INSERT INTO `history` VALUES(3, 11, 1, 4, '13', 1, 123, 1650806920885);",
+				"INSERT INTO `history` VALUES(4, 12, 2, 50, null, 1, 124, 1650806920883);",
+				"INSERT INTO `history` VALUES(5, 12, 2, 1, 'Test', 1, 124, 1650806920884);",
+				"INSERT INTO `history` VALUES(6, 13, 3, 52, null, 1, 125, 1650806920885);");
+		dbHelper.doSQL(sqlStats);
+	}
 }
