@@ -19,10 +19,10 @@ import org.junit.Test;
 
 import ntut.csie.ezScrum.dao.consts.ReleaseFieldConsts;
 import ntut.csie.ezScrum.dao.exception.DaoCheckException;
-import ntut.csie.ezScrum.dao.po.ProjectObject;
-import ntut.csie.ezScrum.dao.po.ReleaseObject;
-import ntut.csie.ezScrum.dao.po.SprintObject;
-import ntut.csie.ezScrum.dao.po.StoryObject;
+import ntut.csie.ezScrum.dao.vo.ProjectObject;
+import ntut.csie.ezScrum.dao.vo.ReleaseObject;
+import ntut.csie.ezScrum.dao.vo.SprintObject;
+import ntut.csie.ezScrum.dao.vo.StoryObject;
 import ntut.csie.ezScrum.issue.sql.service.core.Configuration;
 import ntut.csie.ezScrum.issue.sql.service.core.IQueryValueSet;
 import ntut.csie.ezScrum.issue.sql.service.internal.MySQLQuerySet;

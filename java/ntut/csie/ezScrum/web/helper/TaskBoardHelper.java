@@ -10,11 +10,11 @@ import java.util.Map;
 import com.google.gson.Gson;
 import com.google.gson.GsonBuilder;
 
-import ntut.csie.ezScrum.dao.po.AttachFileObject;
-import ntut.csie.ezScrum.dao.po.ProjectObject;
-import ntut.csie.ezScrum.dao.po.SprintObject;
-import ntut.csie.ezScrum.dao.po.StoryObject;
-import ntut.csie.ezScrum.dao.po.TaskObject;
+import ntut.csie.ezScrum.dao.vo.AttachFileObject;
+import ntut.csie.ezScrum.dao.vo.ProjectObject;
+import ntut.csie.ezScrum.dao.vo.SprintObject;
+import ntut.csie.ezScrum.dao.vo.StoryObject;
+import ntut.csie.ezScrum.dao.vo.TaskObject;
 import ntut.csie.ezScrum.web.control.TaskBoard;
 import ntut.csie.ezScrum.web.logic.SprintBacklogLogic;
 import ntut.csie.ezScrum.web.mapper.SprintBacklogMapper;

@@ -2,7 +2,7 @@ package ntut.csie.ezScrum.web.action.rbac;
 
 import java.io.File;
 
-import ntut.csie.ezScrum.dao.po.AccountObject;
+import ntut.csie.ezScrum.dao.vo.AccountObject;
 import ntut.csie.ezScrum.issue.sql.service.core.Configuration;
 import ntut.csie.ezScrum.pic.core.IUserSession;
 import ntut.csie.ezScrum.pic.internal.UserSession;

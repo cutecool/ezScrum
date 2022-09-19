@@ -13,9 +13,9 @@ import org.apache.struts.action.ActionForm;
 import org.apache.struts.action.ActionForward;
 import org.apache.struts.action.ActionMapping;
 
-import ntut.csie.ezScrum.dao.po.AccountObject;
-import ntut.csie.ezScrum.dao.po.ProjectObject;
-import ntut.csie.ezScrum.dao.po.SprintObject;
+import ntut.csie.ezScrum.dao.vo.AccountObject;
+import ntut.csie.ezScrum.dao.vo.ProjectObject;
+import ntut.csie.ezScrum.dao.vo.SprintObject;
 import ntut.csie.ezScrum.iteration.core.ScrumEnum;
 import ntut.csie.ezScrum.pic.core.IUserSession;
 import ntut.csie.ezScrum.pic.core.ScrumRole;

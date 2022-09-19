@@ -6,10 +6,10 @@ import org.codehaus.jettison.json.JSONArray;
 import org.codehaus.jettison.json.JSONException;
 import org.codehaus.jettison.json.JSONObject;
 
-import ntut.csie.ezScrum.dao.po.HistoryObject;
-import ntut.csie.ezScrum.dao.po.StoryObject;
-import ntut.csie.ezScrum.dao.po.TagObject;
-import ntut.csie.ezScrum.dao.po.TaskObject;
+import ntut.csie.ezScrum.dao.vo.HistoryObject;
+import ntut.csie.ezScrum.dao.vo.StoryObject;
+import ntut.csie.ezScrum.dao.vo.TagObject;
+import ntut.csie.ezScrum.dao.vo.TaskObject;
 
 public class ConvertProductBacklog {
 

@@ -2,7 +2,7 @@ package ntut.csie.ezScrum.pic.internal;
 
 import java.util.Date;
 
-import ntut.csie.ezScrum.dao.po.AccountObject;
+import ntut.csie.ezScrum.dao.vo.AccountObject;
 import ntut.csie.ezScrum.pic.core.IUserSession;
 
 

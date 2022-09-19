@@ -14,11 +14,11 @@ import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
 import edu.emory.mathcs.backport.java.util.Collections;
-import ntut.csie.ezScrum.dao.po.ProjectObject;
-import ntut.csie.ezScrum.dao.po.ReleaseObject;
-import ntut.csie.ezScrum.dao.po.SprintObject;
-import ntut.csie.ezScrum.dao.po.StoryObject;
-import ntut.csie.ezScrum.dao.po.TagObject;
+import ntut.csie.ezScrum.dao.vo.ProjectObject;
+import ntut.csie.ezScrum.dao.vo.ReleaseObject;
+import ntut.csie.ezScrum.dao.vo.SprintObject;
+import ntut.csie.ezScrum.dao.vo.StoryObject;
+import ntut.csie.ezScrum.dao.vo.TagObject;
 import ntut.csie.ezScrum.iteration.iternal.ReleaseBoard;
 import ntut.csie.ezScrum.web.dataInfo.ReleaseInfo;
 import ntut.csie.ezScrum.web.mapper.ReleasePlanMapper;

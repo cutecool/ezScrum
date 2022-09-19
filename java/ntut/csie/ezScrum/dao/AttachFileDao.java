@@ -12,7 +12,7 @@ import org.apache.commons.io.FileUtils;
 import ntut.csie.ezScrum.dao.consts.AttachFileConsts;
 import ntut.csie.ezScrum.dao.enums.IssueType;
 import ntut.csie.ezScrum.dao.exception.DaoCheckException;
-import ntut.csie.ezScrum.dao.po.AttachFileObject;
+import ntut.csie.ezScrum.dao.vo.AttachFileObject;
 import ntut.csie.ezScrum.issue.sql.service.core.IQueryValueSet;
 import ntut.csie.ezScrum.issue.sql.service.internal.MySQLQuerySet;
 

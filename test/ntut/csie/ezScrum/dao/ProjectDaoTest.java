@@ -21,8 +21,8 @@ import org.slf4j.LoggerFactory;
 
 import ntut.csie.ezScrum.dao.enums.RoleEnum;
 import ntut.csie.ezScrum.dao.exception.DaoCheckException;
-import ntut.csie.ezScrum.dao.po.ProjectObject;
-import ntut.csie.ezScrum.dao.po.SequenceObject;
+import ntut.csie.ezScrum.dao.vo.ProjectObject;
+import ntut.csie.ezScrum.dao.vo.SequenceObject;
 import ntut.csie.ezScrum.pic.core.ScrumRole;
 
 public class ProjectDaoTest extends BaseDaoTest {

@@ -1,4 +1,4 @@
-package ntut.csie.ezScrum.dao.po;
+package ntut.csie.ezScrum.dao.vo;
 
 import ntut.csie.ezScrum.dao.enums.RoleEnum;
 import ntut.csie.ezScrum.pic.core.ScrumRole;

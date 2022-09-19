@@ -6,8 +6,8 @@ import java.util.Map;
 import java.util.Map.Entry;
 import java.util.Set;
 
-import ntut.csie.ezScrum.dao.po.AccountObject;
-import ntut.csie.ezScrum.dao.po.ProjectObject;
+import ntut.csie.ezScrum.dao.vo.AccountObject;
+import ntut.csie.ezScrum.dao.vo.ProjectObject;
 import ntut.csie.ezScrum.restful.mobile.support.ConvertProject;
 import ntut.csie.ezScrum.web.helper.ProjectHelper;
 import ntut.csie.ezScrum.web.logic.ProjectLogic;

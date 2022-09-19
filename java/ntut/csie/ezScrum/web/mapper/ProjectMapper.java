@@ -13,8 +13,8 @@ import java.util.List;
 import org.apache.commons.logging.Log;
 import org.apache.commons.logging.LogFactory;
 
-import ntut.csie.ezScrum.dao.po.AccountObject;
-import ntut.csie.ezScrum.dao.po.ProjectObject;
+import ntut.csie.ezScrum.dao.vo.AccountObject;
+import ntut.csie.ezScrum.dao.vo.ProjectObject;
 import ntut.csie.ezScrum.issue.sql.service.core.Configuration;
 import ntut.csie.ezScrum.issue.sql.service.internal.MantisService;
 import ntut.csie.ezScrum.iteration.iternal.MantisProjectManager;
@@ -40,8 +40,9 @@ public class ProjectMapper {
 	 * @return projectId
 	 */
 	public long createProject(String name, ProjectInfo projectInfo) {
-		ProjectObject project = new ProjectObject(name);
+		ProjectObject project = new ProjectObject();
 		project
+			.setName(name)
 			.setComment(projectInfo.common)
 			.setManager(projectInfo.manager)
 			.setAttachFileSize(projectInfo.attachFileSize)

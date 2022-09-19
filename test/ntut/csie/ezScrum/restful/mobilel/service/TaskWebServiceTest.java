@@ -15,8 +15,8 @@ import com.google.gson.Gson;
 
 import ntut.csie.ezScrum.dao.TaskDao;
 import ntut.csie.ezScrum.dao.consts.TaskFieldConsts;
-import ntut.csie.ezScrum.dao.po.AccountObject;
-import ntut.csie.ezScrum.dao.po.TaskObject;
+import ntut.csie.ezScrum.dao.vo.AccountObject;
+import ntut.csie.ezScrum.dao.vo.TaskObject;
 import ntut.csie.ezScrum.issue.sql.service.core.Configuration;
 import ntut.csie.ezScrum.issue.sql.service.core.IQueryValueSet;
 import ntut.csie.ezScrum.issue.sql.service.internal.MySQLQuerySet;

@@ -8,7 +8,7 @@ import java.util.List;
 
 import ntut.csie.ezScrum.dao.consts.StoryFieldConsts;
 import ntut.csie.ezScrum.dao.exception.DaoCheckException;
-import ntut.csie.ezScrum.dao.po.StoryObject;
+import ntut.csie.ezScrum.dao.vo.StoryObject;
 import ntut.csie.ezScrum.issue.sql.service.core.IQueryValueSet;
 import ntut.csie.ezScrum.issue.sql.service.internal.MySQLQuerySet;
 

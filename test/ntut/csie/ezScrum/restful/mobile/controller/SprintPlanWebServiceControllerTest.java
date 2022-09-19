@@ -27,8 +27,8 @@ import com.sun.net.httpserver.HttpServer;
 
 import ntut.csie.ezScrum.dao.consts.SprintFieldConsts;
 import ntut.csie.ezScrum.dao.consts.StoryFieldConsts;
-import ntut.csie.ezScrum.dao.po.ProjectObject;
-import ntut.csie.ezScrum.dao.po.SprintObject;
+import ntut.csie.ezScrum.dao.vo.ProjectObject;
+import ntut.csie.ezScrum.dao.vo.SprintObject;
 import ntut.csie.ezScrum.issue.sql.service.core.Configuration;
 import ntut.csie.ezScrum.refactoring.manager.ProjectManager;
 import ntut.csie.ezScrum.restful.mobile.support.ConvertSprintBacklog;

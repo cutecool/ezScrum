@@ -18,7 +18,7 @@ import com.lowagie.text.pdf.PdfPCell;
 import com.lowagie.text.pdf.PdfPTable;
 import com.lowagie.text.pdf.PdfWriter;
 
-import ntut.csie.ezScrum.dao.po.StoryObject;
+import ntut.csie.ezScrum.dao.vo.StoryObject;
 
 public class MakePDFService {
 	private static Log log = LogFactory.getLog(MakePDFService.class);

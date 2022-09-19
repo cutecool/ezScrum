@@ -3,9 +3,9 @@ package ntut.csie.ezScrum.web.mapper;
 import java.util.Collections;
 import java.util.List;
 
-import ntut.csie.ezScrum.dao.po.ProjectObject;
-import ntut.csie.ezScrum.dao.po.RetrospectiveObject;
-import ntut.csie.ezScrum.dao.po.SprintObject;
+import ntut.csie.ezScrum.dao.vo.ProjectObject;
+import ntut.csie.ezScrum.dao.vo.RetrospectiveObject;
+import ntut.csie.ezScrum.dao.vo.SprintObject;
 import ntut.csie.ezScrum.web.dataInfo.RetrospectiveInfo;
 
 public class RetrospectiveMapper {

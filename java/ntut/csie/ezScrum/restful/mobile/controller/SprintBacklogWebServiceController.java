@@ -9,7 +9,7 @@ import javax.ws.rs.Produces;
 import javax.ws.rs.QueryParam;
 import javax.ws.rs.core.MediaType;
 
-import ntut.csie.ezScrum.dao.po.AccountObject;
+import ntut.csie.ezScrum.dao.vo.AccountObject;
 import ntut.csie.ezScrum.restful.mobile.service.SprintBacklogWebService;
 import ntut.csie.ezScrum.restful.mobile.service.SprintPlanWebService;
 import ntut.csie.ezScrum.restful.mobile.support.InformationDecoder;

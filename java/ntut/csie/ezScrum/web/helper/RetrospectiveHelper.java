@@ -2,8 +2,8 @@ package ntut.csie.ezScrum.web.helper;
 
 import java.util.List;
 
-import ntut.csie.ezScrum.dao.po.ProjectObject;
-import ntut.csie.ezScrum.dao.po.RetrospectiveObject;
+import ntut.csie.ezScrum.dao.vo.ProjectObject;
+import ntut.csie.ezScrum.dao.vo.RetrospectiveObject;
 import ntut.csie.ezScrum.web.dataInfo.RetrospectiveInfo;
 import ntut.csie.ezScrum.web.mapper.RetrospectiveMapper;
 import ntut.csie.ezScrum.web.support.TranslateSpecialChar;

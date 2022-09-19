@@ -8,7 +8,7 @@
 </head>
 <body>
 <%@page import="ntut.csie.ezScrum.web.support.SessionManager"%>
-<%@page import="ntut.csie.ezScrum.dao.po.ProjectObject"%>
+<%@page import="ntut.csie.ezScrum.dao.vo.ProjectObject"%>
 <%@ page import="ntut.csie.ezScrum.stapler.ProductBacklog" %>
 <%
 String projectID = request.getParameter("PID");

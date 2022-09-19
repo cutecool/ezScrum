@@ -3,7 +3,7 @@ package ntut.csie.ezScrum.test.CreateData;
 import java.util.ArrayList;
 import java.util.List;
 
-import ntut.csie.ezScrum.dao.po.TaskObject;
+import ntut.csie.ezScrum.dao.vo.TaskObject;
 
 public class AddTaskToStory {
 	private int mTaskCount = 1; // add number of task into story

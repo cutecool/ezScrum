@@ -1,5 +1,7 @@
 package ntut.csie.ezScrum.usecase.project;
 
-public interface CreateProjectInteractor {
+import ntut.csie.ezScrum.usecase.Usecase;
+
+public interface CreateProjectInteractor extends Usecase<CreateProjectInput, CreateProjectOutput, CreateProjectException> {
 
 }

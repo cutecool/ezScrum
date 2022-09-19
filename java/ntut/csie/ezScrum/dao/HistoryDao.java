@@ -9,7 +9,7 @@ import ntut.csie.ezScrum.dao.consts.HistoryFieldConsts;
 import ntut.csie.ezScrum.dao.enums.HistoryType;
 import ntut.csie.ezScrum.dao.enums.IssueType;
 import ntut.csie.ezScrum.dao.exception.DaoCheckException;
-import ntut.csie.ezScrum.dao.po.HistoryObject;
+import ntut.csie.ezScrum.dao.vo.HistoryObject;
 import ntut.csie.ezScrum.issue.sql.service.core.IQueryValueSet;
 import ntut.csie.ezScrum.issue.sql.service.internal.MySQLQuerySet;
 

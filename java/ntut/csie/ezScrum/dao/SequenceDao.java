@@ -5,7 +5,7 @@ import java.sql.SQLException;
 
 import ntut.csie.ezScrum.dao.consts.SequenceFieldConsts;
 import ntut.csie.ezScrum.dao.exception.DaoCheckException;
-import ntut.csie.ezScrum.dao.po.SequenceObject;
+import ntut.csie.ezScrum.dao.vo.SequenceObject;
 import ntut.csie.ezScrum.issue.sql.service.core.IQueryValueSet;
 import ntut.csie.ezScrum.issue.sql.service.internal.MySQLQuerySet;
 

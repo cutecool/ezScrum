@@ -9,9 +9,9 @@ import java.util.Map;
 import org.jdom.Element;
 
 import ntut.csie.ezScrum.dao.enums.IssueType;
-import ntut.csie.ezScrum.dao.po.AttachFileObject;
-import ntut.csie.ezScrum.dao.po.HistoryObject;
-import ntut.csie.ezScrum.dao.po.TagObject;
+import ntut.csie.ezScrum.dao.vo.AttachFileObject;
+import ntut.csie.ezScrum.dao.vo.HistoryObject;
+import ntut.csie.ezScrum.dao.vo.TagObject;
 import ntut.csie.ezScrum.issue.internal.IssueTypeField;
 
 /**

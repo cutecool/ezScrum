@@ -2,8 +2,8 @@ package ntut.csie.ezScrum.iteration.support.filter;
 
 import java.util.List;
 
-import ntut.csie.ezScrum.dao.po.StoryObject;
-import ntut.csie.ezScrum.dao.po.TaskObject;
+import ntut.csie.ezScrum.dao.vo.StoryObject;
+import ntut.csie.ezScrum.dao.vo.TaskObject;
 
 public class NullFilter extends AProductBacklogFilter {
 

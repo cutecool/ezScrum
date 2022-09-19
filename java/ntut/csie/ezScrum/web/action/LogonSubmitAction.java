@@ -27,10 +27,10 @@ package ntut.csie.ezScrum.web.action;
 import javax.servlet.http.HttpServletRequest;
 import javax.servlet.http.HttpServletResponse;
 
-import ntut.csie.ezScrum.dao.po.AccountObject;
-import ntut.csie.ezScrum.dao.po.Person;
-import ntut.csie.ezScrum.dao.po.User;
-import ntut.csie.ezScrum.dao.po.ezScrumAdmin;
+import ntut.csie.ezScrum.dao.vo.AccountObject;
+import ntut.csie.ezScrum.dao.vo.Person;
+import ntut.csie.ezScrum.dao.vo.User;
+import ntut.csie.ezScrum.dao.vo.ezScrumAdmin;
 import ntut.csie.ezScrum.pic.core.IUserSession;
 import ntut.csie.ezScrum.pic.internal.ProjectInfoCenter;
 import ntut.csie.ezScrum.web.form.LogonForm;

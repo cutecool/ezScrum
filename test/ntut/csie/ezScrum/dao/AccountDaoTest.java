@@ -18,9 +18,9 @@ import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
 import ntut.csie.ezScrum.dao.enums.RoleEnum;
-import ntut.csie.ezScrum.dao.po.AccountObject;
-import ntut.csie.ezScrum.dao.po.ProjectRole;
-import ntut.csie.ezScrum.dao.po.SystemRole;
+import ntut.csie.ezScrum.dao.vo.AccountObject;
+import ntut.csie.ezScrum.dao.vo.ProjectRole;
+import ntut.csie.ezScrum.dao.vo.SystemRole;
 import ntut.csie.ezScrum.util.EncryptUtil;
 
 public class AccountDaoTest extends BaseDaoTest {

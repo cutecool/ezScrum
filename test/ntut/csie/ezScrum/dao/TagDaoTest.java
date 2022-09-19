@@ -16,7 +16,7 @@ import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
 import ntut.csie.ezScrum.dao.exception.DaoCheckException;
-import ntut.csie.ezScrum.dao.po.TagObject;
+import ntut.csie.ezScrum.dao.vo.TagObject;
 
 public class TagDaoTest extends BaseDaoTest {
 	

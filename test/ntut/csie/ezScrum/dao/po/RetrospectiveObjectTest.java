@@ -14,7 +14,7 @@ import org.junit.Test;
 import ntut.csie.ezScrum.dao.RetrospectiveDao;
 import ntut.csie.ezScrum.dao.consts.RetrospectiveFieldConsts;
 import ntut.csie.ezScrum.dao.exception.DaoCheckException;
-import ntut.csie.ezScrum.dao.po.RetrospectiveObject;
+import ntut.csie.ezScrum.dao.vo.RetrospectiveObject;
 import ntut.csie.ezScrum.issue.sql.service.core.Configuration;
 import ntut.csie.ezScrum.issue.sql.service.tool.internal.MySQLControl;
 import ntut.csie.ezScrum.refactoring.manager.ProjectManager;

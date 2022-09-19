@@ -1,6 +1,6 @@
 package ntut.csie.ezScrum.pic.internal;
 
-import ntut.csie.ezScrum.dao.po.AccountObject;
+import ntut.csie.ezScrum.dao.vo.AccountObject;
 import ntut.csie.ezScrum.pic.core.IUserSession;
 import ntut.csie.ezScrum.web.mapper.AccountMapper;
 import ntut.csie.jcis.account.core.LogonException;

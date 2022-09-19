@@ -23,7 +23,7 @@ import org.slf4j.LoggerFactory;
 
 import ntut.csie.ezScrum.dao.enums.IssueType;
 import ntut.csie.ezScrum.dao.exception.DaoCheckException;
-import ntut.csie.ezScrum.dao.po.AttachFileObject;
+import ntut.csie.ezScrum.dao.vo.AttachFileObject;
 import ntut.csie.ezpatch.model.FileUtil;
 
 public class AttachFileDaoTest extends BaseDaoTest {

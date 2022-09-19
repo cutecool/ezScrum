@@ -4,7 +4,7 @@ import java.util.ArrayList;
 import java.util.Calendar;
 import java.util.Date;
 import ntut.csie.ezScrum.dao.ProjectDao;
-import ntut.csie.ezScrum.dao.po.TaskObject;
+import ntut.csie.ezScrum.dao.vo.TaskObject;
 import ntut.csie.jcis.resource.core.IProject;
 import org.apache.commons.logging.Log;
 import org.apache.commons.logging.LogFactory;

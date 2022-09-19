@@ -1,4 +1,4 @@
-package ntut.csie.ezScrum.dao.po;
+package ntut.csie.ezScrum.dao.vo;
 
 import org.codehaus.jettison.json.JSONException;
 import org.codehaus.jettison.json.JSONObject;

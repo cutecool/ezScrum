@@ -3,7 +3,7 @@ package ntut.csie.ezScrum.web.dataInfo;
 import org.codehaus.jettison.json.JSONException;
 import org.codehaus.jettison.json.JSONObject;
 
-import ntut.csie.ezScrum.dao.po.StoryObject;
+import ntut.csie.ezScrum.dao.vo.StoryObject;
 
 public class StoryInfo {
 	public long id = -1;

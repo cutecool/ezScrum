@@ -10,7 +10,7 @@ import org.apache.commons.logging.LogFactory;
 import org.jdom.Element;
 
 import ntut.csie.ezScrum.dao.enums.HistoryType;
-import ntut.csie.ezScrum.dao.po.ProjectObject;
+import ntut.csie.ezScrum.dao.vo.ProjectObject;
 import ntut.csie.ezScrum.issue.core.IIssue;
 import ntut.csie.ezScrum.issue.sql.service.core.Configuration;
 import ntut.csie.ezScrum.iteration.core.ScrumEnum;

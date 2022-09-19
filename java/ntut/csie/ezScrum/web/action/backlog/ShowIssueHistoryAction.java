@@ -16,10 +16,10 @@ import com.google.gson.Gson;
 import com.google.gson.annotations.SerializedName;
 
 import ntut.csie.ezScrum.dao.enums.IssueType;
-import ntut.csie.ezScrum.dao.po.HistoryObject;
-import ntut.csie.ezScrum.dao.po.StoryObject;
-import ntut.csie.ezScrum.dao.po.TaskObject;
-import ntut.csie.ezScrum.dao.po.UnplannedObject;
+import ntut.csie.ezScrum.dao.vo.HistoryObject;
+import ntut.csie.ezScrum.dao.vo.StoryObject;
+import ntut.csie.ezScrum.dao.vo.TaskObject;
+import ntut.csie.ezScrum.dao.vo.UnplannedObject;
 import ntut.csie.ezScrum.web.action.PermissionAction;
 import ntut.csie.jcis.core.util.DateUtil;
 

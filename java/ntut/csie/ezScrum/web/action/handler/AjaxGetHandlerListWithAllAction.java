@@ -9,7 +9,7 @@ import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
 import ntut.csie.ezScrum.dao.AccountDao;
-import ntut.csie.ezScrum.dao.po.ProjectObject;
+import ntut.csie.ezScrum.dao.vo.ProjectObject;
 import ntut.csie.ezScrum.usecase.UsecaseException;
 import ntut.csie.ezScrum.usecase.handler.GetHandlersInput;
 import ntut.csie.ezScrum.usecase.handler.GetHandlersInteractor;

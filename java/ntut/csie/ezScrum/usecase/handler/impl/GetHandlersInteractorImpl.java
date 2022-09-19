@@ -4,7 +4,7 @@ import java.util.List;
 import java.util.stream.Collectors;
 
 import ntut.csie.ezScrum.dao.AccountDao;
-import ntut.csie.ezScrum.dao.po.AccountObject;
+import ntut.csie.ezScrum.dao.vo.AccountObject;
 import ntut.csie.ezScrum.usecase.UsecaseException;
 import ntut.csie.ezScrum.usecase.handler.GetHandlersInput;
 import ntut.csie.ezScrum.usecase.handler.GetHandlersInteractor;

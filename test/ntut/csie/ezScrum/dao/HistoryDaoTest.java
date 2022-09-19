@@ -18,7 +18,7 @@ import org.slf4j.LoggerFactory;
 import ntut.csie.ezScrum.dao.enums.HistoryType;
 import ntut.csie.ezScrum.dao.enums.IssueType;
 import ntut.csie.ezScrum.dao.exception.DaoCheckException;
-import ntut.csie.ezScrum.dao.po.HistoryObject;
+import ntut.csie.ezScrum.dao.vo.HistoryObject;
 
 public class HistoryDaoTest extends BaseDaoTest {
 	
