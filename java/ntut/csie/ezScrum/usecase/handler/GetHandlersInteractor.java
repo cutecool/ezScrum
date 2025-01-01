@@ -1,7 +1,7 @@
 package ntut.csie.ezScrum.usecase.handler;
 
-import ntut.csie.ezScrum.usecase.Usecase;
-import ntut.csie.ezScrum.usecase.UsecaseException;
+import com.ezscrum.common.usecase.Usecase;
+import com.ezscrum.common.usecase.UsecaseException;
 
 public interface GetHandlersInteractor extends Usecase<GetHandlersInput, GetHandlersOutput, UsecaseException> {
 

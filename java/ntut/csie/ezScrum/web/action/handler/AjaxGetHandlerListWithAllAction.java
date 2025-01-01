@@ -8,9 +8,10 @@ import org.apache.struts.action.ActionMapping;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
+import com.ezscrum.common.usecase.UsecaseException;
+
 import ntut.csie.ezScrum.dao.AccountDao;
 import ntut.csie.ezScrum.dao.vo.ProjectObject;
-import ntut.csie.ezScrum.usecase.UsecaseException;
 import ntut.csie.ezScrum.usecase.handler.GetHandlersInput;
 import ntut.csie.ezScrum.usecase.handler.GetHandlersInteractor;
 import ntut.csie.ezScrum.usecase.handler.impl.GetHandlersInteractorImpl;

@@ -1,6 +1,6 @@
 package ntut.csie.ezScrum.usecase.handler;
 
-import ntut.csie.ezScrum.usecase.Input;
+import com.ezscrum.common.usecase.Input;
 
 public class GetHandlersInput implements Input {
 

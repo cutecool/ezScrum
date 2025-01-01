@@ -12,14 +12,15 @@ import org.apache.struts.action.ActionMapping;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
+import com.ezscrum.project.usecase.CreateProjectException;
+import com.ezscrum.project.usecase.CreateProjectInput;
+import com.ezscrum.project.usecase.CreateProjectInteractor;
+import com.ezscrum.project.usecase.CreateProjectInteractorImpl;
+import com.ezscrum.project.usecase.CreateProjectOutput;
+
 import ntut.csie.ezScrum.dao.ProjectDao;
 import ntut.csie.ezScrum.dao.vo.AccountObject;
 import ntut.csie.ezScrum.pic.core.IUserSession;
-import ntut.csie.ezScrum.usecase.project.CreateProjectException;
-import ntut.csie.ezScrum.usecase.project.CreateProjectInput;
-import ntut.csie.ezScrum.usecase.project.CreateProjectInteractor;
-import ntut.csie.ezScrum.usecase.project.CreateProjectInteractorImpl;
-import ntut.csie.ezScrum.usecase.project.CreateProjectOutput;
 import ntut.csie.ezScrum.web.dataInfo.ProjectInfo;
 import ntut.csie.ezScrum.web.helper.ProjectHelper;
 import ntut.csie.ezScrum.web.support.SessionManager;
@@ -48,31 +49,35 @@ public class SaveProjectAction extends Action {
 		CreateProjectInteractor interactor = new CreateProjectInteractorImpl(projectDao);
 		
 		try {
+			input.setProjectName(name);
+			input.setComment(comment);
+			input.setManager(manager);
+			input.setAttachFileSize(attachFileSizeString);
 			interactor.execute(input, output);
 		} catch (CreateProjectException ex) {
 			logger.error("Failed to create project.", ex);
 		}
 		
 		
-		long attachFileSize;
-		try {
-			attachFileSize = Long.parseLong(attachFileSizeString);
-		} catch (Exception e) {
-			attachFileSize = 0;
-		}
-		if (attachFileSize == 0)
-			attachFileSize = 2;
-		if (comment == null)
-			comment = "";
-		if (manager == null)
-			manager = "";
+//		long attachFileSize;
+//		try {
+//			attachFileSize = Long.parseLong(attachFileSizeString);
+//		} catch (Exception e) {
+//			attachFileSize = 0;
+//		}
+//		if (attachFileSize == 0)
+//			attachFileSize = 2;
+//		if (comment == null)
+//			comment = "";
+//		if (manager == null)
+//			manager = "";
 
 		ProjectInfo projectInfo = new ProjectInfo();
-		projectInfo.name = name;
-		projectInfo.displayName = displayName;
-		projectInfo.common = comment;
-		projectInfo.manager = manager;
-		projectInfo.attachFileSize = attachFileSize;
+//		projectInfo.name = name;
+//		projectInfo.displayName = displayName;
+//		projectInfo.common = comment;
+//		projectInfo.manager = manager;
+//		projectInfo.attachFileSize = attachFileSize;
 		
 		ProjectHelper projectHelper = new ProjectHelper();
 		String saveProjectXML = projectHelper.getCreateProjectXML(request, userSession, fromPage, projectInfo);
