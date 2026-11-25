@@ -19,6 +19,8 @@ public class MySQLControl implements ISQLControl {
 	
 	private static Logger logger = LoggerFactory.getLogger(MySQLControl.class);
 	
+	private static final String MYSQL_DRIVER = "com.mysql.cj.jdbc.Driver";
+
 	String mHost;
 	String mPort;
 	String mDbName;
@@ -59,7 +61,7 @@ public class MySQLControl implements ISQLControl {
 	public void connect() {
 		try {
 			if (mDataSource == null) {
-				mDataSource = ConnectionPoolManager.getInstance().getConnectionPool("com.mysql.jdbc.Driver", getURL(), mUser, mPassword);
+				mDataSource = ConnectionPoolManager.getInstance().getConnectionPool(MYSQL_DRIVER, getURL(), mUser, mPassword);
 			}
 
 			// 只有在Connection為null或者是Connection已經Close的情況下才進行Connection
@@ -75,7 +77,7 @@ public class MySQLControl implements ISQLControl {
 	
 	public void reconnect() {
 		try {
-			mDataSource = ConnectionPoolManager.getInstance().getConnectionPool("com.mysql.jdbc.Driver", getURL(), mUser, mPassword);
+			mDataSource = ConnectionPoolManager.getInstance().getConnectionPool(MYSQL_DRIVER, getURL(), mUser, mPassword);
 			mConnection = mDataSource.getConnection();
 		} catch(SQLException e) {
 			mDataSource = null;
@@ -198,16 +200,18 @@ public class MySQLControl implements ISQLControl {
 	}
 
 	private String getURL() {
-		return "jdbc:mysql://" + mHost + ":" + mPort + "/" + mDbName + "?useUnicode=true&characterEncoding=utf8&allowMultiQueries=true";
+		return "jdbc:mysql://" + mHost + ":" + mPort + "/" + mDbName
+				+ "?useUnicode=true&characterEncoding=utf8&allowMultiQueries=true&useSSL=false&allowPublicKeyRetrieval=true";
 	}
 
 	private String getServerURL() {
-		return "jdbc:mysql://" + mHost + ":" + mPort;
+		return "jdbc:mysql://" + mHost + ":" + mPort
+				+ "?useUnicode=true&characterEncoding=utf8&useSSL=false&allowPublicKeyRetrieval=true";
 	}
 
 	private void loadDriver() {
 		try {
-			Class.forName("com.mysql.jdbc.Driver");
+			Class.forName(MYSQL_DRIVER);
 		} catch (Exception e) {
 			System.out.println(e.getMessage());
 		}

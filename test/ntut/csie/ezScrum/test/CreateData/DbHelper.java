@@ -27,15 +27,16 @@ public class DbHelper {
 	}
 	
 	public Connection getConnectionWithDB() throws SQLException {
-		DriverManager.registerDriver(new com.mysql.jdbc.Driver());
-		String url = String.format("%s/%s?userUnicode=true", connectionUrl, dbName);
+		DriverManager.registerDriver(new com.mysql.cj.jdbc.Driver());
+		String url = String.format("%s/%s?useUnicode=true&characterEncoding=utf8&useSSL=false&allowPublicKeyRetrieval=true", connectionUrl, dbName);
 		connection = DriverManager.getConnection(url, userId, userPassword);
 	 	return connection;
 	}
 	
 	public Connection getConnectionWithoutDB() throws SQLException {
-		DriverManager.registerDriver(new com.mysql.jdbc.Driver());
-		connection = DriverManager.getConnection(connectionUrl, userId, userPassword);
+		DriverManager.registerDriver(new com.mysql.cj.jdbc.Driver());
+		String url = String.format("%s?useUnicode=true&characterEncoding=utf8&useSSL=false&allowPublicKeyRetrieval=true", connectionUrl);
+		connection = DriverManager.getConnection(url, userId, userPassword);
 	 	return connection;
 	}
 	
