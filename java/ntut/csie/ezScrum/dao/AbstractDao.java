@@ -64,10 +64,16 @@ public abstract class AbstractDao<T, K> {
 	}
 
 	protected Date toDate(Timestamp timestamp) {
+		if (timestamp == null) {
+			return null;
+		}
 		return new Date(timestamp.getTime());
 	}
 	
 	protected String toDateString(Timestamp timestamp) {
+		if (timestamp == null) {
+			return "";
+		}
 		Date date = new Date(timestamp.getTime());
 		return DateUtil.dateToString(date);
 	}

@@ -363,7 +363,7 @@ public class MySQLQuerySet implements IQueryValueSet {
 	}
 	
 	private String toDateTimeFormat(Date date) {
-		if (date == null) return "";
+		if (date == null) return null;
 		return DateUtil.converDateTimeToMySqlTime(date);
 	}
 
