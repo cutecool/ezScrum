@@ -336,10 +336,10 @@ public class AccountDaoTest extends BaseDaoTest {
 		final long projectId = 2;
 		List<String> sqlStats = 
 		Arrays.asList(
-				"INSERT INTO `project_role` VALUES(1, 2, 1, 3, 1650806920883, 1650806920883);",
-				"INSERT INTO `project_role` VALUES(2, 2, 2, 2, 1650806920884, 1650806920884);",
-				"INSERT INTO `project_role` VALUES(3, 2, 3, 1, 1650806920885, 1650806920885);",
-				"INSERT INTO `project_role` VALUES(4, 3, 4, 2, 1650806920886, 1650806920886);",
+				"INSERT INTO `project_role` VALUES(1, 2, 1, 4, 1650806920883, 1650806920883);",
+				"INSERT INTO `project_role` VALUES(2, 2, 2, 3, 1650806920884, 1650806920884);",
+				"INSERT INTO `project_role` VALUES(3, 2, 3, 2, 1650806920885, 1650806920885);",
+				"INSERT INTO `project_role` VALUES(4, 3, 4, 3, 1650806920886, 1650806920886);",
 				"INSERT INTO `account` VALUES(1, 'TEST_ACCOUNT_1', 'ACCOUNT1', 'TEST1@test.com', '123', 0, 1650806920883, 1650806920883);",
 				"INSERT INTO `account` VALUES(2, 'TEST_ACCOUNT_2', 'ACCOUNT2', 'TEST2@test.com', '123', 1, 1650806920884, 1650806920884);",
 				"INSERT INTO `account` VALUES(3, 'TEST_ACCOUNT_3', 'ACCOUNT3', 'TEST3@test.com', '123', 1, 1650806920885, 1650806920885);",

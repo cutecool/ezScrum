@@ -118,9 +118,9 @@ public class InitialSQL {
 	public void createProjectRoleData() throws SQLException {
 		List<String> sqlStats = 
 		Arrays.asList(
-				"INSERT INTO `project_role` VALUES(1, 2, 2, 3, 1650806920883, 1650806920883);",
+				"INSERT INTO `project_role` VALUES(1, 2, 2, 4, 1650806920883, 1650806920883);",
 				"INSERT INTO `project_role` VALUES(2, 2, 3, 5, 1650806920884, 1650806920884);",
-				"INSERT INTO `project_role` VALUES(3, 3, 2, 1, 1650806920885, 1650806920885);");
+				"INSERT INTO `project_role` VALUES(3, 3, 2, 2, 1650806920885, 1650806920885);");
 		dbHelper.doSQL(sqlStats);
 	}
 	

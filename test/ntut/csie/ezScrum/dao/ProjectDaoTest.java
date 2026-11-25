@@ -242,13 +242,13 @@ public class ProjectDaoTest extends BaseDaoTest {
 		// Given
 		List<String> sqlStats = 
 		Arrays.asList(
-				"INSERT INTO `scrum_role` VALUES(1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 2, 0, 1650806920883, 1650806920883);",
-				"INSERT INTO `scrum_role` VALUES(2, 1, 0, 1, 0, 1, 0, 1, 0, 1, 2, 2, 1650806920884, 1650806920884);",
-				"INSERT INTO `scrum_role` VALUES(3, 1, 0, 0, 0, 0, 0, 0, 0, 1, 2, 4, 1650806920885, 1650806920885);");
+				"INSERT INTO `scrum_role` VALUES(1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 2, 1, 1650806920883, 1650806920883);",
+				"INSERT INTO `scrum_role` VALUES(2, 1, 0, 1, 0, 1, 0, 1, 0, 1, 2, 3, 1650806920884, 1650806920884);",
+				"INSERT INTO `scrum_role` VALUES(3, 1, 0, 0, 0, 0, 0, 0, 0, 1, 2, 5, 1650806920885, 1650806920885);");
 		initialSql.insertDataToDB(sqlStats);
 
 		// When
-		ScrumRole role = ProjectDao.getInstance().getScrumRole(2, "TEST_PROJECT_1", RoleEnum.values()[0]);
+		ScrumRole role = ProjectDao.getInstance().getScrumRole(2, "TEST_PROJECT_1", RoleEnum.ProductOwner);
 		
 		// Then
 		assertTrue(role.getAccessProductBacklog());
@@ -261,7 +261,7 @@ public class ProjectDaoTest extends BaseDaoTest {
 		assertTrue(role.getEditProject());
 		assertTrue(role.getReadReport());
 		
-		role = ProjectDao.getInstance().getScrumRole(2, "TEST_PROJECT_1", RoleEnum.values()[2]);
+		role = ProjectDao.getInstance().getScrumRole(2, "TEST_PROJECT_1", RoleEnum.ScrumTeam);
 		assertTrue(role.getAccessProductBacklog());
 		assertTrue(role.getAccessReleasePlan());
 		assertFalse(role.getAccessRetrospective());
@@ -272,7 +272,7 @@ public class ProjectDaoTest extends BaseDaoTest {
 		assertTrue(role.getEditProject());
 		assertFalse(role.getReadReport());
 		
-		role = ProjectDao.getInstance().getScrumRole(2, "TEST_PROJECT_1", RoleEnum.values()[4]);
+		role = ProjectDao.getInstance().getScrumRole(2, "TEST_PROJECT_1", RoleEnum.Guest);
 		assertTrue(role.getAccessProductBacklog());
 		assertFalse(role.getAccessReleasePlan());
 		assertFalse(role.getAccessRetrospective());
@@ -289,11 +289,11 @@ public class ProjectDaoTest extends BaseDaoTest {
 		// Given
 		List<String> sqlStats = 
 		Arrays.asList(
-				"INSERT INTO `scrum_role` VALUES(1, 1, 0, 0, 0, 0, 0, 0, 0, 1, 2, 4, 1650806920885, 1650806920885);");
+				"INSERT INTO `scrum_role` VALUES(1, 1, 0, 0, 0, 0, 0, 0, 0, 1, 2, 5, 1650806920885, 1650806920885);");
 		initialSql.insertDataToDB(sqlStats);
 
 		// When
-		ScrumRole role = ProjectDao.getInstance().getScrumRole(2, "TEST_PROJECT_1", RoleEnum.values()[4]);
+		ScrumRole role = ProjectDao.getInstance().getScrumRole(2, "TEST_PROJECT_1", RoleEnum.Guest);
 		role.setAccessProductBacklog(false);
 		role.setAccessReleasePlan(false);
 		role.setAccessRetrospective(false);
@@ -303,7 +303,7 @@ public class ProjectDaoTest extends BaseDaoTest {
 		role.setAccessUnplannedItem(false);
 		role.setEditProject(false);
 		role.setReadReport(false);
-		ProjectDao.getInstance().updateScrumRole(2, RoleEnum.values()[4], role);
+		ProjectDao.getInstance().updateScrumRole(2, RoleEnum.Guest, role);
 		
 		// Then
 		assertFalse(role.getAccessProductBacklog());

@@ -156,7 +156,7 @@ public class AccountDao extends AbstractDao<AccountObject, AccountObject> {
 		valueSet.addTableName(ProjectRoleFieldConsts.TABLE_NAME);
 		valueSet.addInsertValue(ProjectRoleFieldConsts.PROJECT_ID, projectId);
 		valueSet.addInsertValue(ProjectRoleFieldConsts.ACCOUNT_ID, accountId);
-		valueSet.addInsertValue(ProjectRoleFieldConsts.ROLE, String.valueOf(role.ordinal()));
+		valueSet.addInsertValue(ProjectRoleFieldConsts.ROLE, String.valueOf(role.getIndex()));
 		valueSet.addInsertValue(ProjectRoleFieldConsts.CREATE_TIME, createTime);
 		valueSet.addInsertValue(ProjectRoleFieldConsts.UPDATE_TIME, createTime);
 		
@@ -195,7 +195,7 @@ public class AccountDao extends AbstractDao<AccountObject, AccountObject> {
 		valueSet.addTableName(ProjectRoleFieldConsts.TABLE_NAME);
 		valueSet.addEqualCondition(ProjectRoleFieldConsts.PROJECT_ID, projectId);
 		valueSet.addEqualCondition(ProjectRoleFieldConsts.ACCOUNT_ID, accountId);
-		valueSet.addEqualCondition(ProjectRoleFieldConsts.ROLE, role.ordinal());
+		valueSet.addEqualCondition(ProjectRoleFieldConsts.ROLE, role.getIndex());
 		
 		String query = valueSet.getDeleteQuery();
 		return mControl.executeUpdate(query);
@@ -277,8 +277,8 @@ public class AccountDao extends AbstractDao<AccountObject, AccountObject> {
 				" and B.%s=A.%s and (B.%s=%d or B.%s=%d)",
 				AccountFieldsConsts.TABLE_NAME, ProjectRoleFieldConsts.TABLE_NAME, ProjectRoleFieldConsts.PROJECT_ID, pid,
 				ProjectRoleFieldConsts.ACCOUNT_ID, AccountFieldsConsts.ID,
-				ProjectRoleFieldConsts.ROLE, RoleEnum.ScrumMaster.ordinal(),
-				ProjectRoleFieldConsts.ROLE, RoleEnum.ScrumTeam.ordinal());
+				ProjectRoleFieldConsts.ROLE, RoleEnum.ScrumMaster.getIndex(),
+				ProjectRoleFieldConsts.ROLE, RoleEnum.ScrumTeam.getIndex());
 
 		List<AccountObject> workers = new ArrayList<>();
 		try (ResultSet result = mControl.executeQuery(query)) {

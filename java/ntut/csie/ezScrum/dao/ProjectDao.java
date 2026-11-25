@@ -79,7 +79,7 @@ public class ProjectDao extends AbstractDao<ProjectObject, ProjectObject> {
 		IQueryValueSet valueSet = new MySQLQuerySet();
 		valueSet.addTableName(ScrumRoleFieldConsts.TABLE_NAME);
 		valueSet.addInsertValue(ScrumRoleFieldConsts.PROJECT_ID, projectId);
-		valueSet.addInsertValue(ScrumRoleFieldConsts.ROLE, String.valueOf(role.ordinal()));
+		valueSet.addInsertValue(ScrumRoleFieldConsts.ROLE, String.valueOf(role.getIndex()));
 		valueSet.addInsertValue(ScrumRoleFieldConsts.ACCESS_PRODUCT_BACKLOG, scrumRole.getAccessProductBacklog());
 		valueSet.addInsertValue(ScrumRoleFieldConsts.ACCESS_RELEASE_PLAN, scrumRole.getAccessReleasePlan());
 		valueSet.addInsertValue(ScrumRoleFieldConsts.ACCESS_REPORT, scrumRole.getReadReport());
@@ -100,7 +100,7 @@ public class ProjectDao extends AbstractDao<ProjectObject, ProjectObject> {
 		MySQLQuerySet valueSet = new MySQLQuerySet();
 		valueSet.addTableName(ScrumRoleFieldConsts.TABLE_NAME);
 		valueSet.addEqualCondition(ScrumRoleFieldConsts.PROJECT_ID, id);
-		valueSet.addEqualCondition(ScrumRoleFieldConsts.ROLE, String.valueOf(role.ordinal()));
+		valueSet.addEqualCondition(ScrumRoleFieldConsts.ROLE, String.valueOf(role.getIndex()));
 		
 		String query = valueSet.getSelectQuery();
 		try (ResultSet result = mControl.executeQuery(query)) {
@@ -130,7 +130,7 @@ public class ProjectDao extends AbstractDao<ProjectObject, ProjectObject> {
 		IQueryValueSet valueSet = new MySQLQuerySet();
 		valueSet.addTableName(ScrumRoleFieldConsts.TABLE_NAME);
 		valueSet.addEqualCondition(ScrumRoleFieldConsts.PROJECT_ID, projectId);
-		valueSet.addEqualCondition(ScrumRoleFieldConsts.ROLE, String.valueOf(role.ordinal()));
+		valueSet.addEqualCondition(ScrumRoleFieldConsts.ROLE, String.valueOf(role.getIndex()));
 		valueSet.addInsertValue(ScrumRoleFieldConsts.ACCESS_PRODUCT_BACKLOG, scrumRole.getAccessProductBacklog());
 		valueSet.addInsertValue(ScrumRoleFieldConsts.ACCESS_RELEASE_PLAN, scrumRole.getAccessReleasePlan());
 		valueSet.addInsertValue(ScrumRoleFieldConsts.ACCESS_REPORT, scrumRole.getReadReport());
