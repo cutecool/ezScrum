@@ -30,10 +30,46 @@ public enum UnplannedStatus {
 	}
 	
 	public static UnplannedStatus getStatusByName(String name) {
+		if (name == null) {
+			return null;
+		}
 		for (UnplannedStatus status : values()) {
-			if (name.equals(status.getName()))
+			if (name.equalsIgnoreCase(status.getName()))
 				return status;
 		}
 		return null;
+	}
+
+	public static UnplannedStatus parse(String rawStatus) {
+		if (rawStatus == null) {
+			return NEW;
+		}
+		String trimmed = rawStatus.trim();
+		if (trimmed.isEmpty()) {
+			return NEW;
+		}
+		UnplannedStatus byName = getStatusByName(trimmed);
+		if (byName != null) {
+			return byName;
+		}
+		switch (trimmed.toLowerCase()) {
+			case "1":
+			case "10":
+			case "status_uncheck":
+				return NEW;
+			case "2":
+			case "50":
+			case "status_check":
+				return ASSIGNED;
+			case "3":
+			case "80":
+			case "90":
+			case "done":
+			case "resolved":
+			case "status_done":
+				return CLOSED;
+			default:
+				return NEW;
+		}
 	}
 }

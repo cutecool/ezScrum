@@ -40,7 +40,8 @@ public class TaskDao extends AbstractDao<TaskObject, TaskObject> {
 		valueSet.addInsertValue(TaskFieldConsts.REMAIN, task.getRemains());
 		valueSet.addInsertValue(TaskFieldConsts.ACTUAL, task.getActual());
 		valueSet.addInsertValue(TaskFieldConsts.NOTES, task.getNotes());
-		valueSet.addInsertValue(TaskFieldConsts.STATUS, task.getStatus().getIndex());
+		TaskStatus status = task.getStatus() != null ? task.getStatus() : TaskStatus.UNCHECK;
+		valueSet.addInsertValue(TaskFieldConsts.STATUS, status.getName());
 		valueSet.addInsertValue(TaskFieldConsts.PROJECT_ID, task.getProjectId());
 		valueSet.addInsertValue(TaskFieldConsts.STORY_ID, task.getStoryId());
 		valueSet.addInsertValue(TaskFieldConsts.CREATE_TIME, currentTime);
@@ -80,7 +81,8 @@ public class TaskDao extends AbstractDao<TaskObject, TaskObject> {
 		valueSet.addInsertValue(TaskFieldConsts.REMAIN, task.getRemains());
 		valueSet.addInsertValue(TaskFieldConsts.ACTUAL, task.getActual());
 		valueSet.addInsertValue(TaskFieldConsts.NOTES, task.getNotes());
-		valueSet.addInsertValue(TaskFieldConsts.STATUS, task.getStatus().getIndex());
+		TaskStatus status = task.getStatus() != null ? task.getStatus() : TaskStatus.UNCHECK;
+		valueSet.addInsertValue(TaskFieldConsts.STATUS, status.getName());
 		valueSet.addInsertValue(TaskFieldConsts.STORY_ID, task.getStoryId());
 		valueSet.addInsertValue(TaskFieldConsts.UPDATE_TIME, updateTime);
 		valueSet.addEqualCondition(TaskFieldConsts.ID, task.getId());
@@ -212,7 +214,7 @@ public class TaskDao extends AbstractDao<TaskObject, TaskObject> {
 			.setEstimate(result.getInt(TaskFieldConsts.ESTIMATION))
 			.setRemains(result.getInt(TaskFieldConsts.REMAIN))
 			.setActual(result.getInt(TaskFieldConsts.ACTUAL))
-			.setStatus(TaskStatus.getStatusByName(result.getString(TaskFieldConsts.STATUS)))
+			.setStatus(TaskStatus.parse(result.getString(TaskFieldConsts.STATUS)))
 			.setNotes(result.getString(TaskFieldConsts.NOTES))
 			.setStoryId(toLong((BigInteger)result.getObject(TaskFieldConsts.STORY_ID)))
 			.setCreateTime(result.getLong(TaskFieldConsts.CREATE_TIME))

@@ -154,7 +154,7 @@ public class StoryDao extends AbstractDao<StoryObject, StoryObject> {
 			.setStoryId(result.getLong(StoryFieldConsts.STORY_ID))
 			.setProjectId(result.getLong(StoryFieldConsts.PROJECT_ID))
 			.setName(result.getString(StoryFieldConsts.NAME))
-	        .setStatus(result.getInt(StoryFieldConsts.STATUS))
+	        .setStatus(parseStoryStatus(result.getString(StoryFieldConsts.STATUS)))
 	        .setEstimate(result.getInt(StoryFieldConsts.ESTIMATION))
 	        .setImportance(result.getInt(StoryFieldConsts.IMPORTANCE))
 	        .setValue(result.getInt(StoryFieldConsts.VALUE))
@@ -164,5 +164,38 @@ public class StoryDao extends AbstractDao<StoryObject, StoryObject> {
 	        .setCreateTime(result.getLong(StoryFieldConsts.CREATE_TIME))
 	        .setUpdateTime(result.getLong(StoryFieldConsts.UPDATE_TIME));
 		return story;
+	}
+
+	private int parseStoryStatus(String rawStatus) {
+		if (rawStatus == null) {
+			return StoryObject.STATUS_UNCHECK;
+		}
+		String trimmed = rawStatus.trim();
+		if (trimmed.isEmpty()) {
+			return StoryObject.STATUS_UNCHECK;
+		}
+		switch (trimmed.toLowerCase()) {
+			case "1":
+			case "80":
+			case "90":
+			case "closed":
+			case "done":
+			case "resolved":
+				return StoryObject.STATUS_DONE;
+			case "0":
+			case "10":
+			case "50":
+			case "new":
+			case "assigned":
+				return StoryObject.STATUS_UNCHECK;
+			default:
+				try {
+					return Integer.parseInt(trimmed) == StoryObject.STATUS_DONE
+							? StoryObject.STATUS_DONE
+							: StoryObject.STATUS_UNCHECK;
+				} catch (NumberFormatException ex) {
+					return StoryObject.STATUS_UNCHECK;
+				}
+		}
 	}
 }

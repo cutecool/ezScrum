@@ -362,7 +362,7 @@ public class BaseDaoTest {
 						.setEstimate(result.getInt(TaskFieldConsts.ESTIMATION))
 						.setRemains(result.getInt(TaskFieldConsts.REMAIN))
 						.setActual(result.getInt(TaskFieldConsts.ACTUAL))
-						.setStatus(TaskStatus.getStatusByName(result.getString(TaskFieldConsts.STATUS)))
+						.setStatus(TaskStatus.parse(result.getString(TaskFieldConsts.STATUS)))
 						.setNotes(result.getString(TaskFieldConsts.NOTES))
 						.setStoryId(toLong((BigInteger)result.getObject(TaskFieldConsts.STORY_ID)))
 						.setCreateTime(result.getLong(TaskFieldConsts.CREATE_TIME))

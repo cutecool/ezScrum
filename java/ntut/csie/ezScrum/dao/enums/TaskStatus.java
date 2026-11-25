@@ -30,10 +30,43 @@ public enum TaskStatus {
 	}
 	
 	public static TaskStatus getStatusByName(String name) {
+		if (name == null) {
+			return null;
+		}
 		for (TaskStatus status : values()) {
-			if (name.equals(status.getName()))
+			if (name.equalsIgnoreCase(status.getName()))
 				return status;
 		}
 		return null;
+	}
+
+	public static TaskStatus parse(String rawStatus) {
+		if (rawStatus == null) {
+			return UNCHECK;
+		}
+		String trimmed = rawStatus.trim();
+		if (trimmed.isEmpty()) {
+			return UNCHECK;
+		}
+		TaskStatus byName = getStatusByName(trimmed);
+		if (byName != null) {
+			return byName;
+		}
+		switch (trimmed.toLowerCase()) {
+			case "1":
+			case "10":
+				return UNCHECK;
+			case "2":
+			case "50":
+				return CHECKOUT;
+			case "3":
+			case "80":
+			case "90":
+			case "done":
+			case "resolved":
+				return DONE;
+			default:
+				return UNCHECK;
+		}
 	}
 }

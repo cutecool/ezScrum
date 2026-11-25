@@ -38,7 +38,8 @@ public class UnplannedDao extends AbstractDao<UnplannedObject, UnplannedObject> 
 		valueSet.addInsertValue(UnplannedFieldConsts.ESTIMATION, unplanned.getEstimation());
 		valueSet.addInsertValue(UnplannedFieldConsts.ACTUAL, unplanned.getActual());
 		valueSet.addInsertValue(UnplannedFieldConsts.NOTES, unplanned.getNotes());
-		valueSet.addInsertValue(UnplannedFieldConsts.STATUS, unplanned.getStatus().getName());
+		UnplannedStatus status = unplanned.getStatus() != null ? unplanned.getStatus() : UnplannedStatus.NEW;
+		valueSet.addInsertValue(UnplannedFieldConsts.STATUS, status.getName());
 		valueSet.addInsertValue(UnplannedFieldConsts.PROJECT_ID, unplanned.getProjectObjectId());
 		valueSet.addInsertValue(UnplannedFieldConsts.SPRINT_ID, unplanned.getSprintObjectId());
 		valueSet.addInsertValue(UnplannedFieldConsts.CREATE_TIME, currentTime);
@@ -77,7 +78,8 @@ public class UnplannedDao extends AbstractDao<UnplannedObject, UnplannedObject> 
 		valueSet.addInsertValue(UnplannedFieldConsts.ESTIMATION, unplanned.getEstimation());
 		valueSet.addInsertValue(UnplannedFieldConsts.ACTUAL, unplanned.getActual());
 		valueSet.addInsertValue(UnplannedFieldConsts.NOTES, unplanned.getNotes());
-		valueSet.addInsertValue(UnplannedFieldConsts.STATUS, unplanned.getStatus().getName());
+		UnplannedStatus status = unplanned.getStatus() != null ? unplanned.getStatus() : UnplannedStatus.NEW;
+		valueSet.addInsertValue(UnplannedFieldConsts.STATUS, status.getName());
 		valueSet.addInsertValue(UnplannedFieldConsts.SPRINT_ID, unplanned.getSprintObjectId());
 		valueSet.addInsertValue(UnplannedFieldConsts.UPDATE_TIME, updateTime);
 		valueSet.addEqualCondition(UnplannedFieldConsts.ID, unplanned.getObjectId());
@@ -200,7 +202,7 @@ public class UnplannedDao extends AbstractDao<UnplannedObject, UnplannedObject> 
 	private UnplannedObject convert(ResultSet result) throws SQLException {
 		UnplannedObject unplanned = new UnplannedObject();
 		
-		UnplannedStatus status = UnplannedStatus.getStatusByName(result.getString(UnplannedFieldConsts.STATUS));
+		UnplannedStatus status = UnplannedStatus.parse(result.getString(UnplannedFieldConsts.STATUS));
 		unplanned.setObjectId(result.getLong(UnplannedFieldConsts.ID))
 				.setViewId(result.getLong(UnplannedFieldConsts.UNPLANNED_ID))
 				.setProjectObjectId(result.getLong(UnplannedFieldConsts.PROJECT_ID))
