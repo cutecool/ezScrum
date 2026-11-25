@@ -3,7 +3,6 @@ package com.ezscrum.project.usecase;
 import java.util.Optional;
 
 import com.ezscrum.common.usecase.exception.InvalidInputException;
-import com.google.appengine.repackaged.com.google.common.base.Strings;
 
 import ntut.csie.ezScrum.dao.ProjectDao;
 import ntut.csie.ezScrum.dao.exception.DaoCheckException;
@@ -33,7 +32,7 @@ public class CreateProjectInteractorImpl implements CreateProjectInteractor {
 	}
 	
 	private void validateInput(CreateProjectInput input) throws InvalidInputException {
-		if (Strings.isNullOrEmpty(input.getProjectName()))
+		if (input.getProjectName() == null || input.getProjectName().isEmpty())
 			throw new InvalidInputException("Project name is required.");
 		
 		if (input.getAttachFileSize() != null) {

@@ -8,8 +8,6 @@ import java.util.List;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
-import com.google.appengine.repackaged.com.google.common.base.Strings;
-
 import ntut.csie.ezScrum.dao.consts.AccountFieldsConsts;
 import ntut.csie.ezScrum.dao.consts.ProjectRoleFieldConsts;
 import ntut.csie.ezScrum.dao.consts.SystemFieldConsts;
@@ -111,7 +109,7 @@ public class AccountDao extends AbstractDao<AccountObject, AccountObject> {
 		valueSet.addEqualCondition(AccountFieldsConsts.ID, account.getId());
 		valueSet.addInsertValue(AccountFieldsConsts.NICK_NAME, account.getNickName());
 		valueSet.addInsertValue(AccountFieldsConsts.EMAIL, account.getEmail());
-		if (!Strings.isNullOrEmpty(account.getPassword())) {
+		if (account.getPassword() != null && !account.getPassword().isEmpty()) {
 			valueSet.addInsertValue(AccountFieldsConsts.PASSWORD, EncryptUtil.getMd5(account.getPassword()));
 		}
 		valueSet.addInsertValue(AccountFieldsConsts.ENABLE, account.getEnable() ? 1 : 0);

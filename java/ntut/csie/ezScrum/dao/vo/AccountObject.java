@@ -7,8 +7,6 @@ import java.util.Map;
 import org.codehaus.jettison.json.JSONException;
 import org.codehaus.jettison.json.JSONObject;
 
-import com.google.appengine.repackaged.com.google.common.base.Strings;
-
 import ntut.csie.ezScrum.dao.AccountDao;
 import ntut.csie.ezScrum.dao.ProjectDao;
 import ntut.csie.ezScrum.dao.consts.AccountFieldsConsts;
@@ -38,7 +36,7 @@ public class AccountObject implements IBaseObject {
 
 	@Deprecated
 	public AccountObject(String username) {
-		if (!Strings.isNullOrEmpty(username)) {
+		if (username != null && !username.isEmpty()) {
 			mUsername = username;
 		} else {
 			throw new RuntimeException();

@@ -13,8 +13,6 @@ import java.util.stream.Collectors;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
-import com.google.appengine.repackaged.com.google.common.base.Strings;
-
 import ntut.csie.ezScrum.issue.sql.service.core.Configuration;
 
 public class InitialSQL {
@@ -55,7 +53,7 @@ public class InitialSQL {
 		logger.info(">>>>>> Import sql file: {}", tableSchemaSqlFile);
 		List<String> sqlStats = Files.readAllLines(tableSchemaSqlFile)
 									.stream()
-									.filter(sql -> !Strings.isNullOrEmpty(sql))
+									.filter(sql -> sql != null && !sql.isEmpty())
 									.collect(Collectors.toList());
 		
 		dbHelper.doSQL(sqlStats);
@@ -66,7 +64,7 @@ public class InitialSQL {
 		logger.info(">>>>>> Import sql file: {}", functionsSqlFile);
 		List<String> sqlStats = Files.readAllLines(functionsSqlFile)
 									.stream()
-									.filter(sql -> !Strings.isNullOrEmpty(sql))
+									.filter(sql -> sql != null && !sql.isEmpty())
 									.collect(Collectors.toList());
 		
 		dbHelper.doSQL(sqlStats);
