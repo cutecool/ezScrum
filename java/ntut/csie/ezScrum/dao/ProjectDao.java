@@ -189,7 +189,10 @@ public class ProjectDao extends AbstractDao<ProjectObject, ProjectObject> {
 		List<ProjectObject> projects = new ArrayList<>();
 		try (ResultSet result = mControl.executeQuery(query)) {
 			while (result.next()) {
-				projects.add(convertProject(result));
+				ProjectObject project = convertProject(result);
+				if (!"system".equalsIgnoreCase(project.getName())) {
+					projects.add(project);
+				}
 			}
 		} catch (SQLException ex) {
 			logger.error("Failed to get all projects data. ex: {}", ex.getMessage(), ex);
