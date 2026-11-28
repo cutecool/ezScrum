@@ -204,12 +204,12 @@ public class StoryObjectTest {
 		TaskObject task = tasks.get(0);
 		assertEquals("TASK_NAME_1", task.getName());
 		assertEquals("TASK_NOTE_1", task.getNotes());
-		assertEquals(2, task.getEstimate());
+		assertEquals(2, task.getEstimate(), 0.0001);
 
 		task = tasks.get(1);
 		assertEquals("TASK_NAME_2", task.getName());
 		assertEquals("TASK_NOTE_2", task.getNotes());
-		assertEquals(3, task.getEstimate());
+		assertEquals(3, task.getEstimate(), 0.0001);
 	}
 	
 	@Test

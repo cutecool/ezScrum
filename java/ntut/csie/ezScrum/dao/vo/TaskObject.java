@@ -31,9 +31,9 @@ public class TaskObject implements IBaseObject {
 	private long handlerId;
 	private String name = "";
 	private String notes = "";
-	private int estimation = 0;
-	private int remains = 0;
-	private int actual = 0;
+	private double estimation = 0;
+	private double remains = 0;
+	private double actual = 0;
 	private TaskStatus status = TaskStatus.UNCHECK;
 	private long createTime;
 	private long updateTime;
@@ -82,17 +82,17 @@ public class TaskObject implements IBaseObject {
 		return this;
 	}
 
-	public TaskObject setEstimate(int estimate) {
+	public TaskObject setEstimate(double estimate) {
 		this.estimation = estimate;
 		return this;
 	}
 
-	public TaskObject setRemains(int remains) {
+	public TaskObject setRemains(double remains) {
 		this.remains = remains;
 		return this;
 	}
 
-	public TaskObject setActual(int actual) {
+	public TaskObject setActual(double actual) {
 		this.actual = actual;
 		return this;
 	}
@@ -170,15 +170,15 @@ public class TaskObject implements IBaseObject {
 		return AccountDao.getInstance().get(handlerId);
 	}
 
-	public int getEstimate() {
+	public double getEstimate() {
 		return estimation;
 	}
 
-	public int getRemains() {
+	public double getRemains() {
 		return remains;
 	}
 
-	public int getActual() {
+	public double getActual() {
 		return actual;
 	}
 
@@ -596,6 +596,10 @@ public class TaskObject implements IBaseObject {
 		addHistoryForTask(type, String.valueOf(newValue));
 	}
 
+	private void addHistoryForTask(HistoryType type, double newValue) {
+		addHistoryForTask(type, String.valueOf(newValue));
+	}
+
 	private void addHistoryForTask(HistoryType type, String newValue) {
 		addHistoryToDB(objectId, IssueType.TASK, newValue, type, System.currentTimeMillis());
 	}
@@ -622,6 +626,10 @@ public class TaskObject implements IBaseObject {
 	}
 	
 	private void addHistoryForTaskWithTime(HistoryType type, long newValue, long specificTime) {
+		addHistoryForTaskWithTime(type, String.valueOf(newValue), specificTime);
+	}
+
+	private void addHistoryForTaskWithTime(HistoryType type, double newValue, long specificTime) {
 		addHistoryForTaskWithTime(type, String.valueOf(newValue), specificTime);
 	}
 	

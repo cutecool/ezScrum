@@ -186,7 +186,7 @@ public class SprintBacklogLogicTest {
 		assertEquals(TaskStatus.DONE, task.getStatus());
 		assertEquals(DONE_NAME, task.getName());
 		assertEquals(DONE_NOTE, task.getNotes());
-		assertEquals(0, task.getRemains());
+		assertEquals(0, task.getRemains(), 0.0001);
 		assertEquals(
 				DateUtil.dayFillter(CHECKOUT_TIME, DateUtil._16DIGIT_DATE_TIME)
 						.getTime(), task.getUpdateTime());
@@ -194,7 +194,7 @@ public class SprintBacklogLogicTest {
 		assertEquals(TaskStatus.DONE, task2.getStatus());
 		assertEquals(DONE_NAME, task2.getName());
 		assertEquals(DONE_NOTE, task2.getNotes());
-		assertEquals(0, task2.getRemains());
+		assertEquals(0, task2.getRemains(), 0.0001);
 		assertEquals(
 				DateUtil.dayFillter(CHECKOUT_TIME, DateUtil._16DIGIT_DATE_TIME)
 						.getTime(), task2.getUpdateTime());
@@ -202,7 +202,7 @@ public class SprintBacklogLogicTest {
 		assertEquals(TaskStatus.UNCHECK, task3.getStatus());
 		assertTrue(!task3.getName().equals(DONE_NAME));
 		assertTrue(!task3.getNotes().equals(DONE_NOTE));
-		assertEquals(8, task3.getRemains());
+		assertEquals(8, task3.getRemains(), 0.0001);
 		assertTrue(DateUtil.dayFillter(CHECKOUT_TIME,
 				DateUtil._16DIGIT_DATE_TIME).getTime() != task3.getUpdateTime());
 	}

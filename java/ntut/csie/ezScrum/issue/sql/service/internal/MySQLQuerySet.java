@@ -69,6 +69,11 @@ public class MySQLQuerySet implements IQueryValueSet {
 	public void addInsertValue(String name, int value) {
 		this.addInsertValue(name, String.valueOf(value));
 	}
+
+	@Override
+	public void addInsertValue(String name, double value) {
+		this.addInsertValue(name, String.valueOf(value));
+	}
 	
 	public void addInsertValue(String name, Long value) {
 		String valueStr = (value == null ? null : String.valueOf(value));

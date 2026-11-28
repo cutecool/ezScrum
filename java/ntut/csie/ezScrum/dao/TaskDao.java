@@ -35,7 +35,7 @@ public class TaskDao extends AbstractDao<TaskObject, TaskObject> {
 		valueSet.addTableName(TaskFieldConsts.TABLE_NAME);
 		valueSet.addInsertValue(TaskFieldConsts.TASK_ID, taskId);
 		valueSet.addInsertValue(TaskFieldConsts.NAME, task.getName());
-		valueSet.addInsertValue(TaskFieldConsts.HANDLER, task.getHandlerId());
+		valueSet.addInsertValue(TaskFieldConsts.HANDLER, task.getHandlerId() > 0 ? task.getHandlerId() : null);
 		valueSet.addInsertValue(TaskFieldConsts.ESTIMATION, task.getEstimate());
 		valueSet.addInsertValue(TaskFieldConsts.REMAIN, task.getRemains());
 		valueSet.addInsertValue(TaskFieldConsts.ACTUAL, task.getActual());
@@ -76,7 +76,7 @@ public class TaskDao extends AbstractDao<TaskObject, TaskObject> {
 		IQueryValueSet valueSet = new MySQLQuerySet();
 		valueSet.addTableName(TaskFieldConsts.TABLE_NAME);
 		valueSet.addInsertValue(TaskFieldConsts.NAME, task.getName());
-		valueSet.addInsertValue(TaskFieldConsts.HANDLER, task.getHandlerId());
+		valueSet.addInsertValue(TaskFieldConsts.HANDLER, task.getHandlerId() > 0 ? task.getHandlerId() : null);
 		valueSet.addInsertValue(TaskFieldConsts.ESTIMATION, task.getEstimate());
 		valueSet.addInsertValue(TaskFieldConsts.REMAIN, task.getRemains());
 		valueSet.addInsertValue(TaskFieldConsts.ACTUAL, task.getActual());
@@ -211,9 +211,9 @@ public class TaskDao extends AbstractDao<TaskObject, TaskObject> {
 			.setProjectId(result.getLong(TaskFieldConsts.PROJECT_ID))
 			.setName(result.getString(TaskFieldConsts.NAME))
 			.setHandlerId(result.getLong(TaskFieldConsts.HANDLER))
-			.setEstimate(result.getInt(TaskFieldConsts.ESTIMATION))
-			.setRemains(result.getInt(TaskFieldConsts.REMAIN))
-			.setActual(result.getInt(TaskFieldConsts.ACTUAL))
+			.setEstimate(result.getDouble(TaskFieldConsts.ESTIMATION))
+			.setRemains(result.getDouble(TaskFieldConsts.REMAIN))
+			.setActual(result.getDouble(TaskFieldConsts.ACTUAL))
 			.setStatus(TaskStatus.parse(result.getString(TaskFieldConsts.STATUS)))
 			.setNotes(result.getString(TaskFieldConsts.NOTES))
 			.setStoryId(toLong((BigInteger)result.getObject(TaskFieldConsts.STORY_ID)))

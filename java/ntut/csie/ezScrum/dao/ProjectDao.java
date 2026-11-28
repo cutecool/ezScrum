@@ -45,7 +45,7 @@ public class ProjectDao extends AbstractDao<ProjectObject, ProjectObject> {
 		valueSet.addTableName(ProjectFieldsConsts.TABLE_NAME);
 		valueSet.addInsertValue(ProjectFieldsConsts.NAME, project.getName());
 		valueSet.addInsertValue(ProjectFieldsConsts.COMMENT, project.getComment());
-		valueSet.addInsertValue(ProjectFieldsConsts.PRODUCT_OWNER, project.getManager());
+		valueSet.addInsertValue(ProjectFieldsConsts.PRODUCT_OWNER, project.getManager() != null ? project.getManager() : "");
 		valueSet.addInsertValue(ProjectFieldsConsts.ATTATCH_MAX_SIZE, project.getAttachFileSize());
 		valueSet.addInsertValue(ProjectFieldsConsts.CREATE_TIME, createTime);
 		valueSet.addInsertValue(ProjectFieldsConsts.UPDATE_TIME, createTime);
@@ -204,7 +204,7 @@ public class ProjectDao extends AbstractDao<ProjectObject, ProjectObject> {
 		IQueryValueSet valueSet = new MySQLQuerySet();
 		valueSet.addTableName(ProjectFieldsConsts.TABLE_NAME);
 		valueSet.addInsertValue(ProjectFieldsConsts.COMMENT, project.getComment());
-		valueSet.addInsertValue(ProjectFieldsConsts.PRODUCT_OWNER, project.getManager());
+		valueSet.addInsertValue(ProjectFieldsConsts.PRODUCT_OWNER, project.getManager() != null ? project.getManager() : "");
 		valueSet.addInsertValue(ProjectFieldsConsts.ATTATCH_MAX_SIZE, project.getAttachFileSize());
 		valueSet.addInsertValue(ProjectFieldsConsts.UPDATE_TIME, updateTime);
 		valueSet.addEqualCondition(ProjectFieldsConsts.ID, project.getId());

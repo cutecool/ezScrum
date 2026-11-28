@@ -607,9 +607,9 @@ public class TaskObjectTest {
 		assertEquals(1, task.getTaskId());
 		assertEquals("TEST_NAME", task.getName());
 		assertEquals("TEST_NOTES", task.getNotes());
-		assertEquals(10, task.getEstimate());
-		assertEquals(10, task.getRemains());
-		assertEquals(0, task.getActual());
+		assertEquals(10, task.getEstimate(), 0.0001);
+		assertEquals(10, task.getRemains(), 0.0001);
+		assertEquals(0, task.getActual(), 0.0001);
 	}
 
 	/**
@@ -626,9 +626,9 @@ public class TaskObjectTest {
 		assertEquals(1, task.getTaskId());
 		assertEquals("TEST_NAME", task.getName());
 		assertEquals("TEST_NOTES", task.getNotes());
-		assertEquals(10, task.getEstimate());
-		assertEquals(10, task.getRemains());
-		assertEquals(0, task.getActual());
+		assertEquals(10, task.getEstimate(), 0.0001);
+		assertEquals(10, task.getRemains(), 0.0001);
+		assertEquals(0, task.getActual(), 0.0001);
 
 		task.setName("TEST_NAME2").setNotes("TEST_NOTES2").setEstimate(3)
 			.setRemains(5).setActual(1);
@@ -638,9 +638,9 @@ public class TaskObjectTest {
 		assertEquals(1, task.getTaskId());
 		assertEquals("TEST_NAME2", task.getName());
 		assertEquals("TEST_NOTES2", task.getNotes());
-		assertEquals(3, task.getEstimate());
-		assertEquals(5, task.getRemains());
-		assertEquals(1, task.getActual());
+		assertEquals(3, task.getEstimate(), 0.0001);
+		assertEquals(5, task.getRemains(), 0.0001);
+		assertEquals(1, task.getActual(), 0.0001);
 	}
 
 	@Test
@@ -654,9 +654,9 @@ public class TaskObjectTest {
 		assertEquals(1, task.getTaskId());
 		assertEquals("TEST_NAME", task.getName());
 		assertEquals("TEST_NOTES", task.getNotes());
-		assertEquals(10, task.getEstimate());
-		assertEquals(10, task.getRemains());
-		assertEquals(0, task.getActual());
+		assertEquals(10, task.getEstimate(), 0.0001);
+		assertEquals(10, task.getRemains(), 0.0001);
+		assertEquals(0, task.getActual(), 0.0001);
 
 		boolean deleteSuccess = task.delete();
 
@@ -677,9 +677,9 @@ public class TaskObjectTest {
 		assertEquals(1, task.getTaskId());
 		assertEquals("TEST_NAME", task.getName());
 		assertEquals("TEST_NOTES", task.getNotes());
-		assertEquals(10, task.getEstimate());
-		assertEquals(10, task.getRemains());
-		assertEquals(0, task.getActual());
+		assertEquals(10, task.getEstimate(), 0.0001);
+		assertEquals(10, task.getRemains(), 0.0001);
+		assertEquals(0, task.getActual(), 0.0001);
 
 		task.setName("TEST_NAME2").setNotes("TEST_NOTES2").setEstimate(5).setRemains(3).setActual(1);
 
@@ -687,9 +687,9 @@ public class TaskObjectTest {
 		assertEquals(1, task.getTaskId());
 		assertEquals("TEST_NAME2", task.getName());
 		assertEquals("TEST_NOTES2", task.getNotes());
-		assertEquals(5, task.getEstimate());
-		assertEquals(3, task.getRemains());
-		assertEquals(1, task.getActual());
+		assertEquals(5, task.getEstimate(), 0.0001);
+		assertEquals(3, task.getRemains(), 0.0001);
+		assertEquals(1, task.getActual(), 0.0001);
 
 		try {
 			task.reload();
@@ -698,9 +698,9 @@ public class TaskObjectTest {
 			assertEquals(1, task.getTaskId());
 			assertEquals("TEST_NAME", task.getName());
 			assertEquals("TEST_NOTES", task.getNotes());
-			assertEquals(10, task.getEstimate());
-			assertEquals(10, task.getRemains());
-			assertEquals(0, task.getActual());
+			assertEquals(10, task.getEstimate(), 0.0001);
+			assertEquals(10, task.getRemains(), 0.0001);
+			assertEquals(0, task.getActual(), 0.0001);
 		} catch (Exception e) {
 		}
 	}

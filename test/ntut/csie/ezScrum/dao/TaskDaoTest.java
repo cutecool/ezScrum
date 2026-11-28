@@ -64,9 +64,9 @@ public class TaskDaoTest extends BaseDaoTest {
 		assertNull(taskFromDB.getStoryId());
 		assertEquals(name, taskFromDB.getName());
 		assertEquals(note, taskFromDB.getNotes());
-		assertEquals(estimation, taskFromDB.getEstimate());
-		assertEquals(remains, taskFromDB.getRemains());
-		assertEquals(actual, taskFromDB.getActual());
+		assertEquals(estimation, taskFromDB.getEstimate(), 0.0001);
+		assertEquals(remains, taskFromDB.getRemains(), 0.0001);
+		assertEquals(actual, taskFromDB.getActual(), 0.0001);
 		assertTrue(taskFromDB.getCreateTime() > 0);
 		assertTrue(taskFromDB.getUpdateTime() > 0);
 	}
@@ -87,9 +87,9 @@ public class TaskDaoTest extends BaseDaoTest {
 		assertEquals("TEST_NOTE", task.getNotes());
 		assertEquals(2, task.getProjectId());
 		assertNull(task.getStoryId());
-		assertEquals(15, task.getEstimate());
-		assertEquals(5, task.getRemains());
-		assertEquals(3, task.getActual());
+		assertEquals(15, task.getEstimate(), 0.0001);
+		assertEquals(5, task.getRemains(), 0.0001);
+		assertEquals(3, task.getActual(), 0.0001);
 		assertTrue(task.getCreateTime() > 0);
 		assertTrue(task.getUpdateTime() > 0);
 	}
@@ -127,9 +127,9 @@ public class TaskDaoTest extends BaseDaoTest {
 		assertEquals(note, taskFromDB.getNotes());
 		assertEquals(task.getProjectId(), taskFromDB.getProjectId());
 		assertEquals(storyId, taskFromDB.getStoryId());
-		assertEquals(estimation, taskFromDB.getEstimate());
-		assertEquals(remains, taskFromDB.getRemains());
-		assertEquals(actual, taskFromDB.getActual());
+		assertEquals(estimation, taskFromDB.getEstimate(), 0.0001);
+		assertEquals(remains, taskFromDB.getRemains(), 0.0001);
+		assertEquals(actual, taskFromDB.getActual(), 0.0001);
 		assertEquals(task.getCreateTime(), taskFromDB.getCreateTime());
 		assertTrue(taskFromDB.getUpdateTime() > task.getUpdateTime());
 	}

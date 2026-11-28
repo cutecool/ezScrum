@@ -270,99 +270,99 @@ public class SprintBacklogMapperTest {
 		expectTask = mATTS.getTasks().get(0);
 		assertEquals(expectTask.getName(), task.getName());
 		assertEquals(expectTask.getNotes(), task.getNotes());
-		assertEquals(expectTask.getActual(), task.getActual());
-		assertEquals(expectTask.getEstimate(), task.getEstimate());
+		assertEquals(expectTask.getActual(), task.getActual(), 0.0001);
+		assertEquals(expectTask.getEstimate(), task.getEstimate(), 0.0001);
 		assertEquals(expectTask.getStoryId(), task.getStoryId());
 		assertEquals(expectTask.getProjectId(), task.getProjectId());
-		assertEquals(expectTask.getRemains(), task.getRemains());
+		assertEquals(expectTask.getRemains(), task.getRemains(), 0.0001);
 
 		// assert second task
 		task = mSprintBacklogMapper.getTask(mATTS.getTasksId().get(1));
 		expectTask = mATTS.getTasks().get(1);
 		assertEquals(expectTask.getName(), task.getName());
 		assertEquals(expectTask.getNotes(), task.getNotes());
-		assertEquals(expectTask.getActual(), task.getActual());
-		assertEquals(expectTask.getEstimate(), task.getEstimate());
+		assertEquals(expectTask.getActual(), task.getActual(), 0.0001);
+		assertEquals(expectTask.getEstimate(), task.getEstimate(), 0.0001);
 		assertEquals(expectTask.getStoryId(), task.getStoryId());
 		assertEquals(expectTask.getProjectId(), task.getProjectId());
-		assertEquals(expectTask.getRemains(), task.getRemains());
+		assertEquals(expectTask.getRemains(), task.getRemains(), 0.0001);
 
 		// assert third task
 		task = mSprintBacklogMapper.getTask(mATTS.getTasksId().get(2));
 		expectTask = mATTS.getTasks().get(2);
 		assertEquals(expectTask.getName(), task.getName());
 		assertEquals(expectTask.getNotes(), task.getNotes());
-		assertEquals(expectTask.getActual(), task.getActual());
-		assertEquals(expectTask.getEstimate(), task.getEstimate());
+		assertEquals(expectTask.getActual(), task.getActual(), 0.0001);
+		assertEquals(expectTask.getEstimate(), task.getEstimate(), 0.0001);
 		assertEquals(expectTask.getStoryId(), task.getStoryId());
 		assertEquals(expectTask.getProjectId(), task.getProjectId());
-		assertEquals(expectTask.getRemains(), task.getRemains());
+		assertEquals(expectTask.getRemains(), task.getRemains(), 0.0001);
 
 		// assert fourth task
 		task = mSprintBacklogMapper.getTask(mATTS.getTasksId().get(3));
 		expectTask = mATTS.getTasks().get(3);
 		assertEquals(expectTask.getName(), task.getName());
 		assertEquals(expectTask.getNotes(), task.getNotes());
-		assertEquals(expectTask.getActual(), task.getActual());
-		assertEquals(expectTask.getEstimate(), task.getEstimate());
+		assertEquals(expectTask.getActual(), task.getActual(), 0.0001);
+		assertEquals(expectTask.getEstimate(), task.getEstimate(), 0.0001);
 		assertEquals(expectTask.getStoryId(), task.getStoryId());
 		assertEquals(expectTask.getProjectId(), task.getProjectId());
-		assertEquals(expectTask.getRemains(), task.getRemains());
+		assertEquals(expectTask.getRemains(), task.getRemains(), 0.0001);
 
 		// assert fifth task
 		task = mSprintBacklogMapper.getTask(mATTS.getTasksId().get(4));
 		expectTask = mATTS.getTasks().get(4);
 		assertEquals(expectTask.getName(), task.getName());
 		assertEquals(expectTask.getNotes(), task.getNotes());
-		assertEquals(expectTask.getActual(), task.getActual());
-		assertEquals(expectTask.getEstimate(), task.getEstimate());
+		assertEquals(expectTask.getActual(), task.getActual(), 0.0001);
+		assertEquals(expectTask.getEstimate(), task.getEstimate(), 0.0001);
 		assertEquals(expectTask.getStoryId(), task.getStoryId());
 		assertEquals(expectTask.getProjectId(), task.getProjectId());
-		assertEquals(expectTask.getRemains(), task.getRemains());
+		assertEquals(expectTask.getRemains(), task.getRemains(), 0.0001);
 
 		// assert sixth task
 		task = mSprintBacklogMapper.getTask(mATTS.getTasksId().get(5));
 		expectTask = mATTS.getTasks().get(5);
 		assertEquals(expectTask.getName(), task.getName());
 		assertEquals(expectTask.getNotes(), task.getNotes());
-		assertEquals(expectTask.getActual(), task.getActual());
-		assertEquals(expectTask.getEstimate(), task.getEstimate());
+		assertEquals(expectTask.getActual(), task.getActual(), 0.0001);
+		assertEquals(expectTask.getEstimate(), task.getEstimate(), 0.0001);
 		assertEquals(expectTask.getStoryId(), task.getStoryId());
 		assertEquals(expectTask.getProjectId(), task.getProjectId());
-		assertEquals(expectTask.getRemains(), task.getRemains());
+		assertEquals(expectTask.getRemains(), task.getRemains(), 0.0001);
 
 		// assert seventh task
 		task = mSprintBacklogMapper.getTask(mATTS.getTasksId().get(6));
 		expectTask = mATTS.getTasks().get(6);
 		assertEquals(expectTask.getName(), task.getName());
 		assertEquals(expectTask.getNotes(), task.getNotes());
-		assertEquals(expectTask.getActual(), task.getActual());
-		assertEquals(expectTask.getEstimate(), task.getEstimate());
+		assertEquals(expectTask.getActual(), task.getActual(), 0.0001);
+		assertEquals(expectTask.getEstimate(), task.getEstimate(), 0.0001);
 		assertEquals(expectTask.getStoryId(), task.getStoryId());
 		assertEquals(expectTask.getProjectId(), task.getProjectId());
-		assertEquals(expectTask.getRemains(), task.getRemains());
+		assertEquals(expectTask.getRemains(), task.getRemains(), 0.0001);
 
 		// assert eighth task
 		task = mSprintBacklogMapper.getTask(mATTS.getTasksId().get(7));
 		expectTask = mATTS.getTasks().get(7);
 		assertEquals(expectTask.getName(), task.getName());
 		assertEquals(expectTask.getNotes(), task.getNotes());
-		assertEquals(expectTask.getActual(), task.getActual());
-		assertEquals(expectTask.getEstimate(), task.getEstimate());
+		assertEquals(expectTask.getActual(), task.getActual(), 0.0001);
+		assertEquals(expectTask.getEstimate(), task.getEstimate(), 0.0001);
 		assertEquals(expectTask.getStoryId(), task.getStoryId());
 		assertEquals(expectTask.getProjectId(), task.getProjectId());
-		assertEquals(expectTask.getRemains(), task.getRemains());
+		assertEquals(expectTask.getRemains(), task.getRemains(), 0.0001);
 
 		// assert nine task
 		task = mSprintBacklogMapper.getTask(mATTS.getTasksId().get(8));
 		expectTask = mATTS.getTasks().get(8);
 		assertEquals(expectTask.getName(), task.getName());
 		assertEquals(expectTask.getNotes(), task.getNotes());
-		assertEquals(expectTask.getActual(), task.getActual());
-		assertEquals(expectTask.getEstimate(), task.getEstimate());
+		assertEquals(expectTask.getActual(), task.getActual(), 0.0001);
+		assertEquals(expectTask.getEstimate(), task.getEstimate(), 0.0001);
 		assertEquals(expectTask.getStoryId(), task.getStoryId());
 		assertEquals(expectTask.getProjectId(), task.getProjectId());
-		assertEquals(expectTask.getRemains(), task.getRemains());
+		assertEquals(expectTask.getRemains(), task.getRemains(), 0.0001);
 	}
 
 	@Test
@@ -374,9 +374,9 @@ public class SprintBacklogMapperTest {
 		assertEquals(1, oldTask.getId());
 		assertEquals("TEST_TASK_1", oldTask.getName());
 		assertEquals(-1, oldTask.getHandlerId());
-		assertEquals(8, oldTask.getEstimate());
-		assertEquals(8, oldTask.getRemains());
-		assertEquals(0, oldTask.getActual());
+		assertEquals(8, oldTask.getEstimate(), 0.0001);
+		assertEquals(8, oldTask.getRemains(), 0.0001);
+		assertEquals(0, oldTask.getActual(), 0.0001);
 		assertEquals("TEST_TASK_NOTES_1", oldTask.getNotes());
 		assertEquals(0, oldTask.getPartnersId().size());
 		// create task info
@@ -401,9 +401,9 @@ public class SprintBacklogMapperTest {
 		assertEquals(1, newTask.getId());
 		assertEquals("NEW_TEST_TASK_NAME", newTask.getName());
 		assertEquals(1, newTask.getHandlerId());
-		assertEquals(5, newTask.getEstimate());
-		assertEquals(3, newTask.getRemains());
-		assertEquals(6, newTask.getActual());
+		assertEquals(5, newTask.getEstimate(), 0.0001);
+		assertEquals(3, newTask.getRemains(), 0.0001);
+		assertEquals(6, newTask.getActual(), 0.0001);
 		assertEquals("NEW_TEST_TASK_NOTES", newTask.getNotes());
 		assertEquals(2, newTask.getPartnersId().size());
 		assertEquals(1, newTask.getPartnersId().get(0).longValue());
@@ -426,9 +426,9 @@ public class SprintBacklogMapperTest {
 		TaskObject actualTask = TaskObject.get(taskId);
 		assertEquals(taskInfo.name, actualTask.getName());
 		assertEquals(taskInfo.notes, actualTask.getNotes());
-		assertEquals(taskInfo.estimate, actualTask.getEstimate());
-		assertEquals(taskInfo.estimate, actualTask.getRemains());
-		assertEquals(0, actualTask.getActual());
+		assertEquals(taskInfo.estimate, actualTask.getEstimate(), 0.0001);
+		assertEquals(taskInfo.estimate, actualTask.getRemains(), 0.0001);
+		assertEquals(0, actualTask.getActual(), 0.0001);
 		assertEquals(taskInfo.handlerId, actualTask.getHandlerId());
 		assertEquals(taskInfo.partnersId.get(0), actualTask.getPartnersId()
 				.get(0));
@@ -575,16 +575,16 @@ public class SprintBacklogMapperTest {
 		TaskObject actualTask = tasks.get(0);
 		assertEquals(expectTask1.getName(), actualTask.getName());
 		assertEquals(expectTask1.getNotes(), actualTask.getNotes());
-		assertEquals(expectTask1.getEstimate(), actualTask.getEstimate());
-		assertEquals(expectTask1.getActual(), actualTask.getActual());
+		assertEquals(expectTask1.getEstimate(), actualTask.getEstimate(), 0.0001);
+		assertEquals(expectTask1.getActual(), actualTask.getActual(), 0.0001);
 		assertEquals(expectTask1.getHandlerId(), actualTask.getHandlerId());
 
 		// assert second task
 		actualTask = tasks.get(1);
 		assertEquals(expectTask2.getName(), actualTask.getName());
 		assertEquals(expectTask2.getNotes(), actualTask.getNotes());
-		assertEquals(expectTask2.getEstimate(), actualTask.getEstimate());
-		assertEquals(expectTask2.getActual(), actualTask.getActual());
+		assertEquals(expectTask2.getEstimate(), actualTask.getEstimate(), 0.0001);
+		assertEquals(expectTask2.getActual(), actualTask.getActual(), 0.0001);
 		assertEquals(expectTask2.getHandlerId(), actualTask.getHandlerId());
 	}
 
@@ -688,7 +688,7 @@ public class SprintBacklogMapperTest {
 		// assert status, default status should be UNCHECK
 		TaskObject task = mATTS.getTasks().get(0);
 		assertEquals(TaskStatus.UNCHECK, task.getStatus());
-		assertEquals(8, task.getRemains());
+		assertEquals(8, task.getRemains(), 0.0001);
 
 		mSprintBacklogMapper.closeTask(task.getId(), closeName, closeNote,
 				actual, specificDate);
@@ -696,7 +696,7 @@ public class SprintBacklogMapperTest {
 		TaskObject closedTask = TaskObject.get(task.getId());
 		assertEquals(closeName, closedTask.getName());
 		assertEquals(closeNote, closedTask.getNotes());
-		assertEquals(0, closedTask.getRemains());
+		assertEquals(0, closedTask.getRemains(), 0.0001);
 		assertEquals(TaskStatus.DONE, closedTask.getStatus());
 		assertEquals(specificDate.getTime(), closedTask.getUpdateTime());
 	}

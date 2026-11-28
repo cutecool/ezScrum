@@ -34,14 +34,14 @@ public class UnplannedDao extends AbstractDao<UnplannedObject, UnplannedObject> 
 		valueSet.addTableName(UnplannedFieldConsts.TABLE_NAME);
 		valueSet.addInsertValue(UnplannedFieldConsts.UNPLANNED_ID, unplannedId);
 		valueSet.addInsertValue(UnplannedFieldConsts.NAME, unplanned.getName());
-		valueSet.addInsertValue(UnplannedFieldConsts.HANDLER_ID, unplanned.getHandlerId());
+		valueSet.addInsertValue(UnplannedFieldConsts.HANDLER_ID, Math.max(0L, unplanned.getHandlerId()));
 		valueSet.addInsertValue(UnplannedFieldConsts.ESTIMATION, unplanned.getEstimation());
 		valueSet.addInsertValue(UnplannedFieldConsts.ACTUAL, unplanned.getActual());
-		valueSet.addInsertValue(UnplannedFieldConsts.NOTES, unplanned.getNotes());
+		valueSet.addInsertValue(UnplannedFieldConsts.NOTES, unplanned.getNotes() != null ? unplanned.getNotes() : "");
 		UnplannedStatus status = unplanned.getStatus() != null ? unplanned.getStatus() : UnplannedStatus.NEW;
 		valueSet.addInsertValue(UnplannedFieldConsts.STATUS, status.getName());
 		valueSet.addInsertValue(UnplannedFieldConsts.PROJECT_ID, unplanned.getProjectObjectId());
-		valueSet.addInsertValue(UnplannedFieldConsts.SPRINT_ID, unplanned.getSprintObjectId());
+		valueSet.addInsertValue(UnplannedFieldConsts.SPRINT_ID, Math.max(0L, unplanned.getSprintObjectId()));
 		valueSet.addInsertValue(UnplannedFieldConsts.CREATE_TIME, currentTime);
 		valueSet.addInsertValue(UnplannedFieldConsts.UPDATE_TIME, currentTime);
 		
@@ -74,13 +74,13 @@ public class UnplannedDao extends AbstractDao<UnplannedObject, UnplannedObject> 
 		IQueryValueSet valueSet = new MySQLQuerySet();
 		valueSet.addTableName(UnplannedFieldConsts.TABLE_NAME);
 		valueSet.addInsertValue(UnplannedFieldConsts.NAME, unplanned.getName());
-		valueSet.addInsertValue(UnplannedFieldConsts.HANDLER_ID, unplanned.getHandlerId());
+		valueSet.addInsertValue(UnplannedFieldConsts.HANDLER_ID, Math.max(0L, unplanned.getHandlerId()));
 		valueSet.addInsertValue(UnplannedFieldConsts.ESTIMATION, unplanned.getEstimation());
 		valueSet.addInsertValue(UnplannedFieldConsts.ACTUAL, unplanned.getActual());
-		valueSet.addInsertValue(UnplannedFieldConsts.NOTES, unplanned.getNotes());
+		valueSet.addInsertValue(UnplannedFieldConsts.NOTES, unplanned.getNotes() != null ? unplanned.getNotes() : "");
 		UnplannedStatus status = unplanned.getStatus() != null ? unplanned.getStatus() : UnplannedStatus.NEW;
 		valueSet.addInsertValue(UnplannedFieldConsts.STATUS, status.getName());
-		valueSet.addInsertValue(UnplannedFieldConsts.SPRINT_ID, unplanned.getSprintObjectId());
+		valueSet.addInsertValue(UnplannedFieldConsts.SPRINT_ID, Math.max(0L, unplanned.getSprintObjectId()));
 		valueSet.addInsertValue(UnplannedFieldConsts.UPDATE_TIME, updateTime);
 		valueSet.addEqualCondition(UnplannedFieldConsts.ID, unplanned.getObjectId());
 

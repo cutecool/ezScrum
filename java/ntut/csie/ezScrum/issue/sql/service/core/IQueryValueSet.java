@@ -17,6 +17,7 @@ public interface IQueryValueSet {
 	
 	public void addInsertValue(String name, String value);
 	public void addInsertValue(String name, int value);
+	public void addInsertValue(String name, double value);
 	public void addInsertValue(String name, Long value);
 	public void addInsertValue(String name, boolean value);
 	public void addInsertValue(String name, Boolean value);
