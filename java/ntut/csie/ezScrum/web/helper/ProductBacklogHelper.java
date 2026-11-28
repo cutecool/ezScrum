@@ -361,7 +361,11 @@ public class ProductBacklogHelper {
 
 	public long addAttachFile(AttachFileInfo attachFileInfo, File file) throws IOException {
 		// create folder to put file
-		String folderPath = System.getProperty("ntut.csie.jcis.resource.WorkspaceRoot") + File.separator + "AttachFile" + File.separator + attachFileInfo.projectName;
+		String workspaceRoot = System.getProperty("ntut.csie.jcis.resource.WorkspaceRoot");
+		if (workspaceRoot == null || workspaceRoot.isEmpty()) {
+			workspaceRoot = System.getProperty("java.io.tmpdir");
+		}
+		String folderPath = workspaceRoot + File.separator + "AttachFile" + File.separator + attachFileInfo.projectName;
 		new File(folderPath).mkdirs();
 
 		attachFileInfo.path = folderPath + File.separator + System.currentTimeMillis() + "_" + attachFileInfo.name;
@@ -370,14 +374,19 @@ public class ProductBacklogHelper {
 		// move file from tmp folder to "AttachFile" folder
 		copyFile(file, targetFile);
 
+		if (attachFileInfo.projectId <= 0 && mProject != null) {
+			attachFileInfo.projectId = mProject.getId();
+		}
+
 		return mProductBacklogMapper.addAttachFile(attachFileInfo);
 	}
 
 	public void deleteAttachFile(long fileId) {
 		AttachFileObject attachFile = getAttachFile(fileId);
-
-		File file = new File(attachFile.getDiskFile());
-		file.delete();
+		if (attachFile != null && attachFile.getDiskFile() != null && !attachFile.getDiskFile().isEmpty()) {
+			File file = new File(attachFile.getDiskFile());
+			file.delete();
+		}
 
 		mProductBacklogMapper.deleteAttachFile(fileId);
 	}

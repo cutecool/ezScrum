@@ -1,5 +1,6 @@
 package ntut.csie.ezScrum.issue.sql.service.internal;
 
+import java.io.File;
 import java.io.FileInputStream;
 import java.io.FileNotFoundException;
 import java.io.IOException;
@@ -1182,6 +1183,16 @@ public class MantisService extends AbstractMantisService implements IITSService 
 		
 		// create AttachFileObject
 		AttachFileObject attachFile = attachFileBuilder.build();
+		if (attachFileInfo.projectId > 0) {
+			attachFile.setProjectId(attachFileInfo.projectId);
+		}
+		if (attachFileInfo.path != null && !attachFileInfo.path.isEmpty()) {
+			File contentFile = new File(attachFileInfo.path);
+			if (contentFile.exists() && contentFile.isFile()) {
+				attachFile.setContent(contentFile);
+				attachFile.setFileSize(contentFile.length());
+			}
+		}
 		try {
 			return AttachFileDao.getInstance().create(attachFile);
 		} catch (DaoCheckException e) {

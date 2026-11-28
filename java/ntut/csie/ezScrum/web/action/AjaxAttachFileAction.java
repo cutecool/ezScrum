@@ -66,6 +66,7 @@ public class AjaxAttachFileAction extends Action {
 					result = new StringBuilder("{\"success\":false, \"msg\":\"File error\"}");
 				} else {
 					AttachFileInfo attachFileInfo = new AttachFileInfo();
+					attachFileInfo.projectId = project.getId();
 		            attachFileInfo.issueId = issueId;
 		            attachFileInfo.issueType = issueType;
 		            attachFileInfo.name = fileName;
