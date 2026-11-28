@@ -20,10 +20,11 @@ import com.ezscrum.project.usecase.CreateProjectOutput;
 
 import ntut.csie.ezScrum.dao.ProjectDao;
 import ntut.csie.ezScrum.dao.vo.AccountObject;
+import ntut.csie.ezScrum.dao.vo.ProjectObject;
 import ntut.csie.ezScrum.pic.core.IUserSession;
-import ntut.csie.ezScrum.web.dataInfo.ProjectInfo;
-import ntut.csie.ezScrum.web.helper.ProjectHelper;
+import ntut.csie.ezScrum.web.support.AccessPermissionManager;
 import ntut.csie.ezScrum.web.support.SessionManager;
+import ntut.csie.ezScrum.web.support.TranslateSpecialChar;
 
 public class SaveProjectAction extends Action {
 	
@@ -38,49 +39,42 @@ public class SaveProjectAction extends Action {
 		IUserSession userSession = (IUserSession) request.getSession().getAttribute("UserSession");
 		String fromPage = request.getParameter("from");
 		String name = request.getParameter("Name");
-		String displayName = request.getParameter("DisplayName");
 		String comment = request.getParameter("Comment");
 		String manager = request.getParameter("ProjectManager");
 		String attachFileSizeString = request.getParameter("AttachFileSize");
 		
-		
-		CreateProjectInput input = new CreateProjectInput();
-		CreateProjectOutput output = new CreateProjectOutput();
-		CreateProjectInteractor interactor = new CreateProjectInteractorImpl(projectDao);
-		
-		try {
-			input.setProjectName(name);
-			input.setComment(comment);
-			input.setManager(manager);
-			input.setAttachFileSize(attachFileSizeString);
-			interactor.execute(input, output);
-		} catch (CreateProjectException ex) {
-			logger.error("Failed to create project.", ex);
+		StringBuilder sb = new StringBuilder();
+		sb.append("<Root>");
+		if ("createProject".equals(fromPage)) {
+			sb.append("<CreateProjectResult>");
+			CreateProjectInput input = new CreateProjectInput();
+			CreateProjectOutput output = new CreateProjectOutput();
+			CreateProjectInteractor interactor = new CreateProjectInteractorImpl(projectDao);
+			try {
+				input.setProjectName(name);
+				input.setComment(comment);
+				input.setManager(manager);
+				input.setAttachFileSize(attachFileSizeString);
+				interactor.execute(input, output);
+				
+				ProjectObject project = projectDao.get(output.getProjectId());
+				if (project != null) {
+					SessionManager sessionManager = new SessionManager(request);
+					sessionManager.setProjectObject(request, project);
+					AccessPermissionManager.setupPermission(request, userSession);
+					sb.append("<Result>Success</Result>");
+					sb.append("<ID>").append(TranslateSpecialChar.translateXMLChar(project.getName())).append("</ID>");
+				} else {
+					sb.append("<Result>Failure</Result>");
+				}
+			} catch (CreateProjectException ex) {
+				logger.error("Failed to create project.", ex);
+				sb.append("<Result>Failure</Result>");
+			}
+			sb.append("</CreateProjectResult>");
 		}
-		
-		
-//		long attachFileSize;
-//		try {
-//			attachFileSize = Long.parseLong(attachFileSizeString);
-//		} catch (Exception e) {
-//			attachFileSize = 0;
-//		}
-//		if (attachFileSize == 0)
-//			attachFileSize = 2;
-//		if (comment == null)
-//			comment = "";
-//		if (manager == null)
-//			manager = "";
-
-		ProjectInfo projectInfo = new ProjectInfo();
-//		projectInfo.name = name;
-//		projectInfo.displayName = displayName;
-//		projectInfo.common = comment;
-//		projectInfo.manager = manager;
-//		projectInfo.attachFileSize = attachFileSize;
-		
-		ProjectHelper projectHelper = new ProjectHelper();
-		String saveProjectXML = projectHelper.getCreateProjectXML(request, userSession, fromPage, projectInfo);
+		sb.append("</Root>");
+		String saveProjectXML = sb.toString();
 
 		try {
 			response.setContentType("text/xml; charset=utf-8");

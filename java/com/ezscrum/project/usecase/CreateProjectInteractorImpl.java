@@ -32,12 +32,12 @@ public class CreateProjectInteractorImpl implements CreateProjectInteractor {
 	}
 	
 	private void validateInput(CreateProjectInput input) throws InvalidInputException {
-		if (input.getProjectName() == null || input.getProjectName().isEmpty())
+		if (input.getProjectName() == null || input.getProjectName().trim().isEmpty())
 			throw new InvalidInputException("Project name is required.");
 		
-		if (input.getAttachFileSize() != null) {
+		if (input.getAttachFileSize() != null && !input.getAttachFileSize().trim().isEmpty()) {
 			try {
-				Long.parseLong(input.getAttachFileSize());
+				Long.parseLong(input.getAttachFileSize().trim());
 			} catch (NumberFormatException e) {
 				throw new InvalidInputException("Attach file size is invalid.");
 			}
@@ -51,9 +51,14 @@ public class CreateProjectInteractorImpl implements CreateProjectInteractor {
 		project.setComment(Optional.ofNullable(input.getComment()).orElse(""));
 		project.setManager(Optional.ofNullable(input.getManager()).orElse(""));
 		
-		long fileSize = Long.parseLong(input.getAttachFileSize());
-		if (fileSize > DEFAULT_ATTACHFILE_SIZE)
-			project.setAttachFileSize(fileSize);
+		long fileSize = DEFAULT_ATTACHFILE_SIZE;
+		if (input.getAttachFileSize() != null && !input.getAttachFileSize().trim().isEmpty()) {
+			long parsedSize = Long.parseLong(input.getAttachFileSize().trim());
+			if (parsedSize > DEFAULT_ATTACHFILE_SIZE) {
+				fileSize = parsedSize;
+			}
+		}
+		project.setAttachFileSize(fileSize);
 		
 		return project;
 	}

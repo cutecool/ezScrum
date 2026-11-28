@@ -92,31 +92,23 @@ public class ProjectHelper {
 			if (fromPage.equals("createProject")) {
 				sb.append("<CreateProjectResult>");
 
-				IProject iproject = null;
 				ProjectObject project = null;
 				try {
-					// 轉換格式
-					ProjectInfoForm projectInfoForm = convertProjectInfo(projectInfo);
-
-					iproject = mProjectMapper.createProject(userSession, projectInfoForm);
-
-					// 重新設定權限, 當專案被建立時, 重新讀取此 User 的權限資訊
 					SessionManager sessionManager = new SessionManager(request);
-					sessionManager.setProject(iproject);
-					AccessPermissionManager.setupPermission(request, userSession);
-					
-					// -- ezScrum v1.8 --
 					long projectId = mProjectMapper.createProject(projectInfo.name, projectInfo);
 					project = ProjectObject.get(projectId);
 					sessionManager.setProjectObject(request, project);
+					AccessPermissionManager.setupPermission(request, userSession);
 					
 					sb.append("<Result>Success</Result>");
-					sb.append("<ID>" + project.getName() + "</ID>");
-					// -- ezScrum v1.8 --
+					sb.append("<ID>").append(TranslateSpecialChar.translateXMLChar(project.getName())).append("</ID>");
 				} catch (Exception e) {
-					mProjectMapper.deleteProject(project.getId());
-                    e.printStackTrace();
-                }
+					if (project != null) {
+						mProjectMapper.deleteProject(project.getId());
+					}
+					log.error("Failed to create project.", e);
+					sb.append("<Result>Failure</Result>");
+				}
 
 				sb.append("</CreateProjectResult>");
 			}
