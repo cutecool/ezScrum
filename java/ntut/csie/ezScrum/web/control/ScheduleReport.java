@@ -33,9 +33,9 @@ import org.jfree.data.time.SimpleTimePeriod;
 import ntut.csie.ezScrum.dao.vo.ProjectObject;
 import ntut.csie.ezScrum.dao.vo.StoryObject;
 import ntut.csie.ezScrum.dao.vo.TaskObject;
+import ntut.csie.ezScrum.issue.sql.service.core.Configuration;
 import ntut.csie.ezScrum.pic.core.IUserSession;
 import ntut.csie.ezScrum.web.logic.SprintBacklogLogic;
-import ntut.csie.ezScrum.web.mapper.ProjectMapper;
 import ntut.csie.ezScrum.web.mapper.SprintBacklogMapper;
 import ntut.csie.jcis.core.util.CloseStreamUtil;
 import ntut.csie.jcis.core.util.DateUtil;
@@ -234,8 +234,9 @@ public class ScheduleReport {
 	}
 
 	private void saveChart(JFreeChart chart) {
-		IProject iProject = new ProjectMapper().getProjectByID(mProject.getName());
-		mChartPath = iProject.getFolder(IProject.METADATA).getFullPath()
+		String metadataDir = new Configuration().getWorkspacePath()
+				+ File.separator + mProject.getName() + File.separator + IProject.METADATA;
+		mChartPath = metadataDir
 				+ File.separator + mFolderName + File.separator + "Sprint"
 				+ mIteration + File.separator + mFileName;
 

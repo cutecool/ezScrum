@@ -26,7 +26,6 @@ import ntut.csie.ezScrum.web.logic.SprintBacklogLogic;
 import ntut.csie.ezScrum.web.mapper.ProjectMapper;
 import ntut.csie.ezScrum.web.mapper.SprintBacklogMapper;
 import ntut.csie.ezScrum.web.support.SessionManager;
-import ntut.csie.jcis.resource.core.IProject;
 
 public class ShowTaskBoardAction extends Action {
 
@@ -68,12 +67,9 @@ public class ShowTaskBoardAction extends Action {
 
 		// backlog = null 代表取得 sprintBackLog 發生問題，所以進入防錯處理，塞入假資料
 		if (backlog != null) {
-			IProject iProject = new ProjectMapper().getProjectByID(project
-					.getName());
-			List<String> actorList = (new ProjectMapper())
-					.getProjectScrumWorkerList(userSession, iProject);
+			List<String> actorList = new ProjectMapper()
+					.getProjectWorkersUsername(project.getId());
 
-			actorList.remove(0);
 			actorList.add(0, "ALL");
 
 			request.setAttribute("ActorList", actorList);

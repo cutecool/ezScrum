@@ -10,12 +10,9 @@ import ntut.csie.ezScrum.dao.vo.AccountObject;
 import ntut.csie.ezScrum.dao.vo.AttachFileObject;
 import ntut.csie.ezScrum.dao.vo.ProjectObject;
 import ntut.csie.ezScrum.pic.core.IUserSession;
-import ntut.csie.ezScrum.pic.internal.UserSession;
 import ntut.csie.ezScrum.web.helper.ProductBacklogHelper;
 import ntut.csie.ezScrum.web.helper.ProjectHelper;
 import ntut.csie.ezScrum.web.support.SessionManager;
-import ntut.csie.jcis.resource.core.IProject;
-import ntut.csie.jcis.resource.core.ResourceFacade;
 
 import org.apache.struts.action.ActionForm;
 import org.apache.struts.action.ActionMapping;
@@ -25,28 +22,25 @@ import org.apache.struts.actions.DownloadAction;
 public class FileDownloadAction extends DownloadAction {
 	protected StreamInfo getStreamInfo(ActionMapping mapping, ActionForm form,
 	        HttpServletRequest request, HttpServletResponse response) throws Exception {
-		IProject project = (IProject) request.getSession().getAttribute("Project");
 		IUserSession session = (IUserSession) request.getSession().getAttribute("UserSession");
 		ProjectObject projectObject = (ProjectObject) SessionManager.getProjectObject(request);
-		AccountObject userObject = session.getAccount();
+		AccountObject userObject = (session != null) ? session.getAccount() : null;
 
 		// attach file的資訊
 		long fileId = Long.parseLong(request.getParameter("fileId"));
 		String fileName = request.getParameter("fileName");
 		String projectName = request.getParameter("projectName");
 
-		// 如果project以及session的資訊是空的 則透過專案名稱抓取資料
-		if (project == null & session == null) {
-			// 根據專案名稱取得 IProject 物件
-			project = ResourceFacade.getProject(projectName);
-			session = new UserSession(null);
+		if (projectObject == null && projectName != null && !projectName.isEmpty()) {
+			projectObject = ProjectObject.get(projectName);
 		}
 		
 		// 用 file id 取得檔案
 		ProductBacklogHelper productBacklogHelper = new ProductBacklogHelper(projectObject);
 		ProjectHelper projectHelper = new ProjectHelper();
 		AttachFileObject attachFile = productBacklogHelper.getAttachFile(fileId);
-		boolean validDownload = productBacklogHelper.checkAccountInProject(projectHelper.getProjectMemberList(projectObject), userObject);
+		boolean validDownload = (projectObject != null && userObject != null)
+				&& productBacklogHelper.checkAccountInProject(projectHelper.getProjectMemberList(projectObject), userObject);
 		
 		if(validDownload) {
 			if (attachFile == null) {

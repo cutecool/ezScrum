@@ -18,8 +18,6 @@ import ntut.csie.ezScrum.iteration.support.ExcelHandler;
 import ntut.csie.ezScrum.web.form.UploadForm;
 import ntut.csie.ezScrum.web.support.SessionManager;
 import ntut.csie.jcis.core.util.FileUtil;
-import ntut.csie.jcis.resource.core.IPath;
-import ntut.csie.jcis.resource.core.ResourceFacade;
 
 import org.apache.commons.logging.Log;
 import org.apache.commons.logging.LogFactory;
@@ -61,8 +59,11 @@ public class ImportStoriesAction extends PermissionAction {
 		if (file_size > 0) {
 			// 將檔案從暫存區移動至專案底下的資料夾
 			String fileName = file.getFileName();
-			IPath fullPath = ResourceFacade.createPath(new Configuration().getWorkspacePath());
-			String targetPath = fullPath.getPathString() + "/" + fileName;
+			File workspaceDir = new File(new Configuration().getWorkspacePath());
+			if (!workspaceDir.exists()) {
+				workspaceDir.mkdirs();
+			}
+			String targetPath = new File(workspaceDir, fileName).getAbsolutePath();
 			copy(file, targetPath);
 			
 			// 利用jxl讀取xls中的檔案

@@ -27,7 +27,6 @@ import ntut.csie.ezScrum.util.DateUtil;
 import ntut.csie.ezScrum.web.helper.SprintPlanHelper;
 import ntut.csie.ezScrum.web.iternal.ISummaryEnum;
 import ntut.csie.ezScrum.web.logic.SprintBacklogLogic;
-import ntut.csie.ezScrum.web.mapper.ProjectMapper;
 import ntut.csie.ezScrum.web.mapper.SprintBacklogMapper;
 import ntut.csie.jcis.core.util.ChartUtil;
 import ntut.csie.jcis.resource.core.IProject;
@@ -311,16 +310,27 @@ public class RemainingWorkReport {
 		Color[] colors = {Color.GREEN, Color.BLUE, Color.RED};
 		chartUtil.setColor(colors);
 		// 產生圖表
-		File f = new File(getReportPath());
-		chartUtil.createChart(getReportPath());
+		String reportPath = getReportPath();
+		File f = new File(reportPath);
+		if (f.getParentFile() != null && !f.getParentFile().exists()) {
+			f.getParentFile().mkdirs();
+		}
+		chartUtil.createChart(reportPath);
+	}
+
+	private String getMetadataDir() {
+		String workspacePath = (mConfiguration != null && mConfiguration.getWorkspacePath() != null)
+				? mConfiguration.getWorkspacePath()
+				: new Configuration().getWorkspacePath();
+		return workspacePath + File.separator + mProject.getName() + File.separator + IProject.METADATA;
 	}
 
 	private void nowExistReport() {
-		IProject mIProject = new ProjectMapper().getProjectByID(mProject.getName());
-		String chartPath1 = mIProject.getFolder(IProject.METADATA).getFullPath()
+		String metadataDir = getMetadataDir();
+		String chartPath1 = metadataDir
 		        + File.separator + mNAME + File.separator + "Report"
 		        + File.separator + REMAININGWORK_CHART_FILE1;
-		String chartPath2 = mIProject.getFolder(IProject.METADATA).getFullPath()
+		String chartPath2 = metadataDir
 		        + File.separator + mNAME + File.separator + "Report"
 		        + File.separator + REMAININGWORK_CHART_FILE2;
 		File f1 = new File(chartPath1);
@@ -337,10 +347,9 @@ public class RemainingWorkReport {
 	}
 
 	private String getReportPath() {
-		IProject mIProject = new ProjectMapper().getProjectByID(mProject.getName());
 		// 圖片儲存的真正路徑
 		// workspace/project/_metadata/RemainingWork/
-		return mIProject.getFolder(IProject.METADATA).getFullPath()
+		return getMetadataDir()
 		        + File.separator + mNAME + File.separator + "Report"
 		        + File.separator + mChartPath;
 	}

@@ -1,12 +1,15 @@
 package ntut.csie.ezScrum.web.mapper;
 
+import java.io.File;
 import java.sql.SQLException;
 import java.util.ArrayList;
 import java.util.Date;
 import java.util.List;
 
+import ntut.csie.ezScrum.dao.AttachFileDao;
 import ntut.csie.ezScrum.dao.enums.HistoryType;
 import ntut.csie.ezScrum.dao.enums.IssueType;
+import ntut.csie.ezScrum.dao.exception.DaoCheckException;
 import ntut.csie.ezScrum.dao.vo.AttachFileObject;
 import ntut.csie.ezScrum.dao.vo.HistoryObject;
 import ntut.csie.ezScrum.dao.vo.ProjectObject;
@@ -28,8 +31,14 @@ public class ProductBacklogMapper {
 
 	public ProductBacklogMapper(ProjectObject project) {
 		mProject = project;
-		Configuration config = new Configuration();
-		mMantisService = new MantisService(config);
+	}
+
+	private MantisService getMantisService() {
+		if (mMantisService == null) {
+			Configuration config = new Configuration();
+			mMantisService = new MantisService(config);
+		}
+		return mMantisService;
 	}
 	
 	public List<StoryObject> getUnclosedStories() {
@@ -190,27 +199,48 @@ public class ProductBacklogMapper {
 	}
 
 	public long addAttachFile(AttachFileInfo attachFileInfo) {
-		mMantisService.openConnect();
-		long id = mMantisService.addAttachFile(attachFileInfo);
-		mMantisService.closeConnect();
-		return id;
+		AttachFileObject.Builder attachFileBuilder = new AttachFileObject.Builder();
+		attachFileBuilder.setIssueId(attachFileInfo.issueId);
+		attachFileBuilder.setIssueType(attachFileInfo.issueType);
+		attachFileBuilder.setContentType(attachFileInfo.contentType);
+		attachFileBuilder.setName(attachFileInfo.name);
+		attachFileBuilder.setPath(attachFileInfo.path);
+
+		AttachFileObject attachFile = attachFileBuilder.build();
+		long projectId = attachFileInfo.projectId > 0
+				? attachFileInfo.projectId
+				: (mProject != null ? mProject.getId() : 0);
+		attachFile.setProjectId(projectId);
+		if (attachFileInfo.path != null && !attachFileInfo.path.isEmpty()) {
+			File contentFile = new File(attachFileInfo.path);
+			if (contentFile.exists() && contentFile.isFile()) {
+				attachFile.setContent(contentFile);
+				attachFile.setFileSize(contentFile.length());
+			}
+		}
+		try {
+			return AttachFileDao.getInstance().create(attachFile);
+		} catch (DaoCheckException e) {
+			e.printStackTrace();
+			return -1;
+		}
 	}
 
 	// for ezScrum v1.8
 	public void deleteAttachFile(long fileId) {
-		mMantisService.openConnect();
-		mMantisService.deleteAttachFile(fileId);
-		mMantisService.closeConnect();
+		AttachFileDao.getInstance().delete(fileId);
 	}
 
 	/**
 	 * 抓取attach file for ezScrum v1.8
 	 */
 	public AttachFileObject getAttachfile(long fileId) {
-		mMantisService.openConnect();
-		AttachFileObject attachFiles = mMantisService.getAttachFile(fileId);
-		mMantisService.closeConnect();
-		return attachFiles;
+		try {
+			return AttachFileDao.getInstance().get(fileId);
+		} catch (DaoCheckException e) {
+			e.printStackTrace();
+			return null;
+		}
 	}
 	
 	private List<Long> getTagsIdByTagsName(String originTagsName){
@@ -234,9 +264,10 @@ public class ProductBacklogMapper {
 	// will remove
 	@ Deprecated
 	public IIssue[] getIssues(String category) throws SQLException {
-		mMantisService.openConnect();
-		IIssue[] issues = mMantisService.getIssues(mProject.getName(), category);
-		mMantisService.closeConnect();
+		MantisService mantisService = getMantisService();
+		mantisService.openConnect();
+		IIssue[] issues = mantisService.getIssues(mProject.getName(), category);
+		mantisService.closeConnect();
 		return issues;
 	}
 	
@@ -272,9 +303,10 @@ public class ProductBacklogMapper {
 						oldIssue.getNotes(), newIssue.getNotes());
 			}
 		}
-		mMantisService.openConnect();
-		mMantisService.updateBugNote(newIssue);
-		mMantisService.closeConnect();
+		MantisService mantisService = getMantisService();
+		mantisService.openConnect();
+		mantisService.updateBugNote(newIssue);
+		mantisService.closeConnect();
 	}
 	
 	// will remove
@@ -289,9 +321,10 @@ public class ProductBacklogMapper {
 	// will remove
 	@ Deprecated
 	public IIssue getIssue(long id) {
-		mMantisService.openConnect();
-		IIssue issue = mMantisService.getIssue(id);
-		mMantisService.closeConnect();
+		MantisService mantisService = getMantisService();
+		mantisService.openConnect();
+		IIssue issue = mantisService.getIssue(id);
+		mantisService.closeConnect();
 		return issue;
 	}
 	
@@ -299,9 +332,10 @@ public class ProductBacklogMapper {
 	@ Deprecated
 	public void updateStoryRelation(long issueId, String releaseId,
 			String sprintId, String estimate, String importance, Date date) {
-		mMantisService.openConnect();
-		mMantisService.updateStoryRelationTable(issueId, mProject.getName(),
+		MantisService mantisService = getMantisService();
+		mantisService.openConnect();
+		mantisService.updateStoryRelationTable(issueId, mProject.getName(),
 				releaseId, sprintId, estimate, importance, date);
-		mMantisService.closeConnect();
+		mantisService.closeConnect();
 	}
 }
