@@ -193,7 +193,9 @@ public class MySQLControl implements ISQLControl {
 
 	public void close() {
 		try {
-			mConnection.close();
+			if (mConnection != null && !mConnection.isClosed()) {
+				mConnection.close();
+			}
 		} catch (SQLException e) {
 			System.out.println(e.getMessage());
 		}

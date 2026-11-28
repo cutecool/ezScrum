@@ -116,25 +116,86 @@ public class MantisService extends AbstractMantisService implements IITSService 
 	}
 
 	/************************************************************
-	 * 執行SQL Script清空資料庫並且重新建立Table
+	 * 執行SQL Script建立缺少的Table與Stored Functions (non-destructive)
 	 *************************************************************/
 	public boolean initiateDB() throws SQLException {
 		getControl().connect();
 		Connection connection = getControl().getconnection();
+		if (connection == null) {
+			return false;
+		}
 
-		String defaultFile = ResourceFacade.getWorkspace().getRoot()
-				.getFolder(IProject.METADATA).getFullPath()
-				+ "/" + INITIATE_SQL_FILE;
+		String tableSqlFile = getConfig().getInitialSQLPath();
+		String functionSqlFile = getConfig().getInitialFunctionSQLPath();
 		try {
-			TableCreater
-					.importSQL(connection, new FileInputStream(defaultFile));
-		} catch (FileNotFoundException e) {
-			e.printStackTrace();
+			try (FileInputStream tableStream = new FileInputStream(tableSqlFile)) {
+				TableCreater.importLineBasedSQL(connection, tableStream);
+			}
+			File fnFile = new File(functionSqlFile);
+			if (fnFile.exists() && fnFile.isFile()) {
+				try (FileInputStream fnStream = new FileInputStream(fnFile)) {
+					TableCreater.importLineBasedSQL(connection, fnStream);
+				}
+			}
+		} catch (IOException e) {
+			logger.error("Failed to initialize database schema from {}", tableSqlFile, e);
 			return false;
 		} finally {
 			getControl().close();
 		}
 		return true;
+	}
+
+	/**
+	 * 初始化資料庫 Stored Functions (sequence helpers)
+	 */
+	public boolean initiateFunctions() throws SQLException {
+		getControl().connect();
+		Connection connection = getControl().getconnection();
+		if (connection == null) {
+			return false;
+		}
+
+		String functionSqlFile = getConfig().getInitialFunctionSQLPath();
+		try (FileInputStream fnStream = new FileInputStream(functionSqlFile)) {
+			TableCreater.importLineBasedSQL(connection, fnStream);
+		} catch (IOException e) {
+			logger.error("Failed to initialize database functions from {}", functionSqlFile, e);
+			return false;
+		} finally {
+			getControl().close();
+		}
+		return true;
+	}
+
+	/**
+	 * 檢查目標資料庫是否已存在於 MySQL Server
+	 */
+	public boolean isDBExist() {
+		if (!MANTIS_TABLE_TYPE.equalsIgnoreCase("MySQL")) {
+			return true;
+		}
+		ISQLControl controller = getControl();
+		controller.connectToServer();
+		try {
+			Connection conn = controller.getconnection();
+			if (conn == null) {
+				return false;
+			}
+			try (ResultSet catalogs = conn.getMetaData().getCatalogs()) {
+				while (catalogs.next()) {
+					String catalog = catalogs.getString(1);
+					if (MANTIS_DB_NAME.equalsIgnoreCase(catalog)) {
+						return true;
+					}
+				}
+			}
+		} catch (SQLException e) {
+			logger.error("Failed to check database existence for '{}'", MANTIS_DB_NAME, e);
+		} finally {
+			controller.close();
+		}
+		return false;
 	}
 
 	/**
@@ -144,7 +205,8 @@ public class MantisService extends AbstractMantisService implements IITSService 
 		ISQLControl controller = getControl();
 		controller.connectToServer();
 		try {
-			String sql = "CREATE DATABASE " + MANTIS_DB_NAME;
+			String sql = "CREATE DATABASE IF NOT EXISTS `" + MANTIS_DB_NAME
+					+ "` DEFAULT CHARACTER SET utf8 COLLATE utf8_general_ci";
 			return controller.execute(sql);
 		} finally {
 			controller.close();
@@ -155,9 +217,9 @@ public class MantisService extends AbstractMantisService implements IITSService 
 	 * Test connection and initialize database
 	 * 
 	 * 1. Test database connection available 
-	 * 2. Create database 
-	 * 3. Check number of table in database 
-	 * 4. Initialize tables in database
+	 * 2. Create database if missing
+	 * 3. Check required v1.8 tables and functions exist
+	 * 4. Initialize missing tables / functions without dropping existing data
 	 * 
 	 */
 	public boolean testAndInitDatabase() {
@@ -165,15 +227,22 @@ public class MantisService extends AbstractMantisService implements IITSService 
 			logger.info("Test DB connection...");
 			testConnect();
 
-//			if (!isDBExist()) {
-//				logger.info("Create DB...");
-//				createDB();
-//			}
-//
-//			if (!isAllTableExist()) {
-//				logger.info("Create tables...");
-//				initiateDB();
-//			}
+			if (!isDBExist()) {
+				logger.info("Database '{}' not found. Creating database...", MANTIS_DB_NAME);
+				createDB();
+			}
+
+			if (!isAllTableExist()) {
+				logger.info("Required v1.8 tables missing in '{}'. Initializing schema...", MANTIS_DB_NAME);
+				if (!initiateDB()) {
+					return false;
+				}
+			} else if (!isAllFunctionExist()) {
+				logger.info("Required v1.8 sequence functions missing in '{}'. Initializing functions...", MANTIS_DB_NAME);
+				if (!initiateFunctions()) {
+					return false;
+				}
+			}
 
 			return true;
 		} catch (Exception exception) {
@@ -209,6 +278,13 @@ public class MantisService extends AbstractMantisService implements IITSService 
 		if (MANTIS_TABLE_TYPE.equalsIgnoreCase("MySQL")) {
 			return TableCreater.isAllTableExist(getControl());
 
+		}
+		return true;
+	}
+
+	public boolean isAllFunctionExist() {
+		if (MANTIS_TABLE_TYPE.equalsIgnoreCase("MySQL")) {
+			return TableCreater.isAllFunctionExist(getControl(), MANTIS_DB_NAME);
 		}
 		return true;
 	}

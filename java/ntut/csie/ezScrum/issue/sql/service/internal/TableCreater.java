@@ -1,59 +1,145 @@
 package ntut.csie.ezScrum.issue.sql.service.internal;
 
+import java.io.BufferedReader;
+import java.io.IOException;
 import java.io.InputStream;
+import java.io.InputStreamReader;
+import java.nio.charset.StandardCharsets;
 import java.sql.Connection;
+import java.sql.PreparedStatement;
 import java.sql.ResultSet;
 import java.sql.SQLException;
 import java.sql.Statement;
 import java.util.ArrayList;
+import java.util.Arrays;
+import java.util.Collections;
+import java.util.HashSet;
 import java.util.List;
+import java.util.Locale;
 import java.util.Scanner;
+import java.util.Set;
 
 import ntut.csie.ezScrum.issue.core.ITSEnum;
 import ntut.csie.ezScrum.issue.sql.service.tool.ISQLControl;
 
 public class TableCreater {
 
+	private static final Set<String> REQUIRED_TABLES = Collections.unmodifiableSet(new HashSet<>(Arrays.asList(
+			"account",
+			"attach_file",
+			"history",
+			"issue_partner_relation",
+			"project",
+			"project_role",
+			"release",
+			"release_tl_sprint",
+			"retrospective",
+			"scrum_role",
+			"sequence",
+			"sprint",
+			"story",
+			"story_tag_relation",
+			"system",
+			"tag",
+			"task",
+			"token",
+			"unplanned"
+	)));
+
+	private static final Set<String> REQUIRED_FUNCTIONS = Collections.unmodifiableSet(new HashSet<>(Arrays.asList(
+			"currval_release_id",
+			"currval_sprint_id",
+			"currval_issue_id",
+			"currval_tag_id",
+			"nextval_release_id",
+			"nextval_sprint_id",
+			"nextval_issue_id",
+			"nextval_tag_id"
+	)));
+
 	public static boolean isAllTableExist(ISQLControl checker) {
-		boolean exist = true;
-		List<String> nameList = new ArrayList<>();
+		Set<String> existingTables = new HashSet<>();
 
 		checker.connect();
 		try {
-			ResultSet result = checker.executeQuery("SHOW TABLES");
-			while (result.next()) {
-				nameList.add(result.getString(1));
+			if (checker.getconnection() == null) {
+				return false;
+			}
+			try (ResultSet result = checker.executeQuery("SHOW TABLES")) {
+				while (result != null && result.next()) {
+					String tableName = result.getString(1);
+					if (tableName != null) {
+						existingTables.add(tableName.toLowerCase(Locale.ENGLISH));
+					}
+				}
 			}
 		} catch (SQLException e) {
 			e.printStackTrace();
+			return false;
+		} finally {
+			checker.close();
 		}
 
-		//資料表格如果沒有到44個表示Table有缺少
-		if(nameList.size() < 43)
-		{
-			exist = false;
-		}
-		/*-----------------------------------------------------------
-		 *	檢查Table是否存在
-		-------------------------------------------------------------*/
-//		createEzScrumTables(nameList, checker);
-//		createEzTrackTables(nameList, checker);
-//		createEzKanbanTables(nameList, checker);
-//		createDoDTables(nameList, checker);
+		return existingTables.containsAll(REQUIRED_TABLES);
+	}
 
-		checker.close();
-		return exist;
+	public static boolean isAllFunctionExist(ISQLControl checker, String dbName) {
+		Set<String> existingFunctions = new HashSet<>();
+
+		checker.connect();
+		try {
+			Connection conn = checker.getconnection();
+			if (conn == null) {
+				return false;
+			}
+			String sql = "SELECT ROUTINE_NAME FROM information_schema.ROUTINES WHERE ROUTINE_SCHEMA = ? AND ROUTINE_TYPE = 'FUNCTION'";
+			try (PreparedStatement ps = conn.prepareStatement(sql)) {
+				ps.setString(1, dbName);
+				try (ResultSet result = ps.executeQuery()) {
+					while (result.next()) {
+						String name = result.getString(1);
+						if (name != null) {
+							existingFunctions.add(name.toLowerCase(Locale.ENGLISH));
+						}
+					}
+				}
+			}
+		} catch (SQLException e) {
+			e.printStackTrace();
+			return false;
+		} finally {
+			checker.close();
+		}
+
+		return existingFunctions.containsAll(REQUIRED_FUNCTIONS);
+	}
+
+	/************************************************************
+	 * 執行SQL Script (支援單行一個 SQL statement，如 initial_bk.sql / initial_function.sql)
+	 *************************************************************/
+	public static void importLineBasedSQL(Connection conn, InputStream in) throws SQLException {
+		try (BufferedReader reader = new BufferedReader(new InputStreamReader(in, StandardCharsets.UTF_8));
+				Statement st = conn.createStatement()) {
+			String line;
+			while ((line = reader.readLine()) != null) {
+				String trimmed = line.trim();
+				if (trimmed.isEmpty() || trimmed.startsWith("--") || trimmed.startsWith("#")) {
+					continue;
+				}
+				st.execute(trimmed);
+			}
+		} catch (IOException e) {
+			throw new SQLException("Failed to read SQL script stream", e);
+		}
 	}
 
 	/************************************************************
 	 * 執行SQL Script
 	 *************************************************************/
 	public static void importSQL(Connection conn, InputStream in) throws SQLException {
-		Scanner s = new Scanner(in,"UTF-8");
-		s.useDelimiter("(;(\r)?\n)|(--\n)");
-		Statement st = null;
-		try {
-			st = conn.createStatement();
+		try (Scanner s = new Scanner(in, "UTF-8");
+				Statement st = conn.createStatement()) {
+			s.useDelimiter("(;(\r)?\n)|(--\n)");
 			while (s.hasNext()) {
 				String line = s.next();
 				if (line.startsWith("/*!") && line.endsWith("*/")) {
@@ -65,9 +151,6 @@ public class TableCreater {
 					st.execute(line);
 				}
 			}
-		} finally {
-			if (st != null)
-				st.close();
 		}
 	}
 
