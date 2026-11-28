@@ -134,7 +134,7 @@ public class MySQLQuerySet implements IQueryValueSet {
 	
 	public void addNullCondition(String name) {
 		if (name.contains(".")) name = name.replace(".", "`.`");
-		this._conditionList.add(String.format("`%s` is null or `%s` = ''", name, name));
+		this._conditionList.add(String.format("`%s` IS NULL", name));
 	}
 
 	@Override
