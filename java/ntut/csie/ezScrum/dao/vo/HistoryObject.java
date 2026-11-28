@@ -119,6 +119,9 @@ public class HistoryObject implements IBaseObject {
 	}
 
 	public String getDescription() {
+		if (historyType == null) {
+			return "";
+		}
 		switch (historyType) {
 			case CREATE_TASK:
 			case CREATE_STORY:
@@ -135,6 +138,8 @@ public class HistoryObject implements IBaseObject {
 			case VALUE:
 			case SPECIFIC_TIME:
 			case STATUS:
+			case RELEASE:
+			case RESOLUTION:
 				return getValueChangeDescription();
 			case HANDLER:
 				return getHandlerDescription();

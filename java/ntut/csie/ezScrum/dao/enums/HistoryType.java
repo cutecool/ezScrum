@@ -16,8 +16,8 @@ public enum HistoryType {
 	HOWTODEMO(12, "How To Demo"),
 	PARTNERS(13, ""),
 	
-	SPRINTID(14, "Change Sprit to #"),
-	STATUS(15, "Statust"),
+	SPRINTID(14, "Change Sprint to #"),
+	STATUS(15, "Status"),
 	
 	ADD_TASK(20, "Add Task #"),
 	DROP_TASK(25, "Drop Task #"),
@@ -32,6 +32,11 @@ public enum HistoryType {
 	CREATE_TASK(51, "Create Task #"),
 	CREATE_UNPLANNED(52, "Create Unplanned #"),
 	CREATE_RETROSPECTIVE(53, "Create Retrospective #"),
+	
+	RELEASE(60, "Release"),
+	RESOLUTION(61, "Resolution"),
+	
+	UNKNOWN(-1, "Unknown"),
 	;
 	
 	private int index;
@@ -55,6 +60,6 @@ public enum HistoryType {
 			if (type.getIndex() == index)
 				return type;
 		}
-		return null;
+		return UNKNOWN;
 	}
 }
