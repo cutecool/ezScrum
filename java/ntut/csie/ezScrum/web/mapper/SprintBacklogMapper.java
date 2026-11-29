@@ -314,7 +314,7 @@ public class SprintBacklogMapper {
 	 * @param notes
 	 * @param specificDate
 	 */
-	public void closeTask(long id, String name, String notes, int actual,
+	public void closeTask(long id, String name, String notes, double actual,
 			Date specificDate) {
 		TaskObject task = TaskObject.get(id);
 		if (task != null) {

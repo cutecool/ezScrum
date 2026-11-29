@@ -41,7 +41,7 @@ public class AjaxAddSprintTaskAction extends PermissionAction {
 		// get parameter info
 		long sprintId = Long.parseLong(request.getParameter("sprintId"));
 		long storyId = Long.parseLong(request.getParameter("issueID"));
-		int estimate = request.getParameter("Estimate").equals("") ? 0 : Integer.parseInt(request.getParameter("Estimate"));
+		double estimate = request.getParameter("Estimate").equals("") ? 0 : Double.parseDouble(request.getParameter("Estimate"));
 		String name = request.getParameter("Name");
 		String notes = request.getParameter("Notes");
 		String specificTimeString = request.getParameter("SpecificTime");

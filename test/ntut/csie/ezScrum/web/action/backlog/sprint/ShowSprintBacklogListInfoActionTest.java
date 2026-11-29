@@ -211,7 +211,7 @@ public class ShowSprintBacklogListInfoActionTest extends MockStrutsTestCase{
 		String taskType = "Task";
 		long taskId = addTaskToStory.getTasks().get(0).getId();
 		String taskName = addTaskToStory.getTasks().get(0).getName();
-		int taskEstimate = addTaskToStory.getTasks().get(0).getEstimate();
+		double taskEstimate = addTaskToStory.getTasks().get(0).getEstimate();
 		String taskStatus = addTaskToStory.getTasks().get(0).getStatusString();
 		String taskNotes = addTaskToStory.getTasks().get(0).getNotes();
 

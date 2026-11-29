@@ -61,10 +61,10 @@ public class TaskWebService extends ProjectWebService {
 		TaskInfo taskInfo = new TaskInfo();
 		taskInfo.taskId = Long.parseLong(taskJSon.getString("id"));
 		taskInfo.name = taskJSon.getString("name");
-		taskInfo.estimate = Integer.parseInt(taskJSon.getString("estimate"));
-		taskInfo.remains = Integer.parseInt(taskJSon.getString("remains"));
+		taskInfo.estimate = Double.parseDouble(taskJSon.getString("estimate"));
+		taskInfo.remains = Double.parseDouble(taskJSon.getString("remains"));
 		taskInfo.notes = taskJSon.getString("notes");
-		taskInfo.actual = Integer.parseInt(taskJSon.getString("actual"));
+		taskInfo.actual = Double.parseDouble(taskJSon.getString("actual"));
 		taskInfo.storyId = storyId;
 		taskInfo.projectId = mProject.getId();
 		
@@ -101,10 +101,10 @@ public class TaskWebService extends ProjectWebService {
 		TaskInfo taskInfo = new TaskInfo();
 		taskInfo.taskId = Long.parseLong(taskJSon.getString("id"));
 		taskInfo.name = taskJSon.getString("name");
-		taskInfo.estimate = Integer.parseInt(taskJSon.getString("estimate"));
-		taskInfo.remains = Integer.parseInt(taskJSon.getString("remains"));
+		taskInfo.estimate = Double.parseDouble(taskJSon.getString("estimate"));
+		taskInfo.remains = Double.parseDouble(taskJSon.getString("remains"));
 		taskInfo.notes = taskJSon.getString("notes");
-		taskInfo.actual = Integer.parseInt(taskJSon.getString("actual"));
+		taskInfo.actual = Double.parseDouble(taskJSon.getString("actual"));
 		
 		mSprintBacklogHelper.updateTask(taskInfo, taskJSon.getString("handler"), taskJSon.getString("partner"));
 		return "true";

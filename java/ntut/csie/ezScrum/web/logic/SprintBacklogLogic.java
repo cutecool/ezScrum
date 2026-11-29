@@ -122,7 +122,7 @@ public class SprintBacklogLogic {
 				notes, closeDate);
 	}
 
-	public void closeTask(long id, String name, String notes, int actual,
+	public void closeTask(long id, String name, String notes, double actual,
 			String changeDate) {
 		Date closeDate = parseToDate(changeDate);
 		mSprintBacklogMapper.closeTask(id, name, notes, actual, closeDate);

@@ -42,7 +42,7 @@ public class DoneIssueAction extends PermissionAction {
 		String name = request.getParameter("Name");
 		String notes = request.getParameter("Notes");
 		String changeDate = request.getParameter("ChangeDate");
-		int actual = Integer.parseInt(request.getParameter("Actualhour"));
+		double actual = Double.parseDouble(request.getParameter("Actualhour"));
 		String issueType = request.getParameter("IssueType");
 
 		SprintBacklogHelper sprintBacklogHelper = new SprintBacklogHelper(project);

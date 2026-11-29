@@ -165,7 +165,7 @@ public class SprintBacklogHelper {
 				notes, changeDate);
 	}
 
-	public void closeTask(long id, String name, String notes, int actual,
+	public void closeTask(long id, String name, String notes, double actual,
 			String changeDate) {
 		mSprintBacklogLogic.closeTask(id, name, notes, actual, changeDate);
 	}

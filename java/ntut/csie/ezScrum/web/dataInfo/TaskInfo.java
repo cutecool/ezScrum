@@ -14,9 +14,9 @@ public class TaskInfo {
 	public long specificTime = 0;
 	public String name;
 	public String notes;
-	public int estimate;
-	public int remains;
-	public int actual;
+	public double estimate;
+	public double remains;
+	public double actual;
 	public TaskStatus status = TaskStatus.UNCHECK;
 	public List<Long> partnersId = new ArrayList<>();
 }

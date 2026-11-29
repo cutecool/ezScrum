@@ -51,9 +51,9 @@ public class AjaxEditTaskAction extends PermissionAction {
 		String name = request.getParameter("Name");
 		String handler = request.getParameter("HandlerComboBox_ForEditTask");
 		String partners = request.getParameter("Partners");
-		int estimate = Integer.parseInt(request.getParameter("Estimate"));
-		int remains = Integer.parseInt(request.getParameter("Remains"));
-		int actual = Integer.parseInt(request.getParameter("Actual"));
+		double estimate = Double.parseDouble(request.getParameter("Estimate"));
+		double remains = Double.parseDouble(request.getParameter("Remains"));
+		double actual = Double.parseDouble(request.getParameter("Actual"));
 		String notes = request.getParameter("Notes");
 		
 		TaskInfo taskInfo = new TaskInfo();
