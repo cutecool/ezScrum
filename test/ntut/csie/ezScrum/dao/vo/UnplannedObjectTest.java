@@ -1,4 +1,4 @@
-package ntut.csie.ezScrum.dao.po;
+package ntut.csie.ezScrum.dao.vo;
 
 import static org.junit.Assert.assertEquals;
 import static org.junit.Assert.assertTrue;
