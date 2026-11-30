@@ -56,6 +56,14 @@ public interface IQueryValueSet {
 	public String getUpdateQuery();
 	
 	public String getDeleteQuery();
+
+	public PreparedQuery getPreparedSelectQuery();
+
+	public PreparedQuery getPreparedInsertQuery();
+
+	public PreparedQuery getPreparedUpdateQuery();
+
+	public PreparedQuery getPreparedDeleteQuery();
 	//Kanban 在使用
 	public String getMaxQuery(String tableName, String column);
 	

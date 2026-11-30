@@ -38,8 +38,7 @@ public class HistoryDao extends AbstractDao<HistoryObject, HistoryObject> {
 		valueSet.addInsertValue(HistoryFieldConsts.ACCOUNT_OBJECT_ID, historyInfo.getAccountObjectId());
 		valueSet.addInsertValue(HistoryFieldConsts.CREATE_TIME, currentTime);
 
-		String query = valueSet.getInsertQuery();
-		return mControl.executeInsert(query);
+		return executeInsertSafe(valueSet.getPreparedInsertQuery());
 	}
 
 	@Override
@@ -48,16 +47,12 @@ public class HistoryDao extends AbstractDao<HistoryObject, HistoryObject> {
 		valueSet.addTableName(HistoryFieldConsts.TABLE_NAME);
 		valueSet.addEqualCondition(HistoryFieldConsts.OBJECT_ID, historyObjectId);
 
-		String query = valueSet.getSelectQuery();
-		HistoryObject history = null;
-		try (ResultSet result = mControl.executeQuery(query)) {
+		return executeQuery(valueSet.getPreparedSelectQuery(), result -> {
 			if (result.next()) {
-				history = convert(result);
+				return convert(result);
 			}
-		} catch (SQLException ex) {
-			throw new DaoCheckException(ex);
-		}
-		return history;
+			return null;
+		});
 	}
 
 	@Override
@@ -71,8 +66,7 @@ public class HistoryDao extends AbstractDao<HistoryObject, HistoryObject> {
 		valueSet.addTableName(HistoryFieldConsts.TABLE_NAME);
 		valueSet.addEqualCondition(HistoryFieldConsts.OBJECT_ID, historyObjectId);
 		
-		String query = valueSet.getDeleteQuery();
-		return mControl.executeUpdate(query);
+		return executeUpdateSafe(valueSet.getPreparedDeleteQuery());
 	}
 
 	public List<HistoryObject> getByIssue(long issueObjectId, IssueType issueType) throws DaoCheckException {
@@ -82,16 +76,13 @@ public class HistoryDao extends AbstractDao<HistoryObject, HistoryObject> {
 		valueSet.addEqualCondition(HistoryFieldConsts.ISSUE_TYPE, issueType.getIndex());
 		valueSet.setOrderBy(HistoryFieldConsts.CREATE_TIME, IQueryValueSet.ASC_ORDER);
 		
-		String query = valueSet.getSelectQuery();
-		List<HistoryObject> histories = new ArrayList<>();
-		try (ResultSet result = mControl.executeQuery(query)) {
+		return executeQuery(valueSet.getPreparedSelectQuery(), result -> {
+			List<HistoryObject> histories = new ArrayList<>();
 			while (result.next()) {
 				histories.add(convert(result));
 			}
-		} catch (SQLException ex) {
-			throw new DaoCheckException(ex);
-		}
-		return histories;
+			return histories;
+		});
 	}
 	
 	public boolean deleteByIssue(long issueObjectId, IssueType issueType) {
@@ -100,8 +91,7 @@ public class HistoryDao extends AbstractDao<HistoryObject, HistoryObject> {
 		valueSet.addEqualCondition(HistoryFieldConsts.ISSUE_OBJECT_ID, issueObjectId);
 		valueSet.addEqualCondition(HistoryFieldConsts.ISSUE_TYPE, issueType.getIndex());
 		
-		String query = valueSet.getDeleteQuery();
-		return mControl.executeUpdate(query);
+		return executeUpdateSafe(valueSet.getPreparedDeleteQuery());
 	}
 
 	private HistoryObject convert(ResultSet result) throws SQLException {

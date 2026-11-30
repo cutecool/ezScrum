@@ -36,8 +36,7 @@ public class TagDao extends AbstractDao<TagObject, TagObject> {
 		valueSet.addInsertValue(TagFieldConsts.CREATE_TIME, currentTime);
 		valueSet.addInsertValue(TagFieldConsts.UPDATE_TIME, currentTime);
 
-		String query = valueSet.getInsertQuery();
-		return mControl.executeInsert(query);
+		return executeInsert(valueSet.getPreparedInsertQuery());
 	}
 
 	@Override
@@ -46,16 +45,12 @@ public class TagDao extends AbstractDao<TagObject, TagObject> {
 		valueSet.addTableName(TagFieldConsts.TABLE_NAME);
 		valueSet.addEqualCondition(TagFieldConsts.OBJECT_ID, id);
 		
-		String query = valueSet.getSelectQuery();
-		TagObject tag = null;
-		try (ResultSet result = mControl.executeQuery(query)) {
+		return executeQuery(valueSet.getPreparedSelectQuery(), result -> {
 			if (result.next()) {
-				tag = convert(result);
+				return convert(result);
 			}
-		} catch (SQLException ex) {
-			throw new DaoCheckException(ex);
-		}
-		return tag;
+			return null;
+		});
     }
 
 	@Override
@@ -68,8 +63,7 @@ public class TagDao extends AbstractDao<TagObject, TagObject> {
 		valueSet.addInsertValue(TagFieldConsts.NAME, tag.getName());
 		valueSet.addInsertValue(TagFieldConsts.UPDATE_TIME, updateTime);
 		
-		String query = valueSet.getUpdateQuery();
-		return mControl.executeUpdate(query);
+		return executeUpdateSafe(valueSet.getPreparedUpdateQuery());
 	}
 
 	@Override
@@ -78,8 +72,7 @@ public class TagDao extends AbstractDao<TagObject, TagObject> {
 		valueSet.addTableName(TagFieldConsts.TABLE_NAME);
 		valueSet.addEqualCondition(TagFieldConsts.OBJECT_ID, id);
 		
-		String query = valueSet.getDeleteQuery();
-		return mControl.executeUpdate(query);
+		return executeUpdateSafe(valueSet.getPreparedDeleteQuery());
 	}
 	
 	public TagObject getTagByNameInSpecificProject(long projectId, String name) throws DaoCheckException {
@@ -88,53 +81,42 @@ public class TagDao extends AbstractDao<TagObject, TagObject> {
 		valueSet.addEqualCondition(TagFieldConsts.PROJECT_ID, projectId);
 		valueSet.addTextFieldEqualCondition(TagFieldConsts.NAME, name);
 		
-		String query = valueSet.getSelectQuery();
-		TagObject tag = null;
-		try (ResultSet result = mControl.executeQuery(query)) {
+		return executeQuery(valueSet.getPreparedSelectQuery(), result -> {
 			if (result.next()) {
-				tag = convert(result);
+				return convert(result);
 			}
-		} catch (SQLException ex) {
-			throw new DaoCheckException(ex);
-		}
-		return tag;
+			return null;
+		});
 	}
 	
 	public List<TagObject> getTagsOfProject(long projectId) throws DaoCheckException {
 		IQueryValueSet valueSet = new MySQLQuerySet();
 		valueSet.addTableName(TagFieldConsts.TABLE_NAME);
-		valueSet.addEqualCondition(TagFieldConsts.PROJECT_ID, String.valueOf(projectId));
+		valueSet.addEqualCondition(TagFieldConsts.PROJECT_ID, projectId);
 		
-		String query = valueSet.getSelectQuery();
-		List<TagObject> tags = new ArrayList<>();
-		try (ResultSet result = mControl.executeQuery(query)) {
+		return executeQuery(valueSet.getPreparedSelectQuery(), result -> {
+			List<TagObject> tags = new ArrayList<>();
 			while (result.next()) {
 				tags.add(convert(result));
 			}
-		} catch (SQLException ex) {
-			throw new DaoCheckException(ex);
-		}
-		return tags;
+			return tags;
+		});
 	}
 	
 	public List<TagObject> getTagsOfStory(long storyUniqueId) throws DaoCheckException {
-		String query = 
-		String.format("select A.* from %s as A inner join %s as B" + 
-				" on B.%s=%d and B.%s=A.%s order by A.%s ASC",
-				TagFieldConsts.TABLE_NAME, StoryTagRelationFieldConsts.TABLE_NAME,
-				StoryTagRelationFieldConsts.STORY_OBJECT_ID, storyUniqueId,
-				StoryTagRelationFieldConsts.TAG_OBJECT_ID, TagFieldConsts.OBJECT_ID,
-				TagFieldConsts.OBJECT_ID);
+		String sql = "SELECT A.* FROM `" + TagFieldConsts.TABLE_NAME + "` AS A INNER JOIN `"
+				+ StoryTagRelationFieldConsts.TABLE_NAME + "` AS B ON B.`"
+				+ StoryTagRelationFieldConsts.STORY_OBJECT_ID + "` = ? AND B.`"
+				+ StoryTagRelationFieldConsts.TAG_OBJECT_ID + "` = A.`"
+				+ TagFieldConsts.OBJECT_ID + "` ORDER BY A.`" + TagFieldConsts.OBJECT_ID + "` ASC";
 		
-		List<TagObject> tags = new ArrayList<>();
-		try (ResultSet result = mControl.executeQuery(query)) {
-			while(result.next()) {
+		return executePreparedQuery(sql, ps -> ps.setLong(1, storyUniqueId), result -> {
+			List<TagObject> tags = new ArrayList<>();
+			while (result.next()) {
 				tags.add(convert(result));
 			}
-		} catch (SQLException ex) {
-			throw new DaoCheckException(ex);
-		}
-		return tags;
+			return tags;
+		});
 	}
 	
 	public void addTagToStory(long storyObjectId, long tagObjectId, long projectObjectId) {
@@ -144,8 +126,7 @@ public class TagDao extends AbstractDao<TagObject, TagObject> {
 		valueSet.addInsertValue(StoryTagRelationFieldConsts.TAG_OBJECT_ID, tagObjectId);
 		valueSet.addInsertValue(StoryTagRelationFieldConsts.PROJECT_OBJECT_ID, projectObjectId);
 		
-		String query = valueSet.getInsertQuery();
-		mControl.executeInsert(query);
+		executeInsertSafe(valueSet.getPreparedInsertQuery());
 	}
 	
 	public boolean removeTagFromStory(long storyObjectId, long tagObjectId) {
@@ -154,8 +135,7 @@ public class TagDao extends AbstractDao<TagObject, TagObject> {
 		valueSet.addEqualCondition(StoryTagRelationFieldConsts.STORY_OBJECT_ID, storyObjectId);
 		valueSet.addEqualCondition(StoryTagRelationFieldConsts.TAG_OBJECT_ID, tagObjectId);
 
-		String query = valueSet.getDeleteQuery();
-		return mControl.executeUpdate(query);
+		return executeUpdateSafe(valueSet.getPreparedDeleteQuery());
 	}
 	
 	private TagObject convert(ResultSet result) throws SQLException {

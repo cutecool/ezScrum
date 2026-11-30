@@ -38,8 +38,7 @@ public class ReleaseDao extends AbstractDao<ReleaseObject, ReleaseObject> {
 		valueSet.addInsertValue(ReleaseFieldConsts.CREATE_TIME, currentTime);
 		valueSet.addInsertValue(ReleaseFieldConsts.UPDATE_TIME, currentTime);
 
-		String query = valueSet.getInsertQuery();
-		return mControl.executeInsert(query);
+		return executeInsert(valueSet.getPreparedInsertQuery());
 	}
 
 	@Override
@@ -48,16 +47,12 @@ public class ReleaseDao extends AbstractDao<ReleaseObject, ReleaseObject> {
 		valueSet.addTableName(ReleaseFieldConsts.TABLE_NAME);
 		valueSet.addEqualCondition(ReleaseFieldConsts.ID, id);
 
-		String query = valueSet.getSelectQuery();
-		ReleaseObject release = null;
-		try (ResultSet result = mControl.executeQuery(query)) {
+		return executeQuery(valueSet.getPreparedSelectQuery(), result -> {
 			if (result.next()) {
-				release = convert(result);
+				return convert(result);
 			}
-		} catch (SQLException ex) {
-			throw new DaoCheckException(ex);
-		}
-		return release;
+			return null;
+		});
 	}
 
 	@Override
@@ -73,8 +68,7 @@ public class ReleaseDao extends AbstractDao<ReleaseObject, ReleaseObject> {
 		valueSet.addInsertValue(ReleaseFieldConsts.UPDATE_TIME, updateTime);
 		valueSet.addEqualCondition(ReleaseFieldConsts.ID, release.getId());
 		
-		String query = valueSet.getUpdateQuery();
-		return mControl.executeUpdate(query);
+		return executeUpdateSafe(valueSet.getPreparedUpdateQuery());
 	}
 
 	@Override
@@ -83,25 +77,21 @@ public class ReleaseDao extends AbstractDao<ReleaseObject, ReleaseObject> {
 		valueSet.addTableName(ReleaseFieldConsts.TABLE_NAME);
 		valueSet.addEqualCondition(ReleaseFieldConsts.ID, id);
 		
-		String query = valueSet.getDeleteQuery();
-		return mControl.executeUpdate(query);
+		return executeUpdateSafe(valueSet.getPreparedDeleteQuery());
 	}
 	
 	public List<ReleaseObject> getReleasesByProjectId(long projectId) throws DaoCheckException {
 		IQueryValueSet valueSet = new MySQLQuerySet();
 		valueSet.addTableName(ReleaseFieldConsts.TABLE_NAME);
 		valueSet.addEqualCondition(ReleaseFieldConsts.PROJECT_ID, projectId);
-		String query = valueSet.getSelectQuery();
 
-		List<ReleaseObject> releases = new ArrayList<>();
-		try (ResultSet result = mControl.executeQuery(query)) {
+		return executeQuery(valueSet.getPreparedSelectQuery(), result -> {
+			List<ReleaseObject> releases = new ArrayList<>();
 			while (result.next()) {
 				releases.add(convert(result));
 			}
-		} catch (SQLException ex) {
-			throw new DaoCheckException(ex);
-		}
-		return releases;
+			return releases;
+		});
 	}
 
 	private ReleaseObject convert(ResultSet result) throws SQLException {

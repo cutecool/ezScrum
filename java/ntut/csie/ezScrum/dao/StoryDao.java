@@ -43,8 +43,7 @@ public class StoryDao extends AbstractDao<StoryObject, StoryObject> {
 		valueSet.addInsertValue(StoryFieldConsts.CREATE_TIME, currentTime);
 		valueSet.addInsertValue(StoryFieldConsts.UPDATE_TIME, currentTime);
 		
-		String query = valueSet.getInsertQuery();
-		return mControl.executeInsert(query);
+		return executeInsert(valueSet.getPreparedInsertQuery());
 	}
 
 	@Override
@@ -53,16 +52,12 @@ public class StoryDao extends AbstractDao<StoryObject, StoryObject> {
 		valueSet.addTableName(StoryFieldConsts.TABLE_NAME);
 		valueSet.addEqualCondition(StoryFieldConsts.ID, id);
 		
-		String query = valueSet.getSelectQuery();
-		StoryObject story = null;
-		try (ResultSet result = mControl.executeQuery(query)) {
+		return executeQuery(valueSet.getPreparedSelectQuery(), result -> {
 			if (result.next()) {
-				story = convert(result);
+				return convert(result);
 			}
-		} catch (SQLException ex) {
-			throw new DaoCheckException(ex);
-		}
-		return story;
+			return null;
+		});
 	}
 
 	@Override
@@ -82,8 +77,7 @@ public class StoryDao extends AbstractDao<StoryObject, StoryObject> {
 		valueSet.addInsertValue(StoryFieldConsts.UPDATE_TIME, updateTime);
 		valueSet.addEqualCondition(StoryFieldConsts.ID, story.getId());
 		
-		String query = valueSet.getUpdateQuery();
-		return mControl.executeUpdate(query);
+		return executeUpdateSafe(valueSet.getPreparedUpdateQuery());
 	}
 
 	@Override
@@ -92,8 +86,7 @@ public class StoryDao extends AbstractDao<StoryObject, StoryObject> {
 		valueSet.addTableName(StoryFieldConsts.TABLE_NAME);
 		valueSet.addEqualCondition(StoryFieldConsts.ID, id);
 		
-		String query = valueSet.getDeleteQuery();
-		return mControl.executeUpdate(query);
+		return executeUpdateSafe(valueSet.getPreparedDeleteQuery());
 	}
 
 	public List<StoryObject> getStoriesBySprintId(long sprintId) throws DaoCheckException {
@@ -101,16 +94,13 @@ public class StoryDao extends AbstractDao<StoryObject, StoryObject> {
 		valueSet.addTableName(StoryFieldConsts.TABLE_NAME);
 		valueSet.addEqualCondition(StoryFieldConsts.SPRINT_ID, sprintId);
 		
-		String query = valueSet.getSelectQuery();
-		List<StoryObject> stories = new ArrayList<>();
-		try (ResultSet result = mControl.executeQuery(query)) {
+		return executeQuery(valueSet.getPreparedSelectQuery(), result -> {
+			List<StoryObject> stories = new ArrayList<>();
 			while (result.next()) {
 				stories.add(convert(result));
 			}
-		} catch (SQLException ex) {
-			throw new DaoCheckException(ex);
-		}
-		return stories;
+			return stories;
+		});
 	}
 	
 	public List<StoryObject> getStoriesWithoutSprint(long projectId) throws DaoCheckException {
@@ -119,33 +109,27 @@ public class StoryDao extends AbstractDao<StoryObject, StoryObject> {
 		valueSet.addNullCondition(StoryFieldConsts.SPRINT_ID);
 		valueSet.addEqualCondition(StoryFieldConsts.PROJECT_ID, projectId);
 		
-		String query = valueSet.getSelectQuery();
-		List<StoryObject> stories = new ArrayList<>();
-		try (ResultSet result = mControl.executeQuery(query)) {
+		return executeQuery(valueSet.getPreparedSelectQuery(), result -> {
+			List<StoryObject> stories = new ArrayList<>();
 			while (result.next()) {
 				stories.add(convert(result));
 			}
-		} catch (SQLException ex) {
-			throw new DaoCheckException(ex);
-		}
-		return stories;
+			return stories;
+		});
 	}
 
 	public List<StoryObject> getStoriesByProjectId(long projectId) throws DaoCheckException {
 		IQueryValueSet valueSet = new MySQLQuerySet();
 		valueSet.addTableName(StoryFieldConsts.TABLE_NAME);
 		valueSet.addEqualCondition(StoryFieldConsts.PROJECT_ID, projectId);
-		String query = valueSet.getSelectQuery();
 		
-		List<StoryObject> stories = new ArrayList<>();
-		try (ResultSet result = mControl.executeQuery(query)) {
+		return executeQuery(valueSet.getPreparedSelectQuery(), result -> {
+			List<StoryObject> stories = new ArrayList<>();
 			while (result.next()) {
 				stories.add(convert(result));
 			}
-		} catch (SQLException ex) {
-			throw new DaoCheckException(ex);
-		}
-		return stories;
+			return stories;
+		});
 	}
 
 	private StoryObject convert(ResultSet result) throws SQLException {

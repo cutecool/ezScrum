@@ -46,8 +46,7 @@ public class SprintDao extends AbstractDao<SprintObject, SprintObject> {
 		valueSet.addInsertValue(SprintFieldConsts.CREATE_TIME, currentTime);
 		valueSet.addInsertValue(SprintFieldConsts.UPDATE_TIME, currentTime);
 
-		String query = valueSet.getInsertQuery();
-		return mControl.executeInsert(query);
+		return executeInsert(valueSet.getPreparedInsertQuery());
 	}
 	
 	@Override
@@ -56,16 +55,12 @@ public class SprintDao extends AbstractDao<SprintObject, SprintObject> {
 		valueSet.addTableName(SprintFieldConsts.TABLE_NAME);
 		valueSet.addEqualCondition(SprintFieldConsts.ID, id);
 
-		String query = valueSet.getSelectQuery();
-		SprintObject sprint = null;
-		try (ResultSet result = mControl.executeQuery(query)) {
+		return executeQuery(valueSet.getPreparedSelectQuery(), result -> {
 			if (result.next()) {
-				sprint = convert(result);
+				return convert(result);
 			}
-		} catch (SQLException ex) {
-			throw new DaoCheckException(ex);
-		}
-		return sprint;
+			return null;
+		});
 	}
 
 	@Override
@@ -87,8 +82,7 @@ public class SprintDao extends AbstractDao<SprintObject, SprintObject> {
 		valueSet.addInsertValue(SprintFieldConsts.UPDATE_TIME, updateTime);
 		valueSet.addEqualCondition(SprintFieldConsts.ID, sprint.getId());
 		
-		String query = valueSet.getUpdateQuery();
-		return mControl.executeUpdate(query);
+		return executeUpdateSafe(valueSet.getPreparedUpdateQuery());
 	}
 
 	public boolean updateSprintId(long sprintId, long newSprintId) {
@@ -96,8 +90,7 @@ public class SprintDao extends AbstractDao<SprintObject, SprintObject> {
 		valueSet.addTableName(SprintFieldConsts.TABLE_NAME);
 		valueSet.addInsertValue(SprintFieldConsts.SPRINT_ID, newSprintId);
 		valueSet.addEqualCondition(SprintFieldConsts.ID, sprintId);
-		String query = valueSet.getUpdateQuery();
-		return mControl.executeUpdate(query);
+		return executeUpdateSafe(valueSet.getPreparedUpdateQuery());
 	}
 
 	@Override
@@ -105,8 +98,7 @@ public class SprintDao extends AbstractDao<SprintObject, SprintObject> {
 		IQueryValueSet valueSet = new MySQLQuerySet();
 		valueSet.addTableName(SprintFieldConsts.TABLE_NAME);
 		valueSet.addEqualCondition(SprintFieldConsts.ID, id);
-		String query = valueSet.getDeleteQuery();
-		return mControl.executeUpdate(query);
+		return executeUpdateSafe(valueSet.getPreparedDeleteQuery());
 	}
 
 	public List<SprintObject> getSprintsByProjectId(long projectId) throws DaoCheckException {
@@ -114,67 +106,63 @@ public class SprintDao extends AbstractDao<SprintObject, SprintObject> {
 		valueSet.addTableName(SprintFieldConsts.TABLE_NAME);
 		valueSet.addEqualCondition(SprintFieldConsts.PROJECT_ID, projectId);
 		
-		String query = valueSet.getSelectQuery();
-		List<SprintObject> sprints = new ArrayList<>();
-		try (ResultSet result = mControl.executeQuery(query)) {
+		return executeQuery(valueSet.getPreparedSelectQuery(), result -> {
+			List<SprintObject> sprints = new ArrayList<>();
 			while (result.next()) {
 				sprints.add(convert(result));
 			}
-		} catch (SQLException ex) {
-			throw new DaoCheckException(ex);
-		}
-		return sprints;
+			return sprints;
+		});
 	}
 	
 	public List<SprintObject> getDurationSprints(long projectId, Date startDate, Date endDate) throws DaoCheckException {
 		String start = DateUtil.dateToString(startDate);
 		String end = DateUtil.dateToString(endDate);
-		List<SprintObject> sprints = new ArrayList<>();
-		
-		String query = String.format("select * from %s where %s=%d and %s>='%s' and %s<='%s'", 
-				SprintFieldConsts.TABLE_NAME, SprintFieldConsts.PROJECT_ID, projectId,
-				SprintFieldConsts.START_DATE, start, SprintFieldConsts.END_DATE, end);
-		
-		try (ResultSet result = mControl.executeQuery(query)) {
+		String sql = "SELECT * FROM `" + SprintFieldConsts.TABLE_NAME + "` WHERE `"
+				+ SprintFieldConsts.PROJECT_ID + "` = ? AND `"
+				+ SprintFieldConsts.START_DATE + "` >= ? AND `"
+				+ SprintFieldConsts.END_DATE + "` <= ?";
+		return executePreparedQuery(sql, ps -> {
+			ps.setLong(1, projectId);
+			ps.setString(2, start);
+			ps.setString(3, end);
+		}, result -> {
+			List<SprintObject> sprints = new ArrayList<>();
 			while (result.next()) {
 				sprints.add(convert(result));
 			}
-		} catch (SQLException ex) {
-			throw new DaoCheckException(ex);
-		}
-		
-		return sprints;
+			return sprints;
+		});
 	}
 	
 	public SprintObject getLatestSprintByProjectId(long projectId) throws DaoCheckException {
-		String query = String.format("select * from %s where %s=%d order by %s desc limit 1", 
-				SprintFieldConsts.TABLE_NAME, SprintFieldConsts.PROJECT_ID, projectId,
-				SprintFieldConsts.SPRINT_ID);
-		
-		try (ResultSet result = mControl.executeQuery(query)) {
-			while (result.next()) {
+		String sql = "SELECT * FROM `" + SprintFieldConsts.TABLE_NAME + "` WHERE `"
+				+ SprintFieldConsts.PROJECT_ID + "` = ? ORDER BY `"
+				+ SprintFieldConsts.SPRINT_ID + "` DESC LIMIT 1";
+		return executePreparedQuery(sql, ps -> ps.setLong(1, projectId), result -> {
+			if (result.next()) {
 				return convert(result);
 			}
-		} catch (SQLException ex) {
-			throw new DaoCheckException(ex);
-		}
-		return null;
+			return null;
+		});
 	}
 	
 	public SprintObject getCurrentSprintByProjectId(long projectId, Date currentDate) throws DaoCheckException {
 		String dateStr = DateUtil.dateToString(currentDate);
-		String query = String.format("select * from %s where %s=%d and %s<='%s' and %s>='%s'", 
-				SprintFieldConsts.TABLE_NAME, SprintFieldConsts.PROJECT_ID, projectId,
-				SprintFieldConsts.START_DATE, dateStr, SprintFieldConsts.END_DATE, dateStr);
-
-		try (ResultSet result = mControl.executeQuery(query)) {
-			while (result.next()) {
+		String sql = "SELECT * FROM `" + SprintFieldConsts.TABLE_NAME + "` WHERE `"
+				+ SprintFieldConsts.PROJECT_ID + "` = ? AND `"
+				+ SprintFieldConsts.START_DATE + "` <= ? AND `"
+				+ SprintFieldConsts.END_DATE + "` >= ?";
+		return executePreparedQuery(sql, ps -> {
+			ps.setLong(1, projectId);
+			ps.setString(2, dateStr);
+			ps.setString(3, dateStr);
+		}, result -> {
+			if (result.next()) {
 				return convert(result);
 			}
-		} catch (SQLException ex) {
-			throw new DaoCheckException(ex);
-		}
-		return null;
+			return null;
+		});
 	}
 	
 	private SprintObject convert(ResultSet result) throws SQLException {

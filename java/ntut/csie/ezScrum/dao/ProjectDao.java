@@ -50,8 +50,7 @@ public class ProjectDao extends AbstractDao<ProjectObject, ProjectObject> {
 		valueSet.addInsertValue(ProjectFieldsConsts.CREATE_TIME, createTime);
 		valueSet.addInsertValue(ProjectFieldsConsts.UPDATE_TIME, createTime);
 		
-		String query = valueSet.getInsertQuery();
-		return mControl.executeInsert(query);
+		return executeInsertSafe(valueSet.getPreparedInsertQuery());
 	}
 	
 	private void createDefaultRole(long pid) {
@@ -79,7 +78,7 @@ public class ProjectDao extends AbstractDao<ProjectObject, ProjectObject> {
 		IQueryValueSet valueSet = new MySQLQuerySet();
 		valueSet.addTableName(ScrumRoleFieldConsts.TABLE_NAME);
 		valueSet.addInsertValue(ScrumRoleFieldConsts.PROJECT_ID, projectId);
-		valueSet.addInsertValue(ScrumRoleFieldConsts.ROLE, String.valueOf(role.getIndex()));
+		valueSet.addInsertValue(ScrumRoleFieldConsts.ROLE, role.getIndex());
 		valueSet.addInsertValue(ScrumRoleFieldConsts.ACCESS_PRODUCT_BACKLOG, scrumRole.getAccessProductBacklog());
 		valueSet.addInsertValue(ScrumRoleFieldConsts.ACCESS_RELEASE_PLAN, scrumRole.getAccessReleasePlan());
 		valueSet.addInsertValue(ScrumRoleFieldConsts.ACCESS_REPORT, scrumRole.getReadReport());
@@ -92,35 +91,36 @@ public class ProjectDao extends AbstractDao<ProjectObject, ProjectObject> {
 		valueSet.addInsertValue(ScrumRoleFieldConsts.CREATE_TIME, createTime);
 		valueSet.addInsertValue(ScrumRoleFieldConsts.UPDATE_TIME, createTime);
 		
-		String query = valueSet.getInsertQuery();
-		return mControl.executeInsert(query);
+		return executeInsertSafe(valueSet.getPreparedInsertQuery());
 	}
 
 	public ScrumRole getScrumRole(long id, String projectName, RoleEnum role) {
 		MySQLQuerySet valueSet = new MySQLQuerySet();
 		valueSet.addTableName(ScrumRoleFieldConsts.TABLE_NAME);
 		valueSet.addEqualCondition(ScrumRoleFieldConsts.PROJECT_ID, id);
-		valueSet.addEqualCondition(ScrumRoleFieldConsts.ROLE, String.valueOf(role.getIndex()));
+		valueSet.addEqualCondition(ScrumRoleFieldConsts.ROLE, role.getIndex());
 		
-		String query = valueSet.getSelectQuery();
-		try (ResultSet result = mControl.executeQuery(query)) {
-			if (result.first()) {
-				ScrumRole scrumRole = new ScrumRole();
-				scrumRole.setProjectName(projectName);
-				scrumRole.setRoleName(role.name());
-				scrumRole.setisGuest(RoleEnum.Guest == RoleEnum.valueOf(role.name()));
-				scrumRole.setAccessProductBacklog(result.getBoolean(ScrumRoleFieldConsts.ACCESS_PRODUCT_BACKLOG));
-				scrumRole.setAccessReleasePlan(result.getBoolean(ScrumRoleFieldConsts.ACCESS_RELEASE_PLAN));
-				scrumRole.setReadReport(result.getBoolean(ScrumRoleFieldConsts.ACCESS_REPORT));
-				scrumRole.setAccessRetrospective(result.getBoolean(ScrumRoleFieldConsts.ACCESS_RETROSPECTIVE));
-				scrumRole.setAccessSprintBacklog(result.getBoolean(ScrumRoleFieldConsts.ACCESS_SPRINT_BACKLOG));
-				scrumRole.setAccessSprintPlan(result.getBoolean(ScrumRoleFieldConsts.ACCESS_SPRINT_PLAN));
-				scrumRole.setAccessUnplannedItem(result.getBoolean(ScrumRoleFieldConsts.ACCESS_UNPLANNED));
-				scrumRole.setAccessTaskBoard(result.getBoolean(ScrumRoleFieldConsts.ACCESS_TASKBOARD));
-				scrumRole.setEditProject(result.getBoolean(ScrumRoleFieldConsts.ACCESS_EDIT_PROJECT));
-				return scrumRole;
-			}
-		} catch (SQLException ex) {
+		try {
+			return executeQuery(valueSet.getPreparedSelectQuery(), result -> {
+				if (result.next()) {
+					ScrumRole scrumRole = new ScrumRole();
+					scrumRole.setProjectName(projectName);
+					scrumRole.setRoleName(role.name());
+					scrumRole.setisGuest(RoleEnum.Guest == role);
+					scrumRole.setAccessProductBacklog(result.getBoolean(ScrumRoleFieldConsts.ACCESS_PRODUCT_BACKLOG));
+					scrumRole.setAccessReleasePlan(result.getBoolean(ScrumRoleFieldConsts.ACCESS_RELEASE_PLAN));
+					scrumRole.setReadReport(result.getBoolean(ScrumRoleFieldConsts.ACCESS_REPORT));
+					scrumRole.setAccessRetrospective(result.getBoolean(ScrumRoleFieldConsts.ACCESS_RETROSPECTIVE));
+					scrumRole.setAccessSprintBacklog(result.getBoolean(ScrumRoleFieldConsts.ACCESS_SPRINT_BACKLOG));
+					scrumRole.setAccessSprintPlan(result.getBoolean(ScrumRoleFieldConsts.ACCESS_SPRINT_PLAN));
+					scrumRole.setAccessUnplannedItem(result.getBoolean(ScrumRoleFieldConsts.ACCESS_UNPLANNED));
+					scrumRole.setAccessTaskBoard(result.getBoolean(ScrumRoleFieldConsts.ACCESS_TASKBOARD));
+					scrumRole.setEditProject(result.getBoolean(ScrumRoleFieldConsts.ACCESS_EDIT_PROJECT));
+					return scrumRole;
+				}
+				return null;
+			});
+		} catch (DaoCheckException ex) {
 			logger.error("Failed to get scrum role data. ex: {}", ex.getMessage(), ex);
 		}
 		return null;
@@ -130,7 +130,7 @@ public class ProjectDao extends AbstractDao<ProjectObject, ProjectObject> {
 		IQueryValueSet valueSet = new MySQLQuerySet();
 		valueSet.addTableName(ScrumRoleFieldConsts.TABLE_NAME);
 		valueSet.addEqualCondition(ScrumRoleFieldConsts.PROJECT_ID, projectId);
-		valueSet.addEqualCondition(ScrumRoleFieldConsts.ROLE, String.valueOf(role.getIndex()));
+		valueSet.addEqualCondition(ScrumRoleFieldConsts.ROLE, role.getIndex());
 		valueSet.addInsertValue(ScrumRoleFieldConsts.ACCESS_PRODUCT_BACKLOG, scrumRole.getAccessProductBacklog());
 		valueSet.addInsertValue(ScrumRoleFieldConsts.ACCESS_RELEASE_PLAN, scrumRole.getAccessReleasePlan());
 		valueSet.addInsertValue(ScrumRoleFieldConsts.ACCESS_REPORT, scrumRole.getReadReport());
@@ -142,8 +142,7 @@ public class ProjectDao extends AbstractDao<ProjectObject, ProjectObject> {
 		valueSet.addInsertValue(ScrumRoleFieldConsts.ACCESS_EDIT_PROJECT, scrumRole.getEditProject());
 		valueSet.addInsertValue(ScrumRoleFieldConsts.UPDATE_TIME, System.currentTimeMillis());
 		
-		String query = valueSet.getUpdateQuery();
-		return mControl.executeUpdate(query);
+		return executeUpdateSafe(valueSet.getPreparedUpdateQuery());
 	}
 
 	@Override
@@ -152,16 +151,17 @@ public class ProjectDao extends AbstractDao<ProjectObject, ProjectObject> {
 		valueSet.addTableName(ProjectFieldsConsts.TABLE_NAME);
 		valueSet.addEqualCondition(ProjectFieldsConsts.ID, id);
 		
-		String query = valueSet.getSelectQuery();
-		ProjectObject project = null;
-		try (ResultSet result = mControl.executeQuery(query)) {
-			if (result.next()) {
-				project = convertProject(result);
-			}
-		} catch (SQLException ex) {
+		try {
+			return executeQuery(valueSet.getPreparedSelectQuery(), result -> {
+				if (result.next()) {
+					return convertProject(result);
+				}
+				return null;
+			});
+		} catch (DaoCheckException ex) {
 			logger.error("Failed to get project data by id. ex: {}", ex.getMessage(), ex);
 		}
-		return project;
+		return null;
 	}
 	
 	public ProjectObject get(String name) {
@@ -169,35 +169,38 @@ public class ProjectDao extends AbstractDao<ProjectObject, ProjectObject> {
 		valueSet.addTableName(ProjectFieldsConsts.TABLE_NAME);
 		valueSet.addTextFieldEqualCondition(ProjectFieldsConsts.NAME, name);
 
-		String query = valueSet.getSelectQuery();
-		ProjectObject project = null;
-		try (ResultSet result = mControl.executeQuery(query);) {
-			if (result.next()) {
-				project = convertProject(result);
-			}
-		} catch (SQLException ex) {
+		try {
+			return executeQuery(valueSet.getPreparedSelectQuery(), result -> {
+				if (result.next()) {
+					return convertProject(result);
+				}
+				return null;
+			});
+		} catch (DaoCheckException ex) {
 			logger.error("Failed to get project data by name. ex: {}", ex.getMessage(), ex);
 		}
-		return project;
+		return null;
 	}
 
 	public List<ProjectObject> getAllProjects() {
 		IQueryValueSet valueSet = new MySQLQuerySet();
 		valueSet.addTableName(ProjectFieldsConsts.TABLE_NAME);
 		
-		String query = valueSet.getSelectQuery();
-		List<ProjectObject> projects = new ArrayList<>();
-		try (ResultSet result = mControl.executeQuery(query)) {
-			while (result.next()) {
-				ProjectObject project = convertProject(result);
-				if (!"system".equalsIgnoreCase(project.getName())) {
-					projects.add(project);
+		try {
+			return executeQuery(valueSet.getPreparedSelectQuery(), result -> {
+				List<ProjectObject> projects = new ArrayList<>();
+				while (result.next()) {
+					ProjectObject project = convertProject(result);
+					if (!"system".equalsIgnoreCase(project.getName())) {
+						projects.add(project);
+					}
 				}
-			}
-		} catch (SQLException ex) {
+				return projects;
+			});
+		} catch (DaoCheckException ex) {
 			logger.error("Failed to get all projects data. ex: {}", ex.getMessage(), ex);
 		}
-		return projects;
+		return new ArrayList<>();
 	}
 	
 	@Override
@@ -212,8 +215,7 @@ public class ProjectDao extends AbstractDao<ProjectObject, ProjectObject> {
 		valueSet.addInsertValue(ProjectFieldsConsts.UPDATE_TIME, updateTime);
 		valueSet.addEqualCondition(ProjectFieldsConsts.ID, project.getId());
 
-		String query = valueSet.getUpdateQuery();
-		return mControl.executeUpdate(query);
+		return executeUpdateSafe(valueSet.getPreparedUpdateQuery());
 	}
 
 	@Override
@@ -222,8 +224,7 @@ public class ProjectDao extends AbstractDao<ProjectObject, ProjectObject> {
 		valueSet.addTableName(ProjectFieldsConsts.TABLE_NAME);
 		valueSet.addEqualCondition(ProjectFieldsConsts.ID, id);
 		
-		String query = valueSet.getDeleteQuery();
-		return mControl.executeUpdate(query);
+		return executeUpdateSafe(valueSet.getPreparedDeleteQuery());
 	}
 
 	public ProjectObject convertProject(ResultSet result) throws SQLException {

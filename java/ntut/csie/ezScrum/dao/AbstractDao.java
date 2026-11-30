@@ -14,6 +14,7 @@ import org.slf4j.LoggerFactory;
 
 import ntut.csie.ezScrum.dao.exception.DaoCheckException;
 import ntut.csie.ezScrum.issue.sql.service.core.Configuration;
+import ntut.csie.ezScrum.issue.sql.service.core.PreparedQuery;
 import ntut.csie.ezScrum.issue.sql.service.tool.internal.MySQLControl;
 import ntut.csie.ezScrum.util.DateUtil;
 
@@ -108,6 +109,36 @@ public abstract class AbstractDao<T, K> {
 			return ps.executeUpdate() > 0;
 		} catch (SQLException ex) {
 			throw new DaoCheckException(ex);
+		}
+	}
+
+	protected <R> R executeQuery(PreparedQuery query, ResultSetMapper<R> mapper) throws DaoCheckException {
+		return executePreparedQuery(query.getSql(), query::bind, mapper);
+	}
+
+	protected long executeInsert(PreparedQuery query) throws DaoCheckException {
+		return executePreparedInsert(query.getSql(), query::bind);
+	}
+
+	protected long executeInsertSafe(PreparedQuery query) {
+		try {
+			return executeInsert(query);
+		} catch (DaoCheckException ex) {
+			baseLogger.error("Failed to execute insert query: {}", query.getSql(), ex);
+			return 0L;
+		}
+	}
+
+	protected boolean executeUpdate(PreparedQuery query) throws DaoCheckException {
+		return executePreparedUpdate(query.getSql(), query::bind);
+	}
+
+	protected boolean executeUpdateSafe(PreparedQuery query) {
+		try {
+			return executeUpdate(query);
+		} catch (DaoCheckException ex) {
+			baseLogger.error("Failed to execute update query: {}", query.getSql(), ex);
+			return false;
 		}
 	}
 

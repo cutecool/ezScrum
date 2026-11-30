@@ -45,8 +45,7 @@ public class UnplannedDao extends AbstractDao<UnplannedObject, UnplannedObject> 
 		valueSet.addInsertValue(UnplannedFieldConsts.CREATE_TIME, currentTime);
 		valueSet.addInsertValue(UnplannedFieldConsts.UPDATE_TIME, currentTime);
 		
-		String query = valueSet.getInsertQuery();
-		return mControl.executeInsert(query);
+		return executeInsert(valueSet.getPreparedInsertQuery());
     }
 
 	@Override
@@ -55,16 +54,12 @@ public class UnplannedDao extends AbstractDao<UnplannedObject, UnplannedObject> 
 		valueSet.addTableName(UnplannedFieldConsts.TABLE_NAME);
 		valueSet.addEqualCondition(UnplannedFieldConsts.ID, id);
 
-		String query = valueSet.getSelectQuery();
-		UnplannedObject unplanned = null;
-		try (ResultSet result = mControl.executeQuery(query)) {
+		return executeQuery(valueSet.getPreparedSelectQuery(), result -> {
 			if (result.next()) {
-				unplanned = convert(result);
+				return convert(result);
 			}
-		} catch (SQLException ex) {
-			throw new DaoCheckException(ex);
-		}
-		return unplanned;
+			return null;
+		});
     }
 
 	@Override
@@ -84,8 +79,7 @@ public class UnplannedDao extends AbstractDao<UnplannedObject, UnplannedObject> 
 		valueSet.addInsertValue(UnplannedFieldConsts.UPDATE_TIME, updateTime);
 		valueSet.addEqualCondition(UnplannedFieldConsts.ID, unplanned.getObjectId());
 
-		String query = valueSet.getUpdateQuery();
-		return mControl.executeUpdate(query);
+		return executeUpdateSafe(valueSet.getPreparedUpdateQuery());
     }
 
 	@Override
@@ -94,8 +88,7 @@ public class UnplannedDao extends AbstractDao<UnplannedObject, UnplannedObject> 
 		valueSet.addTableName(UnplannedFieldConsts.TABLE_NAME);
 		valueSet.addEqualCondition(UnplannedFieldConsts.ID, id);
 		
-		String query = valueSet.getDeleteQuery();
-		return mControl.executeUpdate(query);
+		return executeUpdateSafe(valueSet.getPreparedDeleteQuery());
     }
 
 	public List<UnplannedObject> getUnplannedBySprintId(long sprintUniqueId) throws DaoCheckException {
@@ -103,16 +96,13 @@ public class UnplannedDao extends AbstractDao<UnplannedObject, UnplannedObject> 
 		valueSet.addTableName(UnplannedFieldConsts.TABLE_NAME);
 		valueSet.addEqualCondition(UnplannedFieldConsts.SPRINT_ID, sprintUniqueId);
 		
-		String query = valueSet.getSelectQuery();
-		List<UnplannedObject> unplanneds = new ArrayList<>();
-		try (ResultSet result = mControl.executeQuery(query)) {
+		return executeQuery(valueSet.getPreparedSelectQuery(), result -> {
+			List<UnplannedObject> unplanneds = new ArrayList<>();
 			while (result.next()) {
 				unplanneds.add(convert(result));
 			}
-		} catch (SQLException ex) {
-			throw new DaoCheckException(ex);
-		}
-		return unplanneds;
+			return unplanneds;
+		});
 	}
 	
 	public List<UnplannedObject> getUnplannedsInProject(long projectId) throws DaoCheckException {
@@ -120,17 +110,13 @@ public class UnplannedDao extends AbstractDao<UnplannedObject, UnplannedObject> 
 		valueSet.addTableName(UnplannedFieldConsts.TABLE_NAME);
 		valueSet.addEqualCondition(UnplannedFieldConsts.PROJECT_ID, projectId);
 		
-		String query = valueSet.getSelectQuery();
-		ArrayList<UnplannedObject> unplanneds = new ArrayList<>();
-		try (ResultSet result = mControl.executeQuery(query)) {
+		return executeQuery(valueSet.getPreparedSelectQuery(), result -> {
+			ArrayList<UnplannedObject> unplanneds = new ArrayList<>();
 			while (result.next()) {
 				unplanneds.add(convert(result));
 			}
-		} catch (SQLException ex) {
-			throw new DaoCheckException(ex);
-		}
-		
-		return unplanneds;
+			return unplanneds;
+		});
 	}
 	
 	public List<Long> getPartnersIdOfUnplanned(long id) throws DaoCheckException {
@@ -140,16 +126,13 @@ public class UnplannedDao extends AbstractDao<UnplannedObject, UnplannedObject> 
 		valueSet.addEqualCondition(IssuePartnerRelationConsts.ISSUE_TYPE, IssueType.UNPLANNED.getIndex());
 		valueSet.setOrderBy(IssuePartnerRelationConsts.ID, IQueryValueSet.ASC_ORDER);
 
-		String query = valueSet.getSelectQuery();
-		List<Long> partnersId = new ArrayList<>();
-		try (ResultSet result = mControl.executeQuery(query)) {
+		return executeQuery(valueSet.getPreparedSelectQuery(), result -> {
+			List<Long> partnersId = new ArrayList<>();
 			while (result.next()) {
 				partnersId.add(result.getLong(IssuePartnerRelationConsts.ACCOUNT_ID));
 			}
-		} catch (SQLException ex) {
-			throw new DaoCheckException(ex);
-		}
-		return partnersId;
+			return partnersId;
+		});
 	}
 	
 	public long addPartner(long unplannedId, long partnerId, long projectId) throws DaoCheckException {
@@ -162,8 +145,7 @@ public class UnplannedDao extends AbstractDao<UnplannedObject, UnplannedObject> 
 			valueSet.addInsertValue(IssuePartnerRelationConsts.PROJECT_ID, projectId);
 			valueSet.addInsertValue(IssuePartnerRelationConsts.ISSUE_TYPE, IssueType.UNPLANNED.getIndex());
 			
-			String query = valueSet.getInsertQuery();
-			id = mControl.executeInsert(query);
+			id = executeInsert(valueSet.getPreparedInsertQuery());
 		}
 
 		return id;
@@ -175,8 +157,7 @@ public class UnplannedDao extends AbstractDao<UnplannedObject, UnplannedObject> 
 		valueSet.addEqualCondition(IssuePartnerRelationConsts.ISSUE_ID, unplannedId);
 		valueSet.addEqualCondition(IssuePartnerRelationConsts.ACCOUNT_ID, partnerId);
 		valueSet.addEqualCondition(IssuePartnerRelationConsts.ISSUE_TYPE, IssueType.UNPLANNED.getIndex());
-		String query = valueSet.getDeleteQuery();
-		return mControl.executeUpdate(query);
+		return executeUpdateSafe(valueSet.getPreparedDeleteQuery());
 	}
 
 	public boolean partnerExists(long unplannedId, long partnerId, long projectId) throws DaoCheckException {
@@ -187,16 +168,7 @@ public class UnplannedDao extends AbstractDao<UnplannedObject, UnplannedObject> 
 		valueSet.addEqualCondition(IssuePartnerRelationConsts.ACCOUNT_ID, partnerId);
 		valueSet.addEqualCondition(IssuePartnerRelationConsts.PROJECT_ID, projectId);
 
-		String query = valueSet.getSelectQuery();
-		int size = 0;
-		try (ResultSet result = mControl.executeQuery(query)) {
-			while (result.next()) {
-				size++;
-			}
-		} catch (SQLException ex) {
-			throw new DaoCheckException(ex);
-		}
-		return size > 0;
+		return executeQuery(valueSet.getPreparedSelectQuery(), result -> result.next());
 	}
 	
 	private UnplannedObject convert(ResultSet result) throws SQLException {

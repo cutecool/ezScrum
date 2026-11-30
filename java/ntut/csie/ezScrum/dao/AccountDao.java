@@ -12,6 +12,7 @@ import ntut.csie.ezScrum.dao.consts.AccountFieldsConsts;
 import ntut.csie.ezScrum.dao.consts.ProjectRoleFieldConsts;
 import ntut.csie.ezScrum.dao.consts.SystemFieldConsts;
 import ntut.csie.ezScrum.dao.enums.RoleEnum;
+import ntut.csie.ezScrum.dao.exception.DaoCheckException;
 import ntut.csie.ezScrum.dao.vo.AccountObject;
 import ntut.csie.ezScrum.dao.vo.ProjectRole;
 import ntut.csie.ezScrum.dao.vo.SystemRole;
@@ -45,8 +46,7 @@ public class AccountDao extends AbstractDao<AccountObject, AccountObject> {
 		valueSet.addInsertValue(AccountFieldsConsts.CREATE_TIME, createTime);
 		valueSet.addInsertValue(AccountFieldsConsts.UPDATE_TIME, createTime);
 		
-		String query = valueSet.getInsertQuery();
-		return mControl.executeInsert(query);
+		return executeInsertSafe(valueSet.getPreparedInsertQuery());
 	}
 
 	@Override
@@ -55,16 +55,17 @@ public class AccountDao extends AbstractDao<AccountObject, AccountObject> {
 		valueSet.addTableName(AccountFieldsConsts.TABLE_NAME);
 		valueSet.addEqualCondition(AccountFieldsConsts.ID, id);
 		
-		String query = valueSet.getSelectQuery();
-		AccountObject account = null;
-		try (ResultSet result = mControl.executeQuery(query)) {
-			if (result.next()) {
-				account = convertAccount(result);
-			}
-		} catch (SQLException ex) {
+		try {
+			return executeQuery(valueSet.getPreparedSelectQuery(), result -> {
+				if (result.next()) {
+					return convertAccount(result);
+				}
+				return null;
+			});
+		} catch (DaoCheckException ex) {
 			logger.error("Failed to get account data by id. ex: {}", ex.getMessage(), ex);
 		}
-		return account;
+		return null;
 	}
 
 	public AccountObject get(String username) {
@@ -72,32 +73,35 @@ public class AccountDao extends AbstractDao<AccountObject, AccountObject> {
 		valueSet.addTableName(AccountFieldsConsts.TABLE_NAME);
 		valueSet.addTextFieldEqualCondition(AccountFieldsConsts.ACCOUNT, username);
 		
-		String query = valueSet.getSelectQuery();
-		AccountObject accountObject = null;
-		try (ResultSet result = mControl.executeQuery(query)) {
-			if (result.next()) {
-				accountObject = convertAccount(result);
-			}
-		} catch (SQLException ex) {
+		try {
+			return executeQuery(valueSet.getPreparedSelectQuery(), result -> {
+				if (result.next()) {
+					return convertAccount(result);
+				}
+				return null;
+			});
+		} catch (DaoCheckException ex) {
 			logger.error("Failed to get account data by name. ex: {}", ex.getMessage(), ex);
 		}
-		return accountObject;
+		return null;
 	}
 
 	public List<AccountObject> getAllAccounts() {
 		IQueryValueSet valueSet = new MySQLQuerySet();
 		valueSet.addTableName(AccountFieldsConsts.TABLE_NAME);
 		
-		String query = valueSet.getSelectQuery();
-		List<AccountObject> accounts = new ArrayList<>();
-		try (ResultSet result = mControl.executeQuery(query)) {
-			while (result.next()) {
-				accounts.add(convertAccount(result));
-			}
-		} catch (SQLException ex) {
+		try {
+			return executeQuery(valueSet.getPreparedSelectQuery(), result -> {
+				List<AccountObject> accounts = new ArrayList<>();
+				while (result.next()) {
+					accounts.add(convertAccount(result));
+				}
+				return accounts;
+			});
+		} catch (DaoCheckException ex) {
 			logger.error("Failed to get all accounts data. ex: {}", ex.getMessage(), ex);
 		}
-		return accounts;
+		return new ArrayList<>();
 	}
 
 	@Override
@@ -115,8 +119,7 @@ public class AccountDao extends AbstractDao<AccountObject, AccountObject> {
 		valueSet.addInsertValue(AccountFieldsConsts.ENABLE, account.getEnable() ? 1 : 0);
 		valueSet.addInsertValue(AccountFieldsConsts.UPDATE_TIME, updateTime);
 
-		String query = valueSet.getUpdateQuery();
-		return mControl.executeUpdate(query);
+		return executeUpdateSafe(valueSet.getPreparedUpdateQuery());
 	}
 
 	@Override
@@ -125,8 +128,7 @@ public class AccountDao extends AbstractDao<AccountObject, AccountObject> {
 		valueSet.addTableName(AccountFieldsConsts.TABLE_NAME);
 		valueSet.addEqualCondition(AccountFieldsConsts.ID, id);
 		
-		String query = valueSet.getDeleteQuery();
-		return mControl.executeUpdate(query);
+		return executeUpdateSafe(valueSet.getPreparedDeleteQuery());
 	}
 
 	public AccountObject confirmAccount(String username, String passwordMd5) {
@@ -136,15 +138,17 @@ public class AccountDao extends AbstractDao<AccountObject, AccountObject> {
 		valueSet.addTextFieldEqualCondition(AccountFieldsConsts.PASSWORD, passwordMd5);
 		valueSet.addEqualCondition(AccountFieldsConsts.ENABLE, 1);
 		
-		String query = valueSet.getSelectQuery();
-		AccountObject account = null;
-		try (ResultSet result = mControl.executeQuery(query)) {
-			while (result.next())
-				account = convertAccount(result);
-		} catch (SQLException ex) {
+		try {
+			return executeQuery(valueSet.getPreparedSelectQuery(), result -> {
+				if (result.next()) {
+					return convertAccount(result);
+				}
+				return null;
+			});
+		} catch (DaoCheckException ex) {
 			logger.error("Failed to confirm account. ex: {}", ex.getMessage(), ex);
 		}
-		return account;
+		return null;
 	}
 	
 	public Long createProjectRole(long projectId, long accountId, RoleEnum role) {
@@ -154,12 +158,11 @@ public class AccountDao extends AbstractDao<AccountObject, AccountObject> {
 		valueSet.addTableName(ProjectRoleFieldConsts.TABLE_NAME);
 		valueSet.addInsertValue(ProjectRoleFieldConsts.PROJECT_ID, projectId);
 		valueSet.addInsertValue(ProjectRoleFieldConsts.ACCOUNT_ID, accountId);
-		valueSet.addInsertValue(ProjectRoleFieldConsts.ROLE, String.valueOf(role.getIndex()));
+		valueSet.addInsertValue(ProjectRoleFieldConsts.ROLE, role.getIndex());
 		valueSet.addInsertValue(ProjectRoleFieldConsts.CREATE_TIME, createTime);
 		valueSet.addInsertValue(ProjectRoleFieldConsts.UPDATE_TIME, createTime);
 		
-		String query = valueSet.getInsertQuery();
-		return mControl.executeInsert(query);
+		return executeInsertSafe(valueSet.getPreparedInsertQuery());
 	}
 
 	public List<ProjectRole> getProjectRoles(long accountId) {
@@ -167,25 +170,26 @@ public class AccountDao extends AbstractDao<AccountObject, AccountObject> {
 		valueSet.addTableName(ProjectRoleFieldConsts.TABLE_NAME);
 		valueSet.addEqualCondition(ProjectRoleFieldConsts.ACCOUNT_ID, accountId);
 		
-		String query = valueSet.getSelectQuery();
-		List<ProjectRole> roles = new ArrayList<>();
-		try (ResultSet result = mControl.executeQuery(query)) {
-			while (result.next()) {
-				ProjectRole projectRole = new ProjectRole();
-				projectRole.setId(result.getLong(ProjectRoleFieldConsts.ID));
-				projectRole.setProjectId(result.getLong(ProjectRoleFieldConsts.PROJECT_ID));
-				projectRole.setAccountId(result.getLong(ProjectRoleFieldConsts.ACCOUNT_ID));
-				int role = result.getInt(ProjectRoleFieldConsts.ROLE);
-				projectRole.setRole(RoleEnum.getRoleByIndex(role));
-				projectRole.setCreateTime(result.getLong(ProjectRoleFieldConsts.CREATE_TIME));
-				projectRole.setUpdateTime(result.getLong(ProjectRoleFieldConsts.UPDATE_TIME));
-				roles.add(projectRole);
-			}
-		} catch (SQLException ex) {
+		try {
+			return executeQuery(valueSet.getPreparedSelectQuery(), result -> {
+				List<ProjectRole> roles = new ArrayList<>();
+				while (result.next()) {
+					ProjectRole projectRole = new ProjectRole();
+					projectRole.setId(result.getLong(ProjectRoleFieldConsts.ID));
+					projectRole.setProjectId(result.getLong(ProjectRoleFieldConsts.PROJECT_ID));
+					projectRole.setAccountId(result.getLong(ProjectRoleFieldConsts.ACCOUNT_ID));
+					int role = result.getInt(ProjectRoleFieldConsts.ROLE);
+					projectRole.setRole(RoleEnum.getRoleByIndex(role));
+					projectRole.setCreateTime(result.getLong(ProjectRoleFieldConsts.CREATE_TIME));
+					projectRole.setUpdateTime(result.getLong(ProjectRoleFieldConsts.UPDATE_TIME));
+					roles.add(projectRole);
+				}
+				return roles;
+			});
+		} catch (DaoCheckException ex) {
 			logger.error("Failed to get project role data. ex: {}", ex.getMessage(), ex);
 		}
-		
-		return roles;
+		return new ArrayList<>();
 	}
 	
 	public boolean deleteProjectRole(long projectId, long accountId, RoleEnum role) {
@@ -195,8 +199,7 @@ public class AccountDao extends AbstractDao<AccountObject, AccountObject> {
 		valueSet.addEqualCondition(ProjectRoleFieldConsts.ACCOUNT_ID, accountId);
 		valueSet.addEqualCondition(ProjectRoleFieldConsts.ROLE, role.getIndex());
 		
-		String query = valueSet.getDeleteQuery();
-		return mControl.executeUpdate(query);
+		return executeUpdateSafe(valueSet.getPreparedDeleteQuery());
 	}
 
 	public Long createSystemRole(long accountId, boolean isAdmin) {
@@ -206,8 +209,7 @@ public class AccountDao extends AbstractDao<AccountObject, AccountObject> {
 		valueSet.addInsertValue(SystemFieldConsts.ACCOUNT_ID, accountId);
 		valueSet.addInsertValue(SystemFieldConsts.ROLE, role);
 		
-		String query = valueSet.getInsertQuery();
-		return mControl.executeInsert(query);
+		return executeInsertSafe(valueSet.getPreparedInsertQuery());
 	}
 
 	public SystemRole getSystemRole(long accountId) {
@@ -215,19 +217,21 @@ public class AccountDao extends AbstractDao<AccountObject, AccountObject> {
 		valueSet.addTableName(SystemFieldConsts.TABLE_NAME);
 		valueSet.addEqualCondition(SystemFieldConsts.ACCOUNT_ID, accountId);
 		
-		String query = valueSet.getSelectQuery();
-		SystemRole role = null;
-		try (ResultSet result = mControl.executeQuery(query)) {
-			if (result.next()) {
-				role = new SystemRole();
-				role.setId(result.getLong(SystemFieldConsts.ID));
-				role.setAccountId(result.getLong(SystemFieldConsts.ACCOUNT_ID));
-				role.setRole(result.getString(SystemFieldConsts.ROLE));
-			}
-		} catch (SQLException ex) {
+		try {
+			return executeQuery(valueSet.getPreparedSelectQuery(), result -> {
+				if (result.next()) {
+					SystemRole role = new SystemRole();
+					role.setId(result.getLong(SystemFieldConsts.ID));
+					role.setAccountId(result.getLong(SystemFieldConsts.ACCOUNT_ID));
+					role.setRole(result.getString(SystemFieldConsts.ROLE));
+					return role;
+				}
+				return null;
+			});
+		} catch (DaoCheckException ex) {
 			logger.error("Failed to get system role data. ex: {}", ex.getMessage(), ex);
 		}
-		return role;
+		return null;
 	}
 
 	public boolean deleteSystemRole(long accountId) {
@@ -235,8 +239,7 @@ public class AccountDao extends AbstractDao<AccountObject, AccountObject> {
 		valueSet.addTableName(SystemFieldConsts.TABLE_NAME);
 		valueSet.addEqualCondition(SystemFieldConsts.ACCOUNT_ID, accountId);
 		
-		String query = valueSet.getDeleteQuery();
-		return mControl.executeUpdate(query);
+		return executeUpdateSafe(valueSet.getPreparedDeleteQuery());
 	}
 
 	public List<AccountObject> getProjectMembers(long id) {
@@ -247,47 +250,53 @@ public class AccountDao extends AbstractDao<AccountObject, AccountObject> {
 				ProjectRoleFieldConsts.ACCOUNT_ID, AccountFieldsConsts.TABLE_NAME + '.'
 						+ AccountFieldsConsts.ID, AccountFieldsConsts.ENABLE, "1");
 
-		String query = valueSet.getSelectQuery();
-		List<AccountObject> members = new ArrayList<>();
-		try (ResultSet result = mControl.executeQuery(query)) {
-			while (result.next()) {
-				AccountObject account = new AccountObject();
-				account.setId(result.getLong(ProjectRoleFieldConsts.ACCOUNT_ID))
-						.setUsername(result.getString(AccountFieldsConsts.ACCOUNT))
-						.setNickName(result.getString(AccountFieldsConsts.NICK_NAME))
-						.setPassword(result.getString(AccountFieldsConsts.PASSWORD))
-						.setEmail(result.getString(AccountFieldsConsts.EMAIL))
-						.setEnable(result.getBoolean(AccountFieldsConsts.ENABLE))
-						.setCreateTime(result.getLong(AccountFieldsConsts.CREATE_TIME))
-						.setUpdateTime(result.getLong(AccountFieldsConsts.UPDATE_TIME));
-				members.add(account);
-			}
-		} catch (SQLException ex) {
+		try {
+			return executeQuery(valueSet.getPreparedSelectQuery(), result -> {
+				List<AccountObject> members = new ArrayList<>();
+				while (result.next()) {
+					AccountObject account = new AccountObject();
+					account.setId(result.getLong(ProjectRoleFieldConsts.ACCOUNT_ID))
+							.setUsername(result.getString(AccountFieldsConsts.ACCOUNT))
+							.setNickName(result.getString(AccountFieldsConsts.NICK_NAME))
+							.setPassword(result.getString(AccountFieldsConsts.PASSWORD))
+							.setEmail(result.getString(AccountFieldsConsts.EMAIL))
+							.setEnable(result.getBoolean(AccountFieldsConsts.ENABLE))
+							.setCreateTime(result.getLong(AccountFieldsConsts.CREATE_TIME))
+							.setUpdateTime(result.getLong(AccountFieldsConsts.UPDATE_TIME));
+					members.add(account);
+				}
+				return members;
+			});
+		} catch (DaoCheckException ex) {
 			logger.error("Failed to get project members data. ex: {}", ex.getMessage(), ex);
 		}
 
-		return members;
+		return new ArrayList<>();
 	}
 
 	public List<AccountObject> getProjectWorkers(long pid) {
-		String query =
-		String.format("select A.* from %s as A inner join %s as B on B.%s=%d" +
-				" and B.%s=A.%s and (B.%s=%d or B.%s=%d)",
-				AccountFieldsConsts.TABLE_NAME, ProjectRoleFieldConsts.TABLE_NAME, ProjectRoleFieldConsts.PROJECT_ID, pid,
-				ProjectRoleFieldConsts.ACCOUNT_ID, AccountFieldsConsts.ID,
-				ProjectRoleFieldConsts.ROLE, RoleEnum.ScrumMaster.getIndex(),
-				ProjectRoleFieldConsts.ROLE, RoleEnum.ScrumTeam.getIndex());
+		String sql = "SELECT A.* FROM `" + AccountFieldsConsts.TABLE_NAME + "` AS A INNER JOIN `"
+				+ ProjectRoleFieldConsts.TABLE_NAME + "` AS B ON B.`" + ProjectRoleFieldConsts.PROJECT_ID
+				+ "` = ? AND B.`" + ProjectRoleFieldConsts.ACCOUNT_ID + "` = A.`" + AccountFieldsConsts.ID
+				+ "` AND (B.`" + ProjectRoleFieldConsts.ROLE + "` = ? OR B.`" + ProjectRoleFieldConsts.ROLE + "` = ?)";
 
-		List<AccountObject> workers = new ArrayList<>();
-		try (ResultSet result = mControl.executeQuery(query)) {
-			while (result.next()) {
-				workers.add(convertAccount(result));
-			}
-		} catch (SQLException ex) {
+		try {
+			return executePreparedQuery(sql, ps -> {
+				ps.setLong(1, pid);
+				ps.setInt(2, RoleEnum.ScrumMaster.getIndex());
+				ps.setInt(3, RoleEnum.ScrumTeam.getIndex());
+			}, result -> {
+				List<AccountObject> workers = new ArrayList<>();
+				while (result.next()) {
+					workers.add(convertAccount(result));
+				}
+				return workers;
+			});
+		} catch (DaoCheckException ex) {
 			logger.error("Failed to get project workers data. ex: {}", ex.getMessage(), ex);
 		}
 		
-		return workers;
+		return new ArrayList<>();
 	}
 
 	public AccountObject convertAccount(ResultSet result) throws SQLException {

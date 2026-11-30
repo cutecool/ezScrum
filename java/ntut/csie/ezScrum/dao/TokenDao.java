@@ -35,8 +35,7 @@ public class TokenDao extends AbstractDao<TokenObject, TokenObject> {
 		valueSet.addInsertValue(TokenFieldConsts.CREATE_TIME, currentTime);
 		valueSet.addInsertValue(TokenFieldConsts.UPDATE_TIME, currentTime);
 		
-		String query = valueSet.getInsertQuery();
-		return mControl.executeInsert(query);
+		return executeInsertSafe(valueSet.getPreparedInsertQuery());
 	}
 	
 	public List<TokenObject> getByAccountId(long accountObjectId) throws DaoCheckException {
@@ -44,17 +43,13 @@ public class TokenDao extends AbstractDao<TokenObject, TokenObject> {
 		valueSet.addTableName(TokenFieldConsts.TABLE_NAME);
 		valueSet.addEqualCondition(TokenFieldConsts.ACCOUNT_OBJECT_ID, accountObjectId);
 		
-		String query = valueSet.getSelectQuery();
-		List<TokenObject> tokens = new ArrayList<>();
-		try (ResultSet result = mControl.executeQuery(query)) {
+		return executeQuery(valueSet.getPreparedSelectQuery(), result -> {
+			List<TokenObject> tokens = new ArrayList<>();
 			while (result.next()) {
-				TokenObject token = convert(result);
-				tokens.add(token);
+				tokens.add(convert(result));
 			}
-		} catch (SQLException ex) {
-			throw new DaoCheckException(ex);
-		}
-		return tokens;
+			return tokens;
+		});
 	}
 
 	public TokenObject getByAccountWithPlatform(long accountObjectId, String platformType) throws DaoCheckException {
@@ -63,16 +58,12 @@ public class TokenDao extends AbstractDao<TokenObject, TokenObject> {
 		valueSet.addEqualCondition(TokenFieldConsts.ACCOUNT_OBJECT_ID, accountObjectId);
 		valueSet.addTextFieldEqualCondition(TokenFieldConsts.PLATFORM_TYPE, platformType);
 
-		String query = valueSet.getSelectQuery();
-		TokenObject token = null;
-		try (ResultSet result = mControl.executeQuery(query);) {
+		return executeQuery(valueSet.getPreparedSelectQuery(), result -> {
 			if (result.next()) {
-				token = convert(result);
+				return convert(result);
 			}
-		} catch (SQLException ex) {
-			throw new DaoCheckException(ex);
-		}
-		return token;
+			return null;
+		});
 	}
 
 	@Override
@@ -81,16 +72,12 @@ public class TokenDao extends AbstractDao<TokenObject, TokenObject> {
 		valueSet.addTableName(TokenFieldConsts.TABLE_NAME);
 		valueSet.addEqualCondition(TokenFieldConsts.OBJECT_ID, tokenObjectId);
 		
-		String query = valueSet.getSelectQuery();
-		TokenObject token = null;
-		try (ResultSet result = mControl.executeQuery(query)) {
+		return executeQuery(valueSet.getPreparedSelectQuery(), result -> {
 			if (result.next()) {
-				token = convert(result);
+				return convert(result);
 			}
-		} catch (SQLException ex) {
-			throw new DaoCheckException(ex);
-		}
-		return token;
+			return null;
+		});
 	}
 
 	@Override
@@ -105,8 +92,7 @@ public class TokenDao extends AbstractDao<TokenObject, TokenObject> {
 		valueSet.addInsertValue(TokenFieldConsts.PRIVATE_TOKEN, token.getPrivateToken());
 		valueSet.addInsertValue(TokenFieldConsts.UPDATE_TIME, updateTime);
 
-		String query = valueSet.getUpdateQuery();
-		return mControl.executeUpdate(query);
+		return executeUpdateSafe(valueSet.getPreparedUpdateQuery());
 	}
 
 	@Override
@@ -115,8 +101,7 @@ public class TokenDao extends AbstractDao<TokenObject, TokenObject> {
 		valueSet.addTableName(TokenFieldConsts.TABLE_NAME);
 		valueSet.addEqualCondition(TokenFieldConsts.OBJECT_ID, objectId);
 		
-		String query = valueSet.getDeleteQuery();
-		return mControl.executeUpdate(query);
+		return executeUpdateSafe(valueSet.getPreparedDeleteQuery());
 	}
 	
 	private TokenObject convert(ResultSet result) throws SQLException {

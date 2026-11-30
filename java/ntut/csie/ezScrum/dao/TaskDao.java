@@ -47,8 +47,7 @@ public class TaskDao extends AbstractDao<TaskObject, TaskObject> {
 		valueSet.addInsertValue(TaskFieldConsts.CREATE_TIME, currentTime);
 		valueSet.addInsertValue(TaskFieldConsts.UPDATE_TIME, currentTime);
 		
-		String query = valueSet.getInsertQuery();
-		return mControl.executeInsert(query);
+		return executeInsert(valueSet.getPreparedInsertQuery());
 	}
 
 	@Override
@@ -57,16 +56,12 @@ public class TaskDao extends AbstractDao<TaskObject, TaskObject> {
 		valueSet.addTableName(TaskFieldConsts.TABLE_NAME);
 		valueSet.addEqualCondition(TaskFieldConsts.ID, id);
 
-		String query = valueSet.getSelectQuery();
-		TaskObject task = null;
-		try (ResultSet result = mControl.executeQuery(query)) {
+		return executeQuery(valueSet.getPreparedSelectQuery(), result -> {
 			if (result.next()) {
-				task = convert(result);
+				return convert(result);
 			}
-		} catch (SQLException ex) {
-			throw new DaoCheckException(ex);
-		}
-		return task;
+			return null;
+		});
 	}
 
 	@Override
@@ -87,8 +82,7 @@ public class TaskDao extends AbstractDao<TaskObject, TaskObject> {
 		valueSet.addInsertValue(TaskFieldConsts.UPDATE_TIME, updateTime);
 		valueSet.addEqualCondition(TaskFieldConsts.ID, task.getId());
 
-		String query = valueSet.getUpdateQuery();
-		return mControl.executeUpdate(query);
+		return executeUpdateSafe(valueSet.getPreparedUpdateQuery());
 	}
 
 	@Override
@@ -97,8 +91,7 @@ public class TaskDao extends AbstractDao<TaskObject, TaskObject> {
 		valueSet.addTableName(TaskFieldConsts.TABLE_NAME);
 		valueSet.addEqualCondition(TaskFieldConsts.ID, id);
 		
-		String query = valueSet.getDeleteQuery();
-		return mControl.executeUpdate(query);
+		return executeUpdateSafe(valueSet.getPreparedDeleteQuery());
 	}
 
 	public List<TaskObject> getTasksByStoryId(long id) throws DaoCheckException {
@@ -106,16 +99,13 @@ public class TaskDao extends AbstractDao<TaskObject, TaskObject> {
 		valueSet.addTableName(TaskFieldConsts.TABLE_NAME);
 		valueSet.addEqualCondition(TaskFieldConsts.STORY_ID, id);
 		
-		String query = valueSet.getSelectQuery();
-		List<TaskObject> tasks = new ArrayList<>();
-		try (ResultSet result = mControl.executeQuery(query)) {
+		return executeQuery(valueSet.getPreparedSelectQuery(), result -> {
+			List<TaskObject> tasks = new ArrayList<>();
 			while (result.next()) {
 				tasks.add(convert(result));
 			}
-		} catch (SQLException ex) {
-			throw new DaoCheckException(ex);
-		}
-		return tasks;
+			return tasks;
+		});
 	}
 	
 	public List<TaskObject> getTasksWithoutStory(long projectId) throws DaoCheckException {
@@ -124,17 +114,13 @@ public class TaskDao extends AbstractDao<TaskObject, TaskObject> {
 		valueSet.addNullCondition(TaskFieldConsts.STORY_ID);
 		valueSet.addEqualCondition(TaskFieldConsts.PROJECT_ID, projectId);
 
-		String query = valueSet.getSelectQuery();
-		List<TaskObject> tasks = new ArrayList<>();
-		try (ResultSet result = mControl.executeQuery(query)) {
+		return executeQuery(valueSet.getPreparedSelectQuery(), result -> {
+			List<TaskObject> tasks = new ArrayList<>();
 			while (result.next()) {
 				tasks.add(convert(result));
 			}
-		} catch (SQLException ex) {
-			throw new DaoCheckException(ex);
-		}
-		
-		return tasks;
+			return tasks;
+		});
 	}
 
 	public List<Long> getPartnersIdOfTask(long id) throws DaoCheckException {
@@ -144,16 +130,13 @@ public class TaskDao extends AbstractDao<TaskObject, TaskObject> {
 		valueSet.addEqualCondition(IssuePartnerRelationConsts.ISSUE_TYPE, IssueType.TASK.getIndex());
 		valueSet.setOrderBy(IssuePartnerRelationConsts.ID, IQueryValueSet.ASC_ORDER);
 
-		String query = valueSet.getSelectQuery();
-		List<Long> partnersId = new ArrayList<>();
-		try (ResultSet result = mControl.executeQuery(query)) {
+		return executeQuery(valueSet.getPreparedSelectQuery(), result -> {
+			List<Long> partnersId = new ArrayList<>();
 			while (result.next()) {
 				partnersId.add(result.getLong(IssuePartnerRelationConsts.ACCOUNT_ID));
 			}
-		} catch (SQLException ex) {
-			throw new DaoCheckException(ex);
-		}
-		return partnersId;
+			return partnersId;
+		});
 	}
 
 	public long addPartner(long taskId, long partnerId, long projectId) throws DaoCheckException {
@@ -166,8 +149,7 @@ public class TaskDao extends AbstractDao<TaskObject, TaskObject> {
 			valueSet.addInsertValue(IssuePartnerRelationConsts.PROJECT_ID, projectId);
 			valueSet.addInsertValue(IssuePartnerRelationConsts.ISSUE_TYPE, IssueType.TASK.getIndex());
 			
-			String query = valueSet.getInsertQuery();
-			id = mControl.executeInsert(query);
+			id = executeInsert(valueSet.getPreparedInsertQuery());
 		}
 
 		return id;
@@ -180,8 +162,7 @@ public class TaskDao extends AbstractDao<TaskObject, TaskObject> {
 		valueSet.addEqualCondition(IssuePartnerRelationConsts.ACCOUNT_ID, partnerId);
 		valueSet.addEqualCondition(IssuePartnerRelationConsts.ISSUE_TYPE, IssueType.TASK.getIndex());
 		
-		String query = valueSet.getDeleteQuery();
-		return mControl.executeUpdate(query);
+		return executeUpdateSafe(valueSet.getPreparedDeleteQuery());
 	}
 
 	public boolean partnerExists(long taskId, long partnerId, long projectId) throws DaoCheckException {
@@ -192,16 +173,7 @@ public class TaskDao extends AbstractDao<TaskObject, TaskObject> {
 		valueSet.addEqualCondition(IssuePartnerRelationConsts.ACCOUNT_ID, partnerId);
 		valueSet.addEqualCondition(IssuePartnerRelationConsts.PROJECT_ID, projectId);
 
-		String query = valueSet.getSelectQuery();
-		int size = 0;
-		try (ResultSet result = mControl.executeQuery(query)) {
-			while (result.next()) {
-				size++;
-			}
-		} catch (SQLException ex) {
-			throw new DaoCheckException(ex);
-		}
-		return size > 0;
+		return executeQuery(valueSet.getPreparedSelectQuery(), result -> result.next());
 	}
 
 	private TaskObject convert(ResultSet result) throws SQLException {

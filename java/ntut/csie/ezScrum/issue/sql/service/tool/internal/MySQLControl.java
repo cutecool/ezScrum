@@ -243,7 +243,7 @@ public class MySQLControl implements ISQLControl {
 
 	private String getURL() {
 		return "jdbc:mysql://" + mHost + ":" + mPort + "/" + mDbName
-				+ "?useUnicode=true&characterEncoding=utf8&allowMultiQueries=true&useSSL=false&allowPublicKeyRetrieval=true";
+				+ "?useUnicode=true&characterEncoding=utf8&useSSL=false&allowPublicKeyRetrieval=true";
 	}
 
 	private String getServerURL() {

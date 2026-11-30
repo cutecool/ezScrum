@@ -40,8 +40,7 @@ public class RetrospectiveDao extends
 		valueSet.addInsertValue(RetrospectiveFieldConsts.CREATE_TIME, currentTime);
 		valueSet.addInsertValue(RetrospectiveFieldConsts.UPDATE_TIME, currentTime);
 
-		String query = valueSet.getInsertQuery();
-		return mControl.executeInsert(query);
+		return executeInsert(valueSet.getPreparedInsertQuery());
 	}
 
 	@Override
@@ -50,16 +49,12 @@ public class RetrospectiveDao extends
 		valueSet.addTableName(RetrospectiveFieldConsts.TABLE_NAME);
 		valueSet.addEqualCondition(RetrospectiveFieldConsts.ID, id);
 
-		String query = valueSet.getSelectQuery();
-		RetrospectiveObject retrospective = null;
-		try (ResultSet result = mControl.executeQuery(query)) {
+		return executeQuery(valueSet.getPreparedSelectQuery(), result -> {
 			if (result.next()) {
-				retrospective = convert(result);
+				return convert(result);
 			}
-		} catch (SQLException ex) {
-			throw new DaoCheckException(ex);
-		}
-		return retrospective;
+			return null;
+		});
 	}
 
 	@Override
@@ -76,8 +71,7 @@ public class RetrospectiveDao extends
 		valueSet.addInsertValue(RetrospectiveFieldConsts.UPDATE_TIME, updateTime);
 		valueSet.addEqualCondition(RetrospectiveFieldConsts.ID, retrospective.getId());
 
-		String query = valueSet.getUpdateQuery();
-		return mControl.executeUpdate(query);
+		return executeUpdateSafe(valueSet.getPreparedUpdateQuery());
 	}
 
 	@Override
@@ -86,8 +80,7 @@ public class RetrospectiveDao extends
 		valueSet.addTableName(RetrospectiveFieldConsts.TABLE_NAME);
 		valueSet.addEqualCondition(RetrospectiveFieldConsts.ID, id);
 
-		String query = valueSet.getDeleteQuery();
-		return mControl.executeUpdate(query);
+		return executeUpdateSafe(valueSet.getPreparedDeleteQuery());
 	}
 	
 	public List<RetrospectiveObject> getRetrospectivesBySprintId(long sprintId) throws DaoCheckException {
@@ -95,16 +88,13 @@ public class RetrospectiveDao extends
 		valueSet.addTableName(RetrospectiveFieldConsts.TABLE_NAME);
 		valueSet.addEqualCondition(RetrospectiveFieldConsts.SPRINT_ID, sprintId);
 		
-		String query = valueSet.getSelectQuery();
-		List<RetrospectiveObject> retrospectives = new ArrayList<>();
-		try (ResultSet result = mControl.executeQuery(query)) {
+		return executeQuery(valueSet.getPreparedSelectQuery(), result -> {
+			List<RetrospectiveObject> retrospectives = new ArrayList<>();
 			while (result.next()) {
 				retrospectives.add(convert(result));
 			}
-		} catch (SQLException ex) {
-			throw new DaoCheckException(ex);
-		}
-		return retrospectives;
+			return retrospectives;
+		});
 	}
 
 	private RetrospectiveObject convert(ResultSet result) throws SQLException{

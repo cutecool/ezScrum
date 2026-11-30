@@ -6,6 +6,7 @@ import java.util.Iterator;
 import java.util.List;
 
 import ntut.csie.ezScrum.issue.sql.service.core.IQueryValueSet;
+import ntut.csie.ezScrum.issue.sql.service.core.PreparedQuery;
 import ntut.csie.ezScrum.issue.sql.service.tool.IValue;
 import ntut.csie.ezScrum.util.DateUtil;
 
@@ -13,6 +14,10 @@ public class MySQLQuerySet implements IQueryValueSet {
 
 	List<IValue> _list;
 	List<String> _conditionList;
+	List<String> _paramInsertColumns;
+	List<Object> _paramInsertValues;
+	List<String> _paramConditions;
+	List<Object> _paramConditionValues;
 	List<String> _tableList;
 	List<String> _leftJoinList;
 	List<String> _crossJoinList;
@@ -23,6 +28,10 @@ public class MySQLQuerySet implements IQueryValueSet {
 	public MySQLQuerySet() {
 		_list = new ArrayList<>();
 		_conditionList = new ArrayList<>();
+		_paramInsertColumns = new ArrayList<>();
+		_paramInsertValues = new ArrayList<>();
+		_paramConditions = new ArrayList<>();
+		_paramConditionValues = new ArrayList<>();
 		_tableList = new ArrayList<>();
 		_leftJoinList = new ArrayList<>();
 		_crossJoinList = new ArrayList<>();
@@ -35,9 +44,29 @@ public class MySQLQuerySet implements IQueryValueSet {
 		_rowList.add(rowName);
 	}
 
+	private String quoteColumn(String name) {
+		if (name.contains("`")) {
+			return name;
+		}
+		if (name.contains(".")) {
+			return "`" + name.replace(".", "`.`") + "`";
+		}
+		return "`" + name + "`";
+	}
+
+	private void addParamInsert(String name, Object rawValue) {
+		_paramInsertColumns.add(quoteColumn(name));
+		_paramInsertValues.add(rawValue);
+	}
+
 	@Override
 	public void addInsertValue(IValue value) {
 		_list.add(value);
+		String raw = value.getValue();
+		if (raw != null && raw.length() >= 2 && raw.startsWith("'") && raw.endsWith("'")) {
+			raw = raw.substring(1, raw.length() - 1);
+		}
+		addParamInsert(value.getName(), "NULL".equals(raw) ? null : raw);
 	}
 
 	@Override
@@ -63,33 +92,42 @@ public class MySQLQuerySet implements IQueryValueSet {
 
 	@Override
 	public void addInsertValue(String name, String value) {
-		this.addInsertValue(new QueryValue(name, format(value)));
+		_list.add(new QueryValue(name, format(value)));
+		addParamInsert(name, value);
 	}
 	
 	public void addInsertValue(String name, int value) {
-		this.addInsertValue(name, String.valueOf(value));
+		_list.add(new QueryValue(name, format(String.valueOf(value))));
+		addParamInsert(name, value);
 	}
 
 	@Override
 	public void addInsertValue(String name, double value) {
-		this.addInsertValue(name, String.valueOf(value));
+		_list.add(new QueryValue(name, format(String.valueOf(value))));
+		addParamInsert(name, value);
 	}
 	
 	public void addInsertValue(String name, Long value) {
 		String valueStr = (value == null ? null : String.valueOf(value));
-		addInsertValue(name, valueStr);
+		_list.add(new QueryValue(name, format(valueStr)));
+		addParamInsert(name, value);
 	}
 	
 	public void addInsertValue(String name, boolean value) {
-		addInsertValue(name, String.valueOf(value ? 1 : 0));
+		_list.add(new QueryValue(name, format(String.valueOf(value ? 1 : 0))));
+		addParamInsert(name, value ? 1 : 0);
 	}
 	
 	public void addInsertValue(String name, Boolean value) {
-		addInsertValue(name, value != null ? value.booleanValue() : false);
+		boolean boolVal = value != null && value.booleanValue();
+		_list.add(new QueryValue(name, format(String.valueOf(boolVal ? 1 : 0))));
+		addParamInsert(name, boolVal ? 1 : 0);
 	}
 	
 	public void addInsertValue(String name, Date date) {
-		this.addInsertValue(new QueryValue(name, toDateTimeFormat(date)));
+		String formatted = toDateTimeFormat(date);
+		_list.add(new QueryValue(name, formatted));
+		addParamInsert(name, formatted);
 	}
 
 	@Override
@@ -133,49 +171,66 @@ public class MySQLQuerySet implements IQueryValueSet {
 	}
 
 	public void addNotNullCondition(String name) {
-		if (name.contains(".")) name = name.replace(".", "`.`");
-		this._conditionList.add(String.format("`%s` IS NOT NULL", name));
+		String quoted = quoteColumn(name);
+		this._conditionList.add(quoted + " IS NOT NULL");
+		this._paramConditions.add(quoted + " IS NOT NULL");
 	}
 	
 	public void addNullCondition(String name) {
-		if (name.contains(".")) name = name.replace(".", "`.`");
-		this._conditionList.add(String.format("`%s` IS NULL", name));
+		String quoted = quoteColumn(name);
+		this._conditionList.add(quoted + " IS NULL");
+		this._paramConditions.add(quoted + " IS NULL");
 	}
 
 	@Override
 	public void addEqualCondition(String name, String value) {
-		if (name.contains(".")) name = name.replace(".", "`.`");
-		this._conditionList.add(String.format("`%s` = %s", name, value));
+		String quoted = quoteColumn(name);
+		this._conditionList.add(String.format("%s = %s", quoted, value));
+		this._paramConditions.add(quoted + " = ?");
+		this._paramConditionValues.add(value);
 	}
 	
 	public void addEqualCondition(String name, long value) {
-		addEqualCondition(name, String.valueOf(value));
+		String quoted = quoteColumn(name);
+		this._conditionList.add(String.format("%s = %d", quoted, value));
+		this._paramConditions.add(quoted + " = ?");
+		this._paramConditionValues.add(value);
 	}
 
 	public void addLessCondition(String name, String value) {
-		if (name.contains(".")) name = name.replace(".", "`.`");
-		this._conditionList.add("`" + name + "` < " + value);
+		String quoted = quoteColumn(name);
+		this._conditionList.add(quoted + " < " + value);
+		this._paramConditions.add(quoted + " < ?");
+		this._paramConditionValues.add(value);
 	}
 
 	public void addBigCondition(String name, String value) {
-		if (name.contains(".")) name = name.replace(".", "`.`");
-		this._conditionList.add("`" + name + "` > " + value);
+		String quoted = quoteColumn(name);
+		this._conditionList.add(quoted + " > " + value);
+		this._paramConditions.add(quoted + " > ?");
+		this._paramConditionValues.add(value);
 	}
 	
 	@Override
 	public void addTextFieldEqualCondition(String name, String value) {
-		if (name.contains(".")) name = name.replace(".", "`.`");
-		this._conditionList.add("`" + name + "` = '" + format(value) + "'");
+		String quoted = quoteColumn(name);
+		this._conditionList.add(quoted + " = '" + format(value) + "'");
+		this._paramConditions.add(quoted + " = ?");
+		this._paramConditionValues.add(value);
 	}
 
 	@Override
 	public void addFieldEqualCondition(String name1, String name2) {
 		this._conditionList.add(name1 + " = " + name2);
+		this._paramConditions.add(name1 + " = " + name2);
 	}
 
 	@Override
 	public void addLikeCondition(String name, String value) {
-		this._conditionList.add("`" + name + "` LIKE '" + value + "'");
+		String quoted = quoteColumn(name);
+		this._conditionList.add(quoted + " LIKE '" + value + "'");
+		this._paramConditions.add(quoted + " LIKE ?");
+		this._paramConditionValues.add(value);
 	}
 
 	@Override
@@ -319,8 +374,8 @@ public class MySQLQuerySet implements IQueryValueSet {
 			query.append(" FROM " + getTableNames());
 		}
 
-		if (this._leftJoinList.size() != 0) query.append(" LEFT JOIN" + getLeftJoins());
-		if (this._crossJoinList.size() != 0) query.append(" CROSS JOIN" + getCrossJoins());
+		if (this._leftJoinList.size() != 0) query.append(" LEFT JOIN " + getLeftJoins());
+		if (this._crossJoinList.size() != 0) query.append(" CROSS JOIN " + getCrossJoins());
 		if (this._conditionList.size() != 0) query.append(" WHERE " + getConditions());
 		if (!this._orderBy.equals("")) query.append(" ORDER BY `" + this._orderBy + "` " + this._orderDirection);
 		return query.toString();
@@ -343,12 +398,89 @@ public class MySQLQuerySet implements IQueryValueSet {
 		return "DELETE FROM " + this.getTableNames() + " WHERE " + this.getConditions();
 	}
 
+	private String getParamConditionsSql() {
+		return String.join(" AND ", _paramConditions);
+	}
+
+	@Override
+	public PreparedQuery getPreparedSelectQuery() {
+		StringBuilder query = new StringBuilder();
+		if (_rowList.isEmpty()) {
+			query.append("SELECT * FROM ").append(getTableNames());
+		} else {
+			query.append("SELECT ").append(String.join(",", _rowList)).append(" FROM ").append(getTableNames());
+		}
+		if (!_leftJoinList.isEmpty()) {
+			query.append(" LEFT JOIN ").append(getLeftJoins());
+		}
+		if (!_crossJoinList.isEmpty()) {
+			query.append(" CROSS JOIN ").append(getCrossJoins());
+		}
+		if (!_paramConditions.isEmpty()) {
+			query.append(" WHERE ").append(getParamConditionsSql());
+		}
+		if (!_orderBy.isEmpty()) {
+			query.append(" ORDER BY `").append(_orderBy).append("` ").append(_orderDirection);
+		}
+		return new PreparedQuery(query.toString(), _paramConditionValues);
+	}
+
+	@Override
+	public PreparedQuery getPreparedInsertQuery() {
+		StringBuilder placeholders = new StringBuilder();
+		for (int i = 0; i < _paramInsertColumns.size(); i++) {
+			if (i > 0) {
+				placeholders.append(", ");
+			}
+			placeholders.append("?");
+		}
+		String sql = "INSERT INTO " + getTableNames() + " ("
+				+ String.join(", ", _paramInsertColumns)
+				+ ") VALUES (" + placeholders + ")";
+		return new PreparedQuery(sql, _paramInsertValues);
+	}
+
+	@Override
+	public PreparedQuery getPreparedUpdateQuery() {
+		StringBuilder setClause = new StringBuilder();
+		for (int i = 0; i < _paramInsertColumns.size(); i++) {
+			if (i > 0) {
+				setClause.append(", ");
+			}
+			setClause.append(_paramInsertColumns.get(i)).append(" = ?");
+		}
+		StringBuilder sql = new StringBuilder();
+		sql.append("UPDATE ").append(getTableNames()).append(" SET ").append(setClause);
+		if (!_paramConditions.isEmpty()) {
+			sql.append(" WHERE ").append(getParamConditionsSql());
+		}
+		List<Object> params = new ArrayList<>(_paramInsertValues.size() + _paramConditionValues.size());
+		params.addAll(_paramInsertValues);
+		params.addAll(_paramConditionValues);
+		return new PreparedQuery(sql.toString(), params);
+	}
+
+	@Override
+	public PreparedQuery getPreparedDeleteQuery() {
+		StringBuilder sql = new StringBuilder();
+		sql.append("DELETE FROM ").append(getTableNames());
+		if (!_paramConditions.isEmpty()) {
+			sql.append(" WHERE ").append(getParamConditionsSql());
+		}
+		return new PreparedQuery(sql.toString(), _paramConditionValues);
+	}
+
 	@Override
 	public void clear() {
 		this._list.clear();
 		this._conditionList.clear();
+		this._paramInsertColumns.clear();
+		this._paramInsertValues.clear();
+		this._paramConditions.clear();
+		this._paramConditionValues.clear();
 		this._tableList.clear();
 		this._leftJoinList.clear();
+		this._crossJoinList.clear();
 		this._rowList.clear();
 		_orderBy = "";
 	}
@@ -375,7 +507,8 @@ public class MySQLQuerySet implements IQueryValueSet {
 	@Override
 	public void addLikeConditionXtable(String name, String value) {
 		this._conditionList.add(name + " LIKE '" + value + "'");
-
+		this._paramConditions.add(name + " LIKE ?");
+		this._paramConditionValues.add(value);
 	}
 
 	// 取得最大值
