@@ -34,7 +34,6 @@
 	<classpathentry kind="lib" path="lib/test/gae/jmock-junit3-2.5.1.jar"/>
 	<classpathentry kind="lib" path="lib/test/gae/hamcrest-core-1.1.jar"/>
 	<classpathentry kind="lib" path="lib/test/gae/hamcrest-library-1.1.jar"/>
-	<classpathentry kind="con" path="com.google.appengine.eclipse.core.GAE_CONTAINER"/>
 	<classpathentry kind="lib" path="lib/test/gae/ant-contrib-1.0b3.jar"/>
 	<classpathentry kind="lib" path="lib/test/gae/appengine-api-stubs.jar"/>
 	<classpathentry kind="lib" path="lib/test/gae/appengine-testing.jar"/>
@@ -47,6 +46,9 @@
 		</attributes>
 	</classpathentry>
 	<classpathentry kind="con" path="org.eclipse.jdt.junit.JUNIT_CONTAINER/5"/>
-	<classpathentry kind="con" path="org.eclipse.jdt.USER_LIBRARY/Mockito"/>
+	<classpathentry kind="lib" path="lib/mockito/mockito-core-4.8.0.jar"/>
+	<classpathentry kind="lib" path="lib/mockito/byte-buddy-1.12.14.jar"/>
+	<classpathentry kind="lib" path="lib/mockito/byte-buddy-agent-1.12.14.jar"/>
+	<classpathentry kind="lib" path="lib/mockito/objenesis-3.2.jar"/>
 	<classpathentry kind="output" path="build/classes"/>
 </classpath>

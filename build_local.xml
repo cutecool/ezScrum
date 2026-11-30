@@ -8,7 +8,7 @@
 	<!-- this is for platform checking -->
 
 	<!-- JAVA relative parameter -->
-	<property name="javac_target_version" value="1.7" />
+	<property name="javac_target_version" value="1.8" />
 	<property name="javac_encoding" value="utf-8" />
 	<property name="javac_deprecation" value="on" />
 	<property name="javac_debug" value="on" />
@@ -90,6 +90,9 @@
 			<filename name="*.jar" />
 		</fileset>
 		<fileset dir="${Local.Library.Dir}/test/http" casesensitive="yes">
+			<filename name="*.jar" />
+		</fileset>
+		<fileset dir="${Local.Library.Dir}/mockito" casesensitive="yes">
 			<filename name="*.jar" />
 		</fileset>
 		<!-- Web LIB -->
@@ -188,7 +191,7 @@
 		<echo message="Compile All Java File： ${Source.Java.Dir}" />
 		<javac srcdir="${Source.Java.Dir}" destdir="${Target.Dir}"
 			source="${javac_target_version}" target="${javac_target_version}"
-			bootclasspath="${java.runtime.localDir.jre7}/rt.jar" deprecation="${javac_deprecation}"
+			includeAntRuntime="false" deprecation="${javac_deprecation}"
 			debug="${javac_debug}" encoding="${javac_encoding}">
 			<classpath refid="project.classpath" />
 			<classpath refid="web.library.classpath" />
@@ -255,7 +258,6 @@
 		<!-- java compile -->
 		<javac srcdir="${Source.Test.Dir}" destdir="${UT.TestClassesDir}"
 			source="${javac_target_version}" target="${javac_target_version}"
-			bootclasspath="${java.runtime.localDir.jre7}/rt.jar"
 			includeAntRuntime="false" encoding="${javac_encoding}">
 			<classpath>
 				<pathelement location="${UT.TestClassesDir}" />
