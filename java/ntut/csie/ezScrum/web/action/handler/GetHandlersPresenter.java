@@ -3,7 +3,7 @@ package ntut.csie.ezScrum.web.action.handler;
 import java.util.List;
 
 import ntut.csie.ezScrum.dao.vo.AccountObject;
-import ntut.csie.ezScrum.usecase.handler.GetHandlersOutput;
+import com.ezscrum.handler.usecase.GetHandlersOutput;
 
 public class GetHandlersPresenter implements GetHandlersOutput {
 

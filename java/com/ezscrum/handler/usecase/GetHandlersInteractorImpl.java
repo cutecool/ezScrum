@@ -1,4 +1,4 @@
-package ntut.csie.ezScrum.usecase.handler.impl;
+package com.ezscrum.handler.usecase;
 
 import java.util.List;
 import java.util.stream.Collectors;
@@ -7,9 +7,6 @@ import com.ezscrum.common.usecase.UsecaseException;
 
 import ntut.csie.ezScrum.dao.AccountDao;
 import ntut.csie.ezScrum.dao.vo.AccountObject;
-import ntut.csie.ezScrum.usecase.handler.GetHandlersInput;
-import ntut.csie.ezScrum.usecase.handler.GetHandlersInteractor;
-import ntut.csie.ezScrum.usecase.handler.GetHandlersOutput;
 
 public class GetHandlersInteractorImpl implements GetHandlersInteractor {
 	

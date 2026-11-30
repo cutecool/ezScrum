@@ -60,7 +60,7 @@ public class StoryObject implements IBaseObject {
 		try {
 			return StoryDao.getInstance().get(id);
 		} catch (DaoCheckException e) {
-			e.printStackTrace();
+			logger.error("Error in StoryObject: {}", e.getMessage(), e);
 		}
 		return null;
 	}
@@ -231,7 +231,7 @@ public class StoryObject implements IBaseObject {
 		try {
 			return TaskDao.getInstance().getTasksByStoryId(storyObjectId);
 		} catch (DaoCheckException e) {
-			e.printStackTrace();
+			logger.error("Error in StoryObject: {}", e.getMessage(), e);
 		}
 		return Collections.emptyList();
 	}
@@ -242,7 +242,7 @@ public class StoryObject implements IBaseObject {
 			try {
 				histories.addAll(HistoryDao.getInstance().getByIssue(storyObjectId, IssueType.STORY));
 			} catch (DaoCheckException ex) {
-				ex.printStackTrace();
+				logger.error("Error in StoryObject: {}", ex.getMessage(), ex);
 			}
 		}
 		return histories;
@@ -252,7 +252,7 @@ public class StoryObject implements IBaseObject {
 		try {
 			return AttachFileDao.getInstance().getAttachFilesByStoryId(storyObjectId);
 		} catch (DaoCheckException e) {
-			e.printStackTrace();
+			logger.error("Error in StoryObject: {}", e.getMessage(), e);
 		}
 		return Collections.emptyList();
 	}
@@ -261,7 +261,7 @@ public class StoryObject implements IBaseObject {
 		try {
 			return TagDao.getInstance().getTagsOfStory(storyObjectId);
 		} catch (DaoCheckException e) {
-			e.printStackTrace();
+			logger.error("Error in StoryObject: {}", e.getMessage(), e);
 		}
 		return Collections.emptyList();
 	}
@@ -336,7 +336,7 @@ public class StoryObject implements IBaseObject {
 			try {
 				doUpdate();
 			} catch (DaoCheckException e) {
-				e.printStackTrace();
+				logger.error("Error in StoryObject: {}", e.getMessage(), e);
 			}
 		} else {
 			doCreate();
@@ -356,7 +356,7 @@ public class StoryObject implements IBaseObject {
 				mUpdateTime = specificTime;
 				doUpdate(specificTime);
 			} catch (DaoCheckException e) {
-				e.printStackTrace();
+				logger.error("Error in StoryObject: {}", e.getMessage(), e);
 			}
 		} else {
 			doCreate();
@@ -371,7 +371,7 @@ public class StoryObject implements IBaseObject {
 			StoryObject story = StoryDao.getInstance().get(storyObjectId);
 			resetData(story);
 		} catch (DaoCheckException e) {
-			e.printStackTrace();
+			logger.error("Error in StoryObject: {}", e.getMessage(), e);
 		}
 			
 	}
@@ -381,7 +381,7 @@ public class StoryObject implements IBaseObject {
 		try {
 			histories.addAll(HistoryDao.getInstance().getByIssue(storyObjectId, IssueType.STORY));
 		} catch (DaoCheckException ex) {
-			ex.printStackTrace();
+			logger.error("Error in StoryObject: {}", ex.getMessage(), ex);
 		}
 	}
 
@@ -459,7 +459,7 @@ public class StoryObject implements IBaseObject {
 			StoryObject story = StoryDao.getInstance().get(storyObjectId);
 			return story != null;
 		} catch (DaoCheckException e) {
-			e.printStackTrace();
+			logger.error("Error in StoryObject: {}", e.getMessage(), e);
 		}
 		return false;
 	}
@@ -468,7 +468,7 @@ public class StoryObject implements IBaseObject {
 		try {
 			storyObjectId = StoryDao.getInstance().create(this);
 		} catch (DaoCheckException e) {
-			e.printStackTrace();
+			logger.error("Error in StoryObject: {}", e.getMessage(), e);
 		}
 		saveTags();
 		reload();

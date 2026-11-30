@@ -1,5 +1,8 @@
 package ntut.csie.ezScrum.dao.vo;
 
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
+
 import java.util.ArrayList;
 import java.util.Date;
 import java.util.List;
@@ -15,6 +18,7 @@ import ntut.csie.ezScrum.dao.exception.DaoCheckException;
 import ntut.csie.ezScrum.util.DateUtil;
 
 public class ReleaseObject implements IBaseObject {
+	private static final Logger logger = LoggerFactory.getLogger(ReleaseObject.class);
 	private static final int DEFAULT_VALUE = -1;
 
 	private long id = DEFAULT_VALUE;
@@ -121,7 +125,7 @@ public class ReleaseObject implements IBaseObject {
 		try {
 			return ReleaseDao.getInstance().get(id);
 		} catch (DaoCheckException e) {
-			e.printStackTrace();
+			logger.error("Error in ReleaseObject: {}", e.getMessage(), e);
 			return null;
 		}
 	}
@@ -142,7 +146,7 @@ public class ReleaseObject implements IBaseObject {
 				ReleaseObject release = ReleaseDao.getInstance().get(id);
 				resetData(release);
 			} catch (DaoCheckException e) {
-				e.printStackTrace();
+				logger.error("Error in ReleaseObject: {}", e.getMessage(), e);
 			}
 		}
 	}
@@ -245,7 +249,7 @@ public class ReleaseObject implements IBaseObject {
 			ReleaseObject release = ReleaseDao.getInstance().get(id);
 			return release != null;
 		} catch (DaoCheckException e) {
-			e.printStackTrace();
+			logger.error("Error in ReleaseObject: {}", e.getMessage(), e);
 			return false;
 		}
 	}

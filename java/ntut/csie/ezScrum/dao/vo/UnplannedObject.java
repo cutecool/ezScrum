@@ -1,5 +1,8 @@
 package ntut.csie.ezScrum.dao.vo;
 
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
+
 import java.util.ArrayList;
 import java.util.Collections;
 import java.util.List;
@@ -20,6 +23,7 @@ import ntut.csie.ezScrum.dao.enums.UnplannedStatus;
 import ntut.csie.ezScrum.dao.exception.DaoCheckException;
 
 public class UnplannedObject implements IBaseObject {
+	private static final Logger logger = LoggerFactory.getLogger(UnplannedObject.class);
 
 	private long objectId;
 	private long viewId;
@@ -38,7 +42,7 @@ public class UnplannedObject implements IBaseObject {
 		try {
 			return UnplannedDao.getInstance().get(id);
 		} catch (DaoCheckException e) {
-			e.printStackTrace();
+			logger.error("Error in UnplannedObject: {}", e.getMessage(), e);
 		}
 		return null;
 	}
@@ -123,7 +127,7 @@ public class UnplannedObject implements IBaseObject {
 		try {
 			UnplannedDao.getInstance().addPartner(objectId, partnerId, projectObjectId);
 		} catch (DaoCheckException e) {
-			e.printStackTrace();
+			logger.error("Error in UnplannedObject: {}", e.getMessage(), e);
 		}
 	}
 
@@ -194,7 +198,7 @@ public class UnplannedObject implements IBaseObject {
 		try {
 			return UnplannedDao.getInstance().getPartnersIdOfUnplanned(objectId);
 		} catch (DaoCheckException e) {
-			e.printStackTrace();
+			logger.error("Error in UnplannedObject: {}", e.getMessage(), e);
 		}
 		return Collections.emptyList();
 	}
@@ -229,7 +233,7 @@ public class UnplannedObject implements IBaseObject {
 		try {
 			return HistoryDao.getInstance().getByIssue(objectId, IssueType.UNPLANNED);
 		} catch (DaoCheckException ex) {
-			ex.printStackTrace();
+			logger.error("Error in UnplannedObject: {}", ex.getMessage(), ex);
 			return Collections.emptyList();
 		}
 	}
@@ -288,7 +292,7 @@ public class UnplannedObject implements IBaseObject {
 			try {
 				doCreate();
 			} catch (DaoCheckException e) {
-				e.printStackTrace();
+				logger.error("Error in UnplannedObject: {}", e.getMessage(), e);
 			}
 		}
 	}
@@ -306,7 +310,7 @@ public class UnplannedObject implements IBaseObject {
 			try {
 				doCreate();
 			} catch (DaoCheckException e) {
-				e.printStackTrace();
+				logger.error("Error in UnplannedObject: {}", e.getMessage(), e);
 			}
 		}
 	}
@@ -317,7 +321,7 @@ public class UnplannedObject implements IBaseObject {
 			UnplannedObject unplanned = UnplannedDao.getInstance().get(objectId);
 			resetData(unplanned);
 		} catch (DaoCheckException ex) {
-			ex.printStackTrace();
+			logger.error("Error in UnplannedObject: {}", ex.getMessage(), ex);
 		}
 	}
 
@@ -332,7 +336,7 @@ public class UnplannedObject implements IBaseObject {
 			UnplannedObject unplanned = UnplannedDao.getInstance().get(objectId);
 			return unplanned != null;
 		} catch (DaoCheckException ex) {
-			ex.printStackTrace();
+			logger.error("Error in UnplannedObject: {}", ex.getMessage(), ex);
 		}
 		return false;
 	}

@@ -1,5 +1,8 @@
 package ntut.csie.ezScrum.dao.vo;
 
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
+
 import java.util.ArrayList;
 import java.util.Collections;
 import java.util.Date;
@@ -18,6 +21,7 @@ import ntut.csie.ezScrum.dao.exception.DaoCheckException;
 import ntut.csie.ezScrum.util.DateUtil;
 
 public class SprintObject implements IBaseObject {
+	private static final Logger logger = LoggerFactory.getLogger(SprintObject.class);
 	
 	private long id;
 	private long sprintId;
@@ -195,7 +199,7 @@ public class SprintObject implements IBaseObject {
 		try {
 			return SprintDao.getInstance().get(id);
 		} catch (DaoCheckException e) {
-			e.printStackTrace();
+			logger.error("Error in SprintObject: {}", e.getMessage(), e);
 			return null;
 		}
 	}
@@ -204,7 +208,7 @@ public class SprintObject implements IBaseObject {
 		try {
 			return StoryDao.getInstance().getStoriesBySprintId(id);
 		} catch (DaoCheckException ex) {
-			ex.printStackTrace();
+			logger.error("Error in SprintObject: {}", ex.getMessage(), ex);
 		}
 		return Collections.emptyList();
 	}
@@ -224,7 +228,7 @@ public class SprintObject implements IBaseObject {
 		try {
 			return RetrospectiveDao.getInstance().getRetrospectivesBySprintId(id);
 		} catch (DaoCheckException e) {
-			e.printStackTrace();
+			logger.error("Error in SprintObject: {}", e.getMessage(), e);
 		}
 		return Collections.emptyList();
 	}
@@ -233,7 +237,7 @@ public class SprintObject implements IBaseObject {
 		try {
 			return UnplannedDao.getInstance().getUnplannedBySprintId(id);
 		} catch (DaoCheckException e) {
-			e.printStackTrace();
+			logger.error("Error in SprintObject: {}", e.getMessage(), e);
 		}
 		return Collections.emptyList();
 	}
@@ -246,7 +250,7 @@ public class SprintObject implements IBaseObject {
 			try {
 				doCreate();
 			} catch (DaoCheckException ex) {
-				ex.printStackTrace();
+				logger.error("Error in SprintObject: {}", ex.getMessage(), ex);
 			}
 		}
 	}
@@ -257,7 +261,7 @@ public class SprintObject implements IBaseObject {
 			SprintObject sprint = SprintDao.getInstance().get(id);
 			resetData(sprint);
 		} catch (DaoCheckException e) {
-			e.printStackTrace();
+			logger.error("Error in SprintObject: {}", e.getMessage(), e);
 		}
 	}
 
@@ -304,7 +308,7 @@ public class SprintObject implements IBaseObject {
 			SprintObject sprint = SprintDao.getInstance().get(id);
 			return sprint != null;
 		} catch (DaoCheckException e) {
-			e.printStackTrace();
+			logger.error("Error in SprintObject: {}", e.getMessage(), e);
 		}
 		return false;
 	}

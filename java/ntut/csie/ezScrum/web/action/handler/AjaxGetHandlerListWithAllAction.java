@@ -12,9 +12,9 @@ import com.ezscrum.common.usecase.UsecaseException;
 
 import ntut.csie.ezScrum.dao.AccountDao;
 import ntut.csie.ezScrum.dao.vo.ProjectObject;
-import ntut.csie.ezScrum.usecase.handler.GetHandlersInput;
-import ntut.csie.ezScrum.usecase.handler.GetHandlersInteractor;
-import ntut.csie.ezScrum.usecase.handler.impl.GetHandlersInteractorImpl;
+import com.ezscrum.handler.usecase.GetHandlersInput;
+import com.ezscrum.handler.usecase.GetHandlersInteractor;
+import com.ezscrum.handler.usecase.GetHandlersInteractorImpl;
 import ntut.csie.ezScrum.web.action.PermissionAction;
 import ntut.csie.ezScrum.web.support.SessionManager;
 

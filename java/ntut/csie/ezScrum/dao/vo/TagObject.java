@@ -1,5 +1,8 @@
 package ntut.csie.ezScrum.dao.vo;
 
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
+
 import org.codehaus.jettison.json.JSONException;
 import org.codehaus.jettison.json.JSONObject;
 
@@ -8,6 +11,7 @@ import ntut.csie.ezScrum.dao.consts.TagFieldConsts;
 import ntut.csie.ezScrum.dao.exception.DaoCheckException;
 
 public class TagObject implements IBaseObject {
+	private static final Logger logger = LoggerFactory.getLogger(TagObject.class);
 	
 	private long objectId;
 	private long viewId;
@@ -77,7 +81,7 @@ public class TagObject implements IBaseObject {
 		try {
 			return TagDao.getInstance().get(id);
 		} catch (DaoCheckException e) {
-			e.printStackTrace();
+			logger.error("Error in TagObject: {}", e.getMessage(), e);
 		}
 		return null;
 	}
@@ -90,7 +94,7 @@ public class TagObject implements IBaseObject {
 			try {
 				doCreate();
 			} catch (DaoCheckException e) {
-				e.printStackTrace();
+				logger.error("Error in TagObject: {}", e.getMessage(), e);
 			}
 		}
     }
@@ -101,7 +105,7 @@ public class TagObject implements IBaseObject {
 			TagObject tag = TagDao.getInstance().get(objectId);
 			resetData(tag);
 		} catch (DaoCheckException ex) {
-			ex.printStackTrace();
+			logger.error("Error in TagObject: {}", ex.getMessage(), ex);
 		}
 	}
 
@@ -115,7 +119,7 @@ public class TagObject implements IBaseObject {
 			TagObject tag = TagDao.getInstance().get(objectId);
 			return tag != null;
 		} catch (DaoCheckException ex) {
-			ex.printStackTrace();
+			logger.error("Error in TagObject: {}", ex.getMessage(), ex);
 		}
 		return false;
 	}

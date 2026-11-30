@@ -1,5 +1,8 @@
 package ntut.csie.ezScrum.dao.vo;
 
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
+
 import java.util.Date;
 
 import org.codehaus.jettison.json.JSONException;
@@ -14,6 +17,7 @@ import ntut.csie.ezScrum.dao.exception.DaoCheckException;
 import ntut.csie.ezScrum.util.DateUtil;
 
 public class HistoryObject implements IBaseObject {
+	private static final Logger logger = LoggerFactory.getLogger(HistoryObject.class);
 	
 	private long objectId;
 	private long issueObjectId;
@@ -209,7 +213,7 @@ public class HistoryObject implements IBaseObject {
 			HistoryObject history = HistoryDao.getInstance().get(objectId);
 			return history != null;
 		} catch (DaoCheckException ex) {
-			ex.printStackTrace();
+			logger.error("Error in HistoryObject: {}", ex.getMessage(), ex);
 		}
 		return false;
 	}

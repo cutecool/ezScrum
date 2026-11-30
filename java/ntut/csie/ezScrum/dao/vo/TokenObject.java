@@ -1,5 +1,8 @@
 package ntut.csie.ezScrum.dao.vo;
 
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
+
 import java.nio.charset.StandardCharsets;
 import java.security.MessageDigest;
 import java.security.NoSuchAlgorithmException;
@@ -15,6 +18,7 @@ import ntut.csie.ezScrum.dao.consts.TokenFieldConsts;
 import ntut.csie.ezScrum.dao.exception.DaoCheckException;
 
 public class TokenObject implements IBaseObject {
+	private static final Logger logger = LoggerFactory.getLogger(TokenObject.class);
 	
 	private static final int TOKEN_LENGTH = 60;
 
@@ -30,7 +34,7 @@ public class TokenObject implements IBaseObject {
 		try {
 			return TokenDao.getInstance().get(id);
 		} catch (DaoCheckException e) {
-			e.printStackTrace();
+			logger.error("Error in TokenObject: {}", e.getMessage(), e);
 		}
 		return null;
 	}
@@ -39,7 +43,7 @@ public class TokenObject implements IBaseObject {
 		try {
 			return TokenDao.getInstance().getByAccountId(accountId);
 		} catch (DaoCheckException e) {
-			e.printStackTrace();
+			logger.error("Error in TokenObject: {}", e.getMessage(), e);
 		}
 		return Collections.emptyList();
 	}
@@ -58,7 +62,7 @@ public class TokenObject implements IBaseObject {
 		try {
 			return TokenDao.getInstance().getByAccountWithPlatform(accountId, platformType);
 		} catch (DaoCheckException e) {
-			e.printStackTrace();
+			logger.error("Error in TokenObject: {}", e.getMessage(), e);
 		}
 		return null;
 	}
@@ -150,7 +154,7 @@ public class TokenObject implements IBaseObject {
 			TokenObject token = TokenDao.getInstance().get(objectId);
 			resetData(token);
 		} catch (DaoCheckException ex) {
-			ex.printStackTrace();
+			logger.error("Error in TokenObject: {}", ex.getMessage(), ex);
 		}
 	}
 
@@ -204,7 +208,7 @@ public class TokenObject implements IBaseObject {
 			TokenObject token = TokenDao.getInstance().get(objectId);
 			return token != null;
 		} catch (DaoCheckException ex) {
-			ex.printStackTrace();
+			logger.error("Error in TokenObject: {}", ex.getMessage(), ex);
 		}
 		return false;
 	}

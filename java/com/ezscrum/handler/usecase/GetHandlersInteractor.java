@@ -1,4 +1,4 @@
-package ntut.csie.ezScrum.usecase.handler;
+package com.ezscrum.handler.usecase;
 
 import com.ezscrum.common.usecase.Usecase;
 import com.ezscrum.common.usecase.UsecaseException;

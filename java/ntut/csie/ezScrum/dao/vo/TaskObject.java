@@ -1,5 +1,8 @@
 package ntut.csie.ezScrum.dao.vo;
 
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
+
 import java.util.ArrayList;
 import java.util.Calendar;
 import java.util.Collections;
@@ -23,6 +26,7 @@ import ntut.csie.ezScrum.dao.enums.TaskStatus;
 import ntut.csie.ezScrum.dao.exception.DaoCheckException;
 
 public class TaskObject implements IBaseObject {
+	private static final Logger logger = LoggerFactory.getLogger(TaskObject.class);
 	
 	private long objectId;
 	private long viewId;
@@ -44,7 +48,7 @@ public class TaskObject implements IBaseObject {
 		try {
 			return TaskDao.getInstance().get(id);
 		} catch (DaoCheckException e) {
-			e.printStackTrace();
+			logger.error("Error in TaskObject: {}", e.getMessage(), e);
 		}
 		
 		return null;
@@ -142,7 +146,7 @@ public class TaskObject implements IBaseObject {
 		try {
 			TaskDao.getInstance().addPartner(objectId, partnerId, projectId);
 		} catch (DaoCheckException e) {
-			e.printStackTrace();
+			logger.error("Error in TaskObject: {}", e.getMessage(), e);
 		}
 	}
 
@@ -304,7 +308,7 @@ public class TaskObject implements IBaseObject {
 		try {
 			return TaskDao.getInstance().getPartnersIdOfTask(objectId);
 		} catch (DaoCheckException e) {
-			e.printStackTrace();
+			logger.error("Error in TaskObject: {}", e.getMessage(), e);
 		}
 		return Collections.emptyList();
 	}
@@ -341,7 +345,7 @@ public class TaskObject implements IBaseObject {
 			try {
 				hostories.addAll(HistoryDao.getInstance().getByIssue(objectId, IssueType.TASK));
 			} catch (DaoCheckException ex) {
-				ex.printStackTrace();
+				logger.error("Error in TaskObject: {}", ex.getMessage(), ex);
 			}
 		}
 		return hostories;
@@ -351,7 +355,7 @@ public class TaskObject implements IBaseObject {
 		try {
 			return AttachFileDao.getInstance().getAttachFilesByTaskId(objectId);
 		} catch (DaoCheckException e) {
-			e.printStackTrace();
+			logger.error("Error in TaskObject: {}", e.getMessage(), e);
 			return Collections.emptyList();
 		}
 	}
@@ -411,7 +415,7 @@ public class TaskObject implements IBaseObject {
 			try {
 				doCreate();
 			} catch (DaoCheckException e) {
-				e.printStackTrace();
+				logger.error("Error in TaskObject: {}", e.getMessage(), e);
 			}
 		}
 	}
@@ -429,7 +433,7 @@ public class TaskObject implements IBaseObject {
 			try {
 				doCreate();
 			} catch (DaoCheckException e) {
-				e.printStackTrace();
+				logger.error("Error in TaskObject: {}", e.getMessage(), e);
 			}
 		}
 	}
@@ -440,7 +444,7 @@ public class TaskObject implements IBaseObject {
 			TaskObject task = TaskDao.getInstance().get(objectId);
 			resetData(task);
 		} catch (DaoCheckException e) {
-			e.printStackTrace();
+			logger.error("Error in TaskObject: {}", e.getMessage(), e);
 		}
 	}
 
@@ -455,7 +459,7 @@ public class TaskObject implements IBaseObject {
 			TaskObject task = TaskDao.getInstance().get(objectId);
 			return task != null;
 		} catch (DaoCheckException e) {
-			e.printStackTrace();
+			logger.error("Error in TaskObject: {}", e.getMessage(), e);
 		}
 		return false;
 	}

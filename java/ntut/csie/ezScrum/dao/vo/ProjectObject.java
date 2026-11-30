@@ -173,7 +173,7 @@ public class ProjectObject implements IBaseObject {
 		try {
 			return StoryDao.getInstance().getStoriesWithoutSprint(mId);
 		} catch (DaoCheckException e) {
-			e.printStackTrace();
+			logger.error("Error in ProjectObject: {}", e.getMessage(), e);
 		}
 		return Collections.emptyList();
 	}
@@ -182,7 +182,7 @@ public class ProjectObject implements IBaseObject {
 		try {
 			return StoryDao.getInstance().getStoriesByProjectId(mId);
 		} catch (DaoCheckException e) {
-			e.printStackTrace();
+			logger.error("Error in ProjectObject: {}", e.getMessage(), e);
 		}
 		return Collections.emptyList();
 	}
@@ -191,7 +191,7 @@ public class ProjectObject implements IBaseObject {
 		try {
 			return UnplannedDao.getInstance().getUnplannedsInProject(mId);
 		} catch (DaoCheckException e) {
-			e.printStackTrace();
+			logger.error("Error in ProjectObject: {}", e.getMessage(), e);
 		}
 		return Collections.emptyList();
 	}
@@ -200,7 +200,7 @@ public class ProjectObject implements IBaseObject {
 		try {
 			return TaskDao.getInstance().getTasksWithoutStory(mId);
 		} catch (DaoCheckException e) {
-			e.printStackTrace();
+			logger.error("Error in ProjectObject: {}", e.getMessage(), e);
 		}
 		return Collections.emptyList();
 	}
@@ -209,7 +209,7 @@ public class ProjectObject implements IBaseObject {
 		try {
 			return SprintDao.getInstance().getSprintsByProjectId(mId);
 		} catch (DaoCheckException e) {
-			e.printStackTrace();
+			logger.error("Error in ProjectObject: {}", e.getMessage(), e);
 			return new ArrayList<>();
 		}
 	}
@@ -257,7 +257,7 @@ public class ProjectObject implements IBaseObject {
 		try {
 			return TagDao.getInstance().getTagByNameInSpecificProject(mId, name);
 		} catch (DaoCheckException e) {
-			e.printStackTrace();
+			logger.error("Error in ProjectObject: {}", e.getMessage(), e);
 		}
 		return null;
 	}
@@ -266,7 +266,7 @@ public class ProjectObject implements IBaseObject {
 		try {
 			return TagDao.getInstance().getTagsOfProject(mId);
 		} catch (DaoCheckException e) {
-			e.printStackTrace();
+			logger.error("Error in ProjectObject: {}", e.getMessage(), e);
 		}
 		return Collections.emptyList();
 	}
@@ -275,7 +275,7 @@ public class ProjectObject implements IBaseObject {
 		try {
 			return ReleaseDao.getInstance().getReleasesByProjectId(mId);
 		} catch (DaoCheckException e) {
-			e.printStackTrace();
+			logger.error("Error in ProjectObject: {}", e.getMessage(), e);
 		}
 		return Collections.emptyList();
 	}
@@ -288,7 +288,7 @@ public class ProjectObject implements IBaseObject {
 			try {
 				doCreate();
 			} catch (DaoCheckException ex) {
-				ex.printStackTrace();
+				logger.error("Error in ProjectObject: {}", ex.getMessage(), ex);
 			}
 		}
     }

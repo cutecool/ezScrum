@@ -1,5 +1,8 @@
 package ntut.csie.ezScrum.dao.vo;
 
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
+
 import org.codehaus.jettison.json.JSONException;
 import org.codehaus.jettison.json.JSONObject;
 
@@ -8,6 +11,7 @@ import ntut.csie.ezScrum.dao.consts.RetrospectiveFieldConsts;
 import ntut.csie.ezScrum.dao.exception.DaoCheckException;
 
 public class RetrospectiveObject implements IBaseObject {
+	private static final Logger logger = LoggerFactory.getLogger(RetrospectiveObject.class);
 	public static final String TYPE_GOOD = "Good";
 	public static final String TYPE_IMPROVEMENT = "Improvement";
 	public static final String STATUS_NEW = "new";
@@ -44,7 +48,7 @@ public class RetrospectiveObject implements IBaseObject {
 		try {
 			return RetrospectiveDao.getInstance().get(retrospectiveId);
 		} catch (DaoCheckException e) {
-			e.printStackTrace();
+			logger.error("Error in RetrospectiveObject: {}", e.getMessage(), e);
 		}
 		
 		return null;
@@ -148,7 +152,7 @@ public class RetrospectiveObject implements IBaseObject {
 			try {
 				doCreate();
 			} catch (DaoCheckException e) {
-				e.printStackTrace();
+				logger.error("Error in RetrospectiveObject: {}", e.getMessage(), e);
 			}
 		}
 	}
@@ -159,7 +163,7 @@ public class RetrospectiveObject implements IBaseObject {
 			RetrospectiveObject sprint = RetrospectiveDao.getInstance().get(id);
 			resetData(sprint);
 		} catch (DaoCheckException e) {
-			e.printStackTrace();
+			logger.error("Error in RetrospectiveObject: {}", e.getMessage(), e);
 		}
 	}
 
@@ -197,7 +201,7 @@ public class RetrospectiveObject implements IBaseObject {
 			RetrospectiveObject retrospective = RetrospectiveDao.getInstance().get(id);
 			return retrospective != null;
 		} catch (DaoCheckException e) {
-			e.printStackTrace();
+			logger.error("Error in RetrospectiveObject: {}", e.getMessage(), e);
 		}
 		return false;
 	}
