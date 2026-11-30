@@ -135,6 +135,8 @@ public class MantisService extends AbstractMantisService implements IITSService 
 			if (fnFile.exists() && fnFile.isFile()) {
 				try (FileInputStream fnStream = new FileInputStream(fnFile)) {
 					TableCreater.importLineBasedSQL(connection, fnStream);
+				} catch (SQLException fnEx) {
+					logger.warn("Skipped optional legacy sequence functions (SequenceDao uses transactional SQL directly): {}", fnEx.getMessage());
 				}
 			}
 		} catch (IOException e) {
@@ -238,9 +240,11 @@ public class MantisService extends AbstractMantisService implements IITSService 
 					return false;
 				}
 			} else if (!isAllFunctionExist()) {
-				logger.info("Required v1.8 sequence functions missing in '{}'. Initializing functions...", MANTIS_DB_NAME);
-				if (!initiateFunctions()) {
-					return false;
+				logger.info("Optional legacy sequence functions missing in '{}'. Attempting to initialize...", MANTIS_DB_NAME);
+				try {
+					initiateFunctions();
+				} catch (SQLException fnEx) {
+					logger.warn("Skipped legacy sequence function creation (SequenceDao uses transactional SQL directly): {}", fnEx.getMessage());
 				}
 			}
 
