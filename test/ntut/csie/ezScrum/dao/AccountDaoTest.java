@@ -61,7 +61,7 @@ public class AccountDaoTest extends BaseDaoTest {
 		assertEquals(username, actualAccount.getUsername());
 		assertEquals(nickname, actualAccount.getNickName());
 		assertEquals(email, actualAccount.getEmail());
-		assertEquals(EncryptUtil.getMd5(password), actualAccount.getPassword());
+		assertTrue(EncryptUtil.verifyPassword(password, actualAccount.getPassword()));
 		assertTrue(actualAccount.getEnable());
 		assertTrue(actualAccount.getCreateTime() > 0);
 		assertTrue(actualAccount.getUpdateTime() > 0);
@@ -141,7 +141,7 @@ public class AccountDaoTest extends BaseDaoTest {
 		assertEquals(account.getId(), actualAccount.getId());
 		assertEquals(account.getUsername(), actualAccount.getUsername());
 		assertEquals("GGSOSMALL", actualAccount.getNickName());
-		assertEquals(EncryptUtil.getMd5("123456"), actualAccount.getPassword());
+		assertTrue(EncryptUtil.verifyPassword("123456", actualAccount.getPassword()));
 		assertEquals("AAA@test.com", actualAccount.getEmail());
 		assertFalse(actualAccount.getEnable());
 		assertEquals(account.getCreateTime(), actualAccount.getCreateTime());

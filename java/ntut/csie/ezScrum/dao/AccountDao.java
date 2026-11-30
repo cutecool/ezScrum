@@ -1,5 +1,7 @@
 package ntut.csie.ezScrum.dao;
 
+import java.sql.Connection;
+import java.sql.PreparedStatement;
 import java.sql.ResultSet;
 import java.sql.SQLException;
 import java.util.ArrayList;
@@ -11,6 +13,7 @@ import org.slf4j.LoggerFactory;
 import ntut.csie.ezScrum.dao.consts.AccountFieldsConsts;
 import ntut.csie.ezScrum.dao.consts.ProjectRoleFieldConsts;
 import ntut.csie.ezScrum.dao.consts.SystemFieldConsts;
+import ntut.csie.ezScrum.dao.consts.TokenFieldConsts;
 import ntut.csie.ezScrum.dao.enums.RoleEnum;
 import ntut.csie.ezScrum.dao.exception.DaoCheckException;
 import ntut.csie.ezScrum.dao.vo.AccountObject;
@@ -41,7 +44,7 @@ public class AccountDao extends AbstractDao<AccountObject, AccountObject> {
 		valueSet.addInsertValue(AccountFieldsConsts.ACCOUNT, account.getUsername());
 		valueSet.addInsertValue(AccountFieldsConsts.NICK_NAME, account.getNickName());
 		valueSet.addInsertValue(AccountFieldsConsts.EMAIL, account.getEmail());
-		valueSet.addInsertValue(AccountFieldsConsts.PASSWORD, EncryptUtil.getMd5(account.getPassword()));
+		valueSet.addInsertValue(AccountFieldsConsts.PASSWORD, EncryptUtil.hashPassword(account.getPassword()));
 		valueSet.addInsertValue(AccountFieldsConsts.ENABLE, account.getEnable());
 		valueSet.addInsertValue(AccountFieldsConsts.CREATE_TIME, createTime);
 		valueSet.addInsertValue(AccountFieldsConsts.UPDATE_TIME, createTime);
@@ -114,7 +117,7 @@ public class AccountDao extends AbstractDao<AccountObject, AccountObject> {
 		valueSet.addInsertValue(AccountFieldsConsts.NICK_NAME, account.getNickName());
 		valueSet.addInsertValue(AccountFieldsConsts.EMAIL, account.getEmail());
 		if (account.getPassword() != null && !account.getPassword().isEmpty()) {
-			valueSet.addInsertValue(AccountFieldsConsts.PASSWORD, EncryptUtil.getMd5(account.getPassword()));
+			valueSet.addInsertValue(AccountFieldsConsts.PASSWORD, EncryptUtil.hashPassword(account.getPassword()));
 		}
 		valueSet.addInsertValue(AccountFieldsConsts.ENABLE, account.getEnable() ? 1 : 0);
 		valueSet.addInsertValue(AccountFieldsConsts.UPDATE_TIME, updateTime);
@@ -124,27 +127,88 @@ public class AccountDao extends AbstractDao<AccountObject, AccountObject> {
 
 	@Override
 	public boolean delete(long id) {
-		IQueryValueSet valueSet = new MySQLQuerySet();
-		valueSet.addTableName(AccountFieldsConsts.TABLE_NAME);
-		valueSet.addEqualCondition(AccountFieldsConsts.ID, id);
-		
-		return executeUpdateSafe(valueSet.getPreparedDeleteQuery());
+		try (Connection conn = getConnection()) {
+			boolean originalAutoCommit = conn.getAutoCommit();
+			conn.setAutoCommit(false);
+			try {
+				try (PreparedStatement ps = conn.prepareStatement(
+						"DELETE FROM `" + ProjectRoleFieldConsts.TABLE_NAME + "` WHERE `" + ProjectRoleFieldConsts.ACCOUNT_ID + "` = ?")) {
+					ps.setLong(1, id);
+					ps.executeUpdate();
+				}
+				try (PreparedStatement ps = conn.prepareStatement(
+						"DELETE FROM `" + SystemFieldConsts.TABLE_NAME + "` WHERE `" + SystemFieldConsts.ACCOUNT_ID + "` = ?")) {
+					ps.setLong(1, id);
+					ps.executeUpdate();
+				}
+				try (PreparedStatement ps = conn.prepareStatement(
+						"DELETE FROM `" + TokenFieldConsts.TABLE_NAME + "` WHERE `" + TokenFieldConsts.ACCOUNT_OBJECT_ID + "` = ?")) {
+					ps.setLong(1, id);
+					ps.executeUpdate();
+				}
+				int deleted;
+				try (PreparedStatement ps = conn.prepareStatement(
+						"DELETE FROM `" + AccountFieldsConsts.TABLE_NAME + "` WHERE `" + AccountFieldsConsts.ID + "` = ?")) {
+					ps.setLong(1, id);
+					deleted = ps.executeUpdate();
+				}
+				conn.commit();
+				return deleted > 0;
+			} catch (SQLException ex) {
+				try {
+					conn.rollback();
+				} catch (SQLException rollbackEx) {
+					ex.addSuppressed(rollbackEx);
+				}
+				throw ex;
+			} finally {
+				try {
+					conn.setAutoCommit(originalAutoCommit);
+				} catch (SQLException ignored) {
+				}
+			}
+		} catch (SQLException ex) {
+			logger.error("Failed to delete account id={}. ex: {}", id, ex.getMessage(), ex);
+			return false;
+		}
 	}
 
-	public AccountObject confirmAccount(String username, String passwordMd5) {
+	public AccountObject confirmAccount(String username, String password) {
 		IQueryValueSet valueSet = new MySQLQuerySet();
 		valueSet.addTableName(AccountFieldsConsts.TABLE_NAME);
 		valueSet.addTextFieldEqualCondition(AccountFieldsConsts.ACCOUNT, username);
-		valueSet.addTextFieldEqualCondition(AccountFieldsConsts.PASSWORD, passwordMd5);
 		valueSet.addEqualCondition(AccountFieldsConsts.ENABLE, 1);
 		
 		try {
-			return executeQuery(valueSet.getPreparedSelectQuery(), result -> {
+			AccountObject account = executeQuery(valueSet.getPreparedSelectQuery(), result -> {
 				if (result.next()) {
 					return convertAccount(result);
 				}
 				return null;
 			});
+			if (account == null || !EncryptUtil.verifyPassword(password, account.getPassword())) {
+				return null;
+			}
+			// Transparently upgrade legacy MD5 password to salted PBKDF2-HMAC-SHA256 on raw-password login
+			if (EncryptUtil.needsRehash(account.getPassword())
+					&& password != null
+					&& !password.equals(account.getPassword())) {
+				String upgradedHash = EncryptUtil.hashPassword(password);
+				String upgradeSql = "UPDATE `" + AccountFieldsConsts.TABLE_NAME + "` SET `"
+						+ AccountFieldsConsts.PASSWORD + "` = ?, `" + AccountFieldsConsts.UPDATE_TIME
+						+ "` = ? WHERE `" + AccountFieldsConsts.ID + "` = ?";
+				try {
+					executePreparedUpdate(upgradeSql, ps -> {
+						ps.setString(1, upgradedHash);
+						ps.setLong(2, System.currentTimeMillis());
+						ps.setLong(3, account.getId());
+					});
+					account.setPassword(upgradedHash);
+				} catch (DaoCheckException upgradeEx) {
+					logger.warn("Failed to upgrade password hash for user={}: {}", username, upgradeEx.getMessage());
+				}
+			}
+			return account;
 		} catch (DaoCheckException ex) {
 			logger.error("Failed to confirm account. ex: {}", ex.getMessage(), ex);
 		}

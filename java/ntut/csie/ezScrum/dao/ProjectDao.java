@@ -1,7 +1,10 @@
 package ntut.csie.ezScrum.dao;
 
+import java.sql.Connection;
+import java.sql.PreparedStatement;
 import java.sql.ResultSet;
 import java.sql.SQLException;
+import java.sql.Statement;
 import java.util.ArrayList;
 import java.util.List;
 
@@ -9,12 +12,14 @@ import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
 import ntut.csie.ezScrum.dao.consts.ProjectFieldsConsts;
+import ntut.csie.ezScrum.dao.consts.ProjectRoleFieldConsts;
 import ntut.csie.ezScrum.dao.consts.ScrumRoleFieldConsts;
+import ntut.csie.ezScrum.dao.consts.SequenceFieldConsts;
 import ntut.csie.ezScrum.dao.enums.RoleEnum;
 import ntut.csie.ezScrum.dao.exception.DaoCheckException;
 import ntut.csie.ezScrum.dao.vo.ProjectObject;
-import ntut.csie.ezScrum.dao.vo.SequenceObject;
 import ntut.csie.ezScrum.issue.sql.service.core.IQueryValueSet;
+import ntut.csie.ezScrum.issue.sql.service.core.PreparedQuery;
 import ntut.csie.ezScrum.issue.sql.service.internal.MySQLQuerySet;
 import ntut.csie.ezScrum.pic.core.ScrumRole;
 
@@ -32,13 +37,38 @@ public class ProjectDao extends AbstractDao<ProjectObject, ProjectObject> {
 
 	@Override
 	public long create(ProjectObject project) throws DaoCheckException {
-		long pid = createProjectData(project);
-		createDefaultRole(pid);
-		createSequenceData(pid);
-		return pid;
+		try (Connection conn = getConnection()) {
+			boolean originalAutoCommit = conn.getAutoCommit();
+			conn.setAutoCommit(false);
+			try {
+				long pid = createProjectData(conn, project);
+				if (pid <= 0) {
+					conn.rollback();
+					throw new DaoCheckException("Failed to create project record for name=" + project.getName());
+				}
+				createDefaultRole(conn, pid);
+				createSequenceData(conn, pid);
+				conn.commit();
+				return pid;
+			} catch (SQLException ex) {
+				try {
+					conn.rollback();
+				} catch (SQLException rollbackEx) {
+					ex.addSuppressed(rollbackEx);
+				}
+				throw new DaoCheckException(ex);
+			} finally {
+				try {
+					conn.setAutoCommit(originalAutoCommit);
+				} catch (SQLException ignored) {
+				}
+			}
+		} catch (SQLException ex) {
+			throw new DaoCheckException(ex);
+		}
 	}
 	
-	private long createProjectData(ProjectObject project) {
+	private long createProjectData(Connection conn, ProjectObject project) throws SQLException {
 		long createTime = System.currentTimeMillis();
 
 		IQueryValueSet valueSet = new MySQLQuerySet();
@@ -50,26 +80,62 @@ public class ProjectDao extends AbstractDao<ProjectObject, ProjectObject> {
 		valueSet.addInsertValue(ProjectFieldsConsts.CREATE_TIME, createTime);
 		valueSet.addInsertValue(ProjectFieldsConsts.UPDATE_TIME, createTime);
 		
-		return executeInsertSafe(valueSet.getPreparedInsertQuery());
+		PreparedQuery query = valueSet.getPreparedInsertQuery();
+		try (PreparedStatement ps = conn.prepareStatement(query.getSql(), Statement.RETURN_GENERATED_KEYS)) {
+			query.bind(ps);
+			ps.executeUpdate();
+			try (ResultSet keys = ps.getGeneratedKeys()) {
+				if (keys.next()) {
+					return keys.getLong(1);
+				}
+			}
+		}
+		return 0L;
 	}
 	
-	private void createDefaultRole(long pid) {
-		ScrumRole scrumRole;
+	private void createDefaultRole(Connection conn, long pid) throws SQLException {
+		long createTime = System.currentTimeMillis();
 		for (RoleEnum role : RoleEnum.values()) {
-			scrumRole = new ScrumRole(role);
-			createScrumRole(pid, role, scrumRole);
+			ScrumRole scrumRole = new ScrumRole(role);
+			IQueryValueSet valueSet = new MySQLQuerySet();
+			valueSet.addTableName(ScrumRoleFieldConsts.TABLE_NAME);
+			valueSet.addInsertValue(ScrumRoleFieldConsts.PROJECT_ID, pid);
+			valueSet.addInsertValue(ScrumRoleFieldConsts.ROLE, role.getIndex());
+			valueSet.addInsertValue(ScrumRoleFieldConsts.ACCESS_PRODUCT_BACKLOG, scrumRole.getAccessProductBacklog());
+			valueSet.addInsertValue(ScrumRoleFieldConsts.ACCESS_RELEASE_PLAN, scrumRole.getAccessReleasePlan());
+			valueSet.addInsertValue(ScrumRoleFieldConsts.ACCESS_REPORT, scrumRole.getReadReport());
+			valueSet.addInsertValue(ScrumRoleFieldConsts.ACCESS_RETROSPECTIVE, scrumRole.getAccessRetrospective());
+			valueSet.addInsertValue(ScrumRoleFieldConsts.ACCESS_SPRINT_BACKLOG, scrumRole.getAccessSprintBacklog());
+			valueSet.addInsertValue(ScrumRoleFieldConsts.ACCESS_SPRINT_PLAN, scrumRole.getAccessSprintPlan());
+			valueSet.addInsertValue(ScrumRoleFieldConsts.ACCESS_UNPLANNED, scrumRole.getAccessUnplannedItem());
+			valueSet.addInsertValue(ScrumRoleFieldConsts.ACCESS_TASKBOARD, scrumRole.getAccessTaskBoard());
+			valueSet.addInsertValue(ScrumRoleFieldConsts.ACCESS_EDIT_PROJECT, scrumRole.getEditProject());
+			valueSet.addInsertValue(ScrumRoleFieldConsts.CREATE_TIME, createTime);
+			valueSet.addInsertValue(ScrumRoleFieldConsts.UPDATE_TIME, createTime);
+
+			PreparedQuery query = valueSet.getPreparedInsertQuery();
+			try (PreparedStatement ps = conn.prepareStatement(query.getSql())) {
+				query.bind(ps);
+				ps.executeUpdate();
+			}
 		}
 	}
 	
-	private void createSequenceData(long pid) throws DaoCheckException {
-		SequenceObject sequence = new SequenceObject();
-		sequence.setProjectId(pid);
-		sequence.setReleaseIndex(0);
-		sequence.setSprintIndex(0);
-		sequence.setIssueIndex(0);
-		sequence.setTagIndex(0);
-		sequence.setIncrement(1);
-		SequenceDao.getInstance().create(sequence);
+	private void createSequenceData(Connection conn, long pid) throws SQLException {
+		IQueryValueSet valueSet = new MySQLQuerySet();
+		valueSet.addTableName(SequenceFieldConsts.TABLE_NAME);
+		valueSet.addInsertValue(SequenceFieldConsts.PROJECT_ID, pid);
+		valueSet.addInsertValue(SequenceFieldConsts.RELEASE_ID, 0L);
+		valueSet.addInsertValue(SequenceFieldConsts.SPRINT_ID, 0L);
+		valueSet.addInsertValue(SequenceFieldConsts.ISSUE_ID, 0L);
+		valueSet.addInsertValue(SequenceFieldConsts.TAG_ID, 0L);
+		valueSet.addInsertValue(SequenceFieldConsts.INCREMENT, 1L);
+
+		PreparedQuery query = valueSet.getPreparedInsertQuery();
+		try (PreparedStatement ps = conn.prepareStatement(query.getSql())) {
+			query.bind(ps);
+			ps.executeUpdate();
+		}
 	}
 
 	public long createScrumRole(long projectId, RoleEnum role, ScrumRole scrumRole) {
@@ -220,11 +286,50 @@ public class ProjectDao extends AbstractDao<ProjectObject, ProjectObject> {
 
 	@Override
 	public boolean delete(long id) {
-		IQueryValueSet valueSet = new MySQLQuerySet();
-		valueSet.addTableName(ProjectFieldsConsts.TABLE_NAME);
-		valueSet.addEqualCondition(ProjectFieldsConsts.ID, id);
-		
-		return executeUpdateSafe(valueSet.getPreparedDeleteQuery());
+		try (Connection conn = getConnection()) {
+			boolean originalAutoCommit = conn.getAutoCommit();
+			conn.setAutoCommit(false);
+			try {
+				try (PreparedStatement ps = conn.prepareStatement(
+						"DELETE FROM `" + ScrumRoleFieldConsts.TABLE_NAME + "` WHERE `" + ScrumRoleFieldConsts.PROJECT_ID + "` = ?")) {
+					ps.setLong(1, id);
+					ps.executeUpdate();
+				}
+				try (PreparedStatement ps = conn.prepareStatement(
+						"DELETE FROM `" + ProjectRoleFieldConsts.TABLE_NAME + "` WHERE `" + ProjectRoleFieldConsts.PROJECT_ID + "` = ?")) {
+					ps.setLong(1, id);
+					ps.executeUpdate();
+				}
+				try (PreparedStatement ps = conn.prepareStatement(
+						"DELETE FROM `" + SequenceFieldConsts.TABLE_NAME + "` WHERE `" + SequenceFieldConsts.PROJECT_ID + "` = ?")) {
+					ps.setLong(1, id);
+					ps.executeUpdate();
+				}
+				int deleted;
+				try (PreparedStatement ps = conn.prepareStatement(
+						"DELETE FROM `" + ProjectFieldsConsts.TABLE_NAME + "` WHERE `" + ProjectFieldsConsts.ID + "` = ?")) {
+					ps.setLong(1, id);
+					deleted = ps.executeUpdate();
+				}
+				conn.commit();
+				return deleted > 0;
+			} catch (SQLException ex) {
+				try {
+					conn.rollback();
+				} catch (SQLException rollbackEx) {
+					ex.addSuppressed(rollbackEx);
+				}
+				throw ex;
+			} finally {
+				try {
+					conn.setAutoCommit(originalAutoCommit);
+				} catch (SQLException ignored) {
+				}
+			}
+		} catch (SQLException ex) {
+			logger.error("Failed to delete project id={}. ex: {}", id, ex.getMessage(), ex);
+			return false;
+		}
 	}
 
 	public ProjectObject convertProject(ResultSet result) throws SQLException {
