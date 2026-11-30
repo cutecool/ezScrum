@@ -7,7 +7,6 @@ import java.sql.Connection;
 import java.sql.PreparedStatement;
 import java.sql.ResultSet;
 import java.sql.SQLException;
-import java.sql.Statement;
 import java.util.ArrayList;
 import java.util.List;
 
@@ -18,8 +17,6 @@ import ntut.csie.ezScrum.dao.consts.AttachFileConsts;
 import ntut.csie.ezScrum.dao.enums.IssueType;
 import ntut.csie.ezScrum.dao.exception.DaoCheckException;
 import ntut.csie.ezScrum.dao.vo.AttachFileObject;
-import ntut.csie.ezScrum.issue.sql.service.core.IQueryValueSet;
-import ntut.csie.ezScrum.issue.sql.service.internal.MySQLQuerySet;
 
 public class AttachFileDao extends AbstractDao<AttachFileObject, AttachFileObject>{
 
@@ -60,9 +57,7 @@ public class AttachFileDao extends AbstractDao<AttachFileObject, AttachFileObjec
 				+ AttachFileConsts.CREATE_TIME
 				+ ") VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)";
 
-		mControl.connect();
-		Connection conn = mControl.getconnection();
-		try (PreparedStatement ps = conn.prepareStatement(sql, Statement.RETURN_GENERATED_KEYS)) {
+		return executePreparedInsert(sql, ps -> {
 			IssueType issueType = attachFile.getIssueType() != null ? attachFile.getIssueType() : IssueType.UNKNOWN;
 			ps.setLong(1, attachFile.getProjectId());
 			ps.setLong(2, attachFile.getIssueId());
@@ -73,72 +68,48 @@ public class AttachFileDao extends AbstractDao<AttachFileObject, AttachFileObjec
 			ps.setString(7, attachFile.getContentType() != null ? attachFile.getContentType() : "");
 			ps.setBytes(8, fileContent);
 			ps.setLong(9, currentTime);
-			ps.executeUpdate();
-			try (ResultSet keys = ps.getGeneratedKeys()) {
-				if (keys.next()) {
-					return keys.getLong(1);
-				}
-			}
-		} catch (SQLException ex) {
-			throw new DaoCheckException(ex);
-		}
-		return 0L;
+		});
 	}
 
 	@Override
 	public AttachFileObject get(long id) throws DaoCheckException {
-		IQueryValueSet valueSet = new MySQLQuerySet();
-		valueSet.addTableName(AttachFileConsts.TABLE_NAME);
-		valueSet.addEqualCondition(AttachFileConsts.ID, id);
-
-		String query = valueSet.getSelectQuery();
-		AttachFileObject attachFile = null;
-		try (ResultSet result = mControl.executeQuery(query)) {
+		String sql = "SELECT * FROM `" + AttachFileConsts.TABLE_NAME + "` WHERE `" + AttachFileConsts.ID + "` = ?";
+		return executePreparedQuery(sql, ps -> ps.setLong(1, id), result -> {
 			if (result.next()) {
-				attachFile = convert(result);
+				return convert(result);
 			}
-		} catch (SQLException ex) {
-			throw new DaoCheckException(ex);
-		}
-		return attachFile;
+			return null;
+		});
 	}
 	
 	public List<AttachFileObject> getAttachFilesByStoryId(long storyUniqueId) throws DaoCheckException {
-		IQueryValueSet valueSet = new MySQLQuerySet();
-		valueSet.addTableName(AttachFileConsts.TABLE_NAME);
-		valueSet.addEqualCondition(AttachFileConsts.ISSUE_ID, storyUniqueId);
-		valueSet.addEqualCondition(AttachFileConsts.ISSUE_TYPE, IssueType.STORY.getIndex());
-		valueSet.setOrderBy(AttachFileConsts.CREATE_TIME, IQueryValueSet.ASC_ORDER);
-
-		String query = valueSet.getSelectQuery();
-		List<AttachFileObject> attachFiles = new ArrayList<>();
-		try (ResultSet result = mControl.executeQuery(query)) {
+		String sql = "SELECT * FROM `" + AttachFileConsts.TABLE_NAME + "` WHERE `" + AttachFileConsts.ISSUE_ID
+				+ "` = ? AND `" + AttachFileConsts.ISSUE_TYPE + "` = ? ORDER BY `" + AttachFileConsts.CREATE_TIME + "` ASC";
+		return executePreparedQuery(sql, ps -> {
+			ps.setLong(1, storyUniqueId);
+			ps.setInt(2, IssueType.STORY.getIndex());
+		}, result -> {
+			List<AttachFileObject> attachFiles = new ArrayList<>();
 			while (result.next()) {
 				attachFiles.add(convert(result));
 			}
-		} catch (SQLException ex) {
-			throw new DaoCheckException(ex);
-		}
-		return attachFiles;
+			return attachFiles;
+		});
 	}
 	
 	public List<AttachFileObject> getAttachFilesByTaskId(long taskUniqueId) throws DaoCheckException {
-		IQueryValueSet valueSet = new MySQLQuerySet();
-		valueSet.addTableName(AttachFileConsts.TABLE_NAME);
-		valueSet.addEqualCondition(AttachFileConsts.ISSUE_ID, taskUniqueId);
-		valueSet.addEqualCondition(AttachFileConsts.ISSUE_TYPE, IssueType.TASK.getIndex());
-		valueSet.setOrderBy(AttachFileConsts.CREATE_TIME, IQueryValueSet.ASC_ORDER);
-
-		String query = valueSet.getSelectQuery();
-		List<AttachFileObject> attachFiles = new ArrayList<>();
-		try (ResultSet result = mControl.executeQuery(query)) {
+		String sql = "SELECT * FROM `" + AttachFileConsts.TABLE_NAME + "` WHERE `" + AttachFileConsts.ISSUE_ID
+				+ "` = ? AND `" + AttachFileConsts.ISSUE_TYPE + "` = ? ORDER BY `" + AttachFileConsts.CREATE_TIME + "` ASC";
+		return executePreparedQuery(sql, ps -> {
+			ps.setLong(1, taskUniqueId);
+			ps.setInt(2, IssueType.TASK.getIndex());
+		}, result -> {
+			List<AttachFileObject> attachFiles = new ArrayList<>();
 			while (result.next()) {
 				attachFiles.add(convert(result));
 			}
-		} catch (SQLException ex) {
-			throw new DaoCheckException(ex);
-		}
-		return attachFiles;
+			return attachFiles;
+		});
 	}
 
 	@Override
@@ -148,12 +119,13 @@ public class AttachFileDao extends AbstractDao<AttachFileObject, AttachFileObjec
 
 	@Override
 	public boolean delete(long id) {
-		IQueryValueSet valueSet = new MySQLQuerySet();
-		valueSet.addTableName(AttachFileConsts.TABLE_NAME);
-		valueSet.addEqualCondition(AttachFileConsts.ID, id);
-		
-		String query = valueSet.getDeleteQuery();
-		return mControl.executeUpdate(query);
+		String sql = "DELETE FROM `" + AttachFileConsts.TABLE_NAME + "` WHERE `" + AttachFileConsts.ID + "` = ?";
+		try {
+			return executePreparedUpdate(sql, ps -> ps.setLong(1, id));
+		} catch (DaoCheckException ex) {
+			logger.error("Failed to delete attach file id={}. ex: {}", id, ex.getMessage(), ex);
+			return false;
+		}
 	}
 	
 	public File getFileFromAttachFile(AttachFileObject attachFile) {
@@ -162,9 +134,8 @@ public class AttachFileDao extends AbstractDao<AttachFileObject, AttachFileObjec
 		}
 		String sql = "SELECT `" + AttachFileConsts.FILE_NAME + "`, `" + AttachFileConsts.CONTENT
 				+ "` FROM `" + AttachFileConsts.TABLE_NAME + "` WHERE `" + AttachFileConsts.ID + "` = ?";
-		mControl.connect();
-		Connection conn = mControl.getconnection();
-		try (PreparedStatement ps = conn.prepareStatement(sql)) {
+		try (Connection conn = getConnection();
+				PreparedStatement ps = conn.prepareStatement(sql)) {
 			ps.setLong(1, attachFile.getId());
 			try (ResultSet result = ps.executeQuery()) {
 				if (result.next()) {

@@ -29,9 +29,9 @@ public class MySQLControl implements ISQLControl {
 	Configuration mConfig = null;
 
 	Connection mConnection = null;
-	DataSource mDataSource = null;
+	private volatile DataSource mDataSource = null;
 
-	String[] mKeys;
+	String[] mKeys = new String[0];
 	
 	public MySQLControl(Configuration config) {
 		mConfig = config;
@@ -58,30 +58,50 @@ public class MySQLControl implements ISQLControl {
 		mPassword = password;
 	}
 
-	public void connect() {
-		try {
-			if (mDataSource == null) {
-				mDataSource = ConnectionPoolManager.getInstance().getConnectionPool(MYSQL_DRIVER, getURL(), mUser, mPassword);
+	private DataSource getOrCreateDataSource() {
+		if (mDataSource == null) {
+			synchronized (this) {
+				if (mDataSource == null) {
+					mDataSource = ConnectionPoolManager.getInstance()
+							.getConnectionPool(MYSQL_DRIVER, getURL(), mUser, mPassword);
+				}
 			}
+		}
+		return mDataSource;
+	}
 
-			// 只有在Connection為null或者是Connection已經Close的情況下才進行Connection
-			if (mConnection == null || mConnection.isClosed())
-				mConnection = mDataSource.getConnection();
-
+	/**
+	 * Borrow a fresh Connection from the c3p0 pool.
+	 * Callers MUST close the returned Connection (e.g. via try-with-resources) to return it to the pool.
+	 */
+	public Connection getPooledConnection() throws SQLException {
+		try {
+			return getOrCreateDataSource().getConnection();
 		} catch (SQLException e) {
-			System.out.println(e.getMessage());
 			mDataSource = null;
 			ConnectionPoolManager.getInstance().RemoveConnectionPool(getURL());
+			throw e;
+		}
+	}
+
+	public void connect() {
+		try {
+			// 只有在Connection為null或者是Connection已經Close的情況下才進行Connection
+			if (mConnection == null || mConnection.isClosed())
+				mConnection = getPooledConnection();
+
+		} catch (SQLException e) {
+			logger.error("Failed to connect to MySQL: {}", e.getMessage(), e);
 		}
 	}
 	
 	public void reconnect() {
 		try {
-			mDataSource = ConnectionPoolManager.getInstance().getConnectionPool(MYSQL_DRIVER, getURL(), mUser, mPassword);
-			mConnection = mDataSource.getConnection();
-		} catch(SQLException e) {
 			mDataSource = null;
 			ConnectionPoolManager.getInstance().RemoveConnectionPool(getURL());
+			mConnection = getPooledConnection();
+		} catch(SQLException e) {
+			logger.error("Failed to reconnect to MySQL: {}", e.getMessage(), e);
 		}
 	}
 
@@ -90,7 +110,7 @@ public class MySQLControl implements ISQLControl {
 		try {
 			mConnection = DriverManager.getConnection(getServerURL(), mUser, mPassword);
 		} catch (SQLException e) {
-			System.out.println(e.getMessage());
+			logger.error("Failed to connect to MySQL server: {}", e.getMessage(), e);
 		}
 	}
 
@@ -115,13 +135,19 @@ public class MySQLControl implements ISQLControl {
 	}
 	
 	public Long executeInsert(String sql) {
-//		if (logger.isTraceEnabled())
-			logger.info("sql: {}", sql);
-		execute(sql, true);
-		
-		if (mKeys.length == 0)
-			return 0L;
-		return Long.parseLong(mKeys[0]);
+		loggerQuerySql(sql);
+		try (Connection conn = getPooledConnection();
+				Statement statement = conn.createStatement()) {
+			statement.executeUpdate(sql, Statement.RETURN_GENERATED_KEYS);
+			try (ResultSet keys = statement.getGeneratedKeys()) {
+				if (keys.next()) {
+					return keys.getLong(1);
+				}
+			}
+		} catch (SQLException ex) {
+			logger.error("Fail to execute insert sql. ex: {}", ex.getMessage(), ex);
+		}
+		return 0L;
 	}
  
 	public boolean execute(String query) {
@@ -129,7 +155,20 @@ public class MySQLControl implements ISQLControl {
 	}
 
 	public boolean execute(String query, boolean returnKeys) {
-		try (Statement statement = mConnection.createStatement()) {
+		if (mConnection != null) {
+			try (Statement statement = mConnection.createStatement()) {
+				if (returnKeys) {
+					setKeys(statement, query);
+				} else {
+					return statement.execute(query);
+				}
+			} catch (SQLException ex) {
+				logger.error("Fail to execute sql. ex: {}", ex.getMessage(), ex);
+			}
+			return false;
+		}
+		try (Connection conn = getPooledConnection();
+				Statement statement = conn.createStatement()) {
 			if (returnKeys) {
 				setKeys(statement, query);
 			} else {
@@ -154,17 +193,15 @@ public class MySQLControl implements ISQLControl {
 	public boolean executeUpdate(String query, boolean returnKeys) {
 		loggerQuerySql(query);
 		
-		try (Statement statement = mConnection.createStatement()) {
+		try (Connection conn = getPooledConnection();
+				Statement statement = conn.createStatement()) {
 			if (returnKeys) {
 				setKeys(statement, query);
 			} else {
-				if (statement.executeUpdate(query) > 0) {
-					return true;
-				}
-				return false;
+				return statement.executeUpdate(query) > 0;
 			}
 		} catch (SQLException e) {
-			logger.error(e.getMessage());
+			logger.error("Fail to execute update sql. ex: {}", e.getMessage(), e);
 		}
 		return false;
 	}
@@ -172,11 +209,14 @@ public class MySQLControl implements ISQLControl {
 	public ResultSet executeQuery(String query) {
 		loggerQuerySql(query);
 		
+		if (mConnection == null) {
+			connect();
+		}
 		// Test MySQL connection
 		try (Statement statement = mConnection.createStatement()) {
 			statement.execute("Select 1;");
-		} catch (SQLException e) {
-			logger.error(e.getMessage());
+		} catch (Exception e) {
+			logger.error("Connection check failed, reconnecting: {}", e.getMessage());
 			reconnect();
 		}
 		
@@ -185,7 +225,7 @@ public class MySQLControl implements ISQLControl {
 			Statement statement = mConnection.createStatement();
 			result = statement.executeQuery(query);
 		} catch (SQLException e) {
-			logger.error(e.getMessage());
+			logger.error("Fail to execute query sql. ex: {}", e.getMessage(), e);
 			return null;
 		}
 		return result;
