@@ -239,13 +239,6 @@ public class MantisService extends AbstractMantisService implements IITSService 
 				if (!initiateDB()) {
 					return false;
 				}
-			} else if (!isAllFunctionExist()) {
-				logger.info("Optional legacy sequence functions missing in '{}'. Attempting to initialize...", MANTIS_DB_NAME);
-				try {
-					initiateFunctions();
-				} catch (SQLException fnEx) {
-					logger.warn("Skipped legacy sequence function creation (SequenceDao uses transactional SQL directly): {}", fnEx.getMessage());
-				}
 			}
 
 			return true;

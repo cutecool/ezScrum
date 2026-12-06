@@ -267,13 +267,13 @@ public class InitialSQL {
 		List<String> sqlStats = 
 		Arrays.asList(
 				"INSERT INTO `unplanned` VALUES(1, 1, 'UNPLANNED_1', 123, 5, 1, 'TEST_NOTE', 'new', 1, 1, 1650806920883, 1650806920883);",
-				"INSERT INTO `unplanned` VALUES(2, 2, 'UNPLANNED_2', 234, 8, 2, 'TEST_NOTE', 'assigned', 1, -1, 1650806920884, 1650806920884);",
+				"INSERT INTO `unplanned` VALUES(2, 2, 'UNPLANNED_2', 234, 8, 2, 'TEST_NOTE', 'assigned', 1, 0, 1650806920884, 1650806920884);",
 				"INSERT INTO `unplanned` VALUES(3, 3, 'UNPLANNED_3', 345, 13, 3, 'TEST_NOTE', 'closed', 1, 1, 1650806920885, 1650806920885);",
 				"INSERT INTO `unplanned` VALUES(4, 1, 'UNPLANNED_4', 123, 5, 1, 'TEST_NOTE', 'new', 2, 3, 1650806920883, 1650806920883);",
 				"INSERT INTO `unplanned` VALUES(5, 2, 'UNPLANNED_5', 234, 8, 2, 'TEST_NOTE', 'assigned', 2, 3, 1650806920884, 1650806920884);",
 				"INSERT INTO `unplanned` VALUES(6, 3, 'UNPLANNED_6', 345, 13, 3, 'TEST_NOTE', 'closed', 2, 3, 1650806920885, 1650806920885);",
 				"INSERT INTO `unplanned` VALUES(7, 4, 'UNPLANNED_7', 123, 5, 1, 'TEST_NOTE', 'new', 1, 2, 1650806920883, 1650806920883);",
-				"INSERT INTO `unplanned` VALUES(8, 5, 'UNPLANNED_8', 234, 8, 2, 'TEST_NOTE', 'assigned', 1, -1, 1650806920884, 1650806920884);",
+				"INSERT INTO `unplanned` VALUES(8, 5, 'UNPLANNED_8', 234, 8, 2, 'TEST_NOTE', 'assigned', 1, 0, 1650806920884, 1650806920884);",
 				"INSERT INTO `unplanned` VALUES(9, 6, 'UNPLANNED_9', 345, 13, 3, 'TEST_NOTE', 'closed', 1, 1, 1650806920885, 1650806920885);");
 		dbHelper.doSQL(sqlStats);
 	}
