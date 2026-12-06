@@ -150,7 +150,7 @@ public class StoryDao extends AbstractDao<StoryObject, StoryObject> {
 		return story;
 	}
 
-	private int parseStoryStatus(String rawStatus) {
+	public static int parseStoryStatus(String rawStatus) {
 		if (rawStatus == null) {
 			return StoryObject.STATUS_UNCHECK;
 		}

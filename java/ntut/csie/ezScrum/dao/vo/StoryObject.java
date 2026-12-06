@@ -180,11 +180,8 @@ public class StoryObject implements IBaseObject {
 			if (historyType == HistoryType.STATUS
 					&& historyTime <= lastSecondOfTheDate) {
 				String statusInHistory = history.getNewValue();
-				if (statusInHistory.equals(String.valueOf(STATUS_UNCHECK))) {
-					status = STATUS_UNCHECK;
-				} else if (history.getNewValue().equals(
-						String.valueOf(STATUS_DONE))) {
-					status = STATUS_DONE;
+				if (statusInHistory != null && !statusInHistory.trim().isEmpty()) {
+					status = StoryDao.parseStoryStatus(statusInHistory);
 				}
 			}
 		}

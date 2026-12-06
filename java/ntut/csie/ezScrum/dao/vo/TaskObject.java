@@ -202,12 +202,8 @@ public class TaskObject implements IBaseObject {
 			HistoryType historyType = history.getHistoryType();
 			if (historyType == HistoryType.STATUS && historyTime <= lastSecondOfTheDate) {
 				String statusInHistory = history.getNewValue();
-				if (statusInHistory.equals(TaskStatus.CHECKOUT.getName())) {
-					status = TaskStatus.CHECKOUT;
-				} else if (history.getNewValue().equals(TaskStatus.DONE.getName())) {
-					status = TaskStatus.DONE;
-				} else if (history.getNewValue().equals(TaskStatus.UNCHECK.getName())) {
-					status = TaskStatus.UNCHECK;
+				if (statusInHistory != null && !statusInHistory.trim().isEmpty()) {
+					status = TaskStatus.parse(statusInHistory);
 				}
 			}
 		}
@@ -234,7 +230,7 @@ public class TaskObject implements IBaseObject {
 		for (HistoryObject history : getHistories()) {
 			long historyTime = history.getCreateTime();
 			if (history.getHistoryType() == HistoryType.STATUS &&
-				history.getNewValue().equals(TaskStatus.DONE.getName())) {
+				TaskStatus.parse(history.getNewValue()) == TaskStatus.DONE) {
 				if (doneTime < historyTime) {
 					doneTime = historyTime;
 				}
