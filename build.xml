@@ -1,0 +1,194 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<project name="ezScrum" default="release" basedir=".">
+	<description>
+		Official ezScrum Web Service Release Build Script (Ant).
+		Compiles java/ (excluding SaaS/) with JDK 8 into WebContent/WEB-INF/lib/ezscrum-${version}.jar
+		(no loose .class files under WEB-INF/classes), packages runtime-only Jetty start.jar and
+		setup/start/stop scripts, and produces dist/ezScrum-${version}.zip and .tar.gz.
+	</description>
+
+	<!-- =================================================================== -->
+	<!-- Properties (all overridable via -Dkey=value)                        -->
+	<!-- =================================================================== -->
+	<property name="version" value="1.8.0" />
+	<property name="javac.version" value="1.8" />
+	<property name="javac.encoding" value="UTF-8" />
+
+	<property name="src.java.dir" location="java" />
+	<property name="web.dir" location="WebContent" />
+	<property name="web.lib.dir" location="WebContent/WEB-INF/lib" />
+	<property name="lib.dir" location="lib" />
+	<property name="release.scripts.dir" location="scripts/release" />
+
+	<property name="dist.dir" location="dist" />
+	<property name="pkg.name" value="ezScrum-${version}" />
+	<property name="stage.base" location="${dist.dir}/stage_tmp" />
+	<property name="stage.root" location="${stage.base}/${pkg.name}" />
+	<property name="compile.dir" location="${stage.base}/compiled_classes" />
+	<property name="start.jar.dir" location="${stage.base}/start_jar_classes" />
+
+	<property name="app.jar.name" value="ezscrum-${version}.jar" />
+	<property name="zip.file" location="${dist.dir}/${pkg.name}.zip" />
+	<property name="targz.file" location="${dist.dir}/${pkg.name}.tar.gz" />
+
+	<!-- =================================================================== -->
+	<!-- Classpaths                                                          -->
+	<!-- =================================================================== -->
+	<path id="compile.classpath">
+		<fileset dir="${lib.dir}/Jetty" includes="*.jar" />
+		<fileset dir="${lib.dir}/tomcat5.5" includes="*.jar" />
+		<fileset dir="${lib.dir}" includes="*.jar" />
+		<fileset dir="${lib.dir}/aspectj" includes="*.jar" />
+		<fileset dir="${web.lib.dir}" includes="*.jar" />
+	</path>
+
+	<!-- =================================================================== -->
+	<!-- Target: clean / clean-all                                           -->
+	<!-- =================================================================== -->
+	<target name="clean" description="Remove temporary staging directory and current version archives">
+		<delete dir="${stage.base}" />
+		<delete file="${zip.file}" />
+		<delete file="${targz.file}" />
+	</target>
+
+	<target name="clean-all" description="Remove entire dist/ directory">
+		<delete dir="${dist.dir}" />
+	</target>
+
+	<!-- =================================================================== -->
+	<!-- Target: init                                                        -->
+	<!-- =================================================================== -->
+	<target name="init" description="Initialize staging directories">
+		<echo message="=== Building ezScrum v${version} Web Service Release (Java ${java.version}) ===" />
+		<mkdir dir="${dist.dir}" />
+		<mkdir dir="${compile.dir}" />
+		<mkdir dir="${start.jar.dir}" />
+		<mkdir dir="${stage.root}" />
+	</target>
+
+	<!-- =================================================================== -->
+	<!-- Target: compile                                                     -->
+	<!-- =================================================================== -->
+	<target name="compile" depends="init" description="Compile java/ sources (excluding SaaS/) with JDK 8">
+		<echo message="[1/5] Compiling java/ sources (source=${javac.version}, target=${javac.version})..." />
+		<javac srcdir="${src.java.dir}"
+			destdir="${compile.dir}"
+			source="${javac.version}"
+			target="${javac.version}"
+			encoding="${javac.encoding}"
+			debug="on"
+			deprecation="off"
+			includeantruntime="false">
+			<classpath refid="compile.classpath" />
+			<exclude name="**/SaaS/**" />
+		</javac>
+	</target>
+
+	<!-- =================================================================== -->
+	<!-- Target: stage                                                       -->
+	<!-- =================================================================== -->
+	<target name="stage" depends="compile" description="Assemble clean standalone Web Service staging directory (with ezscrum JAR)">
+		<!-- 2. Copy WebContent (clean: no loose .class files, no dev Workspace folders) -->
+		<echo message="[2/5] Copying WebContent and runtime-only libraries..." />
+		<copy todir="${stage.root}/WebContent" includeEmptyDirs="true">
+			<fileset dir="${web.dir}">
+				<exclude name="WEB-INF/classes/**" />
+				<exclude name="Workspace/**" />
+			</fileset>
+		</copy>
+		<copy todir="${stage.root}/WebContent/Workspace/_metadata" includeEmptyDirs="true">
+			<fileset dir="${web.dir}/Workspace/_metadata" />
+		</copy>
+		<!-- Keep WEB-INF/classes empty (all compiled code lives in WEB-INF/lib/ezscrum-${version}.jar) -->
+		<mkdir dir="${stage.root}/WebContent/WEB-INF/classes" />
+
+		<!-- Copy runtime-only Jetty server jars (exclude test, mockito, jacoco, aspectj, easymock, wrapper) -->
+		<copy todir="${stage.root}/lib/Jetty">
+			<fileset dir="${lib.dir}/Jetty" includes="*.jar" />
+		</copy>
+		<copy todir="${stage.root}/lib/tomcat5.5">
+			<fileset dir="${lib.dir}/tomcat5.5" includes="*.jar" />
+		</copy>
+		<copy todir="${stage.root}/lib">
+			<fileset dir="${lib.dir}">
+				<include name="activation.jar" />
+				<include name="mail.jar" />
+				<include name="Executer.jar" />
+				<include name="agile.rl.jar" />
+			</fileset>
+		</copy>
+
+		<!-- 3. Package compiled ezScrum code + resources into WebContent/WEB-INF/lib/ezscrum-${version}.jar -->
+		<echo message="[3/5] Packaging WebContent/WEB-INF/lib/${app.jar.name}..." />
+		<jar destfile="${stage.root}/WebContent/WEB-INF/lib/${app.jar.name}">
+			<manifest>
+				<attribute name="Implementation-Title" value="ezScrum" />
+				<attribute name="Implementation-Version" value="${version}" />
+			</manifest>
+			<fileset dir="${compile.dir}" />
+			<!-- Include log4j.properties & ApplicationResources.properties (never commons-logging.properties) -->
+			<fileset dir="${src.java.dir}" includes="log4j.properties" />
+			<fileset dir="${web.dir}/WEB-INF/classes" includes="ApplicationResources.properties" />
+		</jar>
+
+		<!-- 4. Build start.jar (JettyServer*.class + runtime-only Class-Path manifest) -->
+		<echo message="[4/5] Building start.jar..." />
+		<copy todir="${start.jar.dir}">
+			<fileset dir="${compile.dir}" includes="ntut/csie/ezScrum/web/JettyServer*.class" />
+		</copy>
+		<path id="stage.runtime.lib.classpath">
+			<fileset dir="${stage.root}/lib" includes="**/*.jar" />
+		</path>
+		<manifestclasspath property="start.jar.classpath" jarfile="${stage.root}/start.jar">
+			<classpath refid="stage.runtime.lib.classpath" />
+		</manifestclasspath>
+		<jar destfile="${stage.root}/start.jar" basedir="${start.jar.dir}">
+			<manifest>
+				<attribute name="Main-Class" value="ntut.csie.ezScrum.web.JettyServer" />
+				<attribute name="Class-Path" value="${start.jar.classpath}" />
+			</manifest>
+		</jar>
+
+		<!-- 5. Copy server config and interactive/automated deploy scripts -->
+		<echo message="[5/5] Bundling JettyServer.xml and setup/start/stop scripts..." />
+		<copy file="JettyServer.xml" todir="${stage.root}" />
+		<copy file="ezScrum_default.ini" todir="${stage.root}" />
+		<copy file="README.md" todir="${stage.root}" />
+		<copy todir="${stage.root}">
+			<fileset dir="${release.scripts.dir}" />
+		</copy>
+		<!-- Ensure all shell scripts use Unix LF line endings -->
+		<fixcrlf srcdir="${stage.root}" includes="*.sh" eol="lf" eof="remove" encoding="UTF-8" />
+		<mkdir dir="${stage.root}/logs" />
+	</target>
+
+	<!-- =================================================================== -->
+	<!-- Target: package-zip / package-tar-gz                                -->
+	<!-- =================================================================== -->
+	<target name="package-zip" depends="stage" description="Create Windows/cross-platform .zip release archive">
+		<echo message="Creating ${zip.file}..." />
+		<zip destfile="${zip.file}">
+			<zipfileset dir="${stage.root}" prefix="${pkg.name}" excludes="*.sh" />
+			<zipfileset dir="${stage.root}" prefix="${pkg.name}" includes="*.sh" filemode="755" />
+		</zip>
+	</target>
+
+	<target name="package-tar-gz" depends="stage" description="Create Linux/macOS .tar.gz release archive">
+		<echo message="Creating ${targz.file}..." />
+		<tar destfile="${targz.file}" compression="gzip" longfile="gnu">
+			<tarfileset dir="${stage.root}" prefix="${pkg.name}" excludes="*.sh" />
+			<tarfileset dir="${stage.root}" prefix="${pkg.name}" includes="*.sh" filemode="755" />
+		</tar>
+	</target>
+
+	<!-- =================================================================== -->
+	<!-- Target: release (default)                                           -->
+	<!-- =================================================================== -->
+	<target name="release" depends="clean,package-zip,package-tar-gz" description="Build official .zip and .tar.gz Web Service release packages">
+		<delete dir="${stage.base}" />
+		<echo message="" />
+		<echo message="=== Release build completed successfully ===" />
+		<echo message="  ZIP   : ${zip.file}" />
+		<echo message="  TAR.GZ: ${targz.file}" />
+	</target>
+</project>
