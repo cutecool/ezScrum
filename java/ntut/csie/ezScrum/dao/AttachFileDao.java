@@ -21,6 +21,15 @@ import ntut.csie.ezScrum.dao.vo.AttachFileObject;
 public class AttachFileDao extends AbstractDao<AttachFileObject, AttachFileObject>{
 
 	private static final Logger logger = LoggerFactory.getLogger(AttachFileDao.class);
+	private static final String METADATA_COLUMNS = "`" + AttachFileConsts.ID + "`, `"
+			+ AttachFileConsts.PROJECT_ID + "`, `"
+			+ AttachFileConsts.ISSUE_ID + "`, `"
+			+ AttachFileConsts.ISSUE_TYPE + "`, `"
+			+ AttachFileConsts.FILE_NAME + "`, `"
+			+ AttachFileConsts.DISK_FILE + "`, `"
+			+ AttachFileConsts.FILE_SIZE + "`, `"
+			+ AttachFileConsts.CONTENT_TYPE + "`, `"
+			+ AttachFileConsts.CREATE_TIME + "`";
 	private static AttachFileDao sInstance = null;
 	
 	public static AttachFileDao getInstance() {
@@ -73,7 +82,7 @@ public class AttachFileDao extends AbstractDao<AttachFileObject, AttachFileObjec
 
 	@Override
 	public AttachFileObject get(long id) throws DaoCheckException {
-		String sql = "SELECT * FROM `" + AttachFileConsts.TABLE_NAME + "` WHERE `" + AttachFileConsts.ID + "` = ?";
+		String sql = "SELECT " + METADATA_COLUMNS + " FROM `" + AttachFileConsts.TABLE_NAME + "` WHERE `" + AttachFileConsts.ID + "` = ?";
 		return executePreparedQuery(sql, ps -> ps.setLong(1, id), result -> {
 			if (result.next()) {
 				return convert(result);
@@ -83,7 +92,7 @@ public class AttachFileDao extends AbstractDao<AttachFileObject, AttachFileObjec
 	}
 	
 	public List<AttachFileObject> getAttachFilesByStoryId(long storyUniqueId) throws DaoCheckException {
-		String sql = "SELECT * FROM `" + AttachFileConsts.TABLE_NAME + "` WHERE `" + AttachFileConsts.ISSUE_ID
+		String sql = "SELECT " + METADATA_COLUMNS + " FROM `" + AttachFileConsts.TABLE_NAME + "` WHERE `" + AttachFileConsts.ISSUE_ID
 				+ "` = ? AND `" + AttachFileConsts.ISSUE_TYPE + "` = ? ORDER BY `" + AttachFileConsts.CREATE_TIME + "` ASC";
 		return executePreparedQuery(sql, ps -> {
 			ps.setLong(1, storyUniqueId);
@@ -98,7 +107,7 @@ public class AttachFileDao extends AbstractDao<AttachFileObject, AttachFileObjec
 	}
 	
 	public List<AttachFileObject> getAttachFilesByTaskId(long taskUniqueId) throws DaoCheckException {
-		String sql = "SELECT * FROM `" + AttachFileConsts.TABLE_NAME + "` WHERE `" + AttachFileConsts.ISSUE_ID
+		String sql = "SELECT " + METADATA_COLUMNS + " FROM `" + AttachFileConsts.TABLE_NAME + "` WHERE `" + AttachFileConsts.ISSUE_ID
 				+ "` = ? AND `" + AttachFileConsts.ISSUE_TYPE + "` = ? ORDER BY `" + AttachFileConsts.CREATE_TIME + "` ASC";
 		return executePreparedQuery(sql, ps -> {
 			ps.setLong(1, taskUniqueId);
@@ -110,6 +119,25 @@ public class AttachFileDao extends AbstractDao<AttachFileObject, AttachFileObjec
 			}
 			return attachFiles;
 		});
+	}
+
+	public byte[] getContentBytes(long attachFileId) {
+		if (attachFileId <= 0) {
+			return null;
+		}
+		String sql = "SELECT `" + AttachFileConsts.CONTENT + "` FROM `" + AttachFileConsts.TABLE_NAME
+				+ "` WHERE `" + AttachFileConsts.ID + "` = ?";
+		try {
+			return executePreparedQuery(sql, ps -> ps.setLong(1, attachFileId), result -> {
+				if (result.next()) {
+					return result.getBytes(AttachFileConsts.CONTENT);
+				}
+				return null;
+			});
+		} catch (DaoCheckException ex) {
+			logger.error("Failed to read attach file bytes for id={}. ex: {}", attachFileId, ex.getMessage(), ex);
+			return null;
+		}
 	}
 
 	@Override

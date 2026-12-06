@@ -1,6 +1,8 @@
 package ntut.csie.ezScrum.web.action;
 
+import java.io.ByteArrayInputStream;
 import java.io.File;
+import java.io.InputStream;
 
 import javax.servlet.http.HttpServletRequest;
 import javax.servlet.http.HttpServletResponse;
@@ -58,31 +60,50 @@ public class FileDownloadAction extends DownloadAction {
 			fileName = new String(fileName.getBytes("UTF-8"), "ISO-8859-1");
 			response.setHeader("Content-disposition", "inline; filename=\"" + fileName + "\"");
 
-			// 優先讀取磁碟檔案，若不存在（例如 migration 後儲存於 DB LONGBLOB）則從 DB 讀取
-			File file = null;
+			String contentType = (attachFile.getContentType() != null && !attachFile.getContentType().isEmpty())
+					? attachFile.getContentType() : "application/octet-stream";
+
+			// 優先讀取磁碟檔案，若不存在（例如 migration 後儲存於 DB LONGBLOB）則直接自 DB 串流輸出，不落地暫存檔
 			if (attachFile.getDiskFile() != null && !attachFile.getDiskFile().isEmpty()) {
 				File diskFile = new File(attachFile.getDiskFile());
 				if (diskFile.exists() && diskFile.isFile()) {
-					file = diskFile;
+					return new FileStreamInfo(contentType, diskFile);
 				}
 			}
-			if (file == null) {
-				file = AttachFileDao.getInstance().getFileFromAttachFile(attachFile);
-			}
-			if (file == null || !file.exists()) {
+
+			byte[] contentBytes = AttachFileDao.getInstance().getContentBytes(attachFile.getId());
+			if (contentBytes == null) {
 				response.setStatus(404);
 				response.getWriter().write("File content not found!");
 				return null;
 			}
-			String contentType = (attachFile.getContentType() != null && !attachFile.getContentType().isEmpty())
-					? attachFile.getContentType() : "application/octet-stream";
-			StreamInfo fileStream = new FileStreamInfo(contentType, file);
-			return fileStream;
+			response.setContentLength(contentBytes.length);
+			return new ByteArrayStreamInfo(contentType, contentBytes);
 		} else {
 			response.setStatus(403);
 			response.getWriter().write("Can not download this file!");
 			return null;
 		}
 		
+	}
+
+	private static class ByteArrayStreamInfo implements StreamInfo {
+		private final String contentType;
+		private final byte[] bytes;
+
+		private ByteArrayStreamInfo(String contentType, byte[] bytes) {
+			this.contentType = contentType;
+			this.bytes = bytes;
+		}
+
+		@Override
+		public String getContentType() {
+			return contentType;
+		}
+
+		@Override
+		public InputStream getInputStream() {
+			return new ByteArrayInputStream(bytes);
+		}
 	}
 }
