@@ -37,7 +37,6 @@ import ntut.csie.ezScrum.issue.sql.service.core.Configuration;
 import ntut.csie.ezScrum.issue.sql.service.core.IITSService;
 import ntut.csie.ezScrum.issue.sql.service.core.IQueryValueSet;
 import ntut.csie.ezScrum.issue.sql.service.tool.ISQLControl;
-import ntut.csie.ezScrum.issue.sql.service.tool.internal.HSQLControl;
 import ntut.csie.ezScrum.issue.sql.service.tool.internal.MySQLControl;
 import ntut.csie.ezScrum.iteration.core.IStory;
 import ntut.csie.ezScrum.iteration.core.ScrumEnum;
@@ -74,30 +73,7 @@ public class MantisService extends AbstractMantisService implements IITSService 
 			MANTIS_DB_NAME = getConfig().getDBName();
 
 		// =========設定要使用的SQLControl============
-		ISQLControl control = null;
-		if (MANTIS_TABLE_TYPE.equalsIgnoreCase("MySQL")) {
-			control = new MySQLControl(config.getServerUrl(),
-					PORT_SERVICE_MYSQL, MANTIS_DB_NAME);
-		} else {
-			/*-----------------------------------------------------------
-			 *	如果是要使用Default SQL的設定，
-			 *	那麼ServerUrl的路徑要指到Workspace裡面
-			 *	所以要先取得Workspace的路徑
-			-------------------------------------------------------------*/
-			// 因為Default DB的檔案名稱預設就是ProjectName
-			String projectName = config.getProjectName();
-
-			// 如果是Default SQL的話，那麼DB路徑就會被設定為Project底下的資料夾+Project檔案名稱
-			// ex. WorkspacePath/ProjectName/ProjectName
-			String DBRootPath = new Workspace().getRoot()
-					.getProject(projectName).getFullPath().append(projectName)
-					.getPathString();
-
-			// 然後剩下的路徑啥就不會管他了
-			// ex. ProjectName.h2.db , 所以MANTIS_TABLE_NAME會被完全忽略 ....
-			control = new HSQLControl(DBRootPath, PORT_SERVICE_MYSQL,
-					projectName);
-		}
+		ISQLControl control = new MySQLControl(config);
 
 		control.setUser(config.getDBAccount());
 		control.setPassword(config.getDBPassword());

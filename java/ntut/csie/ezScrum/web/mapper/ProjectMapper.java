@@ -17,9 +17,7 @@ import ntut.csie.ezScrum.dao.vo.AccountObject;
 import ntut.csie.ezScrum.dao.vo.ProjectObject;
 import ntut.csie.ezScrum.issue.sql.service.core.Configuration;
 import ntut.csie.ezScrum.issue.sql.service.internal.MantisService;
-import ntut.csie.ezScrum.iteration.iternal.MantisProjectManager;
 import ntut.csie.ezScrum.pic.core.IUserSession;
-import ntut.csie.ezScrum.web.control.MantisAccountManager;
 import ntut.csie.ezScrum.web.dataInfo.ProjectInfo;
 import ntut.csie.ezScrum.web.form.ProjectInfoForm;
 import ntut.csie.jcis.project.core.ICVS;
@@ -167,11 +165,6 @@ public class ProjectMapper {
 		// 測試連線並且檢查DB內的Table是否正確
 		MantisService mantisService = new MantisService(tmpConfig);
 		mantisService.testConnect();
-
-		// Create Project in Mantis 因為確定 ITS 資料正確，所以不用再對
-		// createProject 做一次確認
-		MantisProjectManager pm = new MantisProjectManager(project, userSession);
-		pm.CreateProject(project.getName());
 	}
 
 	/**
@@ -301,18 +294,6 @@ public class ProjectMapper {
 		log.info("Source Path length:" + desc.getProjectReferences().length);
 
 		return form;
-	}
-
-	/**
-	 * 回傳此專案的Scrum Team 內可以存取 TaskBoard 權限的人，代表可以領取工作者
-	 * 
-	 * @param userSession
-	 * @param project
-	 */
-	@Deprecated
-	public List<String> getProjectScrumWorkerList(IUserSession userSession, IProject project) {
-		MantisAccountManager mantisAccountManager = new MantisAccountManager(userSession);
-		return mantisAccountManager.getScrumWorkers(project);
 	}
 
 	@Deprecated

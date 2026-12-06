@@ -14,7 +14,6 @@ import ntut.csie.ezScrum.dao.vo.ProjectObject;
 import ntut.csie.ezScrum.issue.sql.service.core.Configuration;
 import ntut.csie.ezScrum.issue.sql.service.internal.MantisService;
 import ntut.csie.ezScrum.issue.sql.service.internal.TestConnectException;
-import ntut.csie.ezScrum.iteration.iternal.MantisProjectManager;
 import ntut.csie.ezScrum.web.dataInfo.ProjectInfo;
 import ntut.csie.ezScrum.web.mapper.ProjectMapper;
 import ntut.csie.jcis.account.core.AccountFactory;
@@ -232,13 +231,6 @@ public class CreateProject {
 				mlog.info("class: CreateProject, method: project.delete(), exception: " + e1.toString());
 				e1.printStackTrace();
 			}
-		} catch (Exception e) {
-			e.printStackTrace();
-		}
-
-		MantisProjectManager pm = new MantisProjectManager(project, null);
-		try {
-			pm.CreateProject(project.getName());
 		} catch (Exception e) {
 			e.printStackTrace();
 		}
