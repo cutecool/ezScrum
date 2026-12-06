@@ -4,7 +4,6 @@
 		<wb-resource deploy-path="/WEB-INF/classes" source-path="/ezScrum_Model"/>
         <wb-resource deploy-path="/WEB-INF/classes" source-path="/java"/>
         <wb-resource deploy-path="/WEB-INF/classes" source-path="/test"/>
-        <wb-resource deploy-path="/WEB-INF/classes" source-path="/tools"/>
 		<property name="java-output-path" value="build/classes"/>
         <property name="context-root" value="ezScrum"/>
 	</wb-module>
