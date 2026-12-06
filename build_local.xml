@@ -198,13 +198,6 @@
 			<!-- 移除雲端版本的部分 -->
 			<exclude name="**/SaaS/**" />
 		</javac>
-
-		<!-- ======= for linux ======= -->
-		<!-- <javac srcdir="${Source.Java.Dir}:${Source.Test.Dir}:${Source.Tools.Dir}" 
-			destdir="${Output.Dir.Linux.Ubuntu}/WebContent/WEB-INF/classes" source="1.7" 
-			target="1.7" bootclasspath="${`}/rt.jar" deprecation="on" debug="on" encoding="UTF8"> 
-			<classpath refid="jetty.server.classpath" /> <classpath refid="web.library.classpath" 
-			/> </javac> -->
 	</target>
 
 	<target name="warProject" description="目前供做參考">
@@ -218,7 +211,7 @@
 			<lib dir="${Web.Library.Dir}">
 				<include name="*.jar" />
 			</lib>
-			<classes file="${Source.Java.Dir}/commons-logging.properties" />
+			<!-- 不打包 commons-logging.properties 至 WEB-INF/classes，避免 Jetty parent/child classloader 衝突 -->
 			<classes file="${Source.Java.Dir}/java.policy.txt" />
 			<classes file="${Source.Java.Dir}/log4j.properties" />
 		</war>
