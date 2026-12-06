@@ -23,21 +23,6 @@
         <servlet-name>action</servlet-name>
         <url-pattern>*.do</url-pattern>
     </servlet-mapping>
-   
-   
-   <!-- stapler setting-->
-   <servlet>
-  		<servlet-name>Stapler</servlet-name>
-  		<servlet-class>org.kohsuke.stapler.Stapler</servlet-class>
-	</servlet>
-
-	<servlet-mapping>
-  		<servlet-name>Stapler</servlet-name>
-  		<url-pattern>/</url-pattern>
-	</servlet-mapping>
-	<listener>
-	    <listener-class>ntut.csie.ezScrum.stapler.WebAppMain</listener-class>
-    </listener>
 	
 	<!-- Ensure JSP compiler receives decoded classpath when install path contains spaces -->
 	<listener>
