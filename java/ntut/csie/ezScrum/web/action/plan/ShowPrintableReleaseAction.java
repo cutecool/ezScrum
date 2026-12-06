@@ -1,37 +1,38 @@
 package ntut.csie.ezScrum.web.action.plan;
 
-import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.LinkedHashMap;
+import java.util.List;
+import java.util.Map;
 
 import javax.servlet.http.HttpServletRequest;
 import javax.servlet.http.HttpServletResponse;
-
-import ntut.csie.ezScrum.pic.core.IUserSession;
-import ntut.csie.ezScrum.pic.core.ScrumRole;
-import ntut.csie.ezScrum.web.dataObject.ProjectObject;
-import ntut.csie.ezScrum.web.dataObject.ReleaseObject;
-import ntut.csie.ezScrum.web.dataObject.SprintObject;
-import ntut.csie.ezScrum.web.dataObject.StoryObject;
-import ntut.csie.ezScrum.web.dataObject.TaskObject;
-import ntut.csie.ezScrum.web.helper.ReleasePlanHelper;
-import ntut.csie.ezScrum.web.logic.ScrumRoleLogic;
-import ntut.csie.ezScrum.web.logic.SprintBacklogLogic;
-import ntut.csie.ezScrum.web.support.SessionManager;
 
 import org.apache.struts.action.Action;
 import org.apache.struts.action.ActionForm;
 import org.apache.struts.action.ActionForward;
 import org.apache.struts.action.ActionMapping;
 
+import ntut.csie.ezScrum.dao.vo.ProjectObject;
+import ntut.csie.ezScrum.dao.vo.ReleaseObject;
+import ntut.csie.ezScrum.dao.vo.SprintObject;
+import ntut.csie.ezScrum.dao.vo.StoryObject;
+import ntut.csie.ezScrum.dao.vo.TaskObject;
+import ntut.csie.ezScrum.pic.core.IUserSession;
+import ntut.csie.ezScrum.pic.core.ScrumRole;
+import ntut.csie.ezScrum.web.helper.ReleasePlanHelper;
+import ntut.csie.ezScrum.web.logic.ScrumRoleLogic;
+import ntut.csie.ezScrum.web.logic.SprintBacklogLogic;
+import ntut.csie.ezScrum.web.support.SessionManager;
+
 public class ShowPrintableReleaseAction extends Action {
 
 	public ActionForward execute(ActionMapping mapping, ActionForm form,
 			HttpServletRequest request, HttpServletResponse response) {
 		
-		HashMap<String, Float> tatolStoryPoints;
-		HashMap<String, ArrayList<StoryObject>> storiesMap;
-		LinkedHashMap<Long, ArrayList<TaskObject>> TaskMap;
+		Map<String, Float> tatolStoryPoints;
+		Map<String, List<StoryObject>> storiesMap;
+		Map<Long, List<TaskObject>> taskMap;
 		
 		// get session info
 		ProjectObject project = SessionManager.getProjectObject(request);
@@ -52,18 +53,18 @@ public class ShowPrintableReleaseAction extends Action {
     	ReleasePlanHelper releasePlanHelper = new ReleasePlanHelper(project);
     	ReleaseObject release = releasePlanHelper.getReleasePlan(releaseId);		
     	//initial data
-    	storiesMap = new HashMap<String, ArrayList<StoryObject>>();
-    	tatolStoryPoints = new HashMap<String, Float>();
-    	TaskMap = new LinkedHashMap<Long, ArrayList<TaskObject>>();
+    	storiesMap = new HashMap<>();
+    	tatolStoryPoints = new HashMap<>();
+    	taskMap = new LinkedHashMap<>();
     	//get sprints information of the release(release id) 
     	
     	try {
-	    	ArrayList<SprintObject> sprints = release.getSprints();
+    		List<SprintObject> sprints = release.getSprintsByRelease();
 	    	if(sprints != null) {
 	    		for (SprintObject sprint : sprints) {
 	    			String sprintId = String.valueOf(sprint.getId());
 		    		SprintBacklogLogic sprintBacklogLogic = new SprintBacklogLogic(project, Long.parseLong(sprintId));
-		    		ArrayList<StoryObject> stories = sprintBacklogLogic.getStoriesSortedByImpInSprint();
+		    		List<StoryObject> stories = sprintBacklogLogic.getStoriesSortedByImpInSprint();
 		    		storiesMap.put(sprintId, stories);
 	    		
 		    		//the sum of story points
@@ -77,7 +78,7 @@ public class ShowPrintableReleaseAction extends Action {
 					// print task information
 					if (printTask) {
 						for (StoryObject story : stories) {
-							TaskMap.put(story.getId(), story.getTasks());
+							taskMap.put(story.getId(), story.getTasksBySpecificStory());
 						}
 					}
 				}
@@ -87,7 +88,7 @@ public class ShowPrintableReleaseAction extends Action {
 	    	request.setAttribute("release", release);
 			request.setAttribute("sprints", sprints);
 			request.setAttribute("stories", storiesMap);
-			request.setAttribute("TaskMap", TaskMap);
+			request.setAttribute("TaskMap", taskMap);
 			request.setAttribute("tatolStoryPoints", tatolStoryPoints);
 			
 			ScrumRole scrumRole = new ScrumRoleLogic().getScrumRole(project, session.getAccount());

@@ -1,21 +1,20 @@
 package ntut.csie.ezScrum.restful.mobile.service;
 
-import java.sql.SQLException;
-import java.util.ArrayList;
-
-import ntut.csie.ezScrum.web.dataInfo.TaskInfo;
-import ntut.csie.ezScrum.web.dataObject.AccountObject;
-import ntut.csie.ezScrum.web.dataObject.ProjectObject;
-import ntut.csie.ezScrum.web.dataObject.TaskObject;
-import ntut.csie.ezScrum.web.helper.ProductBacklogHelper;
-import ntut.csie.ezScrum.web.helper.ProjectHelper;
-import ntut.csie.ezScrum.web.helper.SprintBacklogHelper;
-import ntut.csie.jcis.account.core.LogonException;
+import java.util.List;
 
 import org.codehaus.jettison.json.JSONException;
 import org.codehaus.jettison.json.JSONObject;
 
 import com.google.gson.Gson;
+
+import ntut.csie.ezScrum.dao.vo.AccountObject;
+import ntut.csie.ezScrum.dao.vo.ProjectObject;
+import ntut.csie.ezScrum.dao.vo.TaskObject;
+import ntut.csie.ezScrum.web.dataInfo.TaskInfo;
+import ntut.csie.ezScrum.web.helper.ProductBacklogHelper;
+import ntut.csie.ezScrum.web.helper.ProjectHelper;
+import ntut.csie.ezScrum.web.helper.SprintBacklogHelper;
+import ntut.csie.jcis.account.core.LogonException;
 
 public class TaskWebService extends ProjectWebService {
 	private SprintBacklogHelper mSprintBacklogHelper;
@@ -43,10 +42,9 @@ public class TaskWebService extends ProjectWebService {
 	/**
 	 * 取得可以被加到 story 的已存在 task
 	 * @return
-	 * @throws SQLException 
 	 */
-	public String getTasksWithNoParent() throws SQLException {
-		ArrayList<TaskObject> existingTasks = mProductBacklogHelper.getTasksWithNoParent();
+	public String getTasksWithNoParent() {
+		List<TaskObject> existingTasks = mProductBacklogHelper.getTasksWithNoParent();
 		Gson gson = new Gson();
 		return gson.toJson(existingTasks);
 	}
@@ -63,10 +61,10 @@ public class TaskWebService extends ProjectWebService {
 		TaskInfo taskInfo = new TaskInfo();
 		taskInfo.taskId = Long.parseLong(taskJSon.getString("id"));
 		taskInfo.name = taskJSon.getString("name");
-		taskInfo.estimate = Integer.parseInt(taskJSon.getString("estimate"));
-		taskInfo.remains = Integer.parseInt(taskJSon.getString("remains"));
+		taskInfo.estimate = Double.parseDouble(taskJSon.getString("estimate"));
+		taskInfo.remains = Double.parseDouble(taskJSon.getString("remains"));
 		taskInfo.notes = taskJSon.getString("notes");
-		taskInfo.actual = Integer.parseInt(taskJSon.getString("actual"));
+		taskInfo.actual = Double.parseDouble(taskJSon.getString("actual"));
 		taskInfo.storyId = storyId;
 		taskInfo.projectId = mProject.getId();
 		
@@ -103,10 +101,10 @@ public class TaskWebService extends ProjectWebService {
 		TaskInfo taskInfo = new TaskInfo();
 		taskInfo.taskId = Long.parseLong(taskJSon.getString("id"));
 		taskInfo.name = taskJSon.getString("name");
-		taskInfo.estimate = Integer.parseInt(taskJSon.getString("estimate"));
-		taskInfo.remains = Integer.parseInt(taskJSon.getString("remains"));
+		taskInfo.estimate = Double.parseDouble(taskJSon.getString("estimate"));
+		taskInfo.remains = Double.parseDouble(taskJSon.getString("remains"));
 		taskInfo.notes = taskJSon.getString("notes");
-		taskInfo.actual = Integer.parseInt(taskJSon.getString("actual"));
+		taskInfo.actual = Double.parseDouble(taskJSon.getString("actual"));
 		
 		mSprintBacklogHelper.updateTask(taskInfo, taskJSon.getString("handler"), taskJSon.getString("partner"));
 		return "true";

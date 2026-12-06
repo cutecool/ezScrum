@@ -1,20 +1,21 @@
 package ntut.csie.ezScrum.restful.mobile.controller.v2;
 
 import java.util.ArrayList;
+import java.util.List;
 
 import javax.ws.rs.Path;
 import javax.ws.rs.core.MultivaluedMap;
 import javax.ws.rs.core.Response;
 import javax.ws.rs.core.UriInfo;
 
-import ntut.csie.ezScrum.restful.mobile.support.ConvertSprintBacklog;
-import ntut.csie.ezScrum.web.dataObject.AccountObject;
-import ntut.csie.ezScrum.web.dataObject.ProjectObject;
-import ntut.csie.ezScrum.web.dataObject.StoryObject;
-import ntut.csie.ezScrum.web.dataObject.TaskObject;
-import ntut.csie.ezScrum.web.databaseEnum.TaskEnum;
-
 import org.codehaus.jettison.json.JSONObject;
+
+import ntut.csie.ezScrum.dao.consts.TaskFieldConsts;
+import ntut.csie.ezScrum.dao.vo.AccountObject;
+import ntut.csie.ezScrum.dao.vo.ProjectObject;
+import ntut.csie.ezScrum.dao.vo.StoryObject;
+import ntut.csie.ezScrum.dao.vo.TaskObject;
+import ntut.csie.ezScrum.restful.mobile.support.ConvertSprintBacklog;
 
 @Path("/tasks")
 public class TaskApi extends BaseAuthApi {
@@ -34,11 +35,11 @@ public class TaskApi extends BaseAuthApi {
 		MultivaluedMap<String, String> queries = uriInfo.getQueryParameters();
 		String projectName = queries.get("project_name").get(0);
 		ProjectObject project = ProjectObject.get(projectName);
-		ArrayList<StoryObject> storie = project.getStories();
-		ArrayList<TaskObject> tasks = new ArrayList<TaskObject>();
+		List<StoryObject> storie = project.getStories();
+		List<TaskObject> tasks = new ArrayList<>();
 		
 		for (StoryObject story : storie) {
-			tasks.addAll(story.getTasks());
+			tasks.addAll(story.getTasksBySpecificStory());
 		}
 
 		return response(200, ConvertSprintBacklog.getTasksJsonString(tasks));
@@ -48,13 +49,14 @@ public class TaskApi extends BaseAuthApi {
 	protected Response post(String entity) throws Exception {
 		JSONObject jsonEntity = new JSONObject(entity);
 		ProjectObject project = ProjectObject.get(jsonEntity.getString("project_name"));
-		TaskObject task = new TaskObject(project.getId());
-		task.setName(jsonEntity.getString(TaskEnum.NAME))
-		        .setNotes(jsonEntity.getString(TaskEnum.NOTES))
-		        .setStoryId(jsonEntity.getInt(TaskEnum.STORY_ID))
-		        .setHandlerId(jsonEntity.getLong(TaskEnum.HANDLER_ID))
-		        .setEstimate(jsonEntity.getInt(TaskEnum.ESTIMATE))
-		        .setRemains(jsonEntity.getInt(TaskEnum.REMAIN))
+		TaskObject task = new TaskObject();
+		task.setName(jsonEntity.getString(TaskFieldConsts.NAME))
+		        .setNotes(jsonEntity.getString(TaskFieldConsts.NOTES))
+		        .setStoryId(jsonEntity.getLong(TaskFieldConsts.STORY_ID))
+		        .setHandlerId(jsonEntity.getLong(TaskFieldConsts.HANDLER))
+		        .setEstimate(jsonEntity.getInt(TaskFieldConsts.ESTIMATION))
+		        .setRemains(jsonEntity.getInt(TaskFieldConsts.REMAIN))
+		        .setProjectId(project.getId())
 		        .save();
 		long newTaskId = task.getId();
 		return response(200, TaskObject.get(newTaskId).toString());
@@ -64,12 +66,12 @@ public class TaskApi extends BaseAuthApi {
 	protected Response put(long resourceId, String entity) throws Exception {
 		JSONObject jsonEntity = new JSONObject(entity);
 		TaskObject task = TaskObject.get(resourceId);
-		task.setName(jsonEntity.getString(TaskEnum.NAME))
-		        .setNotes(jsonEntity.getString(TaskEnum.NOTES))
-		        .setStoryId(jsonEntity.getInt(TaskEnum.STORY_ID))
-		        .setHandlerId(jsonEntity.getLong(TaskEnum.HANDLER_ID))
-		        .setEstimate(jsonEntity.getInt(TaskEnum.ESTIMATE))
-		        .setRemains(jsonEntity.getInt(TaskEnum.REMAIN))
+		task.setName(jsonEntity.getString(TaskFieldConsts.NAME))
+		        .setNotes(jsonEntity.getString(TaskFieldConsts.NOTES))
+		        .setStoryId(jsonEntity.getLong(TaskFieldConsts.STORY_ID))
+		        .setHandlerId(jsonEntity.getLong(TaskFieldConsts.HANDLER))
+		        .setEstimate(jsonEntity.getInt(TaskFieldConsts.ESTIMATION))
+		        .setRemains(jsonEntity.getInt(TaskFieldConsts.REMAIN))
 		        .save();
 		return response(200, TaskObject.get(task.getId()).toString());
 	}

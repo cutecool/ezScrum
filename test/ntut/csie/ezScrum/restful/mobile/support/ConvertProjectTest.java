@@ -3,13 +3,7 @@ package ntut.csie.ezScrum.restful.mobile.support;
 import static org.junit.Assert.assertEquals;
 import static org.junit.Assert.assertNotNull;
 
-import java.util.ArrayList;
-
-import ntut.csie.ezScrum.issue.sql.service.core.Configuration;
-import ntut.csie.ezScrum.refactoring.manager.ProjectManager;
-import ntut.csie.ezScrum.test.CreateData.CreateProject;
-import ntut.csie.ezScrum.test.CreateData.InitialSQL;
-import ntut.csie.ezScrum.web.dataObject.ProjectObject;
+import java.util.List;
 
 import org.codehaus.jettison.json.JSONArray;
 import org.codehaus.jettison.json.JSONException;
@@ -18,11 +12,17 @@ import org.junit.After;
 import org.junit.Before;
 import org.junit.Test;
 
+import ntut.csie.ezScrum.dao.vo.ProjectObject;
+import ntut.csie.ezScrum.issue.sql.service.core.Configuration;
+import ntut.csie.ezScrum.refactoring.manager.ProjectManager;
+import ntut.csie.ezScrum.test.CreateData.CreateProject;
+import ntut.csie.ezScrum.test.CreateData.InitialSQL;
+
 public class ConvertProjectTest {
 	private CreateProject mCP;
 	private Configuration mConfig = null;
 	private int mProjectCount = 3;
-	private ArrayList<ProjectObject> mProjects;
+	private List<ProjectObject> mProjects;
 	private ConvertProject mConvertProject;
 
 	@Before
@@ -81,7 +81,6 @@ public class ConvertProjectTest {
 					"Project");
 			ProjectObject projectObject = mProjects.get(i);
 			assertEquals(projectObject.getName(), project.get("id"));
-			assertEquals(projectObject.getDisplayName(), project.get("Name"));
 			assertEquals(projectObject.getComment(), project.get("Comment"));
 			assertEquals(projectObject.getManager(),
 					project.get("ProjectManager"));

@@ -1,7 +1,11 @@
 package ntut.csie.ezScrum.web.action.backlog.sprint;
 
 import java.io.File;
-import java.util.ArrayList;
+import java.util.List;
+
+import org.codehaus.jettison.json.JSONArray;
+import org.codehaus.jettison.json.JSONException;
+import org.codehaus.jettison.json.JSONObject;
 
 import ntut.csie.ezScrum.issue.sql.service.core.Configuration;
 import ntut.csie.ezScrum.refactoring.manager.ProjectManager;
@@ -9,11 +13,6 @@ import ntut.csie.ezScrum.test.CreateData.CreateProject;
 import ntut.csie.ezScrum.test.CreateData.CreateSprint;
 import ntut.csie.ezScrum.test.CreateData.InitialSQL;
 import ntut.csie.jcis.resource.core.IProject;
-
-import org.codehaus.jettison.json.JSONArray;
-import org.codehaus.jettison.json.JSONException;
-import org.codehaus.jettison.json.JSONObject;
-
 import servletunit.struts.MockStrutsTestCase;
 
 public class GetSprintPlanComboInfoActionTest extends MockStrutsTestCase {
@@ -28,6 +27,7 @@ public class GetSprintPlanComboInfoActionTest extends MockStrutsTestCase {
 		super(testName);
 	}
 
+	@Override
 	protected void setUp() throws Exception {
 		mConfig = new Configuration();
 		mConfig.setTestMode(true);
@@ -56,6 +56,7 @@ public class GetSprintPlanComboInfoActionTest extends MockStrutsTestCase {
 		ini = null;
 	}
 
+	@Override
 	protected void tearDown() throws Exception {
 		// 刪除資料庫
 		InitialSQL ini = new InitialSQL(mConfig);
@@ -79,7 +80,7 @@ public class GetSprintPlanComboInfoActionTest extends MockStrutsTestCase {
 	}
 
 	public void testGetSprintPlanComboInfo() throws JSONException {
-		ArrayList<Long> idList = mCS.getSprintsId();
+		List<Long> idList = mCS.getSprintsId();
 
 		// ================ set request info ========================
 		String projectName = mIProject.getName();

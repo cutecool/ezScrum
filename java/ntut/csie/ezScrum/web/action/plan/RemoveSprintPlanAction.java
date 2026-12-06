@@ -1,22 +1,22 @@
 package ntut.csie.ezScrum.web.action.plan;
 
-import java.util.ArrayList;
+import java.util.List;
 
 import javax.servlet.http.HttpServletRequest;
 import javax.servlet.http.HttpServletResponse;
-
-import ntut.csie.ezScrum.web.action.PermissionAction;
-import ntut.csie.ezScrum.web.dataObject.ProjectObject;
-import ntut.csie.ezScrum.web.dataObject.StoryObject;
-import ntut.csie.ezScrum.web.helper.SprintPlanHelper;
-import ntut.csie.ezScrum.web.logic.ProductBacklogLogic;
-import ntut.csie.ezScrum.web.logic.SprintBacklogLogic;
-import ntut.csie.ezScrum.web.support.SessionManager;
 
 import org.apache.commons.logging.Log;
 import org.apache.commons.logging.LogFactory;
 import org.apache.struts.action.ActionForm;
 import org.apache.struts.action.ActionMapping;
+
+import ntut.csie.ezScrum.dao.vo.ProjectObject;
+import ntut.csie.ezScrum.dao.vo.StoryObject;
+import ntut.csie.ezScrum.web.action.PermissionAction;
+import ntut.csie.ezScrum.web.helper.SprintPlanHelper;
+import ntut.csie.ezScrum.web.logic.ProductBacklogLogic;
+import ntut.csie.ezScrum.web.logic.SprintBacklogLogic;
+import ntut.csie.ezScrum.web.support.SessionManager;
 
 public class RemoveSprintPlanAction extends PermissionAction {
 	private static Log log = LogFactory.getLog(RemoveSprintPlanAction.class);
@@ -43,7 +43,7 @@ public class RemoveSprintPlanAction extends PermissionAction {
 		String sprintId = request.getParameter("sprintID");
 
 		SprintBacklogLogic sprintBacklogLogic = new SprintBacklogLogic(project, Long.parseLong(sprintId));
-		ArrayList<StoryObject> stories = sprintBacklogLogic.getStoriesSortedByIdInSprint();
+		List<StoryObject> stories = sprintBacklogLogic.getStoriesSortedByIdInSprint();
 		ProductBacklogLogic productBacklogLogic = new ProductBacklogLogic(project);
 		for (StoryObject story : stories) {
 			productBacklogLogic.dropStoryFromSprint(story.getId());
@@ -52,7 +52,6 @@ public class RemoveSprintPlanAction extends PermissionAction {
 		//刪除sprint資訊
 		SprintPlanHelper sprintPlanHelper = new SprintPlanHelper(project);
 		sprintPlanHelper.deleteSprint(Long.parseLong(sprintId));
-		StringBuilder result = new StringBuilder("{\"success\":true}");
-		return result;
+		return new StringBuilder("{\"success\":true}");
 	}
 }

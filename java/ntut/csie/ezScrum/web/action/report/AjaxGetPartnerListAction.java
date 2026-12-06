@@ -3,10 +3,11 @@ package ntut.csie.ezScrum.web.action.report;
 import java.util.List;
 import javax.servlet.http.HttpServletRequest;
 import javax.servlet.http.HttpServletResponse;
+
+import ntut.csie.ezScrum.dao.vo.AccountObject;
+import ntut.csie.ezScrum.dao.vo.ProjectObject;
 import ntut.csie.ezScrum.pic.core.IUserSession;
 import ntut.csie.ezScrum.web.action.PermissionAction;
-import ntut.csie.ezScrum.web.dataObject.ProjectObject;
-import ntut.csie.ezScrum.web.dataObject.AccountObject;
 import ntut.csie.ezScrum.web.helper.ProjectHelper;
 import ntut.csie.ezScrum.web.support.SessionManager;
 import org.apache.commons.logging.Log;

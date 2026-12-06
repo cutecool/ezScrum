@@ -9,8 +9,8 @@ import jxl.write.Label;
 import jxl.write.WritableSheet;
 import jxl.write.WriteException;
 import jxl.write.biff.RowsExceededException;
-import ntut.csie.ezScrum.web.dataObject.StoryObject;
-import ntut.csie.ezScrum.web.dataObject.TagObject;
+import ntut.csie.ezScrum.dao.vo.StoryObject;
+import ntut.csie.ezScrum.dao.vo.TagObject;
 import ntut.csie.jcis.core.util.FormCheckUtil;
 
 public class ExcelHandler {
@@ -44,7 +44,7 @@ public class ExcelHandler {
 		}
 	}
 
-	public void save(ArrayList<StoryObject> stories) {
+	public void save(List<StoryObject> stories) {
 		setTitle();
 		// index 當做Y軸的坐標，i=0已經被title所使用
 		int index = 1;
@@ -129,12 +129,13 @@ public class ExcelHandler {
 
 	// 判斷xls中的story是否符合格式需求，若否則將stories清空且記錄errorLog。
 	private void checkStories() {
-		stories = new ArrayList<StoryObject>();
+		stories = new ArrayList<>();
 		// 一行一行加入至stories
 		for (int i = 1; i < mRows; i++) {
 			Cell[] cells = mSheet.getRow(i);
 			if (!isContentAllNull(cells)) {
-				StoryObject story = new StoryObject(mProjectId);
+				StoryObject story = new StoryObject();
+				story.setProjectId(mProjectId);
 				for (int j = 0; j < mColumns; j++) {
 					Cell titleCell = mSheet.getCell(j, 0);
 					String title = titleCell.getContents();

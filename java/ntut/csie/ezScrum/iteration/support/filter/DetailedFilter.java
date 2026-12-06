@@ -1,21 +1,22 @@
 package ntut.csie.ezScrum.iteration.support.filter;
 
 import java.util.ArrayList;
+import java.util.List;
 
-import ntut.csie.ezScrum.web.dataObject.StoryObject;
-import ntut.csie.ezScrum.web.dataObject.TaskObject;
+import ntut.csie.ezScrum.dao.vo.StoryObject;
+import ntut.csie.ezScrum.dao.vo.TaskObject;
 
 public class DetailedFilter extends AProductBacklogFilter {
 
-	public DetailedFilter(ArrayList<StoryObject> issues) {
+	public DetailedFilter(List<StoryObject> issues) {
 		super(issues);
 		mStories = FilterStories();
 	}
 
 	@Override
-	protected ArrayList<StoryObject> FilterStories() {
-		ArrayList<StoryObject> stories = mStories;
-		ArrayList<StoryObject> fileredStories = new ArrayList<StoryObject>();
+	protected List<StoryObject> FilterStories() {
+		List<StoryObject> stories = mStories;
+		List<StoryObject> fileredStories = new ArrayList<>();
 		for (StoryObject story : stories) {
 			// business value 存在  & estimate 存在 & importance 存在
 			if (story.getValue() > 0 && story.getEstimate() > 0 && story.getImportance() > 0) {
@@ -29,7 +30,7 @@ public class DetailedFilter extends AProductBacklogFilter {
 	}
 
 	@Override
-	protected ArrayList<TaskObject> FilterTasks() {
+	protected List<TaskObject> FilterTasks() {
 		// empty function
 		return null;
 	}

@@ -4,17 +4,9 @@ import static org.junit.Assert.assertEquals;
 
 import java.io.ByteArrayInputStream;
 import java.io.IOException;
-import java.util.ArrayList;
-
-import ntut.csie.ezScrum.issue.sql.service.core.Configuration;
-import ntut.csie.ezScrum.refactoring.manager.ProjectManager;
-import ntut.csie.ezScrum.test.CreateData.CreateProject;
-import ntut.csie.ezScrum.test.CreateData.InitialSQL;
-import ntut.csie.ezScrum.web.dataObject.ProjectObject;
-import ntut.csie.ezScrum.web.dataObject.TokenObject;
+import java.util.List;
 
 import org.apache.http.HttpResponse;
-import org.apache.http.client.ClientProtocolException;
 import org.apache.http.client.HttpClient;
 import org.apache.http.client.methods.HttpDelete;
 import org.apache.http.client.methods.HttpGet;
@@ -31,6 +23,13 @@ import org.junit.Test;
 
 import com.sun.jersey.api.container.httpserver.HttpServerFactory;
 import com.sun.net.httpserver.HttpServer;
+
+import ntut.csie.ezScrum.dao.vo.ProjectObject;
+import ntut.csie.ezScrum.dao.vo.TokenObject;
+import ntut.csie.ezScrum.issue.sql.service.core.Configuration;
+import ntut.csie.ezScrum.refactoring.manager.ProjectManager;
+import ntut.csie.ezScrum.test.CreateData.CreateProject;
+import ntut.csie.ezScrum.test.CreateData.InitialSQL;
 
 public class ProjectApiTest extends TestableApi {
 	private static String SERVER_URL = "http://127.0.0.1:8080/ezScrum/api";
@@ -58,7 +57,9 @@ public class ProjectApiTest extends TestableApi {
 		mAccountId = 1; // get admin
 		mPlatformType = "windows";
 		
-		TokenObject token = new TokenObject(mAccountId, mPlatformType);
+		TokenObject token = new TokenObject();
+		token.setAccountObjectId(mAccountId);
+		token.setPlatformType(mPlatformType);
 		token.save();
 		
 		// start server
@@ -90,7 +91,7 @@ public class ProjectApiTest extends TestableApi {
 	}
 	
 	@Test
-	public void testGet() throws ClientProtocolException, IOException,
+	public void testGet() throws IOException,
 			JSONException {
 		// create project
 		mCP = new CreateProject(1);
@@ -108,21 +109,20 @@ public class ProjectApiTest extends TestableApi {
 		JSONObject projectJson = new JSONObject(response);
 		assertEquals(project.getId(), projectJson.getLong("id"));
 		assertEquals(project.getName(), projectJson.getString("name"));
-		assertEquals(project.getDisplayName(), projectJson.getString("display_name"));
 		assertEquals(project.getComment(), projectJson.getString("comment"));
 		assertEquals(project.getManager(), projectJson.getString("product_owner"));
 		assertEquals(project.getAttachFileSize(), projectJson.getLong("attach_max_size"));
 	}
 	
 	@Test
-	public void testGetList() throws ClientProtocolException, IOException,
+	public void testGetList() throws IOException,
 			JSONException {
 		// create project
 		mCP = new CreateProject(3);
 		mCP.exeCreate();
 		
 		// get data
-		ArrayList<ProjectObject> projects = mCP.getAllProjects();
+		List<ProjectObject> projects = mCP.getAllProjects();
 		HttpGet httpGet = new HttpGet(API_URL + "/");
 		setHeaders(httpGet, mAccountId, mPlatformType);
 		HttpResponse httpResponse = mClient.execute(httpGet);
@@ -137,7 +137,6 @@ public class ProjectApiTest extends TestableApi {
 					.getJSONObject(i);
 			assertEquals(project.getId(), projectJson.getLong("id"));
 			assertEquals(project.getName(), projectJson.getString("name"));
-			assertEquals(project.getDisplayName(), projectJson.getString("display_name"));
 			assertEquals(project.getComment(), projectJson.getString("comment"));
 			assertEquals(project.getManager(), projectJson.getString("product_owner"));
 			assertEquals(project.getAttachFileSize(), projectJson.getLong("attach_max_size"));
@@ -165,7 +164,7 @@ public class ProjectApiTest extends TestableApi {
 		JSONObject response = new JSONObject(result);
 		
 		// check one project in database
-		ArrayList<ProjectObject> projects = ProjectObject.getAllProjects();
+		List<ProjectObject> projects = ProjectObject.getAllProjects();
 		assertEquals(1, projects.size());
 		// assert response JSON string
 		assertEquals(200, httpResponse.getStatusLine().getStatusCode());
@@ -206,11 +205,11 @@ public class ProjectApiTest extends TestableApi {
 	}
 	
 	@Test
-	public void testDelete() throws ClientProtocolException, IOException {
+	public void testDelete() throws IOException {
 		mCP = new CreateProject(1);
 		mCP.exeCreateForDb();
 		
-		ArrayList<ProjectObject> projects = ProjectObject.getAllProjects();
+		List<ProjectObject> projects = ProjectObject.getAllProjects();
 		assertEquals(1, projects.size());
 		long projectId = mCP.getAllProjects().get(0).getId();
 		

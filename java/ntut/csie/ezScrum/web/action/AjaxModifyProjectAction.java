@@ -3,13 +3,13 @@ package ntut.csie.ezScrum.web.action;
 import javax.servlet.http.HttpServletRequest;
 import javax.servlet.http.HttpServletResponse;
 
-import ntut.csie.ezScrum.web.dataObject.ProjectObject;
-import ntut.csie.ezScrum.web.support.SessionManager;
-
 import org.apache.commons.logging.Log;
 import org.apache.commons.logging.LogFactory;
 import org.apache.struts.action.ActionForm;
 import org.apache.struts.action.ActionMapping;
+
+import ntut.csie.ezScrum.dao.vo.ProjectObject;
+import ntut.csie.ezScrum.web.support.SessionManager;
 
 public class AjaxModifyProjectAction extends PermissionAction {
 	private static Log log = LogFactory.getLog(AjaxModifyProjectAction.class);
@@ -31,14 +31,12 @@ public class AjaxModifyProjectAction extends PermissionAction {
 		log.info("modify Project!");
 
 		// get parameter
-		String projectDisplayName = CheckStringValue(request.getParameter("ProjectDisplayName"));
 		String attachFileSize = CheckStringValue(request.getParameter("AttachFileSize"));
 		String comment = CheckStringValue(request.getParameter("Commnet"));
 		String projectManager = CheckStringValue(request.getParameter("ProjectManager"));
 
 		ProjectObject project = SessionManager.getProjectObject(request);
 		project
-			.setDisplayName(projectDisplayName)
 			.setAttachFileSize(Long.parseLong(attachFileSize))
 			.setComment(comment)
 			.setManager(projectManager)

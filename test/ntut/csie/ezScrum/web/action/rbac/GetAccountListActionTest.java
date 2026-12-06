@@ -1,18 +1,16 @@
 package ntut.csie.ezScrum.web.action.rbac;
 
 import java.io.File;
-import java.io.IOException;
-import java.util.ArrayList;
+import java.util.List;
 
+import ntut.csie.ezScrum.dao.vo.AccountObject;
 import ntut.csie.ezScrum.issue.sql.service.core.Configuration;
 import ntut.csie.ezScrum.refactoring.manager.ProjectManager;
 import ntut.csie.ezScrum.test.TestTool;
 import ntut.csie.ezScrum.test.CreateData.CreateAccount;
 import ntut.csie.ezScrum.test.CreateData.CreateProject;
 import ntut.csie.ezScrum.test.CreateData.InitialSQL;
-import ntut.csie.ezScrum.web.dataObject.AccountObject;
 import ntut.csie.ezScrum.web.mapper.AccountMapper;
-import ntut.csie.jcis.account.core.LogonException;
 import servletunit.struts.MockStrutsTestCase;
 
 public class GetAccountListActionTest extends MockStrutsTestCase {
@@ -29,6 +27,7 @@ public class GetAccountListActionTest extends MockStrutsTestCase {
 		super(testMethod);
 	}
 
+	@Override
 	protected void setUp() throws Exception {
 		mConfig = new Configuration();
 		mConfig.setTestMode(true);
@@ -58,7 +57,8 @@ public class GetAccountListActionTest extends MockStrutsTestCase {
 		ini = null;
 	}
 
-	protected void tearDown() throws IOException, Exception {
+	@Override
+	protected void tearDown() throws Exception {
 		// 初始化 SQL
 		InitialSQL ini = new InitialSQL(mConfig);
 		ini.exe();
@@ -103,7 +103,7 @@ public class GetAccountListActionTest extends MockStrutsTestCase {
 		/**
 		 * Verify:
 		 */
-		ArrayList<AccountObject> accounts = mAccountMapper.getAccounts();
+		List<AccountObject> accounts = mAccountMapper.getAccounts();
 		assertEquals(2, accounts.size()); // 包含 admin
 		
 		AccountObject account = mAccountMapper.getAccount(mCA
@@ -118,7 +118,7 @@ public class GetAccountListActionTest extends MockStrutsTestCase {
 	}
 
 	// multiple
-	public void testGetAccountListActionX() throws LogonException {
+	public void testGetAccountListActionX() {
 		mCA = new CreateAccount(mAccountCount);
 		mCA.exe();
 
@@ -139,7 +139,7 @@ public class GetAccountListActionTest extends MockStrutsTestCase {
 		/**
 		 * Verify:
 		 */
-		ArrayList<AccountObject> accounts = mAccountMapper.getAccounts();
+		List<AccountObject> accounts = mAccountMapper.getAccounts();
 
 		assertEquals(mAccountCount + 1, accounts.size()); // 包含 admin
 

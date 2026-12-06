@@ -1,6 +1,5 @@
 package ntut.csie.ezScrum.web.action.plan;
 
-import java.util.ArrayList;
 import java.util.Date;
 import java.util.LinkedList;
 import java.util.List;
@@ -8,19 +7,19 @@ import java.util.List;
 import javax.servlet.http.HttpServletRequest;
 import javax.servlet.http.HttpServletResponse;
 
-import ntut.csie.ezScrum.web.action.PermissionAction;
-import ntut.csie.ezScrum.web.dataObject.ProjectObject;
-import ntut.csie.ezScrum.web.dataObject.SprintObject;
-import ntut.csie.ezScrum.web.helper.SprintPlanHelper;
-import ntut.csie.ezScrum.web.support.SessionManager;
-import ntut.csie.jcis.core.util.DateUtil;
-
 import org.apache.commons.logging.Log;
 import org.apache.commons.logging.LogFactory;
 import org.apache.struts.action.ActionForm;
 import org.apache.struts.action.ActionMapping;
 
 import com.google.gson.Gson;
+
+import ntut.csie.ezScrum.dao.vo.ProjectObject;
+import ntut.csie.ezScrum.dao.vo.SprintObject;
+import ntut.csie.ezScrum.web.action.PermissionAction;
+import ntut.csie.ezScrum.web.helper.SprintPlanHelper;
+import ntut.csie.ezScrum.web.support.SessionManager;
+import ntut.csie.jcis.core.util.DateUtil;
 
 public class GetSprintPlanComboInfoAction extends PermissionAction {
 	private static Log log = LogFactory
@@ -44,14 +43,13 @@ public class GetSprintPlanComboInfoAction extends PermissionAction {
 		log.info("Get Sprint Plan Combo Information in GetSprintPlanComboInfoAction");
 
 		// get project from session or DB
-		ProjectObject project = (ProjectObject) SessionManager
-				.getProjectObject(request);
+		ProjectObject project = SessionManager.getProjectObject(request);
 
 		// get parameter
 		String currentSprintId = request.getParameter("SprintID");
 
 		SprintPlanHelper sprintPlanHelper = new SprintPlanHelper(project);
-		ArrayList<SprintObject> sprints = sprintPlanHelper.getSprints();
+		List<SprintObject> sprints = sprintPlanHelper.getSprints();
 
 		SprintObject currentSprint = null;
 
@@ -69,11 +67,10 @@ public class GetSprintPlanComboInfoAction extends PermissionAction {
 	}
 
 	private class SprintPlanUI {
-		private List<SprintPlanItem> Sprints = new LinkedList<SprintPlanItem>();
+		private List<SprintPlanItem> Sprints = new LinkedList<>();
 		private SprintPlanItem CurrentSprint = null;
 
-		public SprintPlanUI(ArrayList<SprintObject> sprints,
-				SprintObject currentSprint) {
+		public SprintPlanUI(List<SprintObject> sprints, SprintObject currentSprint) {
 			this.CurrentSprint = new SprintPlanItem(currentSprint);
 			if (sprints != null) {
 				for (SprintObject sprint : sprints) {
@@ -93,7 +90,7 @@ public class GetSprintPlanComboInfoAction extends PermissionAction {
 		public SprintPlanItem(SprintObject sprint) {
 			Date endDate;
 			if (sprint != null) {
-				endDate = DateUtil.dayFilter(sprint.getDueDateString());
+				endDate = DateUtil.dayFilter(sprint.getEndDateString());
 				this.Id = String.valueOf(sprint.getId());
 				this.Info = "Sprint #" + String.valueOf(sprint.getId());
 				if (isOverSprint(endDate)) {

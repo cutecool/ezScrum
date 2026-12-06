@@ -1,6 +1,6 @@
 package ntut.csie.ezScrum.pic.core;
 
-import ntut.csie.ezScrum.web.databaseEnum.RoleEnum;
+import ntut.csie.ezScrum.dao.enums.RoleEnum;
 
 /**
  * @author py2k
@@ -39,18 +39,18 @@ public class ScrumRole {
 		setEditProject(true);
 		setReadReport(true);
 	}
+	
+	public ScrumRole() {
+	}	
 
+	@Deprecated
 	public ScrumRole(String projectName, String roleName) {
 		mProjectName = projectName;
 		mRoleName = roleName;
 	}	
 	
 	public ScrumRole(RoleEnum role) {
-		// 設定預設的Role權限
 		switch(role) {
-			case Guest:
-				setGuestRole();
-				break;
 			case ProductOwner:
 				setProductOwnerRole();
 				break;
@@ -64,6 +64,7 @@ public class ScrumRole {
 				setStakeHolderRole();
 				break;
 			default:
+				setGuestRole();
 				break;
 		}
 	}
@@ -100,7 +101,7 @@ public class ScrumRole {
 		setAccessSprintPlan(true);
 		setAccessTaskBoard(true);
 		setAccessUnplannedItem(true);
-		setEditProject(true);
+		setEditProject(false);
 		setReadReport(true);
     }
 
@@ -179,6 +180,14 @@ public class ScrumRole {
 	}
 
 	// set permission
+	public void setProjectName(String projectName) {
+		mProjectName = projectName;
+	}
+	
+	public void setRoleName(String roleName) {
+		mRoleName = roleName;
+	}
+	
 	public void setAccessProductBacklog(Boolean permission) {
 		mProductBacklog = permission;
 	}

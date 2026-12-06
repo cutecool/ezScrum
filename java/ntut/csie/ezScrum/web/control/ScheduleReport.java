@@ -8,20 +8,8 @@ import java.io.FileOutputStream;
 import java.io.IOException;
 import java.text.DateFormat;
 import java.text.SimpleDateFormat;
-import java.util.ArrayList;
 import java.util.Date;
 import java.util.List;
-
-import ntut.csie.ezScrum.pic.core.IUserSession;
-import ntut.csie.ezScrum.web.dataObject.ProjectObject;
-import ntut.csie.ezScrum.web.dataObject.StoryObject;
-import ntut.csie.ezScrum.web.dataObject.TaskObject;
-import ntut.csie.ezScrum.web.logic.SprintBacklogLogic;
-import ntut.csie.ezScrum.web.mapper.ProjectMapper;
-import ntut.csie.ezScrum.web.mapper.SprintBacklogMapper;
-import ntut.csie.jcis.core.util.CloseStreamUtil;
-import ntut.csie.jcis.core.util.DateUtil;
-import ntut.csie.jcis.resource.core.IProject;
 
 import org.jfree.chart.ChartFactory;
 import org.jfree.chart.ChartUtilities;
@@ -41,6 +29,17 @@ import org.jfree.data.gantt.Task;
 import org.jfree.data.gantt.TaskSeries;
 import org.jfree.data.gantt.TaskSeriesCollection;
 import org.jfree.data.time.SimpleTimePeriod;
+
+import ntut.csie.ezScrum.dao.vo.ProjectObject;
+import ntut.csie.ezScrum.dao.vo.StoryObject;
+import ntut.csie.ezScrum.dao.vo.TaskObject;
+import ntut.csie.ezScrum.issue.sql.service.core.Configuration;
+import ntut.csie.ezScrum.pic.core.IUserSession;
+import ntut.csie.ezScrum.web.logic.SprintBacklogLogic;
+import ntut.csie.ezScrum.web.mapper.SprintBacklogMapper;
+import ntut.csie.jcis.core.util.CloseStreamUtil;
+import ntut.csie.jcis.core.util.DateUtil;
+import ntut.csie.jcis.resource.core.IProject;
 
 public class ScheduleReport {
 	private final long mOneDay = 24 * 3600 * 1000;
@@ -85,10 +84,9 @@ public class ScheduleReport {
 	}
 
 	public String getPath() {
-		String link = "./Workspace/" + mProject.getName() + "/"
+		return "./Workspace/" + mProject.getName() + "/"
 				+ IProject.METADATA + "/" + mFolderName + "/Sprint"
 				+ mIteration + "/" + mFileName;
-		return link;
 	}
 
 	private IntervalCategoryDataset createDataset() {
@@ -129,7 +127,7 @@ public class ScheduleReport {
 		collection.add(seriesOne);
 		for (StoryObject story : stories) {
 			String name = story.getName();
-			ArrayList<TaskObject> tasks = story.getTasks();
+			List<TaskObject> tasks = story.getTasksBySpecificStory();
 
 			// 因為Story下面有時候會沒有Task所以如果沒有Task就跳過?
 			if (tasks == null) {
@@ -236,8 +234,9 @@ public class ScheduleReport {
 	}
 
 	private void saveChart(JFreeChart chart) {
-		IProject iProject = new ProjectMapper().getProjectByID(mProject.getName());
-		mChartPath = iProject.getFolder(IProject.METADATA).getFullPath()
+		String metadataDir = new Configuration().getWorkspacePath()
+				+ File.separator + mProject.getName() + File.separator + IProject.METADATA;
+		mChartPath = metadataDir
 				+ File.separator + mFolderName + File.separator + "Sprint"
 				+ mIteration + File.separator + mFileName;
 

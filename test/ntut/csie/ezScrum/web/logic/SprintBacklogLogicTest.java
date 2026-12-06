@@ -3,11 +3,21 @@ package ntut.csie.ezScrum.web.logic;
 import static org.junit.Assert.assertEquals;
 import static org.junit.Assert.assertTrue;
 
-import java.text.SimpleDateFormat;
 import java.util.ArrayList;
 import java.util.Calendar;
 import java.util.Date;
+import java.util.List;
 
+import org.junit.After;
+import org.junit.Before;
+import org.junit.Test;
+
+import ntut.csie.ezScrum.dao.enums.TaskStatus;
+import ntut.csie.ezScrum.dao.vo.AccountObject;
+import ntut.csie.ezScrum.dao.vo.ProjectObject;
+import ntut.csie.ezScrum.dao.vo.SprintObject;
+import ntut.csie.ezScrum.dao.vo.StoryObject;
+import ntut.csie.ezScrum.dao.vo.TaskObject;
 import ntut.csie.ezScrum.issue.sql.service.core.Configuration;
 import ntut.csie.ezScrum.refactoring.manager.ProjectManager;
 import ntut.csie.ezScrum.test.CreateData.AddStoryToSprint;
@@ -15,18 +25,9 @@ import ntut.csie.ezScrum.test.CreateData.AddTaskToStory;
 import ntut.csie.ezScrum.test.CreateData.CreateProject;
 import ntut.csie.ezScrum.test.CreateData.CreateSprint;
 import ntut.csie.ezScrum.test.CreateData.InitialSQL;
-import ntut.csie.ezScrum.web.dataObject.AccountObject;
-import ntut.csie.ezScrum.web.dataObject.ProjectObject;
-import ntut.csie.ezScrum.web.dataObject.SprintObject;
-import ntut.csie.ezScrum.web.dataObject.StoryObject;
-import ntut.csie.ezScrum.web.dataObject.TaskObject;
+import ntut.csie.ezScrum.util.DateUtil;
 import ntut.csie.ezScrum.web.logic.SprintBacklogLogic.SprintBacklogDateColumn;
 import ntut.csie.ezScrum.web.mapper.SprintBacklogMapper;
-import ntut.csie.jcis.core.util.DateUtil;
-
-import org.junit.After;
-import org.junit.Before;
-import org.junit.Test;
 
 public class SprintBacklogLogicTest {
 	private SprintBacklogLogic mSprintBacklogLogic = null;
@@ -87,20 +88,12 @@ public class SprintBacklogLogicTest {
 		// 讓 config 回到 Production 模式
 		mConfig.setTestMode(false);
 		mConfig.save();
-
-		mSprintBacklogLogic = null;
-		mConfig = null;
-		ini = null;
-		mCP = null;
-		mCS = null;
-		mASTS = null;
-		mATTS = null;
 	}
 	
 	@Test
 	public void testConstructor() {
-		ProjectObject project = new ProjectObject("testName");
-		project.save();
+		ProjectObject project = new ProjectObject();
+		project.setName("testName").save();
 		SprintBacklogLogic sprintBacklogLogic = null;
 		SprintBacklogMapper mSprintBacklogMapper = null;
 		
@@ -138,7 +131,8 @@ public class SprintBacklogLogicTest {
 
 		// create 2 account
 		for (int i = 0; i < 2; i++) {
-			AccountObject account = new AccountObject(username + (i + 1));
+			AccountObject account = new AccountObject();
+			account.setUsername(username + (i + 1));
 			account.setNickName(nickname + (i + 1));
 			account.setPassword(password + (i + 1));
 			account.setEmail(email + (i + 1));
@@ -159,10 +153,9 @@ public class SprintBacklogLogicTest {
 				CHECKOUT_NOTE, CHECKOUT_TIME);
 		checkOutTask.reload();
 		// assert
-		assertEquals(TaskObject.STATUS_CHECK, checkOutTask.getStatus());
-		assertEquals("assigned", checkOutTask.getStatusString());
+		assertEquals(TaskStatus.CHECKOUT, checkOutTask.getStatus());
 		assertEquals(2, checkOutTask.getHandlerId());
-		assertEquals(3, checkOutTask.getPartnersId().get(0));
+		assertEquals(3, checkOutTask.getPartnersId().get(0).longValue());
 		assertEquals(
 				DateUtil.dayFillter(CHECKOUT_TIME, DateUtil._16DIGIT_DATE_TIME)
 						.getTime(), checkOutTask.getUpdateTime());
@@ -190,29 +183,26 @@ public class SprintBacklogLogicTest {
 
 		// assert
 		// Task 1
-		assertEquals(TaskObject.STATUS_DONE, task.getStatus());
-		assertEquals("closed", task.getStatusString());
+		assertEquals(TaskStatus.DONE, task.getStatus());
 		assertEquals(DONE_NAME, task.getName());
 		assertEquals(DONE_NOTE, task.getNotes());
-		assertEquals(0, task.getRemains());
+		assertEquals(0, task.getRemains(), 0.0001);
 		assertEquals(
 				DateUtil.dayFillter(CHECKOUT_TIME, DateUtil._16DIGIT_DATE_TIME)
 						.getTime(), task.getUpdateTime());
 		// Task 2
-		assertEquals(TaskObject.STATUS_DONE, task2.getStatus());
-		assertEquals("closed", task2.getStatusString());
+		assertEquals(TaskStatus.DONE, task2.getStatus());
 		assertEquals(DONE_NAME, task2.getName());
 		assertEquals(DONE_NOTE, task2.getNotes());
-		assertEquals(0, task2.getRemains());
+		assertEquals(0, task2.getRemains(), 0.0001);
 		assertEquals(
 				DateUtil.dayFillter(CHECKOUT_TIME, DateUtil._16DIGIT_DATE_TIME)
 						.getTime(), task2.getUpdateTime());
 		// Task 3
-		assertEquals(TaskObject.STATUS_UNCHECK, task3.getStatus());
-		assertEquals("new", task3.getStatusString());
-		assertTrue(task3.getName() != DONE_NAME);
-		assertTrue(task3.getNotes() != DONE_NOTE);
-		assertEquals(8, task3.getRemains());
+		assertEquals(TaskStatus.UNCHECK, task3.getStatus());
+		assertTrue(!task3.getName().equals(DONE_NAME));
+		assertTrue(!task3.getNotes().equals(DONE_NOTE));
+		assertEquals(8, task3.getRemains(), 0.0001);
 		assertTrue(DateUtil.dayFillter(CHECKOUT_TIME,
 				DateUtil._16DIGIT_DATE_TIME).getTime() != task3.getUpdateTime());
 	}
@@ -228,7 +218,7 @@ public class SprintBacklogLogicTest {
 	@Test
 	public void testGetSprintBacklogDates() {
 		Date startDate = null;
-		ArrayList<SprintBacklogDateColumn> dates = mSprintBacklogLogic
+		List<SprintBacklogDateColumn> dates = mSprintBacklogLogic
 				.getSprintBacklogDates(startDate, 10);
 		assertEquals(0, dates.size());
 		
@@ -263,10 +253,10 @@ public class SprintBacklogLogicTest {
 	@Test
 	public void testGetSprintStartWorkDate() {
 		SprintObject sprint = mCS.getSprints().get(0);
-		sprint.setStartDate("2015/07/08")
-		.setDueDate("2015/07/21")
-		.setDemoDate("2015/07/21");
-		sprint.save();
+		sprint.setStartDate(DateUtil.stringToDate("2015/07/08"))
+			.setEndDate(DateUtil.stringToDate("2015/07/21"))
+			.setDemoDate(DateUtil.stringToDate("2015/07/21"))
+			.save();
 		ProjectObject project = mCP.getAllProjects().get(0);
 		long sprintId = mCS.getSprintsId().get(0);
 		SprintBacklogLogic sprintBacklogLogic = new SprintBacklogLogic(project, sprintId);
@@ -276,10 +266,10 @@ public class SprintBacklogLogicTest {
 	@Test
 	public void testGetSprintStartWorkDate_WithSprintOfFiveDays() {
 		SprintObject sprint = mCS.getSprints().get(0);
-		sprint.setStartDate("2015/07/13")
-		.setDueDate("2015/07/17")
-		.setDemoDate("2015/07/17");
-		sprint.save();
+		sprint.setStartDate(DateUtil.stringToDate("2015/07/13"))
+			.setEndDate(DateUtil.stringToDate("2015/07/17"))
+			.setDemoDate(DateUtil.stringToDate("2015/07/17"))
+			.save();
 		ProjectObject project = mCP.getAllProjects().get(0);
 		long sprintId = mCS.getSprintsId().get(0);
 		SprintBacklogLogic sprintBacklogLogic = new SprintBacklogLogic(project, sprintId);
@@ -289,10 +279,10 @@ public class SprintBacklogLogicTest {
 	@Test
 	public void testGetSprintEndWorkDate() {
 		SprintObject sprint = mCS.getSprints().get(0);
-		sprint.setStartDate("2015/07/08")
-		.setDueDate("2015/07/21")
-		.setDemoDate("2015/07/21");
-		sprint.save();
+		sprint.setStartDate(DateUtil.stringToDate("2015/07/08"))
+			.setEndDate(DateUtil.stringToDate("2015/07/21"))
+			.setDemoDate(DateUtil.stringToDate("2015/07/21"))
+			.save();
 		ProjectObject project = mCP.getAllProjects().get(0);
 		long sprintId = mCS.getSprintsId().get(0);
 		SprintBacklogLogic sprintBacklogLogic = new SprintBacklogLogic(project, sprintId);
@@ -302,10 +292,10 @@ public class SprintBacklogLogicTest {
 	@Test
 	public void testGetSprintEndWorkDate_WithSprintOfFiveDays() {
 		SprintObject sprint = mCS.getSprints().get(0);
-		sprint.setStartDate("2015/07/13")
-		.setDueDate("2015/07/17")
-		.setDemoDate("2015/07/17");
-		sprint.save();
+		sprint.setStartDate(DateUtil.stringToDate("2015/07/13"))
+			.setEndDate(DateUtil.stringToDate("2015/07/17"))
+			.setDemoDate(DateUtil.stringToDate("2015/07/17"))
+			.save();
 		ProjectObject project = mCP.getAllProjects().get(0);
 		long sprintId = mCS.getSprintsId().get(0);
 		SprintBacklogLogic sprintBacklogLogic = new SprintBacklogLogic(project, sprintId);
@@ -315,10 +305,10 @@ public class SprintBacklogLogicTest {
 	@Test
 	public void testGetSprintWorkDays() {
 		SprintObject sprint = mCS.getSprints().get(0);
-		sprint.setStartDate("2015/07/08")
-		.setDueDate("2015/07/21")
-		.setDemoDate("2015/07/21");
-		sprint.save();
+		sprint.setStartDate(DateUtil.stringToDate("2015/07/08"))
+			.setEndDate(DateUtil.stringToDate("2015/07/21"))
+			.setDemoDate(DateUtil.stringToDate("2015/07/21"))
+			.save();
 		ProjectObject project = mCP.getAllProjects().get(0);
 		long sprintId = mCS.getSprintsId().get(0);
 		SprintBacklogLogic sprintBacklogLogic = new SprintBacklogLogic(project, sprintId);
@@ -328,10 +318,10 @@ public class SprintBacklogLogicTest {
 	@Test
 	public void testGetSprintWorkDays_WithSprintOfFiveDays() {
 		SprintObject sprint = mCS.getSprints().get(0);
-		sprint.setStartDate("2015/07/13")
-		.setDueDate("2015/07/17")
-		.setDemoDate("2015/07/17");
-		sprint.save();
+		sprint.setStartDate(DateUtil.stringToDate("2015/07/13"))
+			.setEndDate(DateUtil.stringToDate("2015/07/17"))
+			.setDemoDate(DateUtil.stringToDate("2015/07/17"))
+			.save();
 		ProjectObject project = mCP.getAllProjects().get(0);
 		long sprintId = mCS.getSprintsId().get(0);
 		SprintBacklogLogic sprintBacklogLogic = new SprintBacklogLogic(project, sprintId);
@@ -342,14 +332,14 @@ public class SprintBacklogLogicTest {
 	public void testIsOutOfSprint() {
 		SprintObject sprint = mCS.getSprints().get(0);
 		assertTrue(!mSprintBacklogLogic.isOutOfSprint());
-		sprint.setDueDate(getDate(new Date(), -1)).save();;
+		sprint.setEndDate(getDate(new Date(), -1)).save();
 		mSprintBacklogLogic = new SprintBacklogLogic(mProject, sprint.getId());
 		assertTrue(mSprintBacklogLogic.isOutOfSprint());
 	}
 
 	@Test
 	public void testGetStoriesSortedByIdInSprint() {
-		ArrayList<StoryObject> stories = mSprintBacklogLogic.getStoriesSortedByIdInSprint();
+		List<StoryObject> stories = mSprintBacklogLogic.getStoriesSortedByIdInSprint();
 		StoryObject story1 = stories.get(0);
 		StoryObject story2 = stories.get(1);
 		StoryObject story3 = stories.get(2);
@@ -361,13 +351,13 @@ public class SprintBacklogLogicTest {
 	public void testGetStoriesSortedByImpInSprint() {
 		ProjectObject project = mCP.getAllProjects().get(0);
 		for (int i = 0; i < 5; i++) {
-			StoryObject story = new StoryObject(project.getId());
+			StoryObject story = new StoryObject();
 			story.setName("TEST_" + (i + 1)).setNotes("TEST_NOTES_" + (i + 1))
-					.setSprintId(1).setHowToDemo("barbarbar")
-					.setImportance(i * 2 + 5).save();
+					.setSprintId(1L).setHowToDemo("barbarbar")
+					.setImportance(i * 2 + 5).setProjectId(project.getId()).save();
 		}
 
-		ArrayList<StoryObject> stories = mSprintBacklogLogic.getStoriesSortedByImpInSprint();
+		List<StoryObject> stories = mSprintBacklogLogic.getStoriesSortedByImpInSprint();
 		for (int i = 0; i < stories.size() - 1; i++) {
 			int importance1 = stories.get(i).getImportance();
 			int importance2 = stories.get(i + 1).getImportance();
@@ -380,18 +370,18 @@ public class SprintBacklogLogicTest {
 		assertEquals(3, mCS.getSprints().get(0).getStories().size());
 		assertEquals(3, mCS.getSprints().get(1).getStories().size());
 		assertEquals(1, mASTS.getStories().get(0).getId());
-		assertEquals(1, mASTS.getStories().get(0).getSprintId());
+		assertEquals(1, mASTS.getStories().get(0).getSprintId().longValue());
 		assertEquals(2, mASTS.getStories().get(1).getId());
-		assertEquals(1, mASTS.getStories().get(1).getSprintId());
+		assertEquals(1, mASTS.getStories().get(1).getSprintId().longValue());
 		assertEquals(3, mASTS.getStories().get(2).getId());
-		assertEquals(1, mASTS.getStories().get(2).getSprintId());
+		assertEquals(1, mASTS.getStories().get(2).getSprintId().longValue());
 		assertEquals(4, mASTS.getStories().get(3).getId());
-		assertEquals(2, mASTS.getStories().get(3).getSprintId());
+		assertEquals(2, mASTS.getStories().get(3).getSprintId().longValue());
 		assertEquals(5, mASTS.getStories().get(4).getId());
-		assertEquals(2, mASTS.getStories().get(4).getSprintId());
+		assertEquals(2, mASTS.getStories().get(4).getSprintId().longValue());
 		assertEquals(6, mASTS.getStories().get(5).getId());
-		assertEquals(2, mASTS.getStories().get(5).getSprintId());
-		ArrayList<Long> storiesId = new ArrayList<Long>();
+		assertEquals(2, mASTS.getStories().get(5).getSprintId().longValue());
+		List<Long> storiesId = new ArrayList<>();
 		storiesId.add(1l);
 		storiesId.add(2l);
 		storiesId.add(3l);
@@ -399,18 +389,18 @@ public class SprintBacklogLogicTest {
 		assertEquals(0, mCS.getSprints().get(0).getStories().size());
 		assertEquals(6, mCS.getSprints().get(1).getStories().size());
 		assertEquals(1, StoryObject.get(mASTS.getStories().get(0).getId()).getId());
-		assertEquals(2, StoryObject.get(mASTS.getStories().get(0).getId()).getSprintId());
+		assertEquals(2, StoryObject.get(mASTS.getStories().get(0).getId()).getSprintId().longValue());
 		assertEquals(2, StoryObject.get(mASTS.getStories().get(1).getId()).getId());
-		assertEquals(2, StoryObject.get(mASTS.getStories().get(1).getId()).getSprintId());
+		assertEquals(2, StoryObject.get(mASTS.getStories().get(1).getId()).getSprintId().longValue());
 		assertEquals(3, StoryObject.get(mASTS.getStories().get(2).getId()).getId());
-		assertEquals(2, StoryObject.get(mASTS.getStories().get(2).getId()).getSprintId());
+		assertEquals(2, StoryObject.get(mASTS.getStories().get(2).getId()).getSprintId().longValue());
 		assertEquals(4, StoryObject.get(mASTS.getStories().get(3).getId()).getId());
-		assertEquals(2, StoryObject.get(mASTS.getStories().get(3).getId()).getSprintId());
+		assertEquals(2, StoryObject.get(mASTS.getStories().get(3).getId()).getSprintId().longValue());
 		assertEquals(5, StoryObject.get(mASTS.getStories().get(4).getId()).getId());
-		assertEquals(2, StoryObject.get(mASTS.getStories().get(4).getId()).getSprintId());
+		assertEquals(2, StoryObject.get(mASTS.getStories().get(4).getId()).getSprintId().longValue());
 		assertEquals(6, StoryObject.get(mASTS.getStories().get(5).getId()).getId());
-		assertEquals(2, StoryObject.get(mASTS.getStories().get(5).getId()).getSprintId());
-		ArrayList<Long> storiesId2 = new ArrayList<Long>();
+		assertEquals(2, StoryObject.get(mASTS.getStories().get(5).getId()).getSprintId().longValue());
+		List<Long> storiesId2 = new ArrayList<>();
 		storiesId2.add(4l);
 		storiesId2.add(5l);
 		storiesId2.add(6l);
@@ -418,24 +408,23 @@ public class SprintBacklogLogicTest {
 		assertEquals(3, mCS.getSprints().get(0).getStories().size());
 		assertEquals(3, mCS.getSprints().get(1).getStories().size());
 		assertEquals(1, StoryObject.get(mASTS.getStories().get(0).getId()).getId());
-		assertEquals(2, StoryObject.get(mASTS.getStories().get(0).getId()).getSprintId());
+		assertEquals(2, StoryObject.get(mASTS.getStories().get(0).getId()).getSprintId().longValue());
 		assertEquals(2, StoryObject.get(mASTS.getStories().get(1).getId()).getId());
-		assertEquals(2, StoryObject.get(mASTS.getStories().get(1).getId()).getSprintId());
+		assertEquals(2, StoryObject.get(mASTS.getStories().get(1).getId()).getSprintId().longValue());
 		assertEquals(3, StoryObject.get(mASTS.getStories().get(2).getId()).getId());
-		assertEquals(2, StoryObject.get(mASTS.getStories().get(2).getId()).getSprintId());
+		assertEquals(2, StoryObject.get(mASTS.getStories().get(2).getId()).getSprintId().longValue());
 		assertEquals(4, StoryObject.get(mASTS.getStories().get(3).getId()).getId());
-		assertEquals(1, StoryObject.get(mASTS.getStories().get(3).getId()).getSprintId());
+		assertEquals(1, StoryObject.get(mASTS.getStories().get(3).getId()).getSprintId().longValue());
 		assertEquals(5, StoryObject.get(mASTS.getStories().get(4).getId()).getId());
-		assertEquals(1, StoryObject.get(mASTS.getStories().get(4).getId()).getSprintId());
+		assertEquals(1, StoryObject.get(mASTS.getStories().get(4).getId()).getSprintId().longValue());
 		assertEquals(6, StoryObject.get(mASTS.getStories().get(5).getId()).getId());
-		assertEquals(1, StoryObject.get(mASTS.getStories().get(5).getId()).getSprintId());
+		assertEquals(1, StoryObject.get(mASTS.getStories().get(5).getId()).getSprintId().longValue());
 	}
 	
-	private String getDate(Date date, int duration) {
-		SimpleDateFormat format = new SimpleDateFormat("yyyy/MM/dd");
+	private Date getDate(Date date, int duration) {
 		Calendar calendarEnd = Calendar.getInstance();
 		calendarEnd.setTime(date);
 		calendarEnd.add(Calendar.DAY_OF_YEAR, duration);
-		return format.format(calendarEnd.getTime());
+		return calendarEnd.getTime();
 	}
 }

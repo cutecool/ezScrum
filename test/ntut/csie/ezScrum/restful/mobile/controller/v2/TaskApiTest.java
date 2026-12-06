@@ -6,28 +6,9 @@ import java.io.ByteArrayInputStream;
 import java.io.IOException;
 import java.nio.charset.StandardCharsets;
 import java.util.ArrayList;
-
-import ntut.csie.ezScrum.dao.TaskDAO;
-import ntut.csie.ezScrum.issue.sql.service.core.Configuration;
-import ntut.csie.ezScrum.refactoring.manager.ProjectManager;
-import ntut.csie.ezScrum.restful.mobile.util.SprintBacklogUtil;
-import ntut.csie.ezScrum.test.CreateData.AddStoryToSprint;
-import ntut.csie.ezScrum.test.CreateData.AddTaskToStory;
-import ntut.csie.ezScrum.test.CreateData.CreateAccount;
-import ntut.csie.ezScrum.test.CreateData.CreateProductBacklog;
-import ntut.csie.ezScrum.test.CreateData.CreateProject;
-import ntut.csie.ezScrum.test.CreateData.CreateSprint;
-import ntut.csie.ezScrum.test.CreateData.InitialSQL;
-import ntut.csie.ezScrum.web.dataObject.ProjectObject;
-import ntut.csie.ezScrum.web.dataObject.StoryObject;
-import ntut.csie.ezScrum.web.dataObject.TaskObject;
-import ntut.csie.ezScrum.web.dataObject.TokenObject;
-import ntut.csie.ezScrum.web.databaseEnum.TaskEnum;
-import ntut.csie.ezScrum.web.mapper.ProductBacklogMapper;
+import java.util.List;
 
 import org.apache.http.HttpResponse;
-import org.apache.http.ParseException;
-import org.apache.http.client.ClientProtocolException;
 import org.apache.http.client.HttpClient;
 import org.apache.http.client.methods.HttpDelete;
 import org.apache.http.client.methods.HttpGet;
@@ -44,6 +25,25 @@ import org.junit.Test;
 
 import com.sun.jersey.api.container.httpserver.HttpServerFactory;
 import com.sun.net.httpserver.HttpServer;
+
+import ntut.csie.ezScrum.dao.TaskDao;
+import ntut.csie.ezScrum.dao.consts.TaskFieldConsts;
+import ntut.csie.ezScrum.dao.exception.DaoCheckException;
+import ntut.csie.ezScrum.dao.vo.ProjectObject;
+import ntut.csie.ezScrum.dao.vo.StoryObject;
+import ntut.csie.ezScrum.dao.vo.TaskObject;
+import ntut.csie.ezScrum.dao.vo.TokenObject;
+import ntut.csie.ezScrum.issue.sql.service.core.Configuration;
+import ntut.csie.ezScrum.refactoring.manager.ProjectManager;
+import ntut.csie.ezScrum.restful.mobile.util.SprintBacklogUtil;
+import ntut.csie.ezScrum.test.CreateData.AddStoryToSprint;
+import ntut.csie.ezScrum.test.CreateData.AddTaskToStory;
+import ntut.csie.ezScrum.test.CreateData.CreateAccount;
+import ntut.csie.ezScrum.test.CreateData.CreateProductBacklog;
+import ntut.csie.ezScrum.test.CreateData.CreateProject;
+import ntut.csie.ezScrum.test.CreateData.CreateSprint;
+import ntut.csie.ezScrum.test.CreateData.InitialSQL;
+import ntut.csie.ezScrum.web.mapper.ProductBacklogMapper;
 
 public class TaskApiTest extends TestableApi {
 	private static String SERVER_URL = "http://127.0.0.1:8080/ezScrum/api";
@@ -102,7 +102,9 @@ public class TaskApiTest extends TestableApi {
 		mATTS = new AddTaskToStory(mTaskCount, 5, mASTS, mCP);
 		mATTS.exe();
 		
-		TokenObject token = new TokenObject(mAccountId, mPlatformType);
+		TokenObject token = new TokenObject();
+		token.setAccountObjectId(mAccountId);
+		token.setPlatformType(mPlatformType);
 		token.save();
 
 		mProject = mCP.getAllProjects().get(0);
@@ -137,14 +139,14 @@ public class TaskApiTest extends TestableApi {
 	}
 	
 	@Test
-	public void testPost() throws JSONException, ParseException, ClientProtocolException, IOException {
+	public void testPost() throws JSONException, IOException {
 		// Assert all tasks size
 		ProductBacklogMapper productBacklogMapper = new ProductBacklogMapper(mProject);
-		ArrayList<StoryObject> stories = productBacklogMapper.getStories();
-		ArrayList<TaskObject> tasks = new ArrayList<TaskObject>();
+		List<StoryObject> stories = productBacklogMapper.getStories();
+		List<TaskObject> tasks = new ArrayList<>();
 		
 		for (StoryObject story : stories) {
-			tasks.addAll(story.getTasks());
+			tasks.addAll(story.getTasksBySpecificStory());
 		}
 		
 		assertEquals(mStoryCount * mTaskCount, tasks.size());
@@ -158,12 +160,12 @@ public class TaskApiTest extends TestableApi {
 
 		// initial request data
 		JSONObject taskJson = new JSONObject();
-		taskJson.put(TaskEnum.NAME, TEST_TASK_NAME)
-		        .put(TaskEnum.NOTES, TEST_TASK_NOTES)
-		        .put(TaskEnum.ESTIMATE, TEST_TASK_ESTIMATE)
-		        .put(TaskEnum.STORY_ID, TEST_TASK_STORY_ID)
-		        .put(TaskEnum.REMAIN, TEST_TASK_REMAIN)
-		        .put(TaskEnum.HANDLER_ID, mAccountId)
+		taskJson.put(TaskFieldConsts.NAME, TEST_TASK_NAME)
+		        .put(TaskFieldConsts.NOTES, TEST_TASK_NOTES)
+		        .put(TaskFieldConsts.ESTIMATION, TEST_TASK_ESTIMATE)
+		        .put(TaskFieldConsts.STORY_ID, TEST_TASK_STORY_ID)
+		        .put(TaskFieldConsts.REMAIN, TEST_TASK_REMAIN)
+		        .put(TaskFieldConsts.HANDLER, mAccountId)
 		        .put("project_name", mProject.getName());
 
 		BasicHttpEntity entity = new BasicHttpEntity();
@@ -175,10 +177,10 @@ public class TaskApiTest extends TestableApi {
 		String result = EntityUtils.toString(mClient.execute(httpPost).getEntity());
 		System.out.println(result);
 		
-		tasks = new ArrayList<TaskObject>();
+		tasks = new ArrayList<>();
 
 		for (StoryObject story : stories) {
-			tasks.addAll(story.getTasks());
+			tasks.addAll(story.getTasksBySpecificStory());
 		}
 		
 		// assert
@@ -186,7 +188,7 @@ public class TaskApiTest extends TestableApi {
 	}
 	
 	@Test
-	public void testGet() throws ParseException, IOException {
+	public void testGet() throws IOException {
 		TaskObject task = mATTS.getTasks().get(0);
 
 		HttpGet httpGet = new HttpGet(API_URL + "/" + task.getId());
@@ -198,28 +200,28 @@ public class TaskApiTest extends TestableApi {
 	}
 
 	@Test
-	public void testGetList() throws ClientProtocolException, IOException, JSONException {
+	public void testGetList() throws IOException, JSONException {
 		HttpGet httpGet = new HttpGet(API_URL + "?project_name=" + mProject.getName());
 		setHeaders(httpGet, mAccountId, mPlatformType);
 		HttpResponse httpResponse = mClient.execute(httpGet);
 		String response = EntityUtils.toString(httpResponse.getEntity(), StandardCharsets.UTF_8);
 
-		ArrayList<TaskObject> tasks = mATTS.getTasks();
+		List<TaskObject> tasks = mATTS.getTasks();
 
 		JSONObject tasksJson = new JSONObject(response);
 		for (int i = 0; i < tasks.size(); i++) {
 			TaskObject task = tasks.get(i);
 			JSONObject taskJson = tasksJson.getJSONArray(SprintBacklogUtil.TAG_TASKS).getJSONObject(i);
-			assertEquals(task.getId(), taskJson.getLong(TaskEnum.ID));
-			assertEquals(task.getName(), taskJson.getString(TaskEnum.NAME));
-			assertEquals(task.getNotes(), taskJson.getString(TaskEnum.NOTES));
-			assertEquals(task.getEstimate(), taskJson.getInt(TaskEnum.ESTIMATE));
-			assertEquals(task.getRemains(), taskJson.getInt(TaskEnum.REMAIN));
+			assertEquals(task.getId(), taskJson.getLong(TaskFieldConsts.ID));
+			assertEquals(task.getName(), taskJson.getString(TaskFieldConsts.NAME));
+			assertEquals(task.getNotes(), taskJson.getString(TaskFieldConsts.NOTES));
+			assertEquals(task.getEstimate(), taskJson.getInt(TaskFieldConsts.ESTIMATION));
+			assertEquals(task.getRemains(), taskJson.getInt(TaskFieldConsts.REMAIN));
 		}
 	}
 	
 	@Test
-	public void testPut() throws JSONException, ParseException, ClientProtocolException, IOException {
+	public void testPut() throws JSONException, IOException {
 		TaskObject task = mATTS.getTasks().get(0);
 		
 		// test data
@@ -231,13 +233,13 @@ public class TaskApiTest extends TestableApi {
 
 		// initial request data
 		JSONObject taskJson = new JSONObject();
-		taskJson.put(TaskEnum.ID, task.getId())
-		        .put(TaskEnum.NAME, TEST_TASK_NAME)
-		        .put(TaskEnum.NOTES, TEST_TASK_NOTES)
-		        .put(TaskEnum.ESTIMATE, TEST_TASK_ESTIMATE)
-		        .put(TaskEnum.STORY_ID, TEST_TASK_STORY_ID)
-		        .put(TaskEnum.REMAIN, TEST_TASK_REMAIN)
-		        .put(TaskEnum.HANDLER_ID, mAccountId)
+		taskJson.put(TaskFieldConsts.ID, task.getId())
+		        .put(TaskFieldConsts.NAME, TEST_TASK_NAME)
+		        .put(TaskFieldConsts.NOTES, TEST_TASK_NOTES)
+		        .put(TaskFieldConsts.ESTIMATION, TEST_TASK_ESTIMATE)
+		        .put(TaskFieldConsts.STORY_ID, TEST_TASK_STORY_ID)
+		        .put(TaskFieldConsts.REMAIN, TEST_TASK_REMAIN)
+		        .put(TaskFieldConsts.HANDLER, mAccountId)
 		        .put("project_name", mProject.getName());
 		
 		BasicHttpEntity entity = new BasicHttpEntity();
@@ -250,14 +252,14 @@ public class TaskApiTest extends TestableApi {
 		JSONObject response = new JSONObject(result);
 		
 		// assert
-		assertEquals(TEST_TASK_NAME, response.getString(TaskEnum.NAME));
-		assertEquals(TEST_TASK_NOTES, response.getString(TaskEnum.NOTES));
-		assertEquals(TEST_TASK_ESTIMATE, response.getInt(TaskEnum.ESTIMATE));
-		assertEquals(TEST_TASK_REMAIN, response.getInt(TaskEnum.REMAIN));
+		assertEquals(TEST_TASK_NAME, response.getString(TaskFieldConsts.NAME));
+		assertEquals(TEST_TASK_NOTES, response.getString(TaskFieldConsts.NOTES));
+		assertEquals(TEST_TASK_ESTIMATE, response.getInt(TaskFieldConsts.ESTIMATION));
+		assertEquals(TEST_TASK_REMAIN, response.getInt(TaskFieldConsts.REMAIN));
 	}
 
 	@Test
-	public void testDelete() throws JSONException, ParseException, IOException {
+	public void testDelete() throws JSONException, IOException, DaoCheckException {
 		TaskObject task = mATTS.getTasks().get(0);
 		HttpDelete httpDelete = new HttpDelete(API_URL + "/" + task.getId() + "?project_name=" + mProject.getName());
 		setHeaders(httpDelete, mAccountId, mPlatformType);
@@ -269,7 +271,7 @@ public class TaskApiTest extends TestableApi {
 		JSONObject responseJson = new JSONObject(response);
 		assertEquals("ok", responseJson.getString("msg"));
 
-		task = TaskDAO.getInstance().get(task.getId());
+		task = TaskDao.getInstance().get(task.getId());
 		assertEquals(null, task);
 	}
 }

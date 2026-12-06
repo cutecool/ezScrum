@@ -8,15 +8,15 @@ import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 
+import ntut.csie.ezScrum.dao.vo.AccountObject;
+import ntut.csie.ezScrum.dao.vo.AttachFileObject;
+import ntut.csie.ezScrum.dao.vo.ProjectObject;
+import ntut.csie.ezScrum.dao.vo.ReleaseObject;
+import ntut.csie.ezScrum.dao.vo.StoryObject;
+import ntut.csie.ezScrum.dao.vo.TagObject;
+import ntut.csie.ezScrum.dao.vo.TaskObject;
 import ntut.csie.ezScrum.web.dataInfo.AttachFileInfo;
 import ntut.csie.ezScrum.web.dataInfo.StoryInfo;
-import ntut.csie.ezScrum.web.dataObject.AccountObject;
-import ntut.csie.ezScrum.web.dataObject.AttachFileObject;
-import ntut.csie.ezScrum.web.dataObject.ProjectObject;
-import ntut.csie.ezScrum.web.dataObject.ReleaseObject;
-import ntut.csie.ezScrum.web.dataObject.StoryObject;
-import ntut.csie.ezScrum.web.dataObject.TagObject;
-import ntut.csie.ezScrum.web.dataObject.TaskObject;
 import ntut.csie.ezScrum.web.logic.ProductBacklogLogic;
 import ntut.csie.ezScrum.web.mapper.ProductBacklogMapper;
 import ntut.csie.ezScrum.web.support.TranslateSpecialChar;
@@ -40,7 +40,7 @@ public class ProductBacklogHelper {
 	 * @return StringBuilder
 	 */
 	public StringBuilder getShowProductBacklogResponseText(String filterType) {
-		ArrayList<StoryObject> stories = mProductBacklogLogic.getStoriesByFilterType(filterType);
+		List<StoryObject> stories = mProductBacklogLogic.getStoriesByFilterType(filterType);
 		StringBuilder result = new StringBuilder("");
 		result.append(Translation.translateStoriesToJson(stories));
 		return result;
@@ -58,20 +58,19 @@ public class ProductBacklogHelper {
 	}
 
 	// 秀出此 release 加入的 stories，以及此 release 的 sprint 包含的 stories
-	public ArrayList<StoryObject> getStoriesByRelease(ReleaseObject desc) {
-		ArrayList<StoryObject> stories = mProductBacklogLogic.getStoriesByRelease(desc);
-		return stories;
+	public List<StoryObject> getStoriesByRelease(ReleaseObject desc) {
+		return mProductBacklogLogic.getStoriesByRelease(desc);
 	}
 	
-	public ArrayList<StoryObject> getAddableStories() {
+	public List<StoryObject> getAddableStories() {
 		return mProductBacklogLogic.getAddableStories();
 	}
 	
-	public ArrayList<StoryObject> getStoriesByFilterType(String filterType) {
+	public List<StoryObject> getStoriesByFilterType(String filterType) {
 		return mProductBacklogLogic.getStoriesByFilterType(filterType);
 	}
 	
-	public ArrayList<StoryObject> getStories() {
+	public List<StoryObject> getStories() {
 		return mProductBacklogLogic.getStories();
 	}
 
@@ -114,13 +113,13 @@ public class ProductBacklogHelper {
 	public StringBuilder getTagListResponseText() {
 		StringBuilder sb = new StringBuilder();
 		try {
-			ArrayList<TagObject> tags = getTagList();
+			List<TagObject> tags = getTagList();
 
 			sb.append("<TagList><Result>success</Result>");
 			for (int i = 0; i < tags.size(); i++) {
 				sb.append("<IssueTag>");
-				sb.append("<Id>" + tags.get(i).getId() + "</Id>");
-				sb.append("<Name>" + new TranslateSpecialChar().TranslateXMLChar(tags.get(i).getName()) + "</Name>");
+				sb.append("<Id>" + tags.get(i).getObjectId() + "</Id>");
+				sb.append("<Name>" + TranslateSpecialChar.translateXMLChar(tags.get(i).getName()) + "</Name>");
 				sb.append("</IssueTag>");
 			}
 			sb.append("</TagList>");
@@ -145,7 +144,7 @@ public class ProductBacklogHelper {
 		} else if (isTagExist(newTagName)) {
 			// 轉換"&", "<", ">", """, 通過XML語法
 			// 因為"\","'"對xml沒影響, 所以使用original(未轉換)
-			newTagName = new TranslateSpecialChar().TranslateXMLChar(original_tagname);
+			newTagName = TranslateSpecialChar.translateXMLChar(original_tagname);
 			sb = new StringBuilder("<Tags><Result>false</Result><Message>Tag Name : " + newTagName + " already exist</Message></Tags>");
 		} else {
 			addNewTag(newTagName);
@@ -153,8 +152,8 @@ public class ProductBacklogHelper {
 
 			sb.append("<Tags><Result>true</Result>");
 			sb.append("<IssueTag>");
-			sb.append("<Id>" + tag.getId() + "</Id>");
-			sb.append("<Name>" + new TranslateSpecialChar().TranslateXMLChar(tag.getName()) + "</Name>");
+			sb.append("<Id>" + tag.getObjectId() + "</Id>");
+			sb.append("<Name>" + TranslateSpecialChar.translateXMLChar(tag.getName()) + "</Name>");
 			sb.append("</IssueTag>");
 			sb.append("</Tags>");
 		}
@@ -229,19 +228,19 @@ public class ProductBacklogHelper {
 	}
 
 	// 透過 map 得到所有 sprint 的 stories
-	public Map<Long, ArrayList<StoryObject>> getSprintHashMap() {
-		ArrayList<StoryObject> stories;
-		Map<Long, ArrayList<StoryObject>> map = new HashMap<Long, ArrayList<StoryObject>>();
+	public Map<Long, List<StoryObject>> getSprintHashMap() {
+		List<StoryObject> stories;
+		Map<Long, List<StoryObject>> map = new HashMap<>();
 		try {
 			stories = mProductBacklogLogic.getStories();
 			for (StoryObject story : stories) {
 				long iteration = story.getSprintId();
 				if (map.get(iteration) == null) {
-					ArrayList<StoryObject> list = new ArrayList<StoryObject>();
+					List<StoryObject> list = new ArrayList<>();
 					list.add(story);
 					map.put(iteration, list);
 				} else {
-					ArrayList<StoryObject> list = map.get(iteration);
+					List<StoryObject> list = map.get(iteration);
 					list.add(story);
 				}
 			}
@@ -252,10 +251,8 @@ public class ProductBacklogHelper {
 		return null;
 	}
 	
-	public ArrayList<TaskObject> getTasksWithNoParent() {
-		ArrayList<TaskObject> tasks = new ArrayList<TaskObject>();
-		tasks = mProject.getTasksWithNoParent();
-		return tasks;
+	public List<TaskObject> getTasksWithNoParent() {
+		return mProject.getTasksWithNoParent();
 	}
 
 	/**
@@ -266,9 +263,9 @@ public class ProductBacklogHelper {
 	private void removeTask(long storyId) {
 		StoryObject story = mProductBacklogMapper.getStory(storyId);
 		// 取得story的的task列表
-		ArrayList<TaskObject> tasks = story.getTasks();
+		List<TaskObject> tasks = story.getTasksBySpecificStory();
 		// drop Tasks
-		if (tasks.size() > 0) {
+		if (!tasks.isEmpty()) {
 			for (TaskObject task : tasks)
 				mProductBacklogMapper.removeTask(task.getId(), storyId);
 		}
@@ -289,7 +286,7 @@ public class ProductBacklogHelper {
 	 * 
 	 * @return ArrayList
 	 */
-	public ArrayList<TagObject> getTagList() {
+	public List<TagObject> getTagList() {
 		return mProductBacklogMapper.getTags();
 	}
 
@@ -352,7 +349,7 @@ public class ProductBacklogHelper {
 	}
 
 	public void moveStory(long storyId, long targetSprintId) {
-		ArrayList<Long> stories = new ArrayList<Long>();
+		List<Long> stories = new ArrayList<>();
 		stories.add(new Long(storyId));
 		// 將此Story加入其他Sprint
 		mProductBacklogLogic.addStoriesToSprint(stories, targetSprintId);
@@ -364,7 +361,11 @@ public class ProductBacklogHelper {
 
 	public long addAttachFile(AttachFileInfo attachFileInfo, File file) throws IOException {
 		// create folder to put file
-		String folderPath = System.getProperty("ntut.csie.jcis.resource.WorkspaceRoot") + File.separator + "AttachFile" + File.separator + attachFileInfo.projectName;
+		String workspaceRoot = System.getProperty("ntut.csie.jcis.resource.WorkspaceRoot");
+		if (workspaceRoot == null || workspaceRoot.isEmpty()) {
+			workspaceRoot = System.getProperty("java.io.tmpdir");
+		}
+		String folderPath = workspaceRoot + File.separator + "AttachFile" + File.separator + attachFileInfo.projectName;
 		new File(folderPath).mkdirs();
 
 		attachFileInfo.path = folderPath + File.separator + System.currentTimeMillis() + "_" + attachFileInfo.name;
@@ -373,14 +374,19 @@ public class ProductBacklogHelper {
 		// move file from tmp folder to "AttachFile" folder
 		copyFile(file, targetFile);
 
+		if (attachFileInfo.projectId <= 0 && mProject != null) {
+			attachFileInfo.projectId = mProject.getId();
+		}
+
 		return mProductBacklogMapper.addAttachFile(attachFileInfo);
 	}
 
 	public void deleteAttachFile(long fileId) {
 		AttachFileObject attachFile = getAttachFile(fileId);
-
-		File file = new File(attachFile.getPath());
-		file.delete();
+		if (attachFile != null && attachFile.getDiskFile() != null && !attachFile.getDiskFile().isEmpty()) {
+			File file = new File(attachFile.getDiskFile());
+			file.delete();
+		}
 
 		mProductBacklogMapper.deleteAttachFile(fileId);
 	}

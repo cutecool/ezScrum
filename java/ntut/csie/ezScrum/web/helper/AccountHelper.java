@@ -1,24 +1,24 @@
 package ntut.csie.ezScrum.web.helper;
 
 import java.util.ArrayList;
-import java.util.HashMap;
 import java.util.List;
+import java.util.Map;
 import java.util.Map.Entry;
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;
 
+import ntut.csie.ezScrum.dao.enums.RoleEnum;
+import ntut.csie.ezScrum.dao.vo.AccountObject;
+import ntut.csie.ezScrum.dao.vo.ProjectObject;
+import ntut.csie.ezScrum.dao.vo.ProjectRole;
 import ntut.csie.ezScrum.pic.core.ScrumRole;
 import ntut.csie.ezScrum.web.dataInfo.AccountInfo;
-import ntut.csie.ezScrum.web.dataObject.AccountObject;
-import ntut.csie.ezScrum.web.dataObject.ProjectObject;
-import ntut.csie.ezScrum.web.dataObject.ProjectRole;
-import ntut.csie.ezScrum.web.databaseEnum.RoleEnum;
 import ntut.csie.ezScrum.web.logic.ProjectLogic;
 import ntut.csie.ezScrum.web.mapper.AccountMapper;
 import ntut.csie.ezScrum.web.support.TranslateUtil;
 
 public class AccountHelper {
-	private final String SYSTEM = "system";
+	private static final String SYSTEM = "system";
 	private AccountMapper mAccountMapper;
 	public AccountHelper() {
 		mAccountMapper = new AccountMapper();
@@ -44,13 +44,11 @@ public class AccountHelper {
 	 * 進行帳號建立的動作, 並且將帳號 Assign Roles, 建立完畢執行儲存檔案
 	 */
 	public AccountObject createAccount(AccountInfo user) {
-		AccountObject account = mAccountMapper.createAccount(user);
-		return account;
+		return mAccountMapper.createAccount(user);
 	}
 
 	public AccountObject updateAccount(AccountInfo user) {
-		AccountObject updateAccount = mAccountMapper.updateAccount(user);
-		return updateAccount;
+		return mAccountMapper.updateAccount(user);
 	}
 
 	public boolean deleteAccount(long id) {
@@ -64,8 +62,8 @@ public class AccountHelper {
 	 */
 	public String getAssignedProject(long accountId) {
 		AccountObject account = mAccountMapper.getAccount(accountId);
-		HashMap<String, ProjectRole> rolesMap = mAccountMapper.getProjectRoleList(accountId);
-		List<String> assignedProject = new ArrayList<String>();
+		Map<String, ProjectRole> rolesMap = mAccountMapper.getProjectRoleList(accountId);
+		List<String> assignedProject = new ArrayList<>();
 		StringBuilder assignRoleInfo = new StringBuilder();
 		
 		// 取得帳號的Assign資訊
@@ -93,7 +91,7 @@ public class AccountHelper {
 		
 		// UnAssign Roles
 		ProjectLogic projectLogic = new ProjectLogic();
-		ArrayList<ProjectObject> projects = projectLogic.getProjects();
+		List<ProjectObject> projects = projectLogic.getProjects();
 		for (ProjectObject project : projects) {
 			String resource = project.getName();
 			// 如果project沒有被assigned權限，則代表為unassigned的project
@@ -105,7 +103,7 @@ public class AccountHelper {
 			}
 		}
 		// 判斷是否為administrator
-		if (!assignedProject.contains(this.SYSTEM)) assignRoleInfo.append("<Unassigned><ResourceId>0</ResourceId><Resource>").append(this.SYSTEM).append("</Resource></Unassigned>");
+		if (!assignedProject.contains(SYSTEM)) assignRoleInfo.append("<Unassigned><ResourceId>0</ResourceId><Resource>").append(SYSTEM).append("</Resource></Unassigned>");
 		
 		assignRoleInfo.append("</AccountInfo>");
 		assignRoleInfo.append("</AssignRoleInfo>");
@@ -124,7 +122,7 @@ public class AccountHelper {
 		return account;
 	}
 
-	public AccountObject removeAssignRole(long accountId, long projectId, String role) throws Exception {
+	public AccountObject removeAssignRole(long accountId, long projectId, String role) {
 		// ezScrum v1.8
 		AccountObject account = null;
 		if (role.equals("admin")) {
@@ -136,20 +134,20 @@ public class AccountHelper {
 	}
 
 	public String getAccountXML(AccountObject account) {
-		ArrayList<AccountObject> accounts = new ArrayList<AccountObject>();
+		List<AccountObject> accounts = new ArrayList<>();
 		accounts.add(account);
 		return getXmlstring(accounts);
 	}
 
 	public String getAccountListXML() {
 		AccountMapper accountMapper = new AccountMapper();
-		ArrayList<AccountObject> accounts = accountMapper.getAccounts();
+		List<AccountObject> accounts = accountMapper.getAccounts();
 		return getXmlstring(accounts);
 	}
 
 	public String getManagementView(AccountObject account) {
 		String result = "";
-		if (account.getRoles().get("system") != null) {
+		if (account.getProjectRolesMap().get(SYSTEM) != null) {
 			result = "Admin_ManagementView";
 		} else {
 			result = "User_ManagementView";
@@ -159,7 +157,7 @@ public class AccountHelper {
 	}
 
 	// ezScrum v1.8
-	private String getXmlstring(ArrayList<AccountObject> accounts) {
+	private String getXmlstring(List<AccountObject> accounts) {
 		StringBuilder stringBuilder = new StringBuilder();
 		stringBuilder.append("<Accounts>");
 		for (AccountObject account : accounts) {
@@ -171,7 +169,7 @@ public class AccountHelper {
 				stringBuilder.append("<Account>").append(account.getUsername()).append("</Account>");
 				stringBuilder.append("<Name>").append(account.getNickName()).append("</Name>");
 				stringBuilder.append("<Mail>").append(account.getEmail()).append("</Mail>");
-				stringBuilder.append("<Roles>").append(TranslateUtil.getRolesString(account.getRoles())).append("</Roles>");
+				stringBuilder.append("<Roles>").append(TranslateUtil.getRolesString(account.getProjectRolesMap())).append("</Roles>");
 				stringBuilder.append("<Enable>").append(account.getEnable()).append("</Enable>");
 				stringBuilder.append("</AccountInfo>");
 			}

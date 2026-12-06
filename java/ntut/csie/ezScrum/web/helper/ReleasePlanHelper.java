@@ -5,26 +5,31 @@ import java.util.Comparator;
 import java.util.Date;
 import java.util.HashMap;
 import java.util.List;
+import java.util.Map;
 
+import org.codehaus.jettison.json.JSONArray;
+import org.codehaus.jettison.json.JSONException;
+import org.codehaus.jettison.json.JSONObject;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
+
+import edu.emory.mathcs.backport.java.util.Collections;
+import ntut.csie.ezScrum.dao.vo.ProjectObject;
+import ntut.csie.ezScrum.dao.vo.ReleaseObject;
+import ntut.csie.ezScrum.dao.vo.SprintObject;
+import ntut.csie.ezScrum.dao.vo.StoryObject;
+import ntut.csie.ezScrum.dao.vo.TagObject;
 import ntut.csie.ezScrum.iteration.iternal.ReleaseBoard;
 import ntut.csie.ezScrum.web.dataInfo.ReleaseInfo;
-import ntut.csie.ezScrum.web.dataObject.ProjectObject;
-import ntut.csie.ezScrum.web.dataObject.ReleaseObject;
-import ntut.csie.ezScrum.web.dataObject.SprintObject;
-import ntut.csie.ezScrum.web.dataObject.StoryObject;
-import ntut.csie.ezScrum.web.dataObject.TagObject;
 import ntut.csie.ezScrum.web.mapper.ReleasePlanMapper;
 import ntut.csie.ezScrum.web.support.TranslateSpecialChar;
 import ntut.csie.ezScrum.web.support.Translation;
 import ntut.csie.jcis.core.util.DateUtil;
 
-import org.codehaus.jettison.json.JSONArray;
-import org.codehaus.jettison.json.JSONException;
-import org.codehaus.jettison.json.JSONObject;
-
-import edu.emory.mathcs.backport.java.util.Collections;
-
 public class ReleasePlanHelper {
+	
+	private static Logger logger = LoggerFactory.getLogger(ReleasePlanHelper.class);
+	
 	private ReleasePlanMapper mReleasePlanMapper;
 	private ProjectObject mProject;
 
@@ -33,7 +38,7 @@ public class ReleasePlanHelper {
 		mReleasePlanMapper = new ReleasePlanMapper(mProject);
 	}
 
-	public ArrayList<ReleaseObject> getReleases() {
+	public List<ReleaseObject> getReleases() {
 		return mReleasePlanMapper.getReleases();
 	}
 
@@ -55,8 +60,8 @@ public class ReleasePlanHelper {
 	}
 
 	// return the release plans of releasePlanID' string
-	public ArrayList<ReleaseObject> getReleasesByIds(String releaseIds) {
-		ArrayList<ReleaseObject> releases = new ArrayList<ReleaseObject>();
+	public List<ReleaseObject> getReleasesByIds(String releaseIds) {
+		List<ReleaseObject> releases = new ArrayList<>();
 		if (releaseIds.length() == 0) {
 			return releases;
 		}
@@ -71,7 +76,7 @@ public class ReleasePlanHelper {
 	// return the releaseID which has the sprintID
 	public long getReleaseIdBySprintId(long sprintId) {
 		long releaseId = -1;
-		ArrayList<ReleaseObject> releases = mReleasePlanMapper.getReleases();
+		List<ReleaseObject> releases = mReleasePlanMapper.getReleases();
 
 		for (ReleaseObject release : releases) {
 			SprintObject sprint = SprintObject.get(sprintId);
@@ -87,8 +92,8 @@ public class ReleasePlanHelper {
 	 * from ShowReleasePlan2Action
 	 */
 
-	public ArrayList<ReleaseObject> sortStartDate(ArrayList<ReleaseObject> releases) {
-		ArrayList<ReleaseObject> sortedReleases = new ArrayList<ReleaseObject>();
+	public List<ReleaseObject> sortStartDate(List<ReleaseObject> releases) {
+		ArrayList<ReleaseObject> sortedReleases = new ArrayList<>();
 		// ListReleaseDescs 依照 StartDate 排序
 		for (ReleaseObject release : releases) {
 			Date addDate = DateUtil.dayFilter(release.getStartDateString()); // 要新增的  Date
@@ -96,9 +101,9 @@ public class ReleasePlanHelper {
 			if (!sortedReleases.isEmpty()) {
 				int index = 0;
 				for (index = 0; index < sortedReleases.size(); index++) {
-					ReleaseObject Desc = sortedReleases.get(index); // 目前要被比對的 release
+					ReleaseObject desc = sortedReleases.get(index); // 目前要被比對的 release
 					Date comparedDate = DateUtil
-							.dayFilter(Desc.getStartDateString()); // 要被比對的
+							.dayFilter(desc.getStartDateString()); // 要被比對的
 					// Date
 					if (addDate.compareTo(comparedDate) < 0) {
 						break;
@@ -112,9 +117,7 @@ public class ReleasePlanHelper {
 		return sortedReleases;
 	}
 
-	public String setJson(ArrayList<ReleaseObject> releases,
-			SprintPlanHelper sprintPlanHelper) {
-		TranslateSpecialChar translateSpecialChar = new TranslateSpecialChar();
+	public String setJson(List<ReleaseObject> releases, SprintPlanHelper sprintPlanHelper) {
 		StringBuilder stringBuilder = new StringBuilder("[");
 		boolean isFirstRelease = true;
 		for (ReleaseObject release : releases) {
@@ -130,21 +133,21 @@ public class ReleasePlanHelper {
 			stringBuilder.append(release.getId());
 			stringBuilder.append("\',");
 			stringBuilder.append("Name:\'");
-			stringBuilder.append(translateSpecialChar.TranslateJSONChar(release.getName()));
+			stringBuilder.append(TranslateSpecialChar.translateJSONChar(release.getName()));
 			stringBuilder.append("\',");
 			stringBuilder.append("StartDate:\'");
 			stringBuilder.append(release.getStartDateString());
 			stringBuilder.append("\',");
 			stringBuilder.append("EndDate:\'");
-			stringBuilder.append(release.getDueDateString());
+			stringBuilder.append(release.getEndDateString());
 			stringBuilder.append("\',");
 			stringBuilder.append("Description:\'");
-			stringBuilder.append(translateSpecialChar.TranslateJSONChar(release.getDescription()));
+			stringBuilder.append(TranslateSpecialChar.translateJSONChar(release.getDescription()));
 			stringBuilder.append("\',");
 			
 
-			if (release.getSprints() != null
-					&& !release.getSprints().isEmpty()) {
+			if (release.getSprintsByRelease() != null
+					&& !release.getSprintsByRelease().isEmpty()) {
 				stringBuilder.append("expanded: true,");
 				stringBuilder.append("iconCls:\'task-folder\',");
 				stringBuilder.append("children:[");
@@ -181,11 +184,10 @@ public class ReleasePlanHelper {
 	 * from AjaxGetVelocityAction, 將被選到的release plans拿出他們的sprint
 	 * point並算出velocity,算出平均值再轉成JSON
 	 */
-	public String getSprintVelocityToJson(ArrayList<ReleaseObject> releases,
-			SprintBacklogHelper sprintPlanHelper) {
+	public String getSprintVelocityToJson(List<ReleaseObject> releases, SprintBacklogHelper sprintPlanHelper) {
 		JSONObject velocityJson = new JSONObject();
 		JSONArray sprintJsonArray = new JSONArray();
-		HashMap<String, Integer> storyInfoMap;
+		Map<String, Integer> storyInfoMap;
 		double totalVelocity = 0;
 		int sprintCount = 0; // 計算被選的release內的sprint總數
 		try {
@@ -193,7 +195,7 @@ public class ReleasePlanHelper {
 				if (release == null) {
 					break;
 				}
-				for (SprintObject sprint : release.getSprints()) {
+				for (SprintObject sprint : release.getSprintsByRelease()) {
 					JSONObject sprintplan = new JSONObject();
 					sprintplan.put("ID", String.valueOf(sprint.getId()));
 					sprintplan.put("Name",
@@ -223,19 +225,18 @@ public class ReleasePlanHelper {
 	 * form AjaxGetStoryCountAction 將被選到的release plans將所含的sprint中的story
 	 * point算出總和,再轉成JSON
 	 */
-	public String getStoryCountChartJson(List<ReleaseObject> releases,
-			SprintBacklogHelper sprintPlanHelper) {
+	public String getStoryCountChartJson(List<ReleaseObject> releases, SprintBacklogHelper sprintPlanHelper) {
 		JSONObject storyCountJson = new JSONObject();
 		JSONArray sprintJsonArray = new JSONArray();
-		HashMap<String, Integer> storyInfoMap;
+		Map<String, Integer> storyInfoMap;
 		int totalStoryCount = 0;
 		int sprintCount = 0; // 計算被選的release內的sprint總數
 		try {
-			ArrayList<SprintObject> allSprints = new ArrayList<SprintObject>();
+			List<SprintObject> allSprints = new ArrayList<>();
 			for (ReleaseObject release : releases) {
 				if (release == null)
 					break;
-				for (SprintObject sprint : release.getSprints()) {
+				for (SprintObject sprint : release.getSprintsByRelease()) {
 					allSprints.add(sprint);
 				}
 			}
@@ -271,10 +272,9 @@ public class ReleasePlanHelper {
 	}
 
 	// 取得Sprint的Story資訊
-	private HashMap<String, Integer> getStoryInfo(String sprintId,
-			SprintBacklogHelper sprintBacklogHelper) {
-		HashMap<String, Integer> storyInfoMap = new HashMap<String, Integer>();
-		ArrayList<StoryObject> stories = sprintBacklogHelper
+	private Map<String, Integer> getStoryInfo(String sprintId, SprintBacklogHelper sprintBacklogHelper) {
+		Map<String, Integer> storyInfoMap = new HashMap<>();
+		List<StoryObject> stories = sprintBacklogHelper
 				.getStoriesSortedByIdInSprint();
 		int storyPoint = 0;
 		int storyDoneCount = 0;
@@ -315,14 +315,12 @@ public class ReleasePlanHelper {
 	}
 
 	// 透過release 將 sprint 的資訊寫成 Json
-	private String setSprintToJson(ReleaseObject release,
-			SprintPlanHelper sprintPlanHelper) {
-		TranslateSpecialChar translateSpecialChar = new TranslateSpecialChar();
+	private String setSprintToJson(ReleaseObject release, SprintPlanHelper sprintPlanHelper) {
 		StringBuilder stringBuilder = new StringBuilder("");
-		if (release.getSprints() != null) { // 有 sprint 資訊，則抓取 sprint 的 xml 資料
+		if (release.getSprintsByRelease() != null) { // 有 sprint 資訊，則抓取 sprint 的 xml 資料
 			boolean isFirstSprint = true;
 			// 將資訊設定成 JSon 輸出格式
-			for (SprintObject sprint : release.getSprints()) {
+			for (SprintObject sprint : release.getSprintsByRelease()) {
 				if (isFirstSprint) {
 					stringBuilder.append("{");
 					isFirstSprint = false;
@@ -335,13 +333,13 @@ public class ReleasePlanHelper {
 				stringBuilder.append(sprint.getId());
 				stringBuilder.append("\',");
 				stringBuilder.append("Name:\'");
-				stringBuilder.append(translateSpecialChar.TranslateJSONChar(sprint.getGoal()));
+				stringBuilder.append(TranslateSpecialChar.translateJSONChar(sprint.getGoal()));
 				stringBuilder.append("\',");
 				stringBuilder.append("StartDate:\'");
 				stringBuilder.append(sprint.getStartDateString());
 				stringBuilder.append("\',");
 				stringBuilder.append("EndDate:\'");
-				stringBuilder.append(sprint.getDueDateString());
+				stringBuilder.append(sprint.getEndDateString());
 				stringBuilder.append("\',");
 				stringBuilder.append("Interval:\'");
 				stringBuilder.append(sprint.getInterval());
@@ -361,9 +359,8 @@ public class ReleasePlanHelper {
 
 	public StringBuilder showStoryFromRelease(long releaseId) {
 		ReleaseObject release = mReleasePlanMapper.getRelease(releaseId);
-
 		if (releaseId > 0) {
-			ArrayList<StoryObject> stories = release.getStories();
+			List<StoryObject> stories = release.getStories();
 			stories = sortStories(stories);
 
 			// write stories to XML format
@@ -407,8 +404,8 @@ public class ReleasePlanHelper {
 	}
 
 	// sort story information by importance
-	private ArrayList<StoryObject> sortStories(ArrayList<StoryObject> stories) {
-		ArrayList<StoryObject> sortedStories = new ArrayList<StoryObject>();
+	private List<StoryObject> sortStories(List<StoryObject> stories) {
+		List<StoryObject> sortedStories = new ArrayList<>();
 
 		for (StoryObject story : stories) {
 			int index = 0;
@@ -440,19 +437,19 @@ public class ReleasePlanHelper {
 	private String replaceStr(String str) {
 		if (str != null) {
 			if (str.contains("&")) {
-				str = str.replaceAll("&", "&amp;");
+				str = str.replace("&", "&amp;");
 			}
 
 			if (str.contains("\"")) {
-				str = str.replaceAll("\"", "&quot;");
+				str = str.replace("\"", "&quot;");
 			}
 
 			if (str.contains("<")) {
-				str = str.replaceAll("<", "&lt;");
+				str = str.replace("<", "&lt;");
 			}
 
 			if (str.contains(">")) {
-				str = str.replaceAll(">", "&gt;");
+				str = str.replace(">", "&gt;");
 			}
 		}
 
@@ -461,7 +458,7 @@ public class ReleasePlanHelper {
 	
 	public StringBuilder checkReleaseDateOverlapping(long releaseId, String startDateString,
 			String dueDateString, String action) {
-		ArrayList<ReleaseObject> releases = mReleasePlanMapper.getReleases();
+		List<ReleaseObject> releases = mReleasePlanMapper.getReleases();
 		Date startDate = DateUtil.dayFilter(startDateString);
 		Date dueDate = DateUtil.dayFilter(dueDateString);
 		String result = "legal";

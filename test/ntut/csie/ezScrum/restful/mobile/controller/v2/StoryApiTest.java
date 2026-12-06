@@ -4,24 +4,10 @@ import static org.junit.Assert.assertEquals;
 
 import java.io.ByteArrayInputStream;
 import java.io.IOException;
-import java.util.ArrayList;
-
-import ntut.csie.ezScrum.dao.StoryDAO;
-import ntut.csie.ezScrum.issue.sql.service.core.Configuration;
-import ntut.csie.ezScrum.refactoring.manager.ProjectManager;
-import ntut.csie.ezScrum.test.CreateData.AddUserToRole;
-import ntut.csie.ezScrum.test.CreateData.CreateAccount;
-import ntut.csie.ezScrum.test.CreateData.CreateProductBacklog;
-import ntut.csie.ezScrum.test.CreateData.CreateProject;
-import ntut.csie.ezScrum.test.CreateData.CreateSprint;
-import ntut.csie.ezScrum.test.CreateData.InitialSQL;
-import ntut.csie.ezScrum.web.dataObject.ProjectObject;
-import ntut.csie.ezScrum.web.dataObject.StoryObject;
-import ntut.csie.ezScrum.web.dataObject.TokenObject;
+import java.nio.charset.StandardCharsets;
+import java.util.List;
 
 import org.apache.http.HttpResponse;
-import org.apache.http.ParseException;
-import org.apache.http.client.ClientProtocolException;
 import org.apache.http.client.HttpClient;
 import org.apache.http.client.methods.HttpDelete;
 import org.apache.http.client.methods.HttpGet;
@@ -38,6 +24,20 @@ import org.junit.Test;
 
 import com.sun.jersey.api.container.httpserver.HttpServerFactory;
 import com.sun.net.httpserver.HttpServer;
+
+import ntut.csie.ezScrum.dao.StoryDao;
+import ntut.csie.ezScrum.dao.exception.DaoCheckException;
+import ntut.csie.ezScrum.dao.vo.ProjectObject;
+import ntut.csie.ezScrum.dao.vo.StoryObject;
+import ntut.csie.ezScrum.dao.vo.TokenObject;
+import ntut.csie.ezScrum.issue.sql.service.core.Configuration;
+import ntut.csie.ezScrum.refactoring.manager.ProjectManager;
+import ntut.csie.ezScrum.test.CreateData.AddUserToRole;
+import ntut.csie.ezScrum.test.CreateData.CreateAccount;
+import ntut.csie.ezScrum.test.CreateData.CreateProductBacklog;
+import ntut.csie.ezScrum.test.CreateData.CreateProject;
+import ntut.csie.ezScrum.test.CreateData.CreateSprint;
+import ntut.csie.ezScrum.test.CreateData.InitialSQL;
 
 public class StoryApiTest extends TestableApi {
 	private static String SERVER_URL = "http://127.0.0.1:8080/ezScrum/api";
@@ -58,7 +58,7 @@ public class StoryApiTest extends TestableApi {
 	private ProjectObject mProject;
 
 	@Before
-	public void setUp() throws Exception {
+	public void setUp() throws IOException {
 		// change to test mode
 		mConfig = new Configuration();
 		mConfig.setTestMode(true);
@@ -88,7 +88,9 @@ public class StoryApiTest extends TestableApi {
 		mAccountId = mCA.getAccountList().get(0).getId();
 		mPlatformType = "windows";
 		
-		TokenObject token = new TokenObject(mAccountId, mPlatformType);
+		TokenObject token = new TokenObject();
+		token.setAccountObjectId(mAccountId);
+		token.setPlatformType(mPlatformType);
 		token.save();
 
 		mProject = mCP.getAllProjects().get(0);
@@ -115,18 +117,12 @@ public class StoryApiTest extends TestableApi {
 		
 		// stop server
 		mServer.stop(0);
-
-		// release
-		mCP = null;
-		mCS = null;
-		mProject = null;
-		mConfig = null;
 	}
 
 	@Test
-	public void testPost() throws Exception {
+	public void testPost() throws JSONException, IOException {
 		// 預設已經新增五個 stories
-		ArrayList<StoryObject> stories = mProject.getStories();
+		List<StoryObject> stories = mProject.getStories();
 		assertEquals(5, stories.size());
 
 		// initial request data
@@ -140,7 +136,7 @@ public class StoryApiTest extends TestableApi {
 		BasicHttpEntity entity = new BasicHttpEntity();
 		entity.setContent(new ByteArrayInputStream(storyJson.toString()
 				.getBytes()));
-		entity.setContentEncoding("utf-8");
+		entity.setContentEncoding(StandardCharsets.UTF_8.name());
 		HttpPost httpPost = new HttpPost(API_URL);
 		httpPost.setEntity(entity);
 		setHeaders(httpPost, mAccountId, mPlatformType);
@@ -158,8 +154,7 @@ public class StoryApiTest extends TestableApi {
 	}
 
 	@Test
-	public void testPut() throws JSONException, ParseException,
-			ClientProtocolException, IOException {
+	public void testPut() throws JSONException, IOException {
 		StoryObject story = mCPB.getStories().get(0);
 		// initial request data
 		JSONObject storyJson = new JSONObject();
@@ -172,12 +167,12 @@ public class StoryApiTest extends TestableApi {
 		BasicHttpEntity entity = new BasicHttpEntity();
 		entity.setContent(new ByteArrayInputStream(storyJson.toString()
 				.getBytes()));
-		entity.setContentEncoding("utf-8");
+		entity.setContentEncoding(StandardCharsets.UTF_8.name());
 		HttpPut httpPut = new HttpPut(API_URL + "/" + story.getId());
 		httpPut.setEntity(entity);
 		setHeaders(httpPut, mAccountId, mPlatformType);
 		HttpResponse httpResponse = mClient.execute(httpPut);
-		String result = EntityUtils.toString(httpResponse.getEntity(), "utf-8");
+		String result = EntityUtils.toString(httpResponse.getEntity(), StandardCharsets.UTF_8.name());
 		
 		System.out.println(result);
 		JSONObject response = new JSONObject(result);
@@ -199,8 +194,7 @@ public class StoryApiTest extends TestableApi {
 	}
 
 	@Test
-	public void testGet() throws ParseException, ClientProtocolException,
-			IOException, JSONException {
+	public void testGet() throws IOException, JSONException {
 		StoryObject story = mCPB.getStories().get(0);
 
 		HttpGet httpGet = new HttpGet(API_URL + "/" + story.getId()
@@ -208,7 +202,7 @@ public class StoryApiTest extends TestableApi {
 		setHeaders(httpGet, mAccountId, mPlatformType);
 		HttpResponse httpResponse = mClient.execute(httpGet);
 		String response = EntityUtils.toString(httpResponse.getEntity(),
-				"utf-8");
+				StandardCharsets.UTF_8.name());
 
 		JSONObject storyJson = new JSONObject(response);
 		assertEquals(story.getId(), storyJson.getLong("id"));
@@ -219,20 +213,19 @@ public class StoryApiTest extends TestableApi {
 		assertEquals(story.getValue(), storyJson.getInt("value"));
 		assertEquals(story.getEstimate(), storyJson.getInt("estimate"));
 		assertEquals(story.getStatus(), storyJson.getInt("status"));
-		assertEquals(story.getSprintId(), storyJson.getLong("sprint_id"));
+		assertEquals(story.getSprintId().longValue(), storyJson.getLong("sprint_id"));
 	}
 
 	@Test
-	public void testGetList() throws ParseException, ClientProtocolException,
-			IOException, JSONException {
+	public void testGetList() throws IOException, JSONException {
 		HttpGet httpGet = new HttpGet(API_URL + "?project_name="
 				+ mProject.getName());
 		setHeaders(httpGet, mAccountId, mPlatformType);
 		HttpResponse httpResponse = mClient.execute(httpGet);
 		String response = EntityUtils.toString(httpResponse.getEntity(),
-				"utf-8");
+				StandardCharsets.UTF_8.name());
 
-		ArrayList<StoryObject> stories = mCPB.getStories();
+		List<StoryObject> stories = mCPB.getStories();
 
 		JSONObject storiesJson = new JSONObject(response);
 		for (int i = 0; i < stories.size(); i++) {
@@ -248,13 +241,12 @@ public class StoryApiTest extends TestableApi {
 			assertEquals(story.getValue(), storyJson.getInt("value"));
 			assertEquals(story.getEstimate(), storyJson.getInt("estimate"));
 			assertEquals(story.getStatus(), storyJson.getInt("status"));
-			assertEquals(story.getSprintId(), storyJson.getLong("sprint_id"));
+			assertEquals(story.getSprintId().longValue(), storyJson.getLong("sprint_id"));
 		}
 	}
 
 	@Test
-	public void testDelete() throws ParseException, ClientProtocolException,
-			IOException, JSONException {
+	public void testDelete() throws IOException, DaoCheckException {
 		StoryObject story = mCPB.getStories().get(0);
 		HttpDelete httpDelete = new HttpDelete(API_URL + "/" + story.getId()
 				+ "?project_name=" + mProject.getName());
@@ -263,7 +255,7 @@ public class StoryApiTest extends TestableApi {
 		
 		assertEquals(200, httpResponse.getStatusLine().getStatusCode());
 
-		story = StoryDAO.getInstance().get(story.getId());
+		story = StoryDao.getInstance().get(story.getId());
 		assertEquals(null, story);
 	}
 }

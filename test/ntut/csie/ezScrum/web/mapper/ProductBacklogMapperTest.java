@@ -7,13 +7,24 @@ import static org.junit.Assert.assertNotSame;
 import static org.junit.Assert.assertNull;
 import static org.junit.Assert.assertTrue;
 
-import java.sql.SQLException;
-import java.util.ArrayList;
 import java.util.Date;
+import java.util.List;
 
-import ntut.csie.ezScrum.dao.StoryDAO;
-import ntut.csie.ezScrum.dao.TagDAO;
-import ntut.csie.ezScrum.dao.TaskDAO;
+import org.junit.After;
+import org.junit.Assert;
+import org.junit.Before;
+import org.junit.Test;
+
+import ntut.csie.ezScrum.dao.StoryDao;
+import ntut.csie.ezScrum.dao.TagDao;
+import ntut.csie.ezScrum.dao.TaskDao;
+import ntut.csie.ezScrum.dao.enums.IssueType;
+import ntut.csie.ezScrum.dao.exception.DaoCheckException;
+import ntut.csie.ezScrum.dao.vo.AttachFileObject;
+import ntut.csie.ezScrum.dao.vo.ProjectObject;
+import ntut.csie.ezScrum.dao.vo.StoryObject;
+import ntut.csie.ezScrum.dao.vo.TagObject;
+import ntut.csie.ezScrum.dao.vo.TaskObject;
 import ntut.csie.ezScrum.issue.sql.service.core.Configuration;
 import ntut.csie.ezScrum.refactoring.manager.ProjectManager;
 import ntut.csie.ezScrum.test.CreateData.AddSprintToRelease;
@@ -24,18 +35,6 @@ import ntut.csie.ezScrum.test.CreateData.CreateRelease;
 import ntut.csie.ezScrum.test.CreateData.InitialSQL;
 import ntut.csie.ezScrum.web.dataInfo.AttachFileInfo;
 import ntut.csie.ezScrum.web.dataInfo.StoryInfo;
-import ntut.csie.ezScrum.web.dataObject.AttachFileObject;
-import ntut.csie.ezScrum.web.dataObject.ProjectObject;
-import ntut.csie.ezScrum.web.dataObject.StoryObject;
-import ntut.csie.ezScrum.web.dataObject.TagObject;
-import ntut.csie.ezScrum.web.dataObject.TaskObject;
-import ntut.csie.ezScrum.web.databaseEnum.IssueTypeEnum;
-//import ntut.csie.jcis.resource.core.IProject;
-
-import org.junit.After;
-import org.junit.Assert;
-import org.junit.Before;
-import org.junit.Test;
 
 public class ProductBacklogMapperTest {
 	private CreateProject mCP;
@@ -115,7 +114,8 @@ public class ProductBacklogMapperTest {
 		
 		// add 5 unclosed stories,
 		for (int i = 0; i< 5; i++) {
-			StoryObject story = new StoryObject(projectId);
+			StoryObject story = new StoryObject();
+			story.setProjectId(projectId);
 			story.setName("Story_" + i);
 			story.setStatus(StoryObject.STATUS_UNCHECK);
 			story.save();
@@ -123,13 +123,14 @@ public class ProductBacklogMapperTest {
 		
 		// add 3 closed stories,
 		for (int i = 0; i< 3; i++) {
-			StoryObject story = new StoryObject(projectId);
+			StoryObject story = new StoryObject();
+			story.setProjectId(projectId);
 			story.setName("Story_" + i);
 			story.setStatus(StoryObject.STATUS_DONE);
 			story.save();
 		}
 		
-		ArrayList<StoryObject> unclosedStories = mProductBacklogMapper.getUnclosedStories();
+		List<StoryObject> unclosedStories = mProductBacklogMapper.getUnclosedStories();
 		
 		assertEquals(7, unclosedStories.size());
 	}
@@ -139,7 +140,7 @@ public class ProductBacklogMapperTest {
 		StoryObject story = mCPB.getStories().get(0);
 		
 		assertEquals("TEST_STORY_1", story.getName());
-		assertEquals(StoryObject.DEFAULT_VALUE, story.getSprintId());
+		assertNull(story.getSprintId());
 		assertEquals(100, story.getImportance());
 		assertEquals(2, story.getEstimate());
 		
@@ -147,7 +148,7 @@ public class ProductBacklogMapperTest {
 		
 		story.reload();
 		assertEquals("TEST_STORY_1", story.getName());
-		assertEquals(1, story.getSprintId());
+		assertEquals(1, story.getSprintId().longValue());
 		assertEquals(10, story.getImportance());
 		assertEquals(5, story.getEstimate());
 	}
@@ -166,7 +167,7 @@ public class ProductBacklogMapperTest {
 		mASTS.exe();
 		
 		// test getStoriesByRelease
-		ArrayList<StoryObject> storie = mProductBacklogMapper.getStoriesByRelease(mCR.getReleases().get(0).getId());
+		List<StoryObject> storie = mProductBacklogMapper.getStoriesByRelease(mCR.getReleases().get(0).getId());
 		// assert
 		assertEquals(storyCount, storie.size());
 	}
@@ -178,7 +179,7 @@ public class ProductBacklogMapperTest {
 		assertEquals("TEST_STORY_1", story.getName());
 		assertEquals("TEST_STORY_NOTE_1", story.getNotes());
 		assertEquals("TEST_STORY_DEMO_1", story.getHowToDemo());
-		assertEquals(StoryObject.DEFAULT_VALUE, story.getSprintId());
+		assertNull(story.getSprintId());
 		assertEquals(100, story.getImportance());
 		assertEquals(2, story.getEstimate());
 		assertEquals(50, story.getValue());
@@ -199,14 +200,14 @@ public class ProductBacklogMapperTest {
 		assertEquals("NEW_STORY_1", story.getName());
 		assertEquals("NEW_NOTE_1", story.getNotes());
 		assertEquals("NEW_DEMO_1", story.getHowToDemo());
-		assertEquals(1, story.getSprintId());
+		assertEquals(1, story.getSprintId().longValue());
 		assertEquals(0, story.getImportance());
 		assertEquals(13, story.getEstimate());
 		assertEquals(100, story.getValue());
 	}
 	
 	@Test
-	public void testAddStory() throws SQLException {
+	public void testAddStory() {
 		long projectId = mCP.getAllProjects().get(0).getId();
 		StoryInfo storyInfo = new StoryInfo();
 		storyInfo.name = "TEST_NAME";
@@ -226,8 +227,8 @@ public class ProductBacklogMapperTest {
 		assertEquals(storyInfo.importance, story.getImportance());
 		assertEquals(storyInfo.value, story.getValue());
 		assertEquals(StoryObject.STATUS_UNCHECK, story.getStatus());
-		assertEquals(3, story.getSerialId());
-		assertEquals(StoryObject.DEFAULT_VALUE, story.getSprintId());
+		assertEquals(3, story.getStoryId());
+		assertNull(story.getSprintId());
 		assertEquals(1, story.getHistories().size());
 	}
 	
@@ -235,13 +236,13 @@ public class ProductBacklogMapperTest {
 	public void testAddAttachFile_Story() {
 		StoryObject story = mCPB.getStories().get(0);
 		
-		addAttachFile(mProductBacklogMapper, story.getId(), IssueTypeEnum.TYPE_STORY);
+		addAttachFile(mProductBacklogMapper, story.getId(), IssueType.STORY);
 		
 		story.reload();
 		AttachFileObject ActualFile = story.getAttachFiles().get(0);
 		
 		assertEquals(1, story.getAttachFiles().size());
-		assertEquals(mFILE_NAME, ActualFile.getName());
+		assertEquals(mFILE_NAME, ActualFile.getFileName());
 		assertEquals(mFILE_TYPE, ActualFile.getContentType());
 		assertEquals(story.getId(), ActualFile.getId());
 		
@@ -254,13 +255,13 @@ public class ProductBacklogMapperTest {
 	public void testDeleteAttachFile_Story() {
 		StoryObject story = mCPB.getStories().get(0);		
 		
-		addAttachFile(mProductBacklogMapper, story.getId(), IssueTypeEnum.TYPE_STORY);
+		addAttachFile(mProductBacklogMapper, story.getId(), IssueType.STORY);
 		
 		story.reload();
 		AttachFileObject ActualFile = story.getAttachFiles().get(0);
 		
 		assertEquals(1, story.getAttachFiles().size());
-		assertEquals(mFILE_NAME, ActualFile.getName());
+		assertEquals(mFILE_NAME, ActualFile.getFileName());
 		assertEquals(mFILE_TYPE, ActualFile.getContentType());
 		assertEquals(story.getId(), ActualFile.getId());
 		
@@ -278,13 +279,13 @@ public class ProductBacklogMapperTest {
 	public void testGetAttachfile_Story() {
 		StoryObject story = mCPB.getStories().get(0);
 		
-		addAttachFile(mProductBacklogMapper, story.getId(), IssueTypeEnum.TYPE_STORY);
+		addAttachFile(mProductBacklogMapper, story.getId(), IssueType.STORY);
 		
 		story.reload();
 		AttachFileObject IssueFile = story.getAttachFiles().get(0);
 		
 		assertEquals(1, story.getAttachFiles().size());
-		assertEquals(mFILE_NAME, IssueFile.getName());
+		assertEquals(mFILE_NAME, IssueFile.getFileName());
 		assertEquals(mFILE_TYPE, IssueFile.getContentType());
 		assertEquals(story.getId(), IssueFile.getId());
 
@@ -310,13 +311,13 @@ public class ProductBacklogMapperTest {
 	}
 	
 	@Test
-	public void testDeleteStory_Existing() throws SQLException {
+	public void testDeleteStory_Existing() throws DaoCheckException {
 		// get story
 		StoryObject story = mCPB.getStories().get(0);
 		
 		// delete story
 		mProductBacklogMapper.deleteStory(story.getId());
-		StoryObject storyObject = StoryDAO.getInstance().get(story.getId());
+		StoryObject storyObject = StoryDao.getInstance().get(story.getId());
 		assertNull(storyObject);
 	}
 	
@@ -335,7 +336,7 @@ public class ProductBacklogMapperTest {
 	}
 	
 	@Test
-	public void testRemoveTask() throws SQLException {
+	public void testRemoveTask() throws DaoCheckException {
 		// get project
 		ProjectObject project = mCP.getAllProjects().get(0);
 		// test data
@@ -343,21 +344,22 @@ public class ProductBacklogMapperTest {
 		int taskEstimate = 13;
 		// get story
 		StoryObject story = mCPB.getStories().get(0);
-		TaskObject task = new TaskObject(project.getId());
+		TaskObject task = new TaskObject();
 		task.setName(taskName)
 		    .setEstimate(taskEstimate)
 		    .setStoryId(story.getId())
+		    .setProjectId(project.getId())
 		    .save();
-		assertEquals(story.getId(), task.getStoryId());
+		assertEquals(story.getId(), task.getStoryId().longValue());
 		// removeTask
 		mProductBacklogMapper.removeTask(task.getId(), story.getId());
-		TaskObject taskObject = TaskDAO.getInstance().get(task.getId());
+		TaskObject taskObject = TaskDao.getInstance().get(task.getId());
 		// assert
-		assertEquals(-1, taskObject.getStoryId());
+		assertNull(taskObject.getStoryId());
 	}
 	
 	@Test
-	public void testAddNewTag() throws SQLException {
+	public void testAddNewTag() throws DaoCheckException {
 		// get project
 		ProjectObject project = mCP.getAllProjects().get(0);
 		// test data
@@ -366,32 +368,32 @@ public class ProductBacklogMapperTest {
 		// addNewTag
 		long tagId = mProductBacklogMapper.addNewTag(tagName);
 		assertNotSame(-1, tagId);
-		TagObject tagObject = TagDAO.getInstance().get(tagId);
+		TagObject tagObject = TagDao.getInstance().get(tagId);
 		// assert
 		assertEquals(tagName, tagObject.getName());
 		assertEquals(project.getId(), tagObject.getProjectId());
 	}
 	
 	@Test
-	public void testDeleteTag() throws SQLException {
+	public void testDeleteTag() throws DaoCheckException {
 		// get project
 		ProjectObject project = mCP.getAllProjects().get(0);
 		// test data
 		String tagName = "TEST_TAG_NAME_1";
 		// create tag
-		TagObject tag = new TagObject(tagName, project.getId());
-		tag.save();
+		TagObject tag = new TagObject();
+		tag.setName(tagName).setProjectId(project.getId()).save();
 
 		// get story
 		StoryObject story = mCPB.getStories().get(0);
 		// add tag
-		story.addTag(tag.getId());
-		TagObject tagObject = TagDAO.getInstance().get(tag.getId());
+		story.addTag(tag.getObjectId());
+		TagObject tagObject = TagDao.getInstance().get(tag.getObjectId());
 		assertNotNull(tagObject);
 		// deleteTag
-		mProductBacklogMapper.deleteTag(tag.getId());
+		mProductBacklogMapper.deleteTag(tag.getObjectId());
 		// assert
-		tagObject = TagDAO.getInstance().get(tag.getId());
+		tagObject = TagDao.getInstance().get(tag.getObjectId());
 		assertNull(tagObject);
 	}
 	
@@ -403,12 +405,12 @@ public class ProductBacklogMapperTest {
 		String tagName = "TEST_TAG_NAME_";
 		// create 3 tag
 		for (int i = 0; i < 3; i++) {
-			TagObject tag = new TagObject(tagName + (i + 1), project.getId());
-			tag.save();
+			TagObject tag = new TagObject();
+			tag.setName(tagName + (i + 1)).setProjectId(project.getId()).save();
 		}
 		
 		// getTags
-		ArrayList<TagObject> tags = mProductBacklogMapper.getTags();
+		List<TagObject> tags = mProductBacklogMapper.getTags();
 		// assert
 		assertEquals(3, tags.size());
 		
@@ -418,57 +420,57 @@ public class ProductBacklogMapperTest {
 	}
 	
 	@Test
-	public void testAddTagToStory() throws SQLException {
+	public void testAddTagToStory() throws DaoCheckException {
 		// get project
 		ProjectObject project = mCP.getAllProjects().get(0);
 		// test data
 		String tagName = "TEST_TAG_NAME_1";
 		// create tag
-		TagObject tag = new TagObject(tagName, project.getId());
-		tag.save();
+		TagObject tag = new TagObject();
+		tag.setName(tagName).setProjectId(project.getId()).save();
 
 		// get story
 		StoryObject story = mCPB.getStories().get(0);
 		// addStoryTag
-		mProductBacklogMapper.addTagToStory(story.getId(), tag.getId());
-		TagObject tagObject = TagDAO.getInstance().get(tag.getId());
+		mProductBacklogMapper.addTagToStory(story.getId(), tag.getObjectId());
+		TagObject tagObject = TagDao.getInstance().get(tag.getObjectId());
 		assertNotNull(tagObject);
 	}
 	
 	@Test
-	public void testRemoveTagFromStory() throws SQLException {
+	public void testRemoveTagFromStory() {
 		// get project
 		ProjectObject project = mCP.getAllProjects().get(0);
 		// test data
 		String tagName = "TEST_TAG_NAME_1";
 		// create tag
-		TagObject tag = new TagObject(tagName, project.getId());
-		tag.save();
+		TagObject tag = new TagObject();
+		tag.setName(tagName).setProjectId(project.getId()).save();
 		
 		// get story
 		StoryObject story = mCPB.getStories().get(0);
 		// add tag
-		story.addTag(tag.getId());
+		story.addTag(tag.getObjectId());
 		story.save();
 		// remove story tag
-		mProductBacklogMapper.removeTagFromStory(story.getId(), tag.getId());
+		mProductBacklogMapper.removeTagFromStory(story.getId(), tag.getObjectId());
 		assertEquals(0, story.getTags().size());
 	}
 	
 	@Test
-	public void testUpdateTag() throws SQLException {
+	public void testUpdateTag() throws DaoCheckException {
 		// get project
 		ProjectObject project = mCP.getAllProjects().get(0);
 		// test data
 		String tagName = "TEST_TAG_NAME_1";
 		String newTagName = "TEST_TAG_NAME_NEW";
 		// create tag
-		TagObject tag = new TagObject(tagName, project.getId());
-		tag.save();
+		TagObject tag = new TagObject();
+		tag.setName(tagName).setProjectId(project.getId()).save();
 		
 		// test Update Tag
-		mProductBacklogMapper.updateTag(tag.getId(), newTagName);
-		TagObject tagObject = TagDAO.getInstance().get(tag.getId());
+		mProductBacklogMapper.updateTag(tag.getObjectId(), newTagName);
+		TagObject tagObject = TagDao.getInstance().get(tag.getObjectId());
 		// assert
 		assertNotNull(tagObject);
 		assertEquals(newTagName, tagObject.getName());
@@ -481,8 +483,8 @@ public class ProductBacklogMapperTest {
 		// test data
 		String tagName = "TEST_TAG_NAME_1";
 		// create tag
-		TagObject tag = new TagObject(tagName, project.getId());
-		tag.save();
+		TagObject tag = new TagObject();
+		tag.setName(tagName).setProjectId(project.getId()).save();
 		
 		// test isTagExist
 		boolean isTagExist = mProductBacklogMapper.isTagExisting(tagName);
@@ -500,8 +502,8 @@ public class ProductBacklogMapperTest {
 		// test data
 		String tagName = "TEST_TAG_NAME_1";
 		// create tag
-		TagObject tag = new TagObject(tagName, project.getId());
-		tag.save();
+		TagObject tag = new TagObject();
+		tag.setName(tagName).setProjectId(project.getId()).save();
 		
 		// test get tag by name
 		TagObject targetTag = mProductBacklogMapper.getTagByName(tagName);
@@ -515,7 +517,7 @@ public class ProductBacklogMapperTest {
 		assertNull(targetTag);
 	}
 	
-	private void addAttachFile(ProductBacklogMapper mapper, long issueId, int issutType) {
+	private void addAttachFile(ProductBacklogMapper mapper, long issueId, IssueType issutType) {
 		AttachFileInfo attachFileInfo = new AttachFileInfo();
         attachFileInfo.issueId = issueId;
         attachFileInfo.issueType = issutType;

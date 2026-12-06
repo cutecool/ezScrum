@@ -3,9 +3,9 @@ package ntut.csie.ezScrum.restful.mobile.support;
 import java.text.DateFormat;
 import java.text.SimpleDateFormat;
 
+import ntut.csie.ezScrum.dao.vo.ProjectObject;
 import ntut.csie.ezScrum.restful.mobile.util.CommonUtil;
 import ntut.csie.ezScrum.restful.mobile.util.ProjectUtil;
-import ntut.csie.ezScrum.web.dataObject.ProjectObject;
 import ntut.csie.ezScrum.web.helper.SprintPlanHelper;
 
 import org.codehaus.jettison.json.JSONArray;
@@ -31,7 +31,7 @@ public class ConvertProject {
 
 		// TODO: 此 ID 為 PID，因前端還未修改所以先不動 (待改!!!)
 		projectJson.put(CommonUtil.TAG_ID, project.getName());
-		projectJson.put(CommonUtil.TAG_NAME, project.getDisplayName());
+		projectJson.put(CommonUtil.TAG_NAME, project.getName());
 		projectJson.put(ProjectUtil.TAG_COMMENT, project.getComment());
 		projectJson.put(ProjectUtil.TAG_MANAGER, project.getManager());
 		projectJson.put(ProjectUtil.TAG_CREATEDATE, createTime);

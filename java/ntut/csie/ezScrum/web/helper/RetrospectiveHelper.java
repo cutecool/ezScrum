@@ -1,11 +1,10 @@
 package ntut.csie.ezScrum.web.helper;
 
-import java.sql.SQLException;
-import java.util.ArrayList;
+import java.util.List;
 
+import ntut.csie.ezScrum.dao.vo.ProjectObject;
+import ntut.csie.ezScrum.dao.vo.RetrospectiveObject;
 import ntut.csie.ezScrum.web.dataInfo.RetrospectiveInfo;
-import ntut.csie.ezScrum.web.dataObject.ProjectObject;
-import ntut.csie.ezScrum.web.dataObject.RetrospectiveObject;
 import ntut.csie.ezScrum.web.mapper.RetrospectiveMapper;
 import ntut.csie.ezScrum.web.support.TranslateSpecialChar;
 
@@ -39,7 +38,6 @@ public class RetrospectiveHelper {
 	// 前端XML格式定義在: Common.js 之 變數 Retrospective, Parser 為 retReader
 	public StringBuilder getXML(String actionType, RetrospectiveObject retrospective) {
 		String tag = null;
-		TranslateSpecialChar translateSpecialChar = new TranslateSpecialChar();
 
 		if (actionType.equals("add"))
 			tag = "AddNew";
@@ -60,9 +58,9 @@ public class RetrospectiveHelper {
 		if (actionType.equals("add") || actionType.equals("edit") || actionType.equals("get")) {
 			result.append("<Link>" + "/ezScrum/showIssueInformation.do?issueID=" + retrospective.getId() + "</Link>");
 			result.append("<SprintID>" + retrospective.getSprintId() + "</SprintID>");
-			result.append("<Name>" + translateSpecialChar.TranslateXMLChar(retrospective.getName()) + "</Name>");
+			result.append("<Name>" + TranslateSpecialChar.translateXMLChar(retrospective.getName()) + "</Name>");
 			result.append("<Type>" + retrospective.getType() + "</Type>");
-			result.append("<Description>" + translateSpecialChar.TranslateXMLChar(retrospective.getDescription()) + "</Description>");
+			result.append("<Description>" + TranslateSpecialChar.translateXMLChar(retrospective.getDescription()) + "</Description>");
 			result.append("<Status>" + retrospective.getStatus() + "</Status>");
 		} else if (actionType.equals("delete")) {
 			result.append("<SprintID>" + retrospective.getSprintId() + "</SprintID>");
@@ -74,11 +72,9 @@ public class RetrospectiveHelper {
 	}
 
 	// 前端XML格式定義在: ShowRetrospective.jsp 之 變數 retrospectiveStore
-	public StringBuilder getListXML(String sprintId) throws SQLException {
-		TranslateSpecialChar translateSpecialChar = new TranslateSpecialChar();
-		
+	public StringBuilder getListXML(String sprintId) {
 		// Good Retrospective 封裝成 XML 給 Ext 使用
-		ArrayList<RetrospectiveObject> goods = mRetrospectiveMapper.getRetrospectivesByType(RetrospectiveObject.TYPE_GOOD);
+		List<RetrospectiveObject> goods = mRetrospectiveMapper.getRetrospectivesByType(RetrospectiveObject.TYPE_GOOD);
 
 		StringBuilder result = new StringBuilder();
 
@@ -95,16 +91,16 @@ public class RetrospectiveHelper {
 				result.append("<Id>" + good.getId() + "</Id>");
 				result.append("<Link></Link>");
 				result.append("<SprintID>" + good.getSprintId() + "</SprintID>");
-				result.append("<Name>" + translateSpecialChar.TranslateXMLChar(good.getName()) + "</Name>");
+				result.append("<Name>" + TranslateSpecialChar.translateXMLChar(good.getName()) + "</Name>");
 				result.append("<Type>" + good.getType() + "</Type>");
-				result.append("<Description>" + translateSpecialChar.TranslateXMLChar(good.getDescription()) + "</Description>");
+				result.append("<Description>" + TranslateSpecialChar.translateXMLChar(good.getDescription()) + "</Description>");
 				result.append("<Status>" + good.getStatus() + "</Status>");
 				result.append("</Retrospective>");
 			}
 		}
 		
 		// Improvement Retrospective 封裝成 XML 給 Ext 使用
-		ArrayList<RetrospectiveObject> improvements = mRetrospectiveMapper.getRetrospectivesByType(RetrospectiveObject.TYPE_IMPROVEMENT);
+		List<RetrospectiveObject> improvements = mRetrospectiveMapper.getRetrospectivesByType(RetrospectiveObject.TYPE_IMPROVEMENT);
 
 		for (int i = 0; i < improvements.size(); i++) {
 			RetrospectiveObject improvement = improvements.get(i);
@@ -115,9 +111,9 @@ public class RetrospectiveHelper {
 				result.append("<Id>" + improvement.getId() + "</Id>");
 				result.append("<Link></Link>");
 				result.append("<SprintID>" + improvement.getSprintId() + "</SprintID>");
-				result.append("<Name>" + translateSpecialChar.TranslateXMLChar(improvement.getName()) + "</Name>");
+				result.append("<Name>" + TranslateSpecialChar.translateXMLChar(improvement.getName()) + "</Name>");
 				result.append("<Type>" + improvement.getType() + "</Type>");
-				result.append("<Description>" + translateSpecialChar.TranslateXMLChar(improvement.getDescription()) + "</Description>");
+				result.append("<Description>" + TranslateSpecialChar.translateXMLChar(improvement.getDescription()) + "</Description>");
 				result.append("<Status>" + improvement.getStatus() + "</Status>");
 				result.append("</Retrospective>");
 			}

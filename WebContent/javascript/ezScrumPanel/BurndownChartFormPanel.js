@@ -47,6 +47,8 @@ ezScrum.StoryBurndownChart = Ext.extend(ezScrum.layout.Chart, {
 		Ext.Ajax.request({
 			url : obj.url + '?SprintID=' + obj.sprintID + '&Type=story',
 			success: function(response) {
+				console.log('@@@@@@@@@@@@@@@@@STORY');
+				console.log(response.responseText)
 				obj.StoryStore.loadData(Ext.decode(response.responseText));
 			},
 			failure: function() {
@@ -105,6 +107,8 @@ ezScrum.TaskBurndownChart =  Ext.extend(ezScrum.layout.Chart, {
 		Ext.Ajax.request({
 			url : obj.url + '?SprintID=' + obj.sprintID + '&Type=task',
 			success: function(response) {
+				console.log('@@@@@@@@@@@@@@@@@TASK');
+				console.log(response.responseText)
 				obj.TaskStore.loadData(Ext.decode(response.responseText));
 			},
 			failure: function() {

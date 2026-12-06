@@ -6,19 +6,19 @@ import java.util.ArrayList;
 import java.util.Date;
 import java.util.List;
 
+import org.junit.After;
+import org.junit.Before;
+import org.junit.Test;
+
+import ntut.csie.ezScrum.dao.vo.AccountObject;
+import ntut.csie.ezScrum.dao.vo.StoryObject;
+import ntut.csie.ezScrum.dao.vo.TaskObject;
 import ntut.csie.ezScrum.issue.sql.service.core.Configuration;
 import ntut.csie.ezScrum.refactoring.manager.ProjectManager;
 import ntut.csie.ezScrum.test.CreateData.CreateProject;
 import ntut.csie.ezScrum.test.CreateData.InitialSQL;
-import ntut.csie.ezScrum.web.dataObject.AccountObject;
-import ntut.csie.ezScrum.web.dataObject.StoryObject;
-import ntut.csie.ezScrum.web.dataObject.TaskObject;
 import ntut.csie.ezScrum.web.logic.SprintBacklogLogic;
 import ntut.csie.jcis.core.util.DateUtil;
-
-import org.junit.After;
-import org.junit.Before;
-import org.junit.Test;
 
 public class SprintBacklogTreeStructureTest {
 	private StoryObject mStory;
@@ -39,23 +39,21 @@ public class SprintBacklogTreeStructureTest {
 		
 		InitialSQL ini = new InitialSQL(mConfig);
 		ini.exe();// 初始化 SQL
-		ini = null;
 		
 		// create project
 		mCP = new CreateProject(mPROJECT_COUNT);
 		mCP.exeCreate();
 		mProjectId = mCP.getAllProjects().get(0).getId();
 		// create story
-		mStory = new StoryObject(mProjectId);
-		mStory.save();
+		mStory = new StoryObject();
+		mStory.setProjectId(mProjectId).save();
 		// create handler
-		mHandler = new AccountObject("account_handler");
-		mHandler.save();
+		mHandler = new AccountObject();
+		mHandler.setUsername("account_handler").save();
 		// create a task
-		mTask = new TaskObject(mProjectId);
-		mTask.setHandlerId(mHandler.getId());
-		mTask.setEstimate(10);
-		mTask.save();
+		mTask = new TaskObject();
+		mTask.setHandlerId(mHandler.getId()).setEstimate(10)
+			 .setProjectId(mProjectId).save();
 		mSprintBacklogLogic = new SprintBacklogLogic(mCP.getAllProjects().get(0));
 	}
 
@@ -71,14 +69,6 @@ public class SprintBacklogTreeStructureTest {
 		// 讓 config 回到  Production 模式
 		mConfig.setTestMode(false);
 		mConfig.save();
-		
-		ini = null;
-		mCP = null;
-		mStory = null;
-		mTask = null;
-		mHandler = null;
-		mSprintBacklogLogic = null;
-		mConfig = null;
 	}
 
 	/*-----------------------------------------------------------
@@ -106,8 +96,8 @@ public class SprintBacklogTreeStructureTest {
 		mTask.setRemains(5);
 		mTask.save(DateUtil.dayFillter("2010/07/16", DateUtil._8DIGIT_DATE_1).getTime());
 		mSprintBacklogLogic.getSprintBacklogDates(DateUtil.dayFillter("2010/07/12", DateUtil._8DIGIT_DATE_1), 5);
-		ArrayList<Date> dates = mSprintBacklogLogic.getCurrentDateList();
-		ArrayList<TaskObject> tasks = new ArrayList<TaskObject>();
+		List<Date> dates = mSprintBacklogLogic.getCurrentDateList();
+		List<TaskObject> tasks = new ArrayList<>();
 		tasks.add(mTask);
 		SprintBacklogTreeStructure tree = new SprintBacklogTreeStructure(mStory, tasks, dates);
 		List<SprintBacklogTreeStructure> trees = tree.GetTasksTreeListForTest();
@@ -132,8 +122,8 @@ public class SprintBacklogTreeStructureTest {
 		mTask.setRemains(0);
 		mTask.save(DateUtil.dayFillter("2010/07/14", DateUtil._8DIGIT_DATE_1).getTime());
 		mSprintBacklogLogic.getSprintBacklogDates(DateUtil.dayFillter("2010/07/12", DateUtil._8DIGIT_DATE_1), 3);
-		ArrayList<Date> dates = mSprintBacklogLogic.getCurrentDateList();
-		ArrayList<TaskObject> tasks = new ArrayList<TaskObject>();
+		List<Date> dates = mSprintBacklogLogic.getCurrentDateList();
+		List<TaskObject> tasks = new ArrayList<>();
 		tasks.add(mTask);
 		SprintBacklogTreeStructure tree = new SprintBacklogTreeStructure(mStory, tasks, dates);
 		List<SprintBacklogTreeStructure> trees = tree.GetTasksTreeListForTest();
@@ -163,8 +153,8 @@ public class SprintBacklogTreeStructureTest {
 		mTask.setRemains(0);
 		mTask.save(DateUtil.dayFillter("2010/07/20", DateUtil._8DIGIT_DATE_1).getTime());
 		mSprintBacklogLogic.getSprintBacklogDates(DateUtil.dayFillter("2010/07/14", DateUtil._8DIGIT_DATE_1), 5);
-		ArrayList<Date> dates = mSprintBacklogLogic.getCurrentDateList();
-		ArrayList<TaskObject> tasks = new ArrayList<TaskObject>();
+		List<Date> dates = mSprintBacklogLogic.getCurrentDateList();
+		List<TaskObject> tasks = new ArrayList<>();
 		tasks.add(mTask);
 		SprintBacklogTreeStructure tree = new SprintBacklogTreeStructure(mStory, tasks, dates);
 		List<SprintBacklogTreeStructure> trees = tree.GetTasksTreeListForTest();
@@ -184,8 +174,8 @@ public class SprintBacklogTreeStructureTest {
 		Date taskCreateDate = new Date(mTask.getCreateTime());
 		assertEquals(10.0, mTask.getRemains(taskCreateDate));
 		mSprintBacklogLogic.getSprintBacklogDates(DateUtil.dayFillter("2010/07/12", DateUtil._8DIGIT_DATE_1), 3);
-		ArrayList<Date> dates = mSprintBacklogLogic.getCurrentDateList();
-		ArrayList<TaskObject> tasks = new ArrayList<TaskObject>();
+		List<Date> dates = mSprintBacklogLogic.getCurrentDateList();
+		List<TaskObject> tasks = new ArrayList<>();
 		tasks.add(mTask);
 		SprintBacklogTreeStructure tree = new SprintBacklogTreeStructure(mStory, tasks, dates);
 		List<SprintBacklogTreeStructure> trees = tree.GetTasksTreeListForTest();

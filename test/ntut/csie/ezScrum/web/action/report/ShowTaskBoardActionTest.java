@@ -8,6 +8,10 @@ import java.util.Date;
 import java.util.LinkedList;
 import java.util.List;
 
+import ntut.csie.ezScrum.dao.vo.ProjectObject;
+import ntut.csie.ezScrum.dao.vo.SprintObject;
+import ntut.csie.ezScrum.dao.vo.StoryObject;
+import ntut.csie.ezScrum.dao.vo.TaskObject;
 import ntut.csie.ezScrum.issue.sql.service.core.Configuration;
 import ntut.csie.ezScrum.pic.core.IUserSession;
 import ntut.csie.ezScrum.pic.internal.UserSession;
@@ -19,10 +23,6 @@ import ntut.csie.ezScrum.test.CreateData.CreateProject;
 import ntut.csie.ezScrum.test.CreateData.CreateSprint;
 import ntut.csie.ezScrum.test.CreateData.InitialSQL;
 import ntut.csie.ezScrum.web.control.TaskBoard;
-import ntut.csie.ezScrum.web.dataObject.ProjectObject;
-import ntut.csie.ezScrum.web.dataObject.SprintObject;
-import ntut.csie.ezScrum.web.dataObject.StoryObject;
-import ntut.csie.ezScrum.web.dataObject.TaskObject;
 import ntut.csie.ezScrum.web.helper.SprintPlanHelper;
 import ntut.csie.ezScrum.web.logic.SprintBacklogLogic;
 import ntut.csie.jcis.account.core.LogonException;
@@ -162,15 +162,15 @@ public class ShowTaskBoardActionTest extends MockStrutsTestCase {
 
 		// 測試其餘 request
 		SprintPlanHelper sprintPlanHelper = new SprintPlanHelper(project);
-		ArrayList<SprintObject> expectedSprints = sprintPlanHelper.getSprints();
-		ArrayList<SprintObject> actualSprints = (ArrayList<SprintObject>) getMockRequest()
+		List<SprintObject> expectedSprints = sprintPlanHelper.getSprints();
+		List<SprintObject> actualSprints = (ArrayList<SprintObject>) getMockRequest()
 				.getAttribute("SprintPlans");
 		for (int i = 0; i < expectedSprints.size(); i++) {
 			assertEquals(expectedSprints.get(i).getId(), actualSprints.get(i)
 					.getId());
 		}
 
-		List<String> ExpectedActorList = new LinkedList<String>();
+		List<String> ExpectedActorList = new LinkedList<>();
 		List<String> ActualActorList = (List<String>) getMockRequest()
 				.getAttribute("ActorList");
 		ExpectedActorList.add("ALL");
@@ -308,8 +308,8 @@ public class ShowTaskBoardActionTest extends MockStrutsTestCase {
 
 		// 測試其餘 request
 		SprintPlanHelper sprintPlanHelper = new SprintPlanHelper(project);
-		ArrayList<SprintObject> expectedSprints = sprintPlanHelper.getSprints();
-		ArrayList<SprintObject> actualSprints = (ArrayList<SprintObject>) getMockRequest()
+		List<SprintObject> expectedSprints = sprintPlanHelper.getSprints();
+		List<SprintObject> actualSprints = (ArrayList<SprintObject>) getMockRequest()
 				.getAttribute("SprintPlans");
 		for (int i = 0; i < expectedSprints.size(); i++) {
 			assertEquals(expectedSprints.get(i).getId(), actualSprints.get(i)

@@ -2,13 +2,17 @@ package ntut.csie.ezScrum.web.helper;
 
 import static org.junit.Assert.assertEquals;
 
-import java.io.IOException;
 import java.text.SimpleDateFormat;
-import java.util.ArrayList;
 import java.util.Calendar;
 import java.util.Date;
 import java.util.List;
 
+import org.junit.After;
+import org.junit.Before;
+import org.junit.Test;
+
+import ntut.csie.ezScrum.dao.vo.ProjectObject;
+import ntut.csie.ezScrum.dao.vo.ReleaseObject;
 import ntut.csie.ezScrum.issue.sql.service.core.Configuration;
 import ntut.csie.ezScrum.refactoring.manager.ProjectManager;
 import ntut.csie.ezScrum.test.CreateData.AddStoryToSprint;
@@ -18,12 +22,6 @@ import ntut.csie.ezScrum.test.CreateData.CreateRelease;
 import ntut.csie.ezScrum.test.CreateData.CreateSprint;
 import ntut.csie.ezScrum.test.CreateData.InitialSQL;
 import ntut.csie.ezScrum.web.dataInfo.ReleaseInfo;
-import ntut.csie.ezScrum.web.dataObject.ProjectObject;
-import ntut.csie.ezScrum.web.dataObject.ReleaseObject;
-
-import org.junit.After;
-import org.junit.Before;
-import org.junit.Test;
 
 public class ReleasePlanHelperTest {
 	private ReleasePlanHelper mReleasePlanHelper;
@@ -34,7 +32,7 @@ public class ReleasePlanHelperTest {
 	private Configuration mConfig = null;
 
 	@Before
-	public void setUp() throws Exception {
+	public void setUp() {
 		mConfig = new Configuration();
 		mConfig.setTestMode(true);
 		mConfig.save();
@@ -51,7 +49,7 @@ public class ReleasePlanHelperTest {
 	}
 
 	@After
-	public void tearDown() throws IOException, Exception {
+	public void tearDown() {
 		InitialSQL ini = new InitialSQL(mConfig);
 		ini.exe(); // 初始化 SQL
 
@@ -74,7 +72,7 @@ public class ReleasePlanHelperTest {
 	@Test
 	public void testLoadReleasePlans() {
 		mReleasePlanHelper = new ReleasePlanHelper(mCP.getAllProjects().get(0));
-		ArrayList<ReleaseObject> releases = mReleasePlanHelper.getReleases();
+		List<ReleaseObject> releases = mReleasePlanHelper.getReleases();
 		assertEquals(mReleaseCount, releases.size());
 
 		for (int i = 0; i < releases.size(); i++) {
@@ -87,13 +85,13 @@ public class ReleasePlanHelperTest {
 	@Test
 	public void testLoadReleasePlansList() {
 		mReleasePlanHelper = new ReleasePlanHelper(mCP.getAllProjects().get(0));
-		List<ReleaseObject> ReleasePlans = mReleasePlanHelper.getReleases();
-		assertEquals(mReleaseCount, ReleasePlans.size());
+		List<ReleaseObject> releasePlans = mReleasePlanHelper.getReleases();
+		assertEquals(mReleaseCount, releasePlans.size());
 
-		for (int i = 0; i < ReleasePlans.size(); i++) {
-			assertEquals(i + 1, ReleasePlans.get(i).getId());
-			assertEquals(mCR.getDefault_RELEASE_NAME(i + 1), ReleasePlans.get(i).getName());
-			assertEquals(mCR.getDefault_RELEASE_DESC(i + 1), ReleasePlans.get(i).getDescription());
+		for (int i = 0; i < releasePlans.size(); i++) {
+			assertEquals(i + 1, releasePlans.get(i).getId());
+			assertEquals(mCR.getDefault_RELEASE_NAME(i + 1), releasePlans.get(i).getName());
+			assertEquals(mCR.getDefault_RELEASE_DESC(i + 1), releasePlans.get(i).getDescription());
 		}
 	}
 
@@ -123,37 +121,37 @@ public class ReleasePlanHelperTest {
 		// 設定修改的 ReleasePlan 日期
 		SimpleDateFormat format = new SimpleDateFormat("yyyy/MM/dd");
 		Calendar cal = Calendar.getInstance();
-		Date NewStartDate = cal.getTime(); // set New Start Date
+		Date newStartDate = cal.getTime(); // set New Start Date
 		cal.add(Calendar.DAY_OF_YEAR, 180);
-		Date NewDueDate = cal.getTime(); // set New End Date
+		Date newDueDate = cal.getTime(); // set New End Date
 
 		// edit 判斷式的測試
 		long lastId = releases.get(releases.size() - 1).getId(); // 修改最後一筆資訊
-		String NewName = "ReleaseName";
-		String NewDesc = "ReleaseDesc";
+		String newName = "ReleaseName";
+		String newDesc = "ReleaseDesc";
 
 		ReleaseInfo releaseInfo = new ReleaseInfo();
 		releaseInfo.id = lastId;
-		releaseInfo.name = NewName;
-		releaseInfo.startDate = format.format(NewStartDate).toString();
-		releaseInfo.dueDate = format.format(NewDueDate).toString();
-		releaseInfo.description = NewDesc;
+		releaseInfo.name = newName;
+		releaseInfo.startDate = format.format(newStartDate).toString();
+		releaseInfo.dueDate = format.format(newDueDate).toString();
+		releaseInfo.description = newDesc;
 		mReleasePlanHelper.editRelease(releaseInfo);
 
 		ReleaseObject editRelease = mReleasePlanHelper.getReleasePlan(lastId);
 		assertEquals(lastId, editRelease.getId());
-		assertEquals(NewName, editRelease.getName());
-		assertEquals(NewDesc, editRelease.getDescription());
-		assertEquals(format.format(NewStartDate).toString(), editRelease.getStartDateString());
-		assertEquals(format.format(NewDueDate).toString(), editRelease.getDueDateString());
+		assertEquals(newName, editRelease.getName());
+		assertEquals(newDesc, editRelease.getDescription());
+		assertEquals(format.format(newStartDate).toString(), editRelease.getStartDateString());
+		assertEquals(format.format(newDueDate).toString(), editRelease.getEndDateString());
 
 		// save 判斷式的測試
 		lastId++;
 		releaseInfo = new ReleaseInfo();
 		releaseInfo.id = lastId;
 		releaseInfo.name = "ReleaseName-New";
-		releaseInfo.startDate = format.format(NewStartDate).toString();
-		releaseInfo.dueDate = format.format(NewDueDate).toString();
+		releaseInfo.startDate = format.format(newStartDate).toString();
+		releaseInfo.dueDate = format.format(newDueDate).toString();
 		releaseInfo.description = "ReleaseDesc-New";
 		mReleasePlanHelper.createRelease(releaseInfo);
 		ReleaseObject saveRelease = mReleasePlanHelper.getReleasePlan(lastId);
@@ -161,8 +159,8 @@ public class ReleasePlanHelperTest {
 		assertEquals(lastId, saveRelease.getId());
 		assertEquals("ReleaseName-New", saveRelease.getName());
 		assertEquals("ReleaseDesc-New", saveRelease.getDescription());
-		assertEquals(format.format(NewStartDate).toString(), saveRelease.getStartDateString());
-		assertEquals(format.format(NewDueDate).toString(), saveRelease.getDueDateString());
+		assertEquals(format.format(newStartDate).toString(), saveRelease.getStartDateString());
+		assertEquals(format.format(newDueDate).toString(), saveRelease.getEndDateString());
 
 		// default 除錯測試
 		mReleasePlanHelper.editRelease(releaseInfo);
@@ -170,8 +168,8 @@ public class ReleasePlanHelperTest {
 		assertEquals(lastId, otherRelease.getId());
 		assertEquals("ReleaseName-New", otherRelease.getName());
 		assertEquals("ReleaseDesc-New", otherRelease.getDescription());
-		assertEquals(format.format(NewStartDate).toString(), otherRelease.getStartDateString());
-		assertEquals(format.format(NewDueDate).toString(), otherRelease.getDueDateString());
+		assertEquals(format.format(newStartDate).toString(), otherRelease.getStartDateString());
+		assertEquals(format.format(newDueDate).toString(), otherRelease.getEndDateString());
 	}
 	
 	@Test
@@ -202,7 +200,7 @@ public class ReleasePlanHelperTest {
 		// 取得ReleasePlans
 		ProjectObject project = mCP.getAllProjects().get(0);
 		mReleasePlanHelper = new ReleasePlanHelper(project);
-		ArrayList<ReleaseObject> releases = mReleasePlanHelper.getReleasesByIds(releasesString);
+		List<ReleaseObject> releases = mReleasePlanHelper.getReleasesByIds(releasesString);
 		// 取得SprintBacklog
 		SprintBacklogHelper sprintBacklogHelper = new SprintBacklogHelper(project);
 		// assert no release plan string value
@@ -217,11 +215,11 @@ public class ReleasePlanHelperTest {
 		 * select releaseID = 1,2,3
 		 */
 		// create sprint
-		CreateSprint CS = new CreateSprint(3, mCP);
-		CS.exe();
+		CreateSprint cs = new CreateSprint(3, mCP);
+		cs.exe();
 		// create story to sprint
-		AddStoryToSprint ASS = new AddStoryToSprint(2, 1, CS, mCP, CreateProductBacklog.COLUMN_TYPE_EST);
-		ASS.exe(); // 每個Sprint中新增2筆Story
+		AddStoryToSprint ass = new AddStoryToSprint(2, 1, cs, mCP, CreateProductBacklog.COLUMN_TYPE_EST);
+		ass.exe(); // 每個Sprint中新增2筆Story
 		// 取得ReleasePlans
 		releasesString = "1,2,3";
 		releases = mReleasePlanHelper.getReleasesByIds(releasesString);

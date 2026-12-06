@@ -1,17 +1,17 @@
 package ntut.csie.ezScrum.restful.mobile.service;
 
 import java.sql.SQLException;
-import java.util.ArrayList;
-
-import ntut.csie.ezScrum.web.dataObject.AccountObject;
-import ntut.csie.ezScrum.web.dataObject.ProjectObject;
-import ntut.csie.ezScrum.web.dataObject.ReleaseObject;
-import ntut.csie.ezScrum.web.helper.ReleasePlanHelper;
-import ntut.csie.jcis.account.core.LogonException;
+import java.util.List;
 
 import org.codehaus.jettison.json.JSONArray;
 import org.codehaus.jettison.json.JSONException;
 import org.codehaus.jettison.json.JSONObject;
+
+import ntut.csie.ezScrum.dao.vo.AccountObject;
+import ntut.csie.ezScrum.dao.vo.ProjectObject;
+import ntut.csie.ezScrum.dao.vo.ReleaseObject;
+import ntut.csie.ezScrum.web.helper.ReleasePlanHelper;
+import ntut.csie.jcis.account.core.LogonException;
 
 public class ReleasePlanWebService extends ProjectWebService {
 	private ReleasePlanHelper mReleasePlanHelper;
@@ -38,7 +38,7 @@ public class ReleasePlanWebService extends ProjectWebService {
 	 * @throws JSONException 
 	 */
 	public String getAllReleasePlan() throws JSONException {
-		ArrayList<ReleaseObject> releases = mReleasePlanHelper.getReleases();
+		List<ReleaseObject> releases = mReleasePlanHelper.getReleases();
 		JSONArray releaseJsonArray = new JSONArray();
 		for (ReleaseObject release : releases) {
 			releaseJsonArray.put(release.toJSON());
@@ -53,7 +53,7 @@ public class ReleasePlanWebService extends ProjectWebService {
 	 * @throws JSONException 
 	 */
 	public String getAllReleasePlanWithAllItem() throws JSONException {
-		ArrayList<ReleaseObject> releases = mReleasePlanHelper.getReleases();
+		List<ReleaseObject> releases = mReleasePlanHelper.getReleases();
 		JSONObject wholeJson = new JSONObject();
 		JSONArray releaseJsonArray = new JSONArray();
 		for (ReleaseObject release : releases) {
@@ -68,9 +68,8 @@ public class ReleasePlanWebService extends ProjectWebService {
 	 * 
 	 * @param releaseId
 	 * @return
-	 * @throws SQLException 
 	 */
-	public String getReleasePlan(long releaseId) throws SQLException {
+	public String getReleasePlan(long releaseId) {
 		ReleaseObject release = mReleasePlanHelper.getReleasePlan(releaseId);
 		return release.toString();
 	}

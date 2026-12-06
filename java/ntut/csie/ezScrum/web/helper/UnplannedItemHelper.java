@@ -1,12 +1,14 @@
 package ntut.csie.ezScrum.web.helper;
 
 import java.util.ArrayList;
+import java.util.List;
 
+import ntut.csie.ezScrum.dao.enums.UnplannedStatus;
+import ntut.csie.ezScrum.dao.vo.AccountObject;
+import ntut.csie.ezScrum.dao.vo.ProjectObject;
+import ntut.csie.ezScrum.dao.vo.SprintObject;
+import ntut.csie.ezScrum.dao.vo.UnplannedObject;
 import ntut.csie.ezScrum.web.dataInfo.UnplannedInfo;
-import ntut.csie.ezScrum.web.dataObject.AccountObject;
-import ntut.csie.ezScrum.web.dataObject.ProjectObject;
-import ntut.csie.ezScrum.web.dataObject.SprintObject;
-import ntut.csie.ezScrum.web.dataObject.UnplannedObject;
 import ntut.csie.ezScrum.web.mapper.UnplannedItemMapper;
 import ntut.csie.ezScrum.web.support.TranslateSpecialChar;
 
@@ -37,11 +39,11 @@ public class UnplannedItemHelper {
 		unplannedInfo.handlerId = getHandlerId(handlerUsername);
 		unplannedInfo.partnersId = getPartnersId(partnersUsername);
 		if (unplannedInfo.statusString.equals("new")) {
-			unplannedInfo.status = UnplannedObject.STATUS_UNCHECK;
+			unplannedInfo.status = UnplannedStatus.NEW;
 		} else if (unplannedInfo.statusString.equals("assigned")) {
-			unplannedInfo.status = UnplannedObject.STATUS_CHECK;
+			unplannedInfo.status = UnplannedStatus.ASSIGNED;
 		} else {
-			unplannedInfo.status = UnplannedObject.STATUS_UNCHECK;
+			unplannedInfo.status = UnplannedStatus.CLOSED;
 		}
 		mUnplannedMapper.updateUnplanned(unplannedInfo.id, unplannedInfo);
 	}
@@ -50,16 +52,16 @@ public class UnplannedItemHelper {
 		mUnplannedMapper.deleteUnplanned(unplannedId);
 	}
 	
-	public ArrayList<UnplannedObject> getUnplannedsInSprint(long sprintId) {
+	public List<UnplannedObject> getUnplannedsInSprint(long sprintId) {
 		SprintObject sprint = SprintObject.get(sprintId);
-		ArrayList<UnplannedObject> unplanneds = new ArrayList<>();
+		List<UnplannedObject> unplanneds = new ArrayList<>();
 		if (sprint != null) {
 			unplanneds = sprint.getUnplanneds();
 		}
 		return unplanneds;
 	}
 	
-	public ArrayList<UnplannedObject> getAllUnplanneds() {
+	public List<UnplannedObject> getAllUnplanneds() {
 		return mProject.getUnplanneds();
 	}
 
@@ -68,7 +70,7 @@ public class UnplannedItemHelper {
 	 */
 	
 	public StringBuilder getListXML(String selectedSprint) {
-		ArrayList<UnplannedObject> unplanneds = null;
+		List<UnplannedObject> unplanneds = null;
 		/**
 		 * 如果沒有指定 sprint 的 id，則以目前的 sprint 為準
 		 * 如果也沒有的話，則以最後一個 sprint 為準
@@ -85,7 +87,7 @@ public class UnplannedItemHelper {
 			SprintObject sprint = sprintPlanHelper.getCurrentSprint();
 			// The project has no any sprint
 			if (sprint == null) {
-				unplanneds = new ArrayList<UnplannedObject>();
+				unplanneds = new ArrayList<>();
 				selectedSprint = "-1";
 			} else {
 				unplanneds = getUnplannedsInSprint(sprint.getId());
@@ -106,16 +108,16 @@ public class UnplannedItemHelper {
 			.append("</Sprint>");
 		for (UnplannedObject unplanned : unplanneds) {
 			result.append("<UnplannedItem>");
-			result.append("<Id>").append(unplanned.getId()).append("</Id>");
+			result.append("<Id>").append(unplanned.getObjectId()).append("</Id>");
 			result.append("<Link></Link>");
-			result.append("<Name>").append(TranslateSpecialChar.TranslateXMLChar(unplanned.getName())).append("</Name>");
-			result.append("<SprintID>").append(unplanned.getSprintId()).append("</SprintID>");
-			result.append("<Estimate>").append(unplanned.getEstimate()).append("</Estimate>");
-			result.append("<Status>").append(unplanned.getStatusString()).append("</Status>");
+			result.append("<Name>").append(TranslateSpecialChar.translateXMLChar(unplanned.getName())).append("</Name>");
+			result.append("<SprintID>").append(unplanned.getSprintObjectId()).append("</SprintID>");
+			result.append("<Estimate>").append(unplanned.getEstimation()).append("</Estimate>");
+			result.append("<Status>").append(unplanned.getStatus().getName()).append("</Status>");
 			result.append("<ActualHour>").append(unplanned.getActual()).append("</ActualHour>");
 			result.append("<Handler>").append(unplanned.getHandlerName()).append("</Handler>");
 			result.append("<Partners>").append(unplanned.getPartnersUsername()).append("</Partners>");
-			result.append("<Notes>").append(TranslateSpecialChar.TranslateXMLChar(unplanned.getNotes())).append("</Notes>");
+			result.append("<Notes>").append(TranslateSpecialChar.translateXMLChar(unplanned.getNotes())).append("</Notes>");
 			result.append("</UnplannedItem>");
 		}
 		result.append("</UnplannedItems>");
@@ -132,8 +134,8 @@ public class UnplannedItemHelper {
 		return handlerId;
 	}
 	
-	private ArrayList<Long> getPartnersId(String partnersUsername) {
-		ArrayList<Long> partnersId = new ArrayList<Long>();
+	private List<Long> getPartnersId(String partnersUsername) {
+		List<Long> partnersId = new ArrayList<>();
 		for (String partnerUsername : partnersUsername.split(";")) {
 			AccountObject partner = AccountObject.get(partnerUsername);
 			if (partner != null) {

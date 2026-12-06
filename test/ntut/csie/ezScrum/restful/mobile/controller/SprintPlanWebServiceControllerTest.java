@@ -4,21 +4,7 @@ import static org.junit.Assert.assertEquals;
 
 import java.io.ByteArrayInputStream;
 import java.nio.charset.StandardCharsets;
-import java.util.ArrayList;
-
-import ntut.csie.ezScrum.issue.sql.service.core.Configuration;
-import ntut.csie.ezScrum.refactoring.manager.ProjectManager;
-import ntut.csie.ezScrum.restful.mobile.support.ConvertSprintBacklog;
-import ntut.csie.ezScrum.restful.mobile.util.SprintUtil;
-import ntut.csie.ezScrum.test.CreateData.AddStoryToSprint;
-import ntut.csie.ezScrum.test.CreateData.CreateProductBacklog;
-import ntut.csie.ezScrum.test.CreateData.CreateProject;
-import ntut.csie.ezScrum.test.CreateData.CreateSprint;
-import ntut.csie.ezScrum.test.CreateData.InitialSQL;
-import ntut.csie.ezScrum.web.dataObject.ProjectObject;
-import ntut.csie.ezScrum.web.dataObject.SprintObject;
-import ntut.csie.ezScrum.web.databaseEnum.SprintEnum;
-import ntut.csie.ezScrum.web.databaseEnum.StoryEnum;
+import java.util.List;
 
 import org.apache.commons.codec.binary.Base64;
 import org.apache.http.HttpResponse;
@@ -38,6 +24,20 @@ import org.junit.Test;
 
 import com.sun.jersey.api.container.httpserver.HttpServerFactory;
 import com.sun.net.httpserver.HttpServer;
+
+import ntut.csie.ezScrum.dao.consts.SprintFieldConsts;
+import ntut.csie.ezScrum.dao.consts.StoryFieldConsts;
+import ntut.csie.ezScrum.dao.vo.ProjectObject;
+import ntut.csie.ezScrum.dao.vo.SprintObject;
+import ntut.csie.ezScrum.issue.sql.service.core.Configuration;
+import ntut.csie.ezScrum.refactoring.manager.ProjectManager;
+import ntut.csie.ezScrum.restful.mobile.support.ConvertSprintBacklog;
+import ntut.csie.ezScrum.restful.mobile.util.SprintUtil;
+import ntut.csie.ezScrum.test.CreateData.AddStoryToSprint;
+import ntut.csie.ezScrum.test.CreateData.CreateProductBacklog;
+import ntut.csie.ezScrum.test.CreateData.CreateProject;
+import ntut.csie.ezScrum.test.CreateData.CreateSprint;
+import ntut.csie.ezScrum.test.CreateData.InitialSQL;
 
 public class SprintPlanWebServiceControllerTest {
 	private static String SERVER_URL = "http://127.0.0.1:8080/ezScrum/web-service";
@@ -120,7 +120,7 @@ public class SprintPlanWebServiceControllerTest {
 	@Test
 	public void testCreateSprint() throws Exception {
 		// get existed sprints
-		ArrayList<SprintObject> sprints = mProject.getSprints();
+		List<SprintObject> sprints = mProject.getSprints();
 		// assert
 		assertEquals(mSprintCount, sprints.size());
 		
@@ -138,16 +138,16 @@ public class SprintPlanWebServiceControllerTest {
 		
 		// prepare request data
 		JSONObject sprintJson = new JSONObject();
-		sprintJson.put(SprintEnum.INTERVAL, interval)
-		          .put(SprintEnum.TEAM_SIZE, members)
-		          .put(SprintEnum.AVAILABLE_HOURS, availableHours)
-		          .put(SprintEnum.FOCUS_FACTOR, focusFactor)
-		          .put(SprintEnum.GOAL, sprintGoal)
-		          .put(SprintEnum.START_DATE, startDate)
-		          .put(SprintEnum.DEMO_DATE, demoDate)
-		          .put(SprintEnum.DEMO_PLACE, demoPlace)
-		          .put(SprintEnum.DAILY_INFO, dailyInfo)
-		          .put(SprintEnum.DUE_DATE, dueDate);
+		sprintJson.put(SprintFieldConsts.INTERVAL, interval)
+		          .put(SprintFieldConsts.MEMBERS, members)
+		          .put(SprintFieldConsts.AVAILABLE_HOURS, availableHours)
+		          .put(SprintFieldConsts.FOCUS_FACTOR, focusFactor)
+		          .put(SprintFieldConsts.GOAL, sprintGoal)
+		          .put(SprintFieldConsts.START_DATE, startDate)
+		          .put(SprintFieldConsts.DEMO_DATE, demoDate)
+		          .put(SprintFieldConsts.DEMO_PLACE, demoPlace)
+		          .put(SprintFieldConsts.DAILY_INFO, dailyInfo);
+//		          .put(SprintFieldConsts.DUE_DATE, dueDate);
 		
 		// Assemble URL
 		String URL = String.format(API_URL, mProjectName, "create", mUsername, mPassword);
@@ -167,7 +167,7 @@ public class SprintPlanWebServiceControllerTest {
 	@Test
 	public void testDeleteSprint() throws Exception {
 		// get existed sprints
-		ArrayList<SprintObject> sprints = mProject.getSprints();
+		List<SprintObject> sprints = mProject.getSprints();
 		// assert
 		assertEquals(mSprintCount, sprints.size());
 		
@@ -200,17 +200,17 @@ public class SprintPlanWebServiceControllerTest {
 		SprintObject updateSpint = mCS.getSprints().get(0);
 		// prepare request data
 		JSONObject sprintJson = new JSONObject();
-		sprintJson.put(SprintEnum.ID, updateSpint.getId())
-		        .put(SprintEnum.INTERVAL, interval)
-		        .put(SprintEnum.TEAM_SIZE, members)
-		        .put(SprintEnum.AVAILABLE_HOURS, availableHours)
-		        .put(SprintEnum.FOCUS_FACTOR, focusFactor)
-		        .put(SprintEnum.GOAL, sprintGoal)
-		        .put(SprintEnum.START_DATE, startDate)
-		        .put(SprintEnum.DEMO_DATE, demoDate)
-		        .put(SprintEnum.DEMO_PLACE, demoPlace)
-		        .put(SprintEnum.DAILY_INFO, dailyInfo)
-		        .put(SprintEnum.DUE_DATE, dueDate);
+		sprintJson.put(SprintFieldConsts.ID, updateSpint.getId())
+		        .put(SprintFieldConsts.INTERVAL, interval)
+		        .put(SprintFieldConsts.MEMBERS, members)
+		        .put(SprintFieldConsts.AVAILABLE_HOURS, availableHours)
+		        .put(SprintFieldConsts.FOCUS_FACTOR, focusFactor)
+		        .put(SprintFieldConsts.GOAL, sprintGoal)
+		        .put(SprintFieldConsts.START_DATE, startDate)
+		        .put(SprintFieldConsts.DEMO_DATE, demoDate)
+		        .put(SprintFieldConsts.DEMO_PLACE, demoPlace)
+		        .put(SprintFieldConsts.DAILY_INFO, dailyInfo);
+//		        .put(SprintFieldConsts.DUE_DATE, dueDate);
 
 		// Assemble URL
 		String URL = String.format(API_URL, mProjectName, "update", mUsername, mPassword);
@@ -228,7 +228,7 @@ public class SprintPlanWebServiceControllerTest {
 
 		// assert
 		assertEquals(interval, sprint.getInterval());
-		assertEquals(members, sprint.getTeamSize());
+		assertEquals(members, sprint.getMembers());
 		assertEquals(availableHours, sprint.getAvailableHours());
 		assertEquals(focusFactor, sprint.getFocusFactor());
 		assertEquals(sprintGoal, sprint.getGoal());
@@ -249,7 +249,7 @@ public class SprintPlanWebServiceControllerTest {
 		JSONArray response = new JSONArray(result);
 
 		// get Sprints
-		ArrayList<SprintObject> sprints = mProject.getSprints();
+		List<SprintObject> sprints = mProject.getSprints();
 
 		// assert
 		assertEquals(sprints.size(), response.length());
@@ -257,7 +257,7 @@ public class SprintPlanWebServiceControllerTest {
 		for (int i = 0; i < response.length(); i++) {
 			assertEquals(sprints.get(i).getId(), response.getJSONObject(i).getLong(SprintUtil.TAG_ID));
 			assertEquals(sprints.get(i).getInterval(), response.getJSONObject(i).getInt(SprintUtil.TAG_INTERVAL));
-			assertEquals(sprints.get(i).getTeamSize(), response.getJSONObject(i).getInt(SprintUtil.TAG_TEAM_SIZE));
+			assertEquals(sprints.get(i).getMembers(), response.getJSONObject(i).getInt(SprintUtil.TAG_TEAM_SIZE));
 			assertEquals(sprints.get(i).getAvailableHours(), response.getJSONObject(i).getInt(SprintUtil.TAG_HOURS_CAN_COMMIT));
 			assertEquals(sprints.get(i).getFocusFactor(), response.getJSONObject(i).getInt(SprintUtil.TAG_FOCUS_FACTOR));
 			assertEquals(sprints.get(i).getGoal(), response.getJSONObject(i).getString(SprintUtil.TAG_SPRINT_GOAL));
@@ -285,7 +285,7 @@ public class SprintPlanWebServiceControllerTest {
 		// assert
 		assertEquals(sprint.getId(), response.getLong(SprintUtil.TAG_ID));
 		assertEquals(sprint.getInterval(), response.getInt(SprintUtil.TAG_INTERVAL));
-		assertEquals(sprint.getTeamSize(), response.getInt(SprintUtil.TAG_TEAM_SIZE));
+		assertEquals(sprint.getMembers(), response.getInt(SprintUtil.TAG_TEAM_SIZE));
 		assertEquals(sprint.getAvailableHours(), response.getInt(SprintUtil.TAG_HOURS_CAN_COMMIT));
 		assertEquals(sprint.getFocusFactor(), response.getInt(SprintUtil.TAG_FOCUS_FACTOR));
 		assertEquals(sprint.getGoal(), response.getString(SprintUtil.TAG_SPRINT_GOAL));
@@ -297,15 +297,15 @@ public class SprintPlanWebServiceControllerTest {
 		JSONArray storiesJSONArray = response.getJSONArray(SprintUtil.TAG_STORIES);
 
 		for (int i = 0; i < storiesJSONArray.length(); i++) {
-			assertEquals(sprint.getStories().get(i).getId(), storiesJSONArray.getJSONObject(i).getLong(StoryEnum.ID));
-			assertEquals(sprint.getStories().get(i).getName(), storiesJSONArray.getJSONObject(i).getString(StoryEnum.NAME));
-			assertEquals(sprint.getStories().get(i).getNotes(), storiesJSONArray.getJSONObject(i).getString(StoryEnum.NOTES));
-			assertEquals(sprint.getStories().get(i).getHowToDemo(), storiesJSONArray.getJSONObject(i).getString(StoryEnum.HOW_TO_DEMO));
-			assertEquals(sprint.getStories().get(i).getImportance(), storiesJSONArray.getJSONObject(i).getInt(StoryEnum.IMPORTANCE));
-			assertEquals(sprint.getStories().get(i).getValue(), storiesJSONArray.getJSONObject(i).getInt(StoryEnum.VALUE));
-			assertEquals(sprint.getStories().get(i).getEstimate(), storiesJSONArray.getJSONObject(i).getInt(StoryEnum.ESTIMATE));
-			assertEquals(sprint.getStories().get(i).getStatus(), storiesJSONArray.getJSONObject(i).getInt(StoryEnum.STATUS));
-			assertEquals(sprint.getStories().get(i).getSprintId(), storiesJSONArray.getJSONObject(i).getLong(StoryEnum.SPRINT_ID));
+			assertEquals(sprint.getStories().get(i).getId(), storiesJSONArray.getJSONObject(i).getLong(StoryFieldConsts.ID));
+			assertEquals(sprint.getStories().get(i).getName(), storiesJSONArray.getJSONObject(i).getString(StoryFieldConsts.NAME));
+			assertEquals(sprint.getStories().get(i).getNotes(), storiesJSONArray.getJSONObject(i).getString(StoryFieldConsts.NOTES));
+			assertEquals(sprint.getStories().get(i).getHowToDemo(), storiesJSONArray.getJSONObject(i).getString(StoryFieldConsts.HOW_TO_DEMO));
+			assertEquals(sprint.getStories().get(i).getImportance(), storiesJSONArray.getJSONObject(i).getInt(StoryFieldConsts.IMPORTANCE));
+			assertEquals(sprint.getStories().get(i).getValue(), storiesJSONArray.getJSONObject(i).getInt(StoryFieldConsts.VALUE));
+			assertEquals(sprint.getStories().get(i).getEstimate(), storiesJSONArray.getJSONObject(i).getInt(StoryFieldConsts.ESTIMATION));
+			assertEquals(sprint.getStories().get(i).getStatus(), storiesJSONArray.getJSONObject(i).getInt(StoryFieldConsts.STATUS));
+			assertEquals(sprint.getStories().get(i).getSprintId().longValue(), storiesJSONArray.getJSONObject(i).getLong(StoryFieldConsts.SPRINT_ID));
 		}
 	}
 }

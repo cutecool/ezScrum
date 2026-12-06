@@ -6,10 +6,17 @@ import static org.junit.Assert.assertTrue;
 
 import java.sql.ResultSet;
 import java.sql.SQLException;
-import java.util.ArrayList;
+import java.util.List;
 
-import ntut.csie.ezScrum.dao.ProjectDAO;
-import ntut.csie.ezScrum.dao.SerialNumberDAO;
+import org.junit.After;
+import org.junit.Before;
+import org.junit.Test;
+
+import ntut.csie.ezScrum.dao.ProjectDao;
+import ntut.csie.ezScrum.dao.consts.ProjectFieldsConsts;
+import ntut.csie.ezScrum.dao.enums.RoleEnum;
+import ntut.csie.ezScrum.dao.vo.AccountObject;
+import ntut.csie.ezScrum.dao.vo.ProjectObject;
 import ntut.csie.ezScrum.issue.sql.service.core.Configuration;
 import ntut.csie.ezScrum.issue.sql.service.core.IQueryValueSet;
 import ntut.csie.ezScrum.issue.sql.service.internal.MySQLQuerySet;
@@ -17,15 +24,6 @@ import ntut.csie.ezScrum.issue.sql.service.tool.internal.MySQLControl;
 import ntut.csie.ezScrum.refactoring.manager.ProjectManager;
 import ntut.csie.ezScrum.test.CreateData.InitialSQL;
 import ntut.csie.ezScrum.web.dataInfo.ProjectInfo;
-import ntut.csie.ezScrum.web.dataObject.AccountObject;
-import ntut.csie.ezScrum.web.dataObject.ProjectObject;
-import ntut.csie.ezScrum.web.dataObject.SerialNumberObject;
-import ntut.csie.ezScrum.web.databaseEnum.ProjectEnum;
-import ntut.csie.ezScrum.web.databaseEnum.RoleEnum;
-
-import org.junit.After;
-import org.junit.Before;
-import org.junit.Test;
 
 public class ProjectMapperTest{
 	private long mProjectId = 0;
@@ -34,7 +32,7 @@ public class ProjectMapperTest{
 	private ProjectMapper mProjectMapper;
 
 	@Before
-    public void setUp() throws Exception {
+    public void setUp() {
 		mConfig = new Configuration();
 		mConfig.setTestMode(true);
 		mConfig.save();
@@ -51,7 +49,7 @@ public class ProjectMapperTest{
     }
 
 	@After
-	public void tearDown() throws Exception {
+	public void tearDown() {
 		InitialSQL ini = new InitialSQL(mConfig);
 		ini.exe();
 		
@@ -62,11 +60,6 @@ public class ProjectMapperTest{
 		// 讓 config 回到  Production 模式
 		mConfig.setTestMode(false);
 		mConfig.save();
-		
-		ini = null;
-		mConfig = null;
-		mControl = null;
-		mProjectMapper = null;
     }
 	
 	@Test
@@ -85,14 +78,13 @@ public class ProjectMapperTest{
 		
 		// get project using query
 		IQueryValueSet valueSet = new MySQLQuerySet();
-		valueSet.addTableName(ProjectEnum.TABLE_NAME);
-		valueSet.addEqualCondition(ProjectEnum.ID, projectId);
+		valueSet.addTableName(ProjectFieldsConsts.TABLE_NAME);
+		valueSet.addEqualCondition(ProjectFieldsConsts.ID, projectId);
 		String query = valueSet.getSelectQuery();
 		ResultSet resultSet = mControl.executeQuery(query);
 		if (resultSet.next()) {
-			ProjectObject project= ProjectDAO.getInstance().convertProject(resultSet);
+			ProjectObject project= ProjectDao.getInstance().convertProject(resultSet);
 			assertEquals(projectInfo.name, project.getName());
-			assertEquals(projectInfo.displayName, project.getDisplayName());
 			assertEquals(projectInfo.common, project.getComment());
 			assertEquals(projectInfo.manager, project.getManager());
 			assertEquals(projectInfo.attachFileSize, project.getAttachFileSize());
@@ -113,13 +105,12 @@ public class ProjectMapperTest{
 		
 		// get project using query
 		IQueryValueSet valueSet = new MySQLQuerySet();
-		valueSet.addTableName(ProjectEnum.TABLE_NAME);
-		valueSet.addEqualCondition(ProjectEnum.ID, mProjectId);
+		valueSet.addTableName(ProjectFieldsConsts.TABLE_NAME);
+		valueSet.addEqualCondition(ProjectFieldsConsts.ID, mProjectId);
 		String query = valueSet.getSelectQuery();
 		ResultSet resultSet = mControl.executeQuery(query);
 		if (resultSet.next()) {
-			ProjectObject project = ProjectDAO.getInstance().convertProject(resultSet);
-			assertEquals(newProjectInfo.displayName, project.getDisplayName());
+			ProjectObject project = ProjectDao.getInstance().convertProject(resultSet);
 			assertEquals(newProjectInfo.common, project.getComment());
 			assertEquals(newProjectInfo.manager, project.getManager());
 			assertEquals(newProjectInfo.attachFileSize, project.getAttachFileSize());
@@ -133,8 +124,8 @@ public class ProjectMapperTest{
 		
 		// get project using query
 		IQueryValueSet valueSet = new MySQLQuerySet();
-		valueSet.addTableName(ProjectEnum.TABLE_NAME);
-		valueSet.addEqualCondition(ProjectEnum.ID, mProjectId);
+		valueSet.addTableName(ProjectFieldsConsts.TABLE_NAME);
+		valueSet.addEqualCondition(ProjectFieldsConsts.ID, mProjectId);
 		String query = valueSet.getSelectQuery();
 		ResultSet resultSet = mControl.executeQuery(query);
 		assertFalse(resultSet.first()); // 無此project
@@ -151,7 +142,8 @@ public class ProjectMapperTest{
 		String email = "TEST_ACCOUNT_EMAIL";
 		String password = "TEST_ACCOUNT_PASSWORD";
 		
-		AccountObject account = new AccountObject(accountName);
+		AccountObject account = new AccountObject();
+		account.setUsername(accountName);
 		account.setNickName(nickName);
 		account.setEmail(email);
 		account.setPassword(password);
@@ -162,7 +154,7 @@ public class ProjectMapperTest{
 		assertTrue(createAcountResult);
 		
 		// get project scrum workers username
-		ArrayList<String> usernames = mProjectMapper.getProjectWorkersUsername(mProjectId);
+		List<String> usernames = mProjectMapper.getProjectWorkersUsername(mProjectId);
 		assertEquals(0, usernames.size());
 	}
 	
@@ -177,7 +169,8 @@ public class ProjectMapperTest{
 		String email = "TEST_ACCOUNT_EMAIL";
 		String password = "TEST_ACCOUNT_PASSWORD";
 		
-		AccountObject account = new AccountObject(accountName);
+		AccountObject account = new AccountObject();
+		account.setUsername(accountName);
 		account.setNickName(nickName);
 		account.setEmail(email);
 		account.setPassword(password);
@@ -188,7 +181,7 @@ public class ProjectMapperTest{
 		assertTrue(createAcountResult);
 		
 		// get project scrum workers username
-		ArrayList<String> usernames = mProjectMapper.getProjectWorkersUsername(mProjectId);
+		List<String> usernames = mProjectMapper.getProjectWorkersUsername(mProjectId);
 		assertEquals(1, usernames.size());
 		assertEquals(accountName, usernames.get(0));
 	}
@@ -204,7 +197,8 @@ public class ProjectMapperTest{
 		String email = "TEST_ACCOUNT_EMAIL";
 		String password = "TEST_ACCOUNT_PASSWORD";
 		
-		AccountObject account = new AccountObject(accountName);
+		AccountObject account = new AccountObject();
+		account.setUsername(accountName);
 		account.setNickName(nickName);
 		account.setEmail(email);
 		account.setPassword(password);
@@ -215,7 +209,7 @@ public class ProjectMapperTest{
 		assertTrue(createAcountResult);
 		
 		// get project scrum workers username
-		ArrayList<String> usernames = mProjectMapper.getProjectWorkersUsername(mProjectId);
+		List<String> usernames = mProjectMapper.getProjectWorkersUsername(mProjectId);
 		assertEquals(1, usernames.size());
 		assertEquals(accountName, usernames.get(0));
 	}
@@ -232,9 +226,9 @@ public class ProjectMapperTest{
 		projectInfo.manager = "TEST_PROJECT_MANAGER";
 		projectInfo.attachFileSize = 2048L;
 
-		ProjectObject project = new ProjectObject(projectInfo.name);
+		ProjectObject project = new ProjectObject();
 		project
-			.setDisplayName(projectInfo.displayName)
+			.setName(projectInfo.name)
 			.setComment(projectInfo.common)
 			.setManager(projectInfo.manager)
 			.setAttachFileSize(projectInfo.attachFileSize)
@@ -243,7 +237,5 @@ public class ProjectMapperTest{
 		
 		// 新建 project，也把 serial number 建起來
 		mProjectId = project.getId();
-		SerialNumberDAO serialnumberDAO = SerialNumberDAO.getInstance();
-		serialnumberDAO.create(new SerialNumberObject(mProjectId, 0, 0, 0, 0, 0, 0));
 	}
 }

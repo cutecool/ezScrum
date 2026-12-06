@@ -3,19 +3,20 @@ package ntut.csie.ezScrum.web.action;
 import javax.servlet.http.HttpServletRequest;
 import javax.servlet.http.HttpServletResponse;
 
-import ntut.csie.ezScrum.web.dataObject.ProjectObject;
-import ntut.csie.ezScrum.web.support.DateUtil;
-import ntut.csie.ezScrum.web.support.SessionManager;
-
-import org.apache.commons.logging.Log;
-import org.apache.commons.logging.LogFactory;
 import org.apache.struts.action.ActionForm;
 import org.apache.struts.action.ActionMapping;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 
 import com.google.gson.Gson;
 
+import ntut.csie.ezScrum.dao.vo.ProjectObject;
+import ntut.csie.ezScrum.util.DateUtil;
+import ntut.csie.ezScrum.web.support.SessionManager;
+
 public class AjaxGetProjectDescriptionAction extends PermissionAction {
-	private static Log log = LogFactory.getLog(AjaxGetProjectDescriptionAction.class);
+	
+	private static Logger logger = LoggerFactory.getLogger(AjaxGetProjectDescriptionAction.class);
 
 	@Override
 	public boolean isValidAction() {
@@ -24,14 +25,15 @@ public class AjaxGetProjectDescriptionAction extends PermissionAction {
 
 	@Override
 	public boolean isXML() {
-		return false;	// html
+		// HTML
+		return false;
 	}
 
 	@Override
 	public StringBuilder getResponse(ActionMapping mapping, ActionForm form,
 	        HttpServletRequest request, HttpServletResponse response) {
-		log.info(" Get Project Description. In Project Summary Page.");
-		ProjectObject project = (ProjectObject) SessionManager.getProjectObject(request);
+		logger.info(" Get Project Description. In Project Summary Page.");
+		ProjectObject project = SessionManager.getProjectObject(request);
 		ProjectUI pui = new ProjectUI(project);
 		return new StringBuilder((new Gson()).toJson(pui));
 	}
@@ -39,7 +41,6 @@ public class AjaxGetProjectDescriptionAction extends PermissionAction {
 	private class ProjectUI {
 		private String ID = "0";
 		private String ProjectName = "";
-		private String ProjectDisplayName = "";
 		private String Commnet = "";
 		private String ProjectManager = "";
 		private String AttachFileSize = "";
@@ -49,7 +50,6 @@ public class AjaxGetProjectDescriptionAction extends PermissionAction {
 			if (project != null) {
 				ID = String.valueOf(project.getId());
 				ProjectName = project.getName();
-				ProjectDisplayName = project.getDisplayName();
 				Commnet = project.getComment();
 				ProjectManager = project.getManager();
 				AttachFileSize = String.valueOf(project.getAttachFileSize());

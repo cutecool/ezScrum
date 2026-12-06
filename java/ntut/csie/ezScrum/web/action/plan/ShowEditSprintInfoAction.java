@@ -1,23 +1,24 @@
 package ntut.csie.ezScrum.web.action.plan;
 
-import java.util.ArrayList;
+import java.util.List;
 
 import javax.servlet.http.HttpServletRequest;
 import javax.servlet.http.HttpServletResponse;
-
-import ntut.csie.ezScrum.web.action.PermissionAction;
-import ntut.csie.ezScrum.web.dataObject.ProjectObject;
-import ntut.csie.ezScrum.web.dataObject.SprintObject;
-import ntut.csie.ezScrum.web.helper.SprintPlanHelper;
-import ntut.csie.ezScrum.web.support.SessionManager;
 
 import org.apache.commons.logging.Log;
 import org.apache.commons.logging.LogFactory;
 import org.apache.struts.action.ActionForm;
 import org.apache.struts.action.ActionMapping;
 
+import ntut.csie.ezScrum.dao.vo.ProjectObject;
+import ntut.csie.ezScrum.dao.vo.SprintObject;
+import ntut.csie.ezScrum.util.DateUtil;
+import ntut.csie.ezScrum.web.action.PermissionAction;
+import ntut.csie.ezScrum.web.helper.SprintPlanHelper;
+import ntut.csie.ezScrum.web.support.SessionManager;
+
 public class ShowEditSprintInfoAction extends PermissionAction {
-	private static Log log = LogFactory.getLog(ShowEditSprintInfoAction.class);
+	private static Log logger = LogFactory.getLog(ShowEditSprintInfoAction.class);
 
 	@Override
 	public boolean isValidAction() {
@@ -33,6 +34,7 @@ public class ShowEditSprintInfoAction extends PermissionAction {
 	@Override
 	public StringBuilder getResponse(ActionMapping mapping, ActionForm form,
 			HttpServletRequest request, HttpServletResponse response) {
+		logger.debug("Show Edit SprintInfo Action");
 		
 		// get session info
 		ProjectObject project = SessionManager.getProjectObject(request);
@@ -44,8 +46,7 @@ public class ShowEditSprintInfoAction extends PermissionAction {
 		*	變數宣告區
 		-------------------------------------------------------------*/
 		SprintPlanHelper sprintPlanHelper = new SprintPlanHelper(project);
-		ArrayList<SprintObject> sprints = null;
-		sprints = sprintPlanHelper.getSprints();
+		List<SprintObject> sprints = sprintPlanHelper.getSprints();
 		
 		/*-----------------------------------------------------------
 		 *	將Sprint 封裝成 XML回傳至前端
@@ -63,18 +64,18 @@ public class ShowEditSprintInfoAction extends PermissionAction {
 					result.append("<Sprint>");
 					result.append("<Id>" + currentSprintId + "</Id>");
 					result.append("<Goal>" + sprint.getGoal() + "</Goal>");
-					result.append("<StartDate>" + sprint.getStartDateString()
+					result.append("<StartDate>" + DateUtil.dateToString(sprint.getStartDate())
 							+ "</StartDate>");
 					result.append("<Interval>" + sprint.getInterval()
 							+ " </Interval>");
-					result.append("<Members>" + sprint.getTeamSize()
+					result.append("<Members>" + sprint.getMembers()
 							+ " </Members>");
 					result.append("<AvaliableDays>" + sprint.getAvailableHours()
 							+ " hours</AvaliableDays>");
 					result.append("<FocusFactor>" + sprint.getFocusFactor()
 							+ " </FocusFactor>");
 					result.append("<DailyScrum>" + sprint.getDailyInfo() + "</DailyScrum>");
-					result.append("<DemoDate>" + sprint.getDemoDateString() + "</DemoDate>");
+					result.append("<DemoDate>" + DateUtil.dateToString(sprint.getDemoDate()) + "</DemoDate>");
 					result.append("<DemoPlace>" + sprint.getDemoPlace()
 							+ "</DemoPlace>");
 					result.append("</Sprint>");

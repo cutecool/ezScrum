@@ -1,16 +1,15 @@
 package ntut.csie.ezScrum.web.action.retrospective;
 
 import java.io.File;
-import java.io.IOException;
 import java.util.Calendar;
 
+import ntut.csie.ezScrum.dao.vo.ProjectObject;
+import ntut.csie.ezScrum.dao.vo.SprintObject;
 import ntut.csie.ezScrum.issue.sql.service.core.Configuration;
 import ntut.csie.ezScrum.refactoring.manager.ProjectManager;
 import ntut.csie.ezScrum.test.CreateData.CreateProject;
 import ntut.csie.ezScrum.test.CreateData.InitialSQL;
-import ntut.csie.ezScrum.web.dataObject.ProjectObject;
-import ntut.csie.ezScrum.web.dataObject.SprintObject;
-import ntut.csie.jcis.core.util.DateUtil;
+import ntut.csie.ezScrum.util.DateUtil;
 import servletunit.struts.MockStrutsTestCase;
 
 public class GetPastRetrospectiveInfoActionTest extends MockStrutsTestCase {
@@ -22,6 +21,7 @@ public class GetPastRetrospectiveInfoActionTest extends MockStrutsTestCase {
 		super(testMethod);
 	}
 
+	@Override
 	protected void setUp() throws Exception {
 		mConfig = new Configuration();
 		mConfig.setTestMode(true);
@@ -47,7 +47,8 @@ public class GetPastRetrospectiveInfoActionTest extends MockStrutsTestCase {
 		ini = null;
 	}
 
-	protected void tearDown() throws IOException, Exception {
+	@Override
+	protected void tearDown() throws Exception {
 		InitialSQL ini = new InitialSQL(mConfig);
 		ini.exe(); // 初始化 SQL
 
@@ -106,24 +107,24 @@ public class GetPastRetrospectiveInfoActionTest extends MockStrutsTestCase {
 
 		// Create 3 Sprints
 		SprintObject sprint1 = new SprintObject(mProject.getId());
-		sprint1.setStartDate("2015/8/1")
-		       .setDueDate("2015/8/14")
+		sprint1.setStartDate(DateUtil.stringToDate("2015/8/1"))
+		       .setEndDate(DateUtil.stringToDate("2015/8/14"))
 		       .setGoal("Sprint# 1")
 		       .save();
 		
 		Calendar calendar = Calendar.getInstance();
 		SprintObject sprint2 = new SprintObject(mProject.getId());
-		sprint2.setStartDate(DateUtil.formatBySlashForm(calendar.getTime()));
+		sprint2.setStartDate(calendar.getTime());
 		calendar.add(Calendar.DAY_OF_YEAR, 14);
-		sprint2.setDueDate(DateUtil.formatBySlashForm(calendar.getTime()))
+		sprint2.setEndDate(calendar.getTime())
 			   .setGoal("Sprint# 2")       
 		       .save();
 		
 		calendar.add(Calendar.DAY_OF_YEAR, 1);
 		SprintObject sprint3 = new SprintObject(mProject.getId());
-		sprint3.setStartDate(DateUtil.formatBySlashForm(calendar.getTime()));
+		sprint3.setStartDate(calendar.getTime());
 		calendar.add(Calendar.DAY_OF_YEAR, 14);
-		sprint3.setDueDate(DateUtil.formatBySlashForm(calendar.getTime()))
+		sprint3.setEndDate(calendar.getTime())
 	           .setGoal("Sprint# 3")   
 	           .save();
 		

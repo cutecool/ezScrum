@@ -7,12 +7,12 @@ import java.util.Calendar;
 import java.util.Date;
 import java.util.List;
 
+import ntut.csie.ezScrum.dao.vo.ProjectObject;
 import ntut.csie.ezScrum.issue.sql.service.core.Configuration;
 import ntut.csie.ezScrum.refactoring.manager.ProjectManager;
 import ntut.csie.ezScrum.test.CreateData.CreateProject;
 import ntut.csie.ezScrum.test.CreateData.CreateSprint;
 import ntut.csie.ezScrum.test.CreateData.InitialSQL;
-import ntut.csie.ezScrum.web.dataObject.ProjectObject;
 import ntut.csie.ezScrum.web.logic.SprintBacklogLogic;
 import ntut.csie.jcis.core.util.DateUtil;
 import servletunit.struts.MockStrutsTestCase;
@@ -30,6 +30,7 @@ public class AjaxGetSprintBacklogDateInfoActionTest extends MockStrutsTestCase {
 		super(testName);
 	}
 
+	@Override
 	protected void setUp() throws Exception {
 		mConfig = new Configuration();
 		mConfig.setTestMode(true);
@@ -60,6 +61,7 @@ public class AjaxGetSprintBacklogDateInfoActionTest extends MockStrutsTestCase {
 		ini = null;
 	}
 
+	@Override
 	protected void tearDown() throws Exception {
 		// 刪除資料庫
 		InitialSQL ini = new InitialSQL(mConfig);
@@ -83,7 +85,7 @@ public class AjaxGetSprintBacklogDateInfoActionTest extends MockStrutsTestCase {
 	}
 
 	public void testGetSprintBacklogDateInfoAction() {
-		ArrayList<Long> sprintIdList = mCS.getSprintsId();
+		List<Long> sprintIdList = mCS.getSprintsId();
 
 		// ================ set request info ========================
 		String projectName = mProject.getName();
@@ -126,7 +128,7 @@ public class AjaxGetSprintBacklogDateInfoActionTest extends MockStrutsTestCase {
 	 * @return
 	 */
 	private List<String> getWorkDate(Date startDate, int availableDays) {
-		List<String> dateList = new ArrayList<String>();
+		List<String> dateList = new ArrayList<>();
 		Calendar cal = Calendar.getInstance();
 		cal.setTime(startDate); // 設定為現在時間
 		while (availableDays-- > 0) {

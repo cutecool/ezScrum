@@ -6,8 +6,13 @@ import java.text.SimpleDateFormat;
 import java.util.ArrayList;
 import java.util.Date;
 import java.util.HashMap;
-import java.util.LinkedHashMap;
+import java.util.List;
+import java.util.Map;
 
+import com.google.gson.Gson;
+import com.google.gson.internal.LinkedHashTreeMap;
+
+import ntut.csie.ezScrum.dao.vo.ProjectObject;
 import ntut.csie.ezScrum.issue.sql.service.core.Configuration;
 import ntut.csie.ezScrum.refactoring.manager.ProjectManager;
 import ntut.csie.ezScrum.test.CreateData.AddStoryToSprint;
@@ -17,13 +22,9 @@ import ntut.csie.ezScrum.test.CreateData.CreateProject;
 import ntut.csie.ezScrum.test.CreateData.CreateSprint;
 import ntut.csie.ezScrum.test.CreateData.InitialSQL;
 import ntut.csie.ezScrum.web.control.TaskBoard;
-import ntut.csie.ezScrum.web.dataObject.ProjectObject;
 import ntut.csie.ezScrum.web.logic.SprintBacklogLogic;
 import ntut.csie.ezScrum.web.mapper.SprintBacklogMapper;
 import servletunit.struts.MockStrutsTestCase;
-
-import com.google.gson.Gson;
-import com.google.gson.internal.LinkedHashTreeMap;
 
 public class GetSprintBurndownChartDataTest extends MockStrutsTestCase {
 	
@@ -100,7 +101,7 @@ public class GetSprintBurndownChartDataTest extends MockStrutsTestCase {
 		SprintBacklogLogic sprintBacklogLogic = new SprintBacklogLogic(mProject, mCS.getSprintsId().get(0));
 		SprintBacklogMapper SprintBacklogMapper = sprintBacklogLogic.getSprintBacklogMapper();
 		TaskBoard taskBoard = new TaskBoard(sprintBacklogLogic, SprintBacklogMapper);
-		LinkedHashMap<Date, Double> ideal = taskBoard.getStoryIdealPointMap();
+		Map<Date, Double> ideal = taskBoard.getStoryIdealPointMap();
 		DateFormat formatter = new SimpleDateFormat("yyyy/MM/dd");
 		Object[] idealPointArray = ideal.keySet().toArray();
 
@@ -150,7 +151,7 @@ public class GetSprintBurndownChartDataTest extends MockStrutsTestCase {
 		SprintBacklogLogic sprintBacklogLogic = new SprintBacklogLogic(mProject, mCS.getSprintsId().get(0));
 		SprintBacklogMapper SprintBacklogMapper = sprintBacklogLogic.getSprintBacklogMapper();
 		TaskBoard taskBoard = new TaskBoard(sprintBacklogLogic, SprintBacklogMapper);
-		LinkedHashMap<Date, Double> ideal = taskBoard.getStoryIdealPointMap();
+		Map<Date, Double> ideal = taskBoard.getStoryIdealPointMap();
 		DateFormat formatter = new SimpleDateFormat("yyyy/MM/dd");
 		Object[] idealPointArray = ideal.keySet().toArray();
 		// 將story移到done
@@ -216,7 +217,7 @@ public class GetSprintBurndownChartDataTest extends MockStrutsTestCase {
 		SprintBacklogLogic sprintBacklogLogic = new SprintBacklogLogic(mProject, mCS.getSprintsId().get(0));
 		SprintBacklogMapper SprintBacklogMapper = sprintBacklogLogic.getSprintBacklogMapper();
 		TaskBoard taskBoard = new TaskBoard(sprintBacklogLogic, SprintBacklogMapper);
-		LinkedHashMap<Date, Double> ideal = taskBoard.getStoryIdealPointMap();
+		Map<Date, Double> ideal = taskBoard.getStoryIdealPointMap();
 		DateFormat formatter = new SimpleDateFormat("yyyy/MM/dd");
 		Object[] idealPointArray = ideal.keySet().toArray();
 
@@ -225,7 +226,7 @@ public class GetSprintBurndownChartDataTest extends MockStrutsTestCase {
 		verifyNoActionMessages();
 		String result = response.getWriterBuffer().toString();
 		HashMap resultMap = mGson.fromJson(result, HashMap.class);
-		ArrayList<LinkedHashTreeMap<String, Object>> points = (ArrayList<LinkedHashTreeMap<String, Object>>) resultMap.get("Points");
+		List<Map<String, Object>> points = (List<Map<String, Object>>) resultMap.get("Points");
 		Double totalTaskPoint = new Integer(STORY_COUNT * TASK_COUNT * TASK_EST).doubleValue();
 		// 算出每一天ideal point的遞減值
 		Double periodPoint = totalTaskPoint / (points.size() - 1);
@@ -259,7 +260,7 @@ public class GetSprintBurndownChartDataTest extends MockStrutsTestCase {
 		SprintBacklogLogic sprintBacklogLogic = new SprintBacklogLogic(mProject, mCS.getSprintsId().get(0));
 		SprintBacklogMapper SprintBacklogMapper = sprintBacklogLogic.getSprintBacklogMapper();
 		TaskBoard taskBoard = new TaskBoard(sprintBacklogLogic, SprintBacklogMapper);
-		LinkedHashMap<Date, Double> ideal = taskBoard.getStoryIdealPointMap();
+		Map<Date, Double> ideal = taskBoard.getStoryIdealPointMap();
 		DateFormat formatter = new SimpleDateFormat("yyyy/MM/dd");
 		Object[] idealPointArray = ideal.keySet().toArray();
 		// 將task拉到done

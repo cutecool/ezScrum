@@ -7,10 +7,10 @@ import java.util.List;
 import javax.servlet.http.HttpServletRequest;
 import javax.servlet.http.HttpServletResponse;
 
+import ntut.csie.ezScrum.dao.vo.AccountObject;
+import ntut.csie.ezScrum.dao.vo.ProjectObject;
+import ntut.csie.ezScrum.dao.vo.ProjectRole;
 import ntut.csie.ezScrum.pic.core.ScrumRole;
-import ntut.csie.ezScrum.web.dataObject.AccountObject;
-import ntut.csie.ezScrum.web.dataObject.ProjectObject;
-import ntut.csie.ezScrum.web.dataObject.ProjectRole;
 import ntut.csie.ezScrum.web.helper.ProjectHelper;
 import ntut.csie.ezScrum.web.support.SessionManager;
 
@@ -47,7 +47,7 @@ public class GetProjectMembersAction extends Action {
 				result.append("<ID>").append(acc.getId()).append("</ID>");
 				result.append("<Account>").append(acc.getUsername()).append("</Account>");
 				result.append("<Name>").append(acc.getNickName()).append("</Name>");
-				result.append("<Role>").append(acc.getRoles().get(project.getName()).getScrumRole().getRoleName()).append("</Role>");
+				result.append("<Role>").append(acc.getProjectRolesMap().get(project.getName()).getScrumRole().getRoleName()).append("</Role>");
 				result.append("<Enable>").append(acc.getEnable()).append("</Enable>");
 				result.append("</Member>");
 			}

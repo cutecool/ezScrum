@@ -7,7 +7,7 @@
 <body>
 	<%@page import="ntut.csie.ezScrum.stapler.TaskBoard"%>
 	<%@page import="ntut.csie.ezScrum.web.support.SessionManager"%>
-	<%@page import="ntut.csie.ezScrum.web.dataObject.ProjectObject"%>
+	<%@page import="ntut.csie.ezScrum.dao.vo.ProjectObject"%>
 	<%
 		ProjectObject projectObject = (ProjectObject) request.getAttribute("projectObject");
 		String projectName = projectObject.getName();

@@ -2,7 +2,7 @@ package ntut.csie.ezScrum.restful.mobile.controller.v2;
 
 import java.security.MessageDigest;
 
-import ntut.csie.ezScrum.web.dataObject.TokenObject;
+import ntut.csie.ezScrum.dao.vo.TokenObject;
 
 public class TokenValidator {
 	

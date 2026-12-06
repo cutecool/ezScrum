@@ -1,8 +1,10 @@
 package ntut.csie.ezScrum.web.action.report;
 
 import java.io.File;
-import java.io.IOException;
 
+import ntut.csie.ezScrum.dao.enums.TaskStatus;
+import ntut.csie.ezScrum.dao.vo.ProjectObject;
+import ntut.csie.ezScrum.dao.vo.TaskObject;
 import ntut.csie.ezScrum.issue.sql.service.core.Configuration;
 import ntut.csie.ezScrum.test.CreateData.AddStoryToSprint;
 import ntut.csie.ezScrum.test.CreateData.AddTaskToStory;
@@ -11,8 +13,6 @@ import ntut.csie.ezScrum.test.CreateData.CreateProductBacklog;
 import ntut.csie.ezScrum.test.CreateData.CreateProject;
 import ntut.csie.ezScrum.test.CreateData.CreateSprint;
 import ntut.csie.ezScrum.test.CreateData.InitialSQL;
-import ntut.csie.ezScrum.web.dataObject.ProjectObject;
-import ntut.csie.ezScrum.web.dataObject.TaskObject;
 import ntut.csie.ezScrum.web.logic.SprintBacklogLogic;
 import servletunit.struts.MockStrutsTestCase;
 
@@ -54,12 +54,9 @@ public class ResetTaskActionTest extends MockStrutsTestCase {
 		setContextDirectory(new File(mConfig.getBaseDirPath() + "/WebContent"));	// 設定讀取的 struts-config 檔案路徑
 		setServletConfigFile("/WEB-INF/struts-config.xml");
 		setRequestPathInfo("/resetTask");
-
-		// ============= release ==============
-		ini = null;
 	}
 
-	protected void tearDown() throws IOException, Exception {
+	protected void tearDown() throws Exception {
 		InitialSQL ini = new InitialSQL(mConfig);
 		ini.exe(); // 初始化 SQL
 
@@ -70,15 +67,6 @@ public class ResetTaskActionTest extends MockStrutsTestCase {
 		mConfig.save();
 
 		super.tearDown();
-
-		// ============= release ==============
-		ini = null;
-		copyProject = null;
-		mCP = null;
-		mCS = null;
-		mASTS = null;
-		mATTS = null;
-		mConfig = null;
 	}
 
 	// 測試Task ReOpen時的狀況
@@ -120,11 +108,6 @@ public class ResetTaskActionTest extends MockStrutsTestCase {
 							.append("}");
 		String actualResponseText = response.getWriterBuffer().toString();
 		assertEquals(expectedResponseText.toString(), actualResponseText);
-		assertEquals(TaskObject.STATUS_UNCHECK, task.getStatus()); // 判斷Task狀態是不是回到Uncheck了
-
-		// ============= release ==============
-		project = null;
-		sprintBacklogLogic = null;
-		task = null;
+		assertEquals(TaskStatus.UNCHECK, task.getStatus()); // 判斷Task狀態是不是回到Uncheck了
 	}
 }

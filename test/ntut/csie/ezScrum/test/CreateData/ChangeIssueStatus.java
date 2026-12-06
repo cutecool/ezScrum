@@ -3,24 +3,25 @@ package ntut.csie.ezScrum.test.CreateData;
 import java.text.SimpleDateFormat;
 import java.util.ArrayList;
 import java.util.Date;
+import java.util.List;
 
+import ntut.csie.ezScrum.dao.vo.ProjectObject;
+import ntut.csie.ezScrum.dao.vo.StoryObject;
+import ntut.csie.ezScrum.dao.vo.TaskObject;
 import ntut.csie.ezScrum.issue.sql.service.core.Configuration;
 import ntut.csie.ezScrum.pic.core.IUserSession;
-import ntut.csie.ezScrum.web.dataObject.ProjectObject;
-import ntut.csie.ezScrum.web.dataObject.StoryObject;
-import ntut.csie.ezScrum.web.dataObject.TaskObject;
 import ntut.csie.ezScrum.web.logic.SprintBacklogLogic;
 import ntut.csie.ezScrum.web.mapper.SprintBacklogMapper;
 import ntut.csie.jcis.core.util.DateUtil;
 
 public class ChangeIssueStatus {
-	private ArrayList<TaskObject> mTasks = new ArrayList<TaskObject>();
-	private ArrayList<StoryObject> mStories = new ArrayList<StoryObject>();
+	private List<TaskObject> mTasks = new ArrayList<>();
+	private List<StoryObject> mStories = new ArrayList<>();
 	private CreateProject mCP;
 	private Date mSetDoneDate = null;
 	private Configuration mConfiguration = new Configuration();
 	
-	public <E> ChangeIssueStatus(ArrayList<E> issues, CreateProject CP) {
+	public <E> ChangeIssueStatus(List<E> issues, CreateProject CP) {
 		for(Object object : issues){
 			if (object instanceof StoryObject) {
 				StoryObject story = (StoryObject) object;
@@ -63,7 +64,7 @@ public class ChangeIssueStatus {
 			long id = task.getId();
 			String name = task.getName();
 			String notes = task.getNotes();
-			int actual = task.getActual();
+			double actual = task.getActual();
 			SimpleDateFormat format = new SimpleDateFormat(DateUtil._16DIGIT_DATE_TIME);
 			if (mSetDoneDate != null) {
 				sprintBacklogLogic.closeTask(id, name, notes, actual, format.format(mSetDoneDate));

@@ -1,46 +1,39 @@
 package ntut.csie.ezScrum.issue.sql.service.internal;
 
-import static org.junit.Assert.*;
+import static org.junit.Assert.assertEquals;
 
-import java.sql.ResultSet;
 import java.sql.SQLException;
 import java.util.ArrayList;
-import java.util.Arrays;
 import java.util.Calendar;
 import java.util.Date;
 import java.util.LinkedList;
 import java.util.List;
 
-import ntut.csie.ezScrum.dao.HistoryDAO;
+import org.jdom.Element;
+import org.junit.After;
+import org.junit.Before;
+import org.junit.Test;
+
+import ntut.csie.ezScrum.dao.enums.HistoryType;
+import ntut.csie.ezScrum.dao.enums.IssueType;
+import ntut.csie.ezScrum.dao.vo.AccountObject;
+import ntut.csie.ezScrum.dao.vo.AttachFileObject;
+import ntut.csie.ezScrum.dao.vo.HistoryObject;
 import ntut.csie.ezScrum.issue.core.IIssue;
 import ntut.csie.ezScrum.issue.core.IIssueNote;
 import ntut.csie.ezScrum.issue.core.ITSEnum;
 import ntut.csie.ezScrum.issue.internal.Issue;
 import ntut.csie.ezScrum.issue.internal.IssueNote;
 import ntut.csie.ezScrum.issue.sql.service.core.Configuration;
-import ntut.csie.ezScrum.issue.sql.service.core.IQueryValueSet;
-import ntut.csie.ezScrum.iteration.core.IStory;
 import ntut.csie.ezScrum.iteration.core.ScrumEnum;
-import ntut.csie.ezScrum.pic.core.IUserSession;
 import ntut.csie.ezScrum.pic.internal.UserSession;
 import ntut.csie.ezScrum.refactoring.manager.ProjectManager;
 import ntut.csie.ezScrum.test.CreateData.CreateProductBacklog;
 import ntut.csie.ezScrum.test.CreateData.CreateProject;
-import ntut.csie.ezScrum.test.CreateData.CreateTag;
 import ntut.csie.ezScrum.test.CreateData.InitialSQL;
 import ntut.csie.ezScrum.web.dataInfo.AttachFileInfo;
-import ntut.csie.ezScrum.web.dataObject.AccountObject;
-import ntut.csie.ezScrum.web.dataObject.AttachFileObject;
-import ntut.csie.ezScrum.web.dataObject.HistoryObject;
-import ntut.csie.ezScrum.web.dataObject.TagObject;
-import ntut.csie.ezScrum.web.databaseEnum.IssueTypeEnum;
 import ntut.csie.jcis.core.util.DateUtil;
 import ntut.csie.jcis.resource.core.IProject;
-
-import org.jdom.Element;
-import org.junit.After;
-import org.junit.Before;
-import org.junit.Test;
 
 public class MantisServiceTest {
 	private int mProjectCount = 1;
@@ -51,7 +44,7 @@ public class MantisServiceTest {
 	private MantisService mMantisService;
 
 	@Before
-	public void setUp() throws Exception {
+	public void setUp() {
 		mConfig = new Configuration(new UserSession(AccountObject.get("admin")));
 		mConfig.setTestMode(true);
 		mConfig.save();
@@ -68,7 +61,7 @@ public class MantisServiceTest {
 	}
 
 	@After
-	public void tearDown() throws Exception {
+	public void tearDown() {
 		// 初始化 SQL
 		InitialSQL ini = new InitialSQL(mConfig);
 		ini.exe();
@@ -83,12 +76,6 @@ public class MantisServiceTest {
 
 		mConfig.setTestMode(false);
 		mConfig.save();
-
-		// release resource
-		mCP = null;
-		mProject = null;
-		mConfig = null;
-		mMantisService = null;
 	}
 
 	@Test
@@ -108,7 +95,7 @@ public class MantisServiceTest {
 		assertEquals(storyOne.getSummary(), "Story_Name_One");
 		assertEquals(storyOne.getDescription(), "Story_Desc_One");
 		assertEquals(storyOne.getProjectName(), mProject.getName());
-		assertEquals(storyOne.getIssueType(), IssueTypeEnum.TYPE_STORY);
+		assertEquals(storyOne.getIssueType(), IssueType.STORY);
 
 		// =====================================================================
 
@@ -126,7 +113,7 @@ public class MantisServiceTest {
 		assertEquals(storyTwo.getSummary(), "Story_Name_Two");
 		assertEquals(storyTwo.getDescription(), "Story_Desc_Two");
 		assertEquals(storyTwo.getProjectName(), mProject.getName());
-		assertEquals(storyTwo.getIssueType(), IssueTypeEnum.TYPE_STORY);
+		assertEquals(storyTwo.getIssueType(), IssueType.STORY);
 
 		mMantisService.closeConnect();
 	}
@@ -135,7 +122,7 @@ public class MantisServiceTest {
 	public void testGetIssues_many_parameter() {
 		mMantisService.openConnect();
 		
-		ArrayList<IIssue> stories = new ArrayList<IIssue>();
+		List<IIssue> stories = new ArrayList<>();
 		// new 10 test data
 		for (int i = 0; i < 10; i++) {
 			IIssue story = new Issue();
@@ -163,7 +150,7 @@ public class MantisServiceTest {
 			assertEquals(expectedIssue.getNotes(), actualIssues[i].getNotes());
 			assertEquals(expectedIssue.getProjectID(), actualIssues[i].getProjectID());
 			assertEquals(expectedIssue.getSummary(), actualIssues[i].getSummary());
-			assertEquals(expectedIssue.getIssueType(), IssueTypeEnum.TYPE_STORY);
+			assertEquals(expectedIssue.getIssueType(), IssueType.STORY);
 		}
 		mMantisService.closeConnect();
 	}
@@ -172,7 +159,7 @@ public class MantisServiceTest {
 	public void testGetIssues_project() {
 		mMantisService.openConnect();
 		
-		ArrayList<IIssue> stories = new ArrayList<IIssue>();
+		List<IIssue> stories = new ArrayList<>();
 		for (int i = 0; i < 10; i++) {
 			IIssue story = new Issue();
 			story.setIssueID(i + 1);
@@ -196,7 +183,7 @@ public class MantisServiceTest {
 			assertEquals(expectedIssue.getNotes(), actualIssues[i].getNotes());
 			assertEquals(expectedIssue.getProjectID(), actualIssues[i].getProjectID());
 			assertEquals(expectedIssue.getSummary(), actualIssues[i].getSummary());
-			assertEquals(expectedIssue.getIssueType(), IssueTypeEnum.TYPE_STORY);
+			assertEquals(expectedIssue.getIssueType(), IssueType.STORY);
 		}
 
 		// create issue in not exist project
@@ -223,7 +210,7 @@ public class MantisServiceTest {
 			assertEquals(expectedIssue.getNotes(), actualIssues[i].getNotes());
 			assertEquals(expectedIssue.getProjectID(), actualIssues[i].getProjectID());
 			assertEquals(expectedIssue.getSummary(), actualIssues[i].getSummary());
-			assertEquals(expectedIssue.getIssueType(), IssueTypeEnum.TYPE_STORY);
+			assertEquals(expectedIssue.getIssueType(), IssueType.STORY);
 		}
 		mMantisService.closeConnect();
 	}
@@ -232,7 +219,7 @@ public class MantisServiceTest {
 	public void testGetIssues_project_category() throws SQLException {
 		mMantisService.openConnect();
 		
-		ArrayList<IIssue> stories = new ArrayList<IIssue>();
+		List<IIssue> stories = new ArrayList<>();
 		for (int i = 0; i < 10; i++) {
 			IIssue story = new Issue();
 			story.setIssueID(i + 1);
@@ -265,7 +252,7 @@ public class MantisServiceTest {
 			IIssue expectedIssue = stories.get(i);
 			assertEquals(expectedIssue.getProjectID(), actualIssues[i].getProjectID());
 			assertEquals(expectedIssue.getSummary(), actualIssues[i].getSummary());
-			assertEquals(expectedIssue.getIssueType(), IssueTypeEnum.TYPE_STORY);
+			assertEquals(expectedIssue.getIssueType(), IssueType.STORY);
 		}
 
 		actualIssues = mMantisService.getIssues(mProject.getName(), ScrumEnum.TASK_ISSUE_TYPE);
@@ -274,7 +261,7 @@ public class MantisServiceTest {
 			IIssue expectedIssue = stories.get(i + 10);
 			assertEquals(expectedIssue.getProjectID(), actualIssues[i].getProjectID());
 			assertEquals(expectedIssue.getSummary(), actualIssues[i].getSummary());
-			assertEquals(expectedIssue.getIssueType(), IssueTypeEnum.TYPE_TASK);
+			assertEquals(expectedIssue.getIssueType(), IssueType.TASK);
 		}
 
 		actualIssues = mMantisService.getIssues("UnExistedProject", ScrumEnum.TASK_ISSUE_TYPE);
@@ -391,7 +378,7 @@ public class MantisServiceTest {
 		notesElem.setText(notes);
 		history.addContent(notesElem);
 
-		if (history.getChildren().size() > 0) {
+		if (!history.getChildren().isEmpty()) {
 			issue.addTagValue(history);
 			mMantisService.updateBugNote(issue);
 			try {
@@ -406,7 +393,7 @@ public class MantisServiceTest {
 	public void testGetIssues() {
 		mMantisService.openConnect();
 		
-		ArrayList<IIssue> stories = new ArrayList<IIssue>();
+		List<IIssue> stories = new ArrayList<>();
 		
 		for (int i = 0; i < 5; i++) {
 			IIssue story = new Issue();
@@ -433,7 +420,7 @@ public class MantisServiceTest {
 			assertEquals(actualIssue.getNotes(), expectedIssue.getNotes());
 			assertEquals(actualIssue.getProjectID(), expectedIssue.getProjectID());
 			assertEquals(actualIssue.getSummary(), expectedIssue.getSummary());
-			assertEquals(IssueTypeEnum.TYPE_STORY, expectedIssue.getIssueType());
+			assertEquals(IssueType.STORY, expectedIssue.getIssueType());
 		}
 		mMantisService.closeConnect();
 	}
@@ -454,15 +441,15 @@ public class MantisServiceTest {
 		IIssue storyOne = mMantisService.getIssue(storyId);
 		assertEquals(storyOne.getSummary(), "Story_Name_One");
 		assertEquals(storyOne.getDescription(), "Story_Desc_One");
-		assertEquals(storyOne.getIssueType(), IssueTypeEnum.TYPE_STORY);
+		assertEquals(storyOne.getIssueType(), IssueType.STORY);
 
-		ArrayList<HistoryObject> histories = storyOne.getHistories();
+		List<HistoryObject> histories = storyOne.getHistories();
 		assertEquals(histories.get(0).getDescription(), "Create Story #" + storyId);
-		assertEquals(histories.get(0).getIssueId(), storyId);
-		assertEquals(histories.get(0).getIssueType(), IssueTypeEnum.TYPE_STORY);
+		assertEquals(histories.get(0).getIssueObjectId(), storyId);
+		assertEquals(histories.get(0).getIssueType(), IssueType.STORY);
 		assertEquals(histories.get(0).getNewValue(), "");
 		assertEquals(histories.get(0).getOldValue(), "");
-		assertEquals(histories.get(0).getHistoryType(), HistoryObject.TYPE_CREATE);
+		assertEquals(histories.get(0).getHistoryType(), HistoryType.CREATE_STORY);
 
 		IIssue task = new Issue();
 		task.setIssueID(2);
@@ -476,15 +463,15 @@ public class MantisServiceTest {
 		IIssue taskOne = mMantisService.getIssue(taskId);
 		assertEquals(taskOne.getSummary(), "Task_Name_One");
 		assertEquals(taskOne.getDescription(), "Task_Desc_One");
-		assertEquals(taskOne.getIssueType(), IssueTypeEnum.TYPE_TASK);
+		assertEquals(taskOne.getIssueType(), IssueType.TASK);
 
 		histories = taskOne.getHistories();
 		assertEquals(histories.get(0).getDescription(), "Create Task #" + taskId);
-		assertEquals(histories.get(0).getIssueId(), taskId);
-		assertEquals(histories.get(0).getIssueType(), IssueTypeEnum.TYPE_TASK);
+		assertEquals(histories.get(0).getIssueObjectId(), taskId);
+		assertEquals(histories.get(0).getIssueType(), IssueType.TASK);
 		assertEquals(histories.get(0).getNewValue(), "");
 		assertEquals(histories.get(0).getOldValue(), "");
-		assertEquals(histories.get(0).getHistoryType(), HistoryObject.TYPE_CREATE);
+		assertEquals(histories.get(0).getHistoryType(), HistoryType.CREATE_TASK);
 
 		Date date = new Date();
 		date.setTime(date.getTime() + 1000);
@@ -494,34 +481,34 @@ public class MantisServiceTest {
 		storyOne = mMantisService.getIssue(storyId);
 		assertEquals(storyOne.getSummary(), "Story_Name_One");
 		assertEquals(storyOne.getDescription(), "Story_Desc_One");
-		assertEquals(storyOne.getIssueType(), IssueTypeEnum.TYPE_STORY);
+		assertEquals(storyOne.getIssueType(), IssueType.STORY);
 
 		histories = storyOne.getHistories();
 		assertEquals(histories.get(0).getDescription(), "Create Story #" + storyId);
 		assertEquals(histories.get(0).getNewValue(), "");
 		assertEquals(histories.get(0).getOldValue(), "");
-		assertEquals(histories.get(0).getHistoryType(), HistoryObject.TYPE_CREATE);
+		assertEquals(histories.get(0).getHistoryType(), HistoryType.CREATE_STORY);
 		
 		assertEquals(histories.get(1).getDescription(), "Add Task #" + taskId);
 		assertEquals(histories.get(1).getNewValue(), String.valueOf(taskId));
 		assertEquals(histories.get(1).getOldValue(), "");
-		assertEquals(histories.get(1).getHistoryType(), HistoryObject.TYPE_ADD);
+		assertEquals(histories.get(1).getHistoryType(), HistoryType.ADD_TASK);
 
 		taskOne = mMantisService.getIssue(taskId);
 		assertEquals(taskOne.getSummary(), "Task_Name_One");
 		assertEquals(taskOne.getDescription(), "Task_Desc_One");
-		assertEquals(taskOne.getIssueType(), IssueTypeEnum.TYPE_TASK);
+		assertEquals(taskOne.getIssueType(), IssueType.TASK);
 		
 		histories = taskOne.getHistories();
 		assertEquals(histories.get(0).getDescription(), "Create Task #" + taskId);
 		assertEquals(histories.get(0).getNewValue(), "");
 		assertEquals(histories.get(0).getOldValue(), "");
-		assertEquals(histories.get(0).getHistoryType(), HistoryObject.TYPE_CREATE);
+		assertEquals(histories.get(0).getHistoryType(), HistoryType.CREATE_TASK);
 		
 		assertEquals(histories.get(1).getDescription(), "Append to Story #" + storyId);
 		assertEquals(histories.get(1).getNewValue(), String.valueOf(storyId));
 		assertEquals(histories.get(1).getOldValue(), "");
-		assertEquals(histories.get(1).getHistoryType(), HistoryObject.TYPE_APPEND);
+		assertEquals(histories.get(1).getHistoryType(), HistoryType.APPEND_TO_STORY);
 
 		mMantisService.closeConnect();
 	}
@@ -542,14 +529,14 @@ public class MantisServiceTest {
 		IIssue storyOne = mMantisService.getIssue(storyId);
 		assertEquals(storyOne.getSummary(), "Story_Name_One");
 		assertEquals(storyOne.getDescription(), "Story_Desc_One");
-		assertEquals(storyOne.getIssueType(), IssueTypeEnum.TYPE_STORY);
+		assertEquals(storyOne.getIssueType(), IssueType.STORY);
 
-		ArrayList<HistoryObject> histories = storyOne.getHistories();
+		List<HistoryObject> histories = storyOne.getHistories();
 		assertEquals(histories.size(), 1);
 		assertEquals(histories.get(0).getDescription(), "Create Story #" + storyId);
 		assertEquals(histories.get(0).getNewValue(), "");
 		assertEquals(histories.get(0).getOldValue(), "");
-		assertEquals(histories.get(0).getHistoryType(), HistoryObject.TYPE_CREATE);
+		assertEquals(histories.get(0).getHistoryType(), HistoryType.CREATE_STORY);
 
 		IIssue task = new Issue();
 		task.setIssueID(2);
@@ -563,14 +550,14 @@ public class MantisServiceTest {
 		IIssue taskOne = mMantisService.getIssue(taskId);
 		assertEquals(taskOne.getSummary(), "Task_Name_One");
 		assertEquals(taskOne.getDescription(), "Task_Desc_One");
-		assertEquals(taskOne.getIssueType(), IssueTypeEnum.TYPE_TASK);
+		assertEquals(taskOne.getIssueType(), IssueType.TASK);
 
 		histories = taskOne.getHistories();
 		assertEquals(histories.size(), 1);
 		assertEquals(histories.get(0).getDescription(), "Create Task #" + taskId);
 		assertEquals(histories.get(0).getNewValue(), "");
 		assertEquals(histories.get(0).getOldValue(), "");
-		assertEquals(histories.get(0).getHistoryType(), HistoryObject.TYPE_CREATE);
+		assertEquals(histories.get(0).getHistoryType(), HistoryType.CREATE_TASK);
 
 		Date date = new Date();
 		date.setTime(date.getTime() + 1000);
@@ -579,14 +566,14 @@ public class MantisServiceTest {
 		storyOne = mMantisService.getIssue(storyId);
 		assertEquals(storyOne.getSummary(), "Story_Name_One");
 		assertEquals(storyOne.getDescription(), "Story_Desc_One");
-		assertEquals(storyOne.getIssueType(), IssueTypeEnum.TYPE_STORY);
+		assertEquals(storyOne.getIssueType(), IssueType.STORY);
 
 		histories = storyOne.getHistories();
 		assertEquals(histories.size(), 1);
 		assertEquals(histories.get(0).getDescription(), "Create Story #" + storyId);
 		assertEquals(histories.get(0).getNewValue(), "");
 		assertEquals(histories.get(0).getOldValue(), "");
-		assertEquals(histories.get(0).getHistoryType(), HistoryObject.TYPE_CREATE);
+		assertEquals(histories.get(0).getHistoryType(), HistoryType.CREATE_STORY);
 
 		mMantisService.closeConnect();
 	}
@@ -607,13 +594,13 @@ public class MantisServiceTest {
 		IIssue storyOne = mMantisService.getIssue(storyId);
 		assertEquals(storyOne.getSummary(), "Story_Name_One");
 		assertEquals(storyOne.getDescription(), "Story_Desc_One");
-		assertEquals(storyOne.getIssueType(), IssueTypeEnum.TYPE_STORY);
+		assertEquals(storyOne.getIssueType(), IssueType.STORY);
 
-		ArrayList<HistoryObject> histories = storyOne.getHistories();
+		List<HistoryObject> histories = storyOne.getHistories();
 		assertEquals(histories.get(0).getDescription(), "Create Story #" + storyId);
 		assertEquals(histories.get(0).getNewValue(), "");
 		assertEquals(histories.get(0).getOldValue(), "");
-		assertEquals(histories.get(0).getHistoryType(), HistoryObject.TYPE_CREATE);
+		assertEquals(histories.get(0).getHistoryType(), HistoryType.CREATE_STORY);
 
 		IIssue task = new Issue();
 		task.setIssueID(2);
@@ -627,13 +614,13 @@ public class MantisServiceTest {
 		IIssue taskOne = mMantisService.getIssue(taskId);
 		assertEquals(taskOne.getSummary(), "Task_Name_One");
 		assertEquals(taskOne.getDescription(), "Task_Desc_One");
-		assertEquals(taskOne.getIssueType(), IssueTypeEnum.TYPE_TASK);
+		assertEquals(taskOne.getIssueType(), IssueType.TASK);
 
 		histories = taskOne.getHistories();
 		assertEquals(histories.get(0).getDescription(), "Create Task #" + taskId);
 		assertEquals(histories.get(0).getNewValue(), "");
 		assertEquals(histories.get(0).getOldValue(), "");
-		assertEquals(histories.get(0).getHistoryType(), HistoryObject.TYPE_CREATE);
+		assertEquals(histories.get(0).getHistoryType(), HistoryType.CREATE_TASK);
 
 		Date date = new Date();
 		date.setTime(date.getTime() + 1000);
@@ -642,34 +629,34 @@ public class MantisServiceTest {
 		storyOne = mMantisService.getIssue(storyId);
 		assertEquals(storyOne.getSummary(), "Story_Name_One");
 		assertEquals(storyOne.getDescription(), "Story_Desc_One");
-		assertEquals(storyOne.getIssueType(), IssueTypeEnum.TYPE_STORY);
+		assertEquals(storyOne.getIssueType(), IssueType.STORY);
 
 		histories = storyOne.getHistories();
 		assertEquals(histories.get(0).getDescription(), "Create Story #" + storyId);
 		assertEquals(histories.get(0).getNewValue(), "");
 		assertEquals(histories.get(0).getOldValue(), "");
-		assertEquals(histories.get(0).getHistoryType(), HistoryObject.TYPE_CREATE);
+		assertEquals(histories.get(0).getHistoryType(), HistoryType.CREATE_STORY);
 		
 		assertEquals(histories.get(1).getDescription(), "Add Task #" + taskId);
 		assertEquals(histories.get(1).getNewValue(), String.valueOf(taskId));
 		assertEquals(histories.get(1).getOldValue(), "");
-		assertEquals(histories.get(1).getHistoryType(), HistoryObject.TYPE_ADD);
+		assertEquals(histories.get(1).getHistoryType(), HistoryType.ADD_TASK);
 		
 		taskOne = mMantisService.getIssue(taskId);
 		assertEquals(taskOne.getSummary(), "Task_Name_One");
 		assertEquals(taskOne.getDescription(), "Task_Desc_One");
-		assertEquals(taskOne.getIssueType(), IssueTypeEnum.TYPE_TASK);
+		assertEquals(taskOne.getIssueType(), IssueType.TASK);
 		
 		histories = taskOne.getHistories();
 		assertEquals(histories.get(0).getDescription(), "Create Task #" + taskId);
 		assertEquals(histories.get(0).getNewValue(), "");
 		assertEquals(histories.get(0).getOldValue(), "");
-		assertEquals(histories.get(0).getHistoryType(), HistoryObject.TYPE_CREATE);
+		assertEquals(histories.get(0).getHistoryType(), HistoryType.CREATE_TASK);
 		
 		assertEquals(histories.get(1).getDescription(), "Append to Story #" + storyId);
 		assertEquals(histories.get(1).getNewValue(), String.valueOf(storyId));
 		assertEquals(histories.get(1).getOldValue(), "");
-		assertEquals(histories.get(1).getHistoryType(), HistoryObject.TYPE_APPEND);
+		assertEquals(histories.get(1).getHistoryType(), HistoryType.APPEND_TO_STORY);
 
 		try {
 			Thread.sleep(1000);
@@ -681,44 +668,44 @@ public class MantisServiceTest {
 		storyOne = mMantisService.getIssue(storyId);
 		assertEquals(storyOne.getSummary(), "Story_Name_One");
 		assertEquals(storyOne.getDescription(), "Story_Desc_One");
-		assertEquals(storyOne.getIssueType(), IssueTypeEnum.TYPE_STORY);
+		assertEquals(storyOne.getIssueType(), IssueType.STORY);
 		
 		histories = storyOne.getHistories();
 		assertEquals(histories.get(0).getDescription(), "Create Story #" + storyId);
 		assertEquals(histories.get(0).getNewValue(), "");
 		assertEquals(histories.get(0).getOldValue(), "");
-		assertEquals(histories.get(0).getHistoryType(), HistoryObject.TYPE_CREATE);
+		assertEquals(histories.get(0).getHistoryType(), HistoryType.CREATE_STORY);
 		
 		assertEquals(histories.get(1).getDescription(), "Add Task #" + taskId);
 		assertEquals(histories.get(1).getNewValue(), String.valueOf(taskId));
 		assertEquals(histories.get(1).getOldValue(), "");
-		assertEquals(histories.get(1).getHistoryType(), HistoryObject.TYPE_ADD);
+		assertEquals(histories.get(1).getHistoryType(), HistoryType.ADD_TASK);
 		
 		assertEquals(histories.get(2).getDescription(), "Drop Task #" + taskId);
 		assertEquals(histories.get(2).getNewValue(), String.valueOf(taskId));
 		assertEquals(histories.get(2).getOldValue(), "");
-		assertEquals(histories.get(2).getHistoryType(), HistoryObject.TYPE_DROP);
+		assertEquals(histories.get(2).getHistoryType(), HistoryType.DROP_TASK);
 
 		taskOne = mMantisService.getIssue(taskId);
 		assertEquals(taskOne.getSummary(), "Task_Name_One");
 		assertEquals(taskOne.getDescription(), "Task_Desc_One");
-		assertEquals(taskOne.getIssueType(), IssueTypeEnum.TYPE_TASK);
+		assertEquals(taskOne.getIssueType(), IssueType.TASK);
 		
 		histories = taskOne.getHistories();
 		assertEquals(histories.get(0).getDescription(), "Create Task #" + taskId);
 		assertEquals(histories.get(0).getNewValue(), "");
 		assertEquals(histories.get(0).getOldValue(), "");
-		assertEquals(histories.get(0).getHistoryType(), HistoryObject.TYPE_CREATE);
+		assertEquals(histories.get(0).getHistoryType(), HistoryType.CREATE_TASK);
 		
 		assertEquals(histories.get(1).getDescription(), "Append to Story #" + storyId);
 		assertEquals(histories.get(1).getNewValue(), String.valueOf(storyId));
 		assertEquals(histories.get(1).getOldValue(), "");
-		assertEquals(histories.get(1).getHistoryType(), HistoryObject.TYPE_APPEND);
+		assertEquals(histories.get(1).getHistoryType(), HistoryType.APPEND_TO_STORY);
 		
 		assertEquals(histories.get(2).getDescription(), "Remove from Story #" + storyId);
 		assertEquals(histories.get(2).getNewValue(), String.valueOf(storyId));
 		assertEquals(histories.get(2).getOldValue(), "");
-		assertEquals(histories.get(2).getHistoryType(), HistoryObject.TYPE_REMOVE);
+		assertEquals(histories.get(2).getHistoryType(), HistoryType.REMOVE_FROM_STORY);
 
 		mMantisService.closeConnect();
 	}
@@ -747,7 +734,7 @@ public class MantisServiceTest {
 		assertEquals(histories.get(0).getDescription(), "Create Task #1");
 		assertEquals(histories.get(0).getNewValue(), "");
 		assertEquals(histories.get(0).getOldValue(), "");
-		assertEquals(histories.get(0).getHistoryType(), HistoryObject.TYPE_CREATE);
+		assertEquals(histories.get(0).getHistoryType(), HistoryType.CREATE_TASK);
 
 		Date d = new Date();
 		d.setTime(d.getTime() + 1000);
@@ -763,12 +750,12 @@ public class MantisServiceTest {
 		assertEquals(histories.get(0).getDescription(), "Create Task #1");
 		assertEquals(histories.get(0).getNewValue(), "");
 		assertEquals(histories.get(0).getOldValue(), "");
-		assertEquals(histories.get(0).getHistoryType(), HistoryObject.TYPE_CREATE);
+		assertEquals(histories.get(0).getHistoryType(), HistoryType.CREATE_TASK);
 		
 		assertEquals(histories.get(1).getDescription(), "\"Task_Name_One\" => \"NEW_NAME\"");
 		assertEquals(histories.get(1).getNewValue(), "NEW_NAME");
 		assertEquals(histories.get(1).getOldValue(), "Task_Name_One");
-		assertEquals(histories.get(1).getHistoryType(), HistoryObject.TYPE_NAME);
+		assertEquals(histories.get(1).getHistoryType(), HistoryType.NAME);
 
 		d.setTime(d.getTime() + 1000);
 		// test method
@@ -783,17 +770,17 @@ public class MantisServiceTest {
 		assertEquals(histories.get(0).getDescription(), "Create Task #1");
 		assertEquals(histories.get(0).getNewValue(), "");
 		assertEquals(histories.get(0).getOldValue(), "");
-		assertEquals(histories.get(0).getHistoryType(), HistoryObject.TYPE_CREATE);
+		assertEquals(histories.get(0).getHistoryType(), HistoryType.CREATE_TASK);
 		
 		assertEquals(histories.get(1).getDescription(), "\"Task_Name_One\" => \"NEW_NAME\"");
 		assertEquals(histories.get(1).getNewValue(), "NEW_NAME");
 		assertEquals(histories.get(1).getOldValue(), "Task_Name_One");
-		assertEquals(histories.get(1).getHistoryType(), HistoryObject.TYPE_NAME);
+		assertEquals(histories.get(1).getHistoryType(), HistoryType.NAME);
 		
 		assertEquals(histories.get(2).getDescription(), "\"NEW_NAME\" => \"NEW_NAME2\"");
 		assertEquals(histories.get(2).getNewValue(), "NEW_NAME2");
 		assertEquals(histories.get(2).getOldValue(), "NEW_NAME");
-		assertEquals(histories.get(2).getHistoryType(), HistoryObject.TYPE_NAME);
+		assertEquals(histories.get(2).getHistoryType(), HistoryType.NAME);
 
 		// close connection
 		mMantisService.closeConnect();
@@ -810,7 +797,7 @@ public class MantisServiceTest {
         attachFileInfo.issueId = storyId;
         attachFileInfo.name = "TESTFILE.txt";
         attachFileInfo.path = "/abc/def/" + attachFileInfo.name;
-        attachFileInfo.issueType = IssueTypeEnum.TYPE_STORY;
+        attachFileInfo.issueType = IssueType.STORY;
         attachFileInfo.contentType = "text/pain";
         attachFileInfo.projectName = mProject.getName();
 		
@@ -822,14 +809,9 @@ public class MantisServiceTest {
 
 		assertEquals(attachFileObject.getId(), fileId);
 		assertEquals(attachFileObject.getIssueId(), attachFileInfo.issueId);
-		assertEquals(attachFileObject.getName(), attachFileInfo.name);
-		assertEquals(attachFileObject.getPath(), attachFileInfo.path);
+		assertEquals(attachFileObject.getFileName(), attachFileInfo.name);
+		assertEquals(attachFileObject.getDiskFile(), attachFileInfo.path);
 		assertEquals(attachFileObject.getContentType(), attachFileInfo.contentType);
-
-		// ============= release ==============
-		mProject = null;
-		attachFileInfo = null;
-		attachFileObject = null;
 	}
 	
 	/**
@@ -861,8 +843,8 @@ public class MantisServiceTest {
 		mMantisService.closeConnect();
 		
 		assertEquals(fileId, attachFileObject.getId());
-		assertEquals(attachFileInfo.name, attachFileObject.getName());
-		assertEquals(attachFileInfo.path, attachFileObject.getPath());
+		assertEquals(attachFileInfo.name, attachFileObject.getFileName());
+		assertEquals(attachFileInfo.path, attachFileObject.getDiskFile());
 		assertEquals(attachFileInfo.issueId, attachFileObject.getIssueId());
 		assertEquals(attachFileInfo.issueType, attachFileObject.getIssueType());
 	}
@@ -877,7 +859,7 @@ public class MantisServiceTest {
 		mMantisService.openConnect();
 		MantisNoteService MNService = new MantisNoteService(mMantisService.getControl(), mConfig);
 		TextParserGeneraterForNote noteTextHelper;
-		List<IIssue> issueList = new LinkedList<IIssue>();
+		List<IIssue> issueList = new LinkedList<>();
 
 		// new 10 issues
 		int dataCount = 10;
@@ -949,7 +931,7 @@ public class MantisServiceTest {
 		mMantisService.openConnect();
 		MantisNoteService MNService = new MantisNoteService(mMantisService.getControl(), mConfig);
 		TextParserGeneraterForNote noteTextHelper;
-		List<IIssue> issueList = new LinkedList<IIssue>();
+		List<IIssue> issueList = new LinkedList<>();
 
 		// new 10 issues
 		int dataCount = 10;
@@ -1024,7 +1006,7 @@ public class MantisServiceTest {
 		MantisNoteService MNService = new MantisNoteService(mMantisService.getControl(), mConfig);
 		TextParserGeneraterForNote noteTextHelper;
 
-		List<IIssue> issueList = new LinkedList<IIssue>();
+		List<IIssue> issueList = new LinkedList<>();
 		List<IIssueNote> noteList;
 
 		// new 10 issues
@@ -1124,7 +1106,7 @@ public class MantisServiceTest {
 		MantisNoteService MNService = new MantisNoteService(mMantisService.getControl(), mConfig);
 		TextParserGeneraterForNote noteTextHelper;
 
-		List<IIssue> issueList = new LinkedList<IIssue>();
+		List<IIssue> issueList = new LinkedList<>();
 		List<IIssueNote> noteList;
 
 		// new 10 issues
@@ -1251,7 +1233,7 @@ public class MantisServiceTest {
 		MantisNoteService MNService = new MantisNoteService(mMantisService.getControl(), mConfig);
 		TextParserGeneraterForNote noteTextHelper;
 
-		List<IIssue> issueList = new LinkedList<IIssue>();
+		List<IIssue> issueList = new LinkedList<>();
 		List<IIssueNote> noteList;
 
 		// new 10 issues

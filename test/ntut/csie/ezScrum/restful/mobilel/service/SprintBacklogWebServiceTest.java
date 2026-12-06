@@ -1,6 +1,17 @@
 package ntut.csie.ezScrum.restful.mobilel.service;
 
 import static org.junit.Assert.assertEquals;
+
+import org.codehaus.jettison.json.JSONException;
+import org.junit.After;
+import org.junit.Before;
+import org.junit.Test;
+
+import ntut.csie.ezScrum.dao.vo.AccountObject;
+import ntut.csie.ezScrum.dao.vo.ProjectObject;
+import ntut.csie.ezScrum.dao.vo.SprintObject;
+import ntut.csie.ezScrum.dao.vo.StoryObject;
+import ntut.csie.ezScrum.dao.vo.TaskObject;
 import ntut.csie.ezScrum.issue.sql.service.core.Configuration;
 import ntut.csie.ezScrum.pic.internal.UserSession;
 import ntut.csie.ezScrum.refactoring.manager.ProjectManager;
@@ -13,18 +24,8 @@ import ntut.csie.ezScrum.test.CreateData.CreateProject;
 import ntut.csie.ezScrum.test.CreateData.CreateRelease;
 import ntut.csie.ezScrum.test.CreateData.CreateSprint;
 import ntut.csie.ezScrum.test.CreateData.InitialSQL;
-import ntut.csie.ezScrum.web.dataObject.AccountObject;
-import ntut.csie.ezScrum.web.dataObject.ProjectObject;
-import ntut.csie.ezScrum.web.dataObject.SprintObject;
-import ntut.csie.ezScrum.web.dataObject.StoryObject;
-import ntut.csie.ezScrum.web.dataObject.TaskObject;
 import ntut.csie.ezScrum.web.helper.SprintBacklogHelper;
 import ntut.csie.jcis.account.core.LogonException;
-
-import org.codehaus.jettison.json.JSONException;
-import org.junit.After;
-import org.junit.Before;
-import org.junit.Test;
 
 public class SprintBacklogWebServiceTest {
 	private int mProjectCount = 1;
@@ -126,7 +127,7 @@ public class SprintBacklogWebServiceTest {
 		mSprintBacklogWebService = new SprintBacklogWebService(account.getUsername(), account.getPassword(), mProject.getName(), sprint.getId());
 		String actualString = mSprintBacklogWebService.getTasksIdJsonStringInStory(story.getId());
 		// get Expected String
-		String expectedString = ConvertSprintBacklog.getTasksIdJsonStringInStory(story.getId(), story.getTasks());
+		String expectedString = ConvertSprintBacklog.getTasksIdJsonStringInStory(story.getId(), story.getTasksBySpecificStory());
 		// assert
 		assertEquals(expectedString, actualString);
 	}
@@ -142,7 +143,7 @@ public class SprintBacklogWebServiceTest {
 		// get story
 		StoryObject story = sprint.getStories().get(0);
 		// get task
-		TaskObject task = story.getTasks().get(0);
+		TaskObject task = story.getTasksBySpecificStory().get(0);
 		// create account
 		AccountObject account = new AccountObject("TEST_ACCOUNT");
 		account.setPassword("TEST_ACCOUNT")
@@ -171,7 +172,7 @@ public class SprintBacklogWebServiceTest {
 		// get story
 		StoryObject story = sprint.getStories().get(0);
 		// get task
-		TaskObject task = story.getTasks().get(0);
+		TaskObject task = story.getTasksBySpecificStory().get(0);
 		// create account
 		AccountObject account = new AccountObject("TEST_ACCOUNT");
 		account.setPassword("TEST_ACCOUNT")

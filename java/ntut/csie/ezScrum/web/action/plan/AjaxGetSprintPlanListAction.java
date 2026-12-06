@@ -1,17 +1,11 @@
 package ntut.csie.ezScrum.web.action.plan;
 
 import java.io.IOException;
-import java.util.ArrayList;
 import java.util.Date;
+import java.util.List;
 
 import javax.servlet.http.HttpServletRequest;
 import javax.servlet.http.HttpServletResponse;
-
-import ntut.csie.ezScrum.web.SecurityRequestProcessor;
-import ntut.csie.ezScrum.web.dataObject.ProjectObject;
-import ntut.csie.ezScrum.web.dataObject.SprintObject;
-import ntut.csie.ezScrum.web.helper.SprintPlanHelper;
-import ntut.csie.ezScrum.web.support.SessionManager;
 
 import org.apache.commons.logging.Log;
 import org.apache.commons.logging.LogFactory;
@@ -20,9 +14,14 @@ import org.apache.struts.action.ActionForm;
 import org.apache.struts.action.ActionForward;
 import org.apache.struts.action.ActionMapping;
 
+import ntut.csie.ezScrum.dao.vo.ProjectObject;
+import ntut.csie.ezScrum.dao.vo.SprintObject;
+import ntut.csie.ezScrum.web.SecurityRequestProcessor;
+import ntut.csie.ezScrum.web.helper.SprintPlanHelper;
+import ntut.csie.ezScrum.web.support.SessionManager;
+
 public class AjaxGetSprintPlanListAction extends Action {
-	private static Log log = LogFactory
-			.getLog(AjaxGetSprintPlanListAction.class);
+	private static Log logger = LogFactory.getLog(AjaxGetSprintPlanListAction.class);
 
 	public ActionForward execute(ActionMapping mapping, ActionForm form,
 			HttpServletRequest request, HttpServletResponse response) {
@@ -32,7 +31,7 @@ public class AjaxGetSprintPlanListAction extends Action {
 		try {
 			// Get sprint plan list
 			SprintPlanHelper sprintPlanHelper = new SprintPlanHelper(project);
-			ArrayList<SprintObject> sprints = sprintPlanHelper.getSprints();
+			List<SprintObject> sprints = sprintPlanHelper.getSprints();
 
 			// write sprint plan to XML format
 			StringBuilder stringBuilder = new StringBuilder();
@@ -64,9 +63,8 @@ public class AjaxGetSprintPlanListAction extends Action {
 			response.setContentType("text/xml; charset=utf-8");
 			response.getWriter().write(result);
 			response.getWriter().close();
-		} catch (IOException e) {
-			// TODO Auto-generated catch block
-			e.printStackTrace();
+		} catch (IOException ex) {
+			logger.debug("ex: " + ex.getMessage());
 		}
 
 		return null;

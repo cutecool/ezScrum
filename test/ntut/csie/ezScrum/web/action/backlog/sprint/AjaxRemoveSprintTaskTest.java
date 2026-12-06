@@ -1,8 +1,10 @@
 package ntut.csie.ezScrum.web.action.backlog.sprint;
 
 import java.io.File;
-import java.util.ArrayList;
+import java.util.List;
 
+import ntut.csie.ezScrum.dao.vo.ProjectObject;
+import ntut.csie.ezScrum.dao.vo.TaskObject;
 import ntut.csie.ezScrum.issue.sql.service.core.Configuration;
 import ntut.csie.ezScrum.refactoring.manager.ProjectManager;
 import ntut.csie.ezScrum.test.CreateData.AddStoryToSprint;
@@ -11,8 +13,6 @@ import ntut.csie.ezScrum.test.CreateData.CreateProductBacklog;
 import ntut.csie.ezScrum.test.CreateData.CreateProject;
 import ntut.csie.ezScrum.test.CreateData.CreateSprint;
 import ntut.csie.ezScrum.test.CreateData.InitialSQL;
-import ntut.csie.ezScrum.web.dataObject.ProjectObject;
-import ntut.csie.ezScrum.web.dataObject.TaskObject;
 import servletunit.struts.MockStrutsTestCase;
 
 public class AjaxRemoveSprintTaskTest extends MockStrutsTestCase {
@@ -27,6 +27,7 @@ public class AjaxRemoveSprintTaskTest extends MockStrutsTestCase {
 		super(testName);
 	}
 
+	@Override
 	protected void setUp() throws Exception {
 		mConfig = new Configuration();
 		mConfig.setTestMode(true);
@@ -55,6 +56,7 @@ public class AjaxRemoveSprintTaskTest extends MockStrutsTestCase {
 		ini = null;
 	}
 
+	@Override
 	protected void tearDown() throws Exception {
 		InitialSQL ini = new InitialSQL(mConfig);
 		ini.exe();
@@ -74,7 +76,7 @@ public class AjaxRemoveSprintTaskTest extends MockStrutsTestCase {
 	}
 
 	public void testRemoveSprintTask_1() throws Exception {
-		ArrayList<Long> sprintIdList = mCS.getSprintsId();
+		List<Long> sprintIdList = mCS.getSprintsId();
 
 		int sprintCount = 1;
 		int storyCount = 1;
@@ -123,7 +125,7 @@ public class AjaxRemoveSprintTaskTest extends MockStrutsTestCase {
 	}
 	
 	public void testRemoveSprintTask_2() throws Exception {
-		ArrayList<Long> sprintIdList = mCS.getSprintsId();
+		List<Long> sprintIdList = mCS.getSprintsId();
 		long sprintId = sprintIdList.get(0);
 		int storyCount = 1;
 		int storyEst = 2;

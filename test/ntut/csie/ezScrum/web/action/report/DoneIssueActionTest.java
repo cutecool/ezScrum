@@ -2,6 +2,10 @@ package ntut.csie.ezScrum.web.action.report;
 
 import java.io.File;
 
+import ntut.csie.ezScrum.dao.enums.TaskStatus;
+import ntut.csie.ezScrum.dao.vo.ProjectObject;
+import ntut.csie.ezScrum.dao.vo.StoryObject;
+import ntut.csie.ezScrum.dao.vo.TaskObject;
 import ntut.csie.ezScrum.issue.sql.service.core.Configuration;
 import ntut.csie.ezScrum.refactoring.manager.ProjectManager;
 import ntut.csie.ezScrum.test.CreateData.AddStoryToSprint;
@@ -10,9 +14,6 @@ import ntut.csie.ezScrum.test.CreateData.CreateProductBacklog;
 import ntut.csie.ezScrum.test.CreateData.CreateProject;
 import ntut.csie.ezScrum.test.CreateData.CreateSprint;
 import ntut.csie.ezScrum.test.CreateData.InitialSQL;
-import ntut.csie.ezScrum.web.dataObject.ProjectObject;
-import ntut.csie.ezScrum.web.dataObject.StoryObject;
-import ntut.csie.ezScrum.web.dataObject.TaskObject;
 import ntut.csie.ezScrum.web.logic.SprintBacklogLogic;
 import ntut.csie.ezScrum.web.mapper.SprintBacklogMapper;
 import servletunit.struts.MockStrutsTestCase;
@@ -64,9 +65,6 @@ public class DoneIssueActionTest extends MockStrutsTestCase {
 		setContextDirectory(new File(mConfig.getBaseDirPath() + "/WebContent"));		// 設定讀取的 struts-config 檔案路徑
 		setServletConfigFile("/WEB-INF/struts-config.xml");
 		setRequestPathInfo("/doneIssue");
-
-		// ============= release ==============
-		ini = null;
 	}
 
 	protected void tearDown() throws Exception {
@@ -82,15 +80,6 @@ public class DoneIssueActionTest extends MockStrutsTestCase {
 		mConfig.save();
 
 		super.tearDown();
-
-		// ============= release ==============
-		ini = null;
-		projectManager = null;
-		mCP = null;
-		mCS = null;
-		mASTS = null;
-		mATTS = null;
-		mConfig = null;
 	}
 
 	// 測試Task拉到Done時的狀況
@@ -139,13 +128,7 @@ public class DoneIssueActionTest extends MockStrutsTestCase {
 							.append("}");
 		String actualResponseText = response.getWriterBuffer().toString();
 		assertEquals(expectedResponseText.toString(), actualResponseText);
-		assertEquals(TaskObject.STATUS_DONE, task.getStatus()); // 判斷Task是不是已經closed了
-
-		// ============= release ==============
-		project = null;
-		sprintBacklogLogic = null;
-		sprintBacklogMapper = null;
-		task = null;
+		assertEquals(TaskStatus.DONE, task.getStatus()); // 判斷Task是不是已經closed了
 	}
 
 	/**
@@ -195,11 +178,5 @@ public class DoneIssueActionTest extends MockStrutsTestCase {
 		String actualResponseText = response.getWriterBuffer().toString();
 		assertEquals(expectedResponseText.toString(), actualResponseText);
 		assertEquals(StoryObject.STATUS_DONE, story.getStatus()); // 判斷Story是不是已經closed了
-
-		// ============= release ==============
-		project = null;
-		sprintBacklogLogic = null;
-		sprintBacklogMapper = null;
-		story = null;
 	}
 }

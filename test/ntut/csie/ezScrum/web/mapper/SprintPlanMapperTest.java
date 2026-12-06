@@ -4,10 +4,18 @@ import static org.junit.Assert.assertEquals;
 import static org.junit.Assert.assertNull;
 
 import java.text.SimpleDateFormat;
-import java.util.ArrayList;
 import java.util.Calendar;
 import java.util.Date;
+import java.util.List;
 
+import org.apache.commons.logging.Log;
+import org.apache.commons.logging.LogFactory;
+import org.junit.After;
+import org.junit.Before;
+import org.junit.Test;
+
+import ntut.csie.ezScrum.dao.vo.ProjectObject;
+import ntut.csie.ezScrum.dao.vo.SprintObject;
 import ntut.csie.ezScrum.issue.sql.service.core.Configuration;
 import ntut.csie.ezScrum.refactoring.manager.ProjectManager;
 import ntut.csie.ezScrum.test.CreateData.CreateProductBacklog;
@@ -15,14 +23,6 @@ import ntut.csie.ezScrum.test.CreateData.CreateProject;
 import ntut.csie.ezScrum.test.CreateData.CreateSprint;
 import ntut.csie.ezScrum.test.CreateData.InitialSQL;
 import ntut.csie.ezScrum.web.dataInfo.SprintInfo;
-import ntut.csie.ezScrum.web.dataObject.ProjectObject;
-import ntut.csie.ezScrum.web.dataObject.SprintObject;
-
-import org.apache.commons.logging.Log;
-import org.apache.commons.logging.LogFactory;
-import org.junit.After;
-import org.junit.Before;
-import org.junit.Test;
 
 public class SprintPlanMapperTest {
 	private static Log mlog = LogFactory.getLog(SprintPlanMapperTest.class);
@@ -112,7 +112,7 @@ public class SprintPlanMapperTest {
 
 		// assert
 		assertEquals(sprintInfo.interval, sprint.getInterval());
-		assertEquals(sprintInfo.teamSize, sprint.getTeamSize());
+		assertEquals(sprintInfo.teamSize, sprint.getMembers());
 		assertEquals(sprintInfo.hoursCanCommit, sprint.getAvailableHours());
 		assertEquals(sprintInfo.focusFactor, sprint.getFocusFactor());
 		assertEquals(sprintInfo.sprintGoal, sprint.getGoal());
@@ -128,7 +128,7 @@ public class SprintPlanMapperTest {
 		SprintObject sprint = mSprintPlanMapper.getSprint(mCS.getSprintsId().get(0));
 		// assert
 		assertEquals(2, sprint.getInterval());
-		assertEquals(4, sprint.getTeamSize());
+		assertEquals(4, sprint.getMembers());
 		assertEquals(120, sprint.getAvailableHours());
 		assertEquals(80, sprint.getFocusFactor());
 		assertEquals(mCS.TEST_SPRINT_GOAL + 1, sprint.getGoal());
@@ -156,7 +156,7 @@ public class SprintPlanMapperTest {
 		createSprint();
 
 		// get Sprints
-		ArrayList<SprintObject> sprints = mSprintPlanMapper.getSprints();
+		List<SprintObject> sprints = mSprintPlanMapper.getSprints();
 
 		// assert
 		assertEquals(3, sprints.size());
@@ -183,7 +183,7 @@ public class SprintPlanMapperTest {
 
 		// assert
 		assertEquals(sprintInfo.interval, sprint.getInterval());
-		assertEquals(sprintInfo.teamSize, sprint.getTeamSize());
+		assertEquals(sprintInfo.teamSize, sprint.getMembers());
 		assertEquals(sprintInfo.hoursCanCommit, sprint.getAvailableHours());
 		assertEquals(sprintInfo.focusFactor, sprint.getFocusFactor());
 		assertEquals(sprintInfo.sprintGoal, sprint.getGoal());
@@ -224,8 +224,8 @@ public class SprintPlanMapperTest {
 		SprintObject defaultSprint = SprintObject.get(mCS.getSprintsId().get(0));
 
 		// record serialId
-		long sprintSerialId1 = defaultSprint.getSerialId();
-		long sprintSerialId2 = sprint.getSerialId();
+		long sprintSerialId1 = defaultSprint.getSprintId();
+		long sprintSerialId2 = sprint.getSprintId();
 
 		// move sprint
 		mSprintPlanMapper.moveSprint(sprint.getId(), defaultSprint.getId());
@@ -233,8 +233,8 @@ public class SprintPlanMapperTest {
 		sprint.reload();
 
 		// assert
-		assertEquals(sprintSerialId2, defaultSprint.getSerialId());
-		assertEquals(sprintSerialId1, sprint.getSerialId());
+		assertEquals(sprintSerialId2, defaultSprint.getSprintId());
+		assertEquals(sprintSerialId1, sprint.getSprintId());
 	}
 
 	private SprintObject createSprint() {

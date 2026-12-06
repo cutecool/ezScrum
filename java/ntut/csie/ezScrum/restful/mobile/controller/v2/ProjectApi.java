@@ -1,18 +1,19 @@
 package ntut.csie.ezScrum.restful.mobile.controller.v2;
 
 import java.util.ArrayList;
+import java.util.List;
 import java.util.Set;
 
 import javax.ws.rs.Path;
 import javax.ws.rs.core.Response;
 import javax.ws.rs.core.UriInfo;
 
-import ntut.csie.ezScrum.web.dataObject.AccountObject;
-import ntut.csie.ezScrum.web.dataObject.ProjectObject;
-import ntut.csie.ezScrum.web.databaseEnum.ProjectEnum;
-
 import org.codehaus.jettison.json.JSONArray;
 import org.codehaus.jettison.json.JSONObject;
+
+import ntut.csie.ezScrum.dao.consts.ProjectFieldsConsts;
+import ntut.csie.ezScrum.dao.vo.AccountObject;
+import ntut.csie.ezScrum.dao.vo.ProjectObject;
 
 @Path("/projects")
 public class ProjectApi extends BaseAuthApi {
@@ -28,13 +29,13 @@ public class ProjectApi extends BaseAuthApi {
 
 	@Override
 	protected Response getList(UriInfo uriInfo) throws Exception {
-		ArrayList<ProjectObject> projects = new ArrayList<ProjectObject>();
+		List<ProjectObject> projects = new ArrayList<>();
 		// get user attend project's name
 		AccountObject user = getUser();
 		if (user.isAdmin()) {
 			projects = ProjectObject.getAllProjects();
 		} else {
-			Set<String> projectsName = user.getProjectRoleMap().keySet();
+			Set<String> projectsName = user.getProjectRolesMap().keySet();
 			for (String projectName : projectsName) {
 				ProjectObject project = ProjectObject.get(projectName);
 				projects.add(project);
@@ -54,12 +55,12 @@ public class ProjectApi extends BaseAuthApi {
 	@Override
 	protected Response post(String entity) throws Exception {
 		JSONObject jsonEntity  = new JSONObject(entity);
-		ProjectObject project = new ProjectObject(jsonEntity.getString(ProjectEnum.NAME));
+		ProjectObject project = new ProjectObject();
 		project
-			.setDisplayName(jsonEntity.getString(ProjectEnum.DISPLAY_NAME))
-			.setComment(jsonEntity.getString(ProjectEnum.COMMENT))
-			.setManager(jsonEntity.getString(ProjectEnum.PRODUCT_OWNER))
-			.setAttachFileSize(jsonEntity.getInt(ProjectEnum.ATTATCH_MAX_SIZE))
+			.setName(jsonEntity.getString(ProjectFieldsConsts.NAME))
+			.setComment(jsonEntity.getString(ProjectFieldsConsts.COMMENT))
+			.setManager(jsonEntity.getString(ProjectFieldsConsts.PRODUCT_OWNER))
+			.setAttachFileSize(jsonEntity.getInt(ProjectFieldsConsts.ATTATCH_MAX_SIZE))
 			.save();
 		
 		if (project.getId() > 0) {
@@ -73,10 +74,9 @@ public class ProjectApi extends BaseAuthApi {
 		JSONObject jsonEntity  = new JSONObject(entity);
 		ProjectObject project = ProjectObject.get(resourceId);
 		project
-			.setDisplayName(jsonEntity.getString(ProjectEnum.DISPLAY_NAME))
-			.setComment(jsonEntity.getString(ProjectEnum.COMMENT))
-			.setManager(jsonEntity.getString(ProjectEnum.PRODUCT_OWNER))
-			.setAttachFileSize(jsonEntity.getInt(ProjectEnum.ATTATCH_MAX_SIZE))
+			.setComment(jsonEntity.getString(ProjectFieldsConsts.COMMENT))
+			.setManager(jsonEntity.getString(ProjectFieldsConsts.PRODUCT_OWNER))
+			.setAttachFileSize(jsonEntity.getInt(ProjectFieldsConsts.ATTATCH_MAX_SIZE))
 			.save();
 		
 		return responseOK();

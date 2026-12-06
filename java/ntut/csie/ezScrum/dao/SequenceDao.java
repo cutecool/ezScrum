@@ -1,0 +1,159 @@
+package ntut.csie.ezScrum.dao;
+
+import java.sql.Connection;
+import java.sql.PreparedStatement;
+import java.sql.ResultSet;
+import java.sql.SQLException;
+
+import ntut.csie.ezScrum.dao.consts.SequenceFieldConsts;
+import ntut.csie.ezScrum.dao.exception.DaoCheckException;
+import ntut.csie.ezScrum.dao.vo.SequenceObject;
+import ntut.csie.ezScrum.issue.sql.service.core.IQueryValueSet;
+import ntut.csie.ezScrum.issue.sql.service.internal.MySQLQuerySet;
+
+public class SequenceDao extends AbstractDao<SequenceObject, SequenceObject> {
+	
+	private static SequenceDao sInstance = null;
+
+	public static SequenceDao getInstance() {
+		if (sInstance == null) {
+			sInstance = new SequenceDao();
+		}
+		return sInstance;
+	}
+	
+	
+	@Override
+	public long create(SequenceObject infoObject) throws DaoCheckException {
+		IQueryValueSet valueSet = new MySQLQuerySet();
+		valueSet.addTableName(SequenceFieldConsts.TABLE_NAME);
+		valueSet.addInsertValue(SequenceFieldConsts.PROJECT_ID, infoObject.getProjectId());
+		valueSet.addInsertValue(SequenceFieldConsts.RELEASE_ID, infoObject.getReleaseIndex());
+		valueSet.addInsertValue(SequenceFieldConsts.SPRINT_ID, infoObject.getSprintIndex());
+		valueSet.addInsertValue(SequenceFieldConsts.ISSUE_ID, infoObject.getIssueIndex());
+		valueSet.addInsertValue(SequenceFieldConsts.TAG_ID, infoObject.getTagIndex());
+		valueSet.addInsertValue(SequenceFieldConsts.INCREMENT, infoObject.getIncrement());
+		return executeInsert(valueSet.getPreparedInsertQuery());
+	}
+	
+	@Override
+	public SequenceObject get(long projectId) throws DaoCheckException {
+		IQueryValueSet valueSet = new MySQLQuerySet();
+		valueSet.addTableName(SequenceFieldConsts.TABLE_NAME);
+		valueSet.addEqualCondition(SequenceFieldConsts.PROJECT_ID, projectId);
+		
+		return executeQuery(valueSet.getPreparedSelectQuery(), result -> {
+			if (result.next()) {
+				SequenceObject sequence = new SequenceObject();
+				sequence.setProjectId(result.getLong(SequenceFieldConsts.PROJECT_ID));
+				sequence.setReleaseIndex(result.getLong(SequenceFieldConsts.RELEASE_ID));
+				sequence.setSprintIndex(result.getLong(SequenceFieldConsts.SPRINT_ID));
+				sequence.setIssueIndex(result.getLong(SequenceFieldConsts.ISSUE_ID));
+				sequence.setTagIndex(result.getLong(SequenceFieldConsts.TAG_ID));
+				sequence.setIncrement(result.getLong(SequenceFieldConsts.INCREMENT));
+				return sequence;
+			}
+			return null;
+		});
+	}
+
+	private long getCurrentSequenceValue(long projectId, String columnName) throws DaoCheckException {
+		String sql = "SELECT `" + columnName + "` FROM `" + SequenceFieldConsts.TABLE_NAME
+				+ "` WHERE `" + SequenceFieldConsts.PROJECT_ID + "` = ?";
+		return executePreparedQuery(sql, ps -> ps.setLong(1, projectId), result -> {
+			if (result.next()) {
+				return result.getLong(1);
+			}
+			return 0L;
+		});
+	}
+
+	private long increaseSequenceValue(long projectId, String columnName) throws DaoCheckException {
+		String selectSql = "SELECT `" + columnName + "`, `" + SequenceFieldConsts.INCREMENT
+				+ "` FROM `" + SequenceFieldConsts.TABLE_NAME
+				+ "` WHERE `" + SequenceFieldConsts.PROJECT_ID + "` = ? FOR UPDATE";
+		String updateSql = "UPDATE `" + SequenceFieldConsts.TABLE_NAME
+				+ "` SET `" + columnName + "` = ? WHERE `" + SequenceFieldConsts.PROJECT_ID + "` = ?";
+		try (Connection conn = getConnection()) {
+			boolean originalAutoCommit = conn.getAutoCommit();
+			conn.setAutoCommit(false);
+			try {
+				long nextValue;
+				try (PreparedStatement selectPs = conn.prepareStatement(selectSql)) {
+					selectPs.setLong(1, projectId);
+					try (ResultSet rs = selectPs.executeQuery()) {
+						if (!rs.next()) {
+							conn.rollback();
+							return 0L;
+						}
+						nextValue = rs.getLong(1) + rs.getLong(2);
+					}
+				}
+				try (PreparedStatement updatePs = conn.prepareStatement(updateSql)) {
+					updatePs.setLong(1, nextValue);
+					updatePs.setLong(2, projectId);
+					updatePs.executeUpdate();
+				}
+				conn.commit();
+				return nextValue;
+			} catch (SQLException ex) {
+				try {
+					conn.rollback();
+				} catch (SQLException rollbackEx) {
+					ex.addSuppressed(rollbackEx);
+				}
+				throw ex;
+			} finally {
+				try {
+					conn.setAutoCommit(originalAutoCommit);
+				} catch (SQLException ignored) {
+				}
+			}
+		} catch (SQLException ex) {
+			throw new DaoCheckException(ex);
+		}
+	}
+
+	public long getCurrentReleaseId(long projectId) throws DaoCheckException {
+		return getCurrentSequenceValue(projectId, SequenceFieldConsts.RELEASE_ID);
+	}
+	
+	public long increaseReleaseId(long projectId) throws DaoCheckException {
+		return increaseSequenceValue(projectId, SequenceFieldConsts.RELEASE_ID);
+	}
+	
+	public long getCurrentSprintId(long projectId) throws DaoCheckException {
+		return getCurrentSequenceValue(projectId, SequenceFieldConsts.SPRINT_ID);
+	}
+	
+	public long increaseSprintId(long projectId) throws DaoCheckException {
+		return increaseSequenceValue(projectId, SequenceFieldConsts.SPRINT_ID);
+	}
+	
+	public long getCurrentIssueId(long projectId) throws DaoCheckException {
+		return getCurrentSequenceValue(projectId, SequenceFieldConsts.ISSUE_ID);
+	}
+	
+	public long increaseIssueId(long projectId) throws DaoCheckException {
+		return increaseSequenceValue(projectId, SequenceFieldConsts.ISSUE_ID);
+	}
+	
+	public long getCurrentTagId(long projectId) throws DaoCheckException {
+		return getCurrentSequenceValue(projectId, SequenceFieldConsts.TAG_ID);
+	}
+	
+	public long increaseTagId(long projectId) throws DaoCheckException {
+		return increaseSequenceValue(projectId, SequenceFieldConsts.TAG_ID);
+	}
+	
+	@Override
+	public boolean update(SequenceObject dataObject) throws DaoCheckException {
+		throw new DaoCheckException("Function not support");
+	}
+
+	@Override
+	public boolean delete(long id) throws DaoCheckException {
+		throw new DaoCheckException("Function not support");
+	}
+
+}

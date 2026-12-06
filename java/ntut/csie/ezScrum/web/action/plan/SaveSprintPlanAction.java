@@ -3,18 +3,20 @@ package ntut.csie.ezScrum.web.action.plan;
 import javax.servlet.http.HttpServletRequest;
 import javax.servlet.http.HttpServletResponse;
 
+import org.apache.struts.action.ActionForm;
+import org.apache.struts.action.ActionMapping;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
+
+import ntut.csie.ezScrum.dao.vo.ProjectObject;
 import ntut.csie.ezScrum.web.action.PermissionAction;
 import ntut.csie.ezScrum.web.dataInfo.SprintInfo;
-import ntut.csie.ezScrum.web.dataObject.ProjectObject;
 import ntut.csie.ezScrum.web.helper.SprintPlanHelper;
 import ntut.csie.ezScrum.web.support.SessionManager;
 import ntut.csie.ezScrum.web.support.TranslateSpecialChar;
 
-import org.apache.struts.action.ActionForm;
-import org.apache.struts.action.ActionMapping;
-
 public class SaveSprintPlanAction extends PermissionAction {
-	// private static Log log = LogFactory.getLog(SaveSprintPlanAction.class);
+	 private static Logger logger = LoggerFactory.getLogger(SaveSprintPlanAction.class);
 
 	@Override
 	public boolean isValidAction() {
@@ -23,37 +25,32 @@ public class SaveSprintPlanAction extends PermissionAction {
 
 	@Override
 	public boolean isXML() {
-		// html
 		return false;
 	}
 
 	@Override
-	public StringBuilder getResponse(ActionMapping mapping, ActionForm form,
-			HttpServletRequest request, HttpServletResponse response) {
+	public StringBuilder getResponse(ActionMapping mapping, ActionForm form, HttpServletRequest request,
+			HttpServletResponse response) {
+		
+		logger.info("Save sprint plan action.");
 
 		// get project from session or DB
-		ProjectObject project = (ProjectObject) SessionManager
-				.getProjectObject(request);
+		ProjectObject project = SessionManager.getProjectObject(request);
 
 		// get parameter info
 		String isCreate = request.getParameter("isCreate");
 
-		TranslateSpecialChar translateSpecialChar = new TranslateSpecialChar();
-
 		// get parameter info
 		String sprintId = request.getParameter("Id");
-		String sprintGoal = translateSpecialChar.TranslateXMLChar(request
-				.getParameter("Goal"));
+		String sprintGoal = TranslateSpecialChar.translateXMLChar(request.getParameter("Goal"));
 		String startDate = request.getParameter("StartDate");
 		String interval = request.getParameter("Interval");
 		String membersAmount = request.getParameter("Members");
 		String hoursCanCommit = request.getParameter("AvaliableDays");
 		String focusFactor = request.getParameter("FocusFactor");
-		String dailyInfo = translateSpecialChar.TranslateXMLChar(request
-				.getParameter("DailyScrum"));
+		String dailyInfo = TranslateSpecialChar.translateXMLChar(request.getParameter("DailyScrum"));
 		String demoDate = request.getParameter("DemoDate");
-		String demoPlace = translateSpecialChar.TranslateXMLChar(request
-				.getParameter("DemoPlace"));
+		String demoPlace = TranslateSpecialChar.translateXMLChar(request.getParameter("DemoPlace"));
 		String dueDate = request.getParameter("DueDate");
 
 		// set sprint info

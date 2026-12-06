@@ -1,18 +1,17 @@
 package ntut.csie.ezScrum.web.action.retrospective;
 
 import java.io.File;
-import java.io.IOException;
 import java.text.SimpleDateFormat;
-import java.util.ArrayList;
 import java.util.Date;
+import java.util.List;
 
+import ntut.csie.ezScrum.dao.vo.ProjectObject;
+import ntut.csie.ezScrum.dao.vo.SprintObject;
 import ntut.csie.ezScrum.issue.sql.service.core.Configuration;
 import ntut.csie.ezScrum.refactoring.manager.ProjectManager;
 import ntut.csie.ezScrum.test.CreateData.CreateProject;
 import ntut.csie.ezScrum.test.CreateData.CreateSprint;
 import ntut.csie.ezScrum.test.CreateData.InitialSQL;
-import ntut.csie.ezScrum.web.dataObject.ProjectObject;
-import ntut.csie.ezScrum.web.dataObject.SprintObject;
 import ntut.csie.ezScrum.web.helper.SprintPlanHelper;
 import ntut.csie.ezScrum.web.support.TranslateSpecialChar;
 import ntut.csie.jcis.core.util.DateUtil;
@@ -27,6 +26,7 @@ public class GetAddNewRetrospectiveInfoActionTest extends MockStrutsTestCase {
 		super(testMethod);
 	}
 	
+	@Override
 	protected void setUp() throws Exception {
 		mConfig = new Configuration();
 		mConfig.setTestMode(true);
@@ -50,7 +50,8 @@ public class GetAddNewRetrospectiveInfoActionTest extends MockStrutsTestCase {
 		ini = null;
 	}
 
-	protected void tearDown() throws IOException, Exception {
+	@Override
+	protected void tearDown() throws Exception {
 		InitialSQL ini = new InitialSQL(mConfig);
 		ini.exe(); // 初始化 SQL
 
@@ -129,10 +130,9 @@ public class GetAddNewRetrospectiveInfoActionTest extends MockStrutsTestCase {
 		
 		// Get Sprints
 		SprintPlanHelper sprintPlanHelper = new SprintPlanHelper(project);
-		ArrayList<SprintObject> sprints = sprintPlanHelper.getSprints();
+		List<SprintObject> sprints = sprintPlanHelper.getSprints();
 		
 		Date today = new Date();
-		TranslateSpecialChar translateSpecialChar = new TranslateSpecialChar();
 		
 		// 所有 Sprint 封裝成 XML 給 Ext(ComboBox) 使用
 		expectedStringBuilder.append("<Sprints>");
@@ -155,7 +155,7 @@ public class GetAddNewRetrospectiveInfoActionTest extends MockStrutsTestCase {
 			/*------------------------------------------------------------
 			 *  判斷此Sprint是否已過期，是否可以編輯
 			 -------------------------------------------------------------*/
-			String dueDateString = sprint.getDueDateString();
+			String dueDateString = sprint.getEndDateString();
 			
 			Date endDate = DateUtil.dayFilter(dueDateString);
 			SimpleDateFormat format = new SimpleDateFormat("yyyy/MM/dd");
@@ -172,7 +172,7 @@ public class GetAddNewRetrospectiveInfoActionTest extends MockStrutsTestCase {
 			 *	加入Sprint Goal
 			-------------------------------------------------------------*/
 			expectedStringBuilder.append("<Goal>");
-			expectedStringBuilder.append(translateSpecialChar.TranslateXMLChar(sprint.getGoal()));
+			expectedStringBuilder.append(TranslateSpecialChar.translateXMLChar(sprint.getGoal()));
 			expectedStringBuilder.append("</Goal>");
 
 			expectedStringBuilder.append("</Sprint>");

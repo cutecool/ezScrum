@@ -6,13 +6,13 @@ import java.text.SimpleDateFormat;
 import java.util.Calendar;
 import java.util.Date;
 
+import ntut.csie.ezScrum.dao.vo.ProjectObject;
+import ntut.csie.ezScrum.dao.vo.ReleaseObject;
 import ntut.csie.ezScrum.issue.sql.service.core.Configuration;
 import ntut.csie.ezScrum.refactoring.manager.ProjectManager;
 import ntut.csie.ezScrum.test.CreateData.CreateProject;
 import ntut.csie.ezScrum.test.CreateData.CreateRelease;
 import ntut.csie.ezScrum.test.CreateData.InitialSQL;
-import ntut.csie.ezScrum.web.dataObject.ProjectObject;
-import ntut.csie.ezScrum.web.dataObject.ReleaseObject;
 import ntut.csie.ezScrum.web.helper.ReleasePlanHelper;
 import servletunit.struts.MockStrutsTestCase;
 
@@ -116,9 +116,9 @@ public class SaveReleasePlanActionTest extends MockStrutsTestCase {
     	assertEquals(mCR.getReleaseCount() + 1, releasePlan.getId());
     	assertEquals(releaseName, releasePlan.getName());
     	assertEquals(format.format(StartDate), releasePlan.getStartDateString());
-    	assertEquals(format.format(EndDate), releasePlan.getDueDateString());
+    	assertEquals(format.format(EndDate), releasePlan.getEndDateString());
     	assertEquals(releaseDesc, releasePlan.getDescription());
-    	assertEquals(0, releasePlan.getSprints().size());
+    	assertEquals(0, releasePlan.getSprintsByRelease().size());
     	
     	// ============= release ==============
     	project = null;
@@ -172,9 +172,9 @@ public class SaveReleasePlanActionTest extends MockStrutsTestCase {
     	assertEquals(mCR.getReleaseCount(), releasePlan.getId());
     	assertEquals(releaseName, releasePlan.getName());
     	assertEquals(format.format(StartDate), releasePlan.getStartDateString());
-    	assertEquals(format.format(EndDate), releasePlan.getDueDateString());
+    	assertEquals(format.format(EndDate), releasePlan.getEndDateString());
     	assertEquals(releaseDesc, releasePlan.getDescription());
-    	assertEquals(0, releasePlan.getSprints().size());
+    	assertEquals(0, releasePlan.getSprintsByRelease().size());
     	
     	// ============= release ==============
     	project = null;

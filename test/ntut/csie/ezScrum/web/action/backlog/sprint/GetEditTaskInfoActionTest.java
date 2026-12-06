@@ -1,8 +1,9 @@
 package ntut.csie.ezScrum.web.action.backlog.sprint;
 
 import java.io.File;
-import java.util.ArrayList;
+import java.util.List;
 
+import ntut.csie.ezScrum.dao.vo.TaskObject;
 import ntut.csie.ezScrum.issue.sql.service.core.Configuration;
 import ntut.csie.ezScrum.refactoring.manager.ProjectManager;
 import ntut.csie.ezScrum.test.CreateData.AddStoryToSprint;
@@ -11,7 +12,6 @@ import ntut.csie.ezScrum.test.CreateData.CreateProductBacklog;
 import ntut.csie.ezScrum.test.CreateData.CreateProject;
 import ntut.csie.ezScrum.test.CreateData.CreateSprint;
 import ntut.csie.ezScrum.test.CreateData.InitialSQL;
-import ntut.csie.ezScrum.web.dataObject.TaskObject;
 import ntut.csie.jcis.resource.core.IProject;
 import servletunit.struts.MockStrutsTestCase;
 
@@ -27,6 +27,7 @@ public class GetEditTaskInfoActionTest extends MockStrutsTestCase {
 		super(testName);
 	}
 
+	@Override
 	protected void setUp() throws Exception {
 		mConfig = new Configuration();
 		mConfig.setTestMode(true);
@@ -55,6 +56,7 @@ public class GetEditTaskInfoActionTest extends MockStrutsTestCase {
 		ini = null;
 	}
 
+	@Override
 	protected void tearDown() throws Exception {
 		// 刪除資料庫
 		InitialSQL ini = new InitialSQL(mConfig);
@@ -77,7 +79,7 @@ public class GetEditTaskInfoActionTest extends MockStrutsTestCase {
 	}
 
 	public void testGetEditTaskInfo() throws Exception {
-		ArrayList<Long> sprintIds = mCS.getSprintsId();
+		List<Long> sprintIds = mCS.getSprintsId();
 		long sprintId = sprintIds.get(0);
 		int storyCount = 1;
 		int storyEst = 2;

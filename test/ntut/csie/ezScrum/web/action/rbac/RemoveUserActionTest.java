@@ -1,9 +1,11 @@
 package ntut.csie.ezScrum.web.action.rbac;
 
 import java.io.File;
-import java.util.HashMap;
+import java.util.Map;
 import java.util.Map.Entry;
 
+import ntut.csie.ezScrum.dao.vo.AccountObject;
+import ntut.csie.ezScrum.dao.vo.ProjectRole;
 import ntut.csie.ezScrum.issue.sql.service.core.Configuration;
 import ntut.csie.ezScrum.iteration.core.ScrumEnum;
 import ntut.csie.ezScrum.pic.core.IUserSession;
@@ -14,8 +16,6 @@ import ntut.csie.ezScrum.test.CreateData.AddUserToRole;
 import ntut.csie.ezScrum.test.CreateData.CreateAccount;
 import ntut.csie.ezScrum.test.CreateData.CreateProject;
 import ntut.csie.ezScrum.test.CreateData.InitialSQL;
-import ntut.csie.ezScrum.web.dataObject.AccountObject;
-import ntut.csie.ezScrum.web.dataObject.ProjectRole;
 import ntut.csie.ezScrum.web.form.LogonForm;
 import ntut.csie.ezScrum.web.mapper.AccountMapper;
 import servletunit.struts.MockStrutsTestCase;
@@ -52,6 +52,7 @@ public class RemoveUserActionTest extends MockStrutsTestCase {
 		response.reset();
 	}
 
+	@Override
 	protected void setUp() throws Exception {
 		mConfig = new Configuration();
 		mConfig.setTestMode(true);
@@ -80,6 +81,7 @@ public class RemoveUserActionTest extends MockStrutsTestCase {
 		ini = null;
 	}
 
+	@Override
 	protected void tearDown() throws Exception {
 		// 初始化 SQL
 		InitialSQL ini = new InitialSQL(mConfig);
@@ -111,7 +113,7 @@ public class RemoveUserActionTest extends MockStrutsTestCase {
 		mAUTR.exe_PO();
 
 		AccountObject account = mCA.getAccountList().get(0);
-		HashMap<String, ProjectRole> roleMap = account.getRoles();
+		Map<String, ProjectRole> roleMap = account.getProjectRolesMap();
 
 		assertEquals(1, roleMap.size());
 
@@ -149,7 +151,7 @@ public class RemoveUserActionTest extends MockStrutsTestCase {
 		assertEquals(mCA.getAccount_Mail(1), account.getEmail());
 
 		// 測試 Role 是否正確被移除
-		roleMap = account.getRoles();
+		roleMap = account.getProjectRolesMap();
 		assertEquals(0, roleMap.size());
 	}
 
@@ -174,7 +176,7 @@ public class RemoveUserActionTest extends MockStrutsTestCase {
 		actionPerform();
 
 		AccountObject account = mAccountMapper.getAccount(accountId);
-		HashMap<String, ProjectRole> roleMap = account.getRoles();
+		Map<String, ProjectRole> roleMap = account.getProjectRolesMap();
 
 		// 測試是否正確移除 System 角色
 		assertEquals(0, roleMap.size());
@@ -207,7 +209,7 @@ public class RemoveUserActionTest extends MockStrutsTestCase {
 
 		// 測試是否正確移除此角色，但是沒有移除掉 Admin 權限
 		AccountObject account = mAccountMapper.getAccount(id);
-		HashMap<String, ProjectRole> roleMap = account.getRoles();
+		Map<String, ProjectRole> roleMap = account.getProjectRolesMap();
 
 		// 測試是否正確移除 System 角色
 		assertEquals(1, roleMap.size());
@@ -242,7 +244,7 @@ public class RemoveUserActionTest extends MockStrutsTestCase {
 
 		// 測試是否正確移除此角色，但是沒有移除掉 Admin 權限
 		AccountObject account = mAccountMapper.getAccount(accountId);
-		HashMap<String, ProjectRole> roleMap = account.getRoles();
+		Map<String, ProjectRole> roleMap = account.getProjectRolesMap();
 
 		// 測試是否正確移除 System 角色
 		assertEquals(1, roleMap.size());
@@ -291,7 +293,7 @@ public class RemoveUserActionTest extends MockStrutsTestCase {
 
 		// 測試是否正確移除此角色，但是沒有移除掉 Admin 權限
 		AccountObject actualAccount = mAccountMapper.getAccount(username);
-		HashMap<String, ProjectRole> roleMap = actualAccount.getRoles();
+		Map<String, ProjectRole> roleMap = actualAccount.getProjectRolesMap();
 
 		// 測試是否正確移除 System 角色
 		assertEquals(0, roleMap.size());
@@ -342,7 +344,6 @@ public class RemoveUserActionTest extends MockStrutsTestCase {
 	}
 
 	private IUserSession getUserSession(AccountObject account) {
-		IUserSession userSession = new UserSession(account);
-		return userSession;
+		return new UserSession(account);
 	}
 }

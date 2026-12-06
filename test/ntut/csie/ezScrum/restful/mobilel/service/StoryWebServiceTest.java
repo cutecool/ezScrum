@@ -3,8 +3,20 @@ package ntut.csie.ezScrum.restful.mobilel.service;
 import static org.junit.Assert.assertEquals;
 import static org.junit.Assert.assertNotSame;
 
-import java.util.ArrayList;
+import java.util.List;
 
+import org.codehaus.jettison.json.JSONArray;
+import org.codehaus.jettison.json.JSONException;
+import org.codehaus.jettison.json.JSONObject;
+import org.junit.After;
+import org.junit.Before;
+import org.junit.Test;
+
+import ntut.csie.ezScrum.dao.consts.StoryFieldConsts;
+import ntut.csie.ezScrum.dao.consts.TaskFieldConsts;
+import ntut.csie.ezScrum.dao.vo.AccountObject;
+import ntut.csie.ezScrum.dao.vo.StoryObject;
+import ntut.csie.ezScrum.dao.vo.TaskObject;
 import ntut.csie.ezScrum.issue.sql.service.core.Configuration;
 import ntut.csie.ezScrum.refactoring.manager.ProjectManager;
 import ntut.csie.ezScrum.restful.mobile.service.StoryWebService;
@@ -14,18 +26,6 @@ import ntut.csie.ezScrum.test.CreateData.CreateProductBacklog;
 import ntut.csie.ezScrum.test.CreateData.CreateProject;
 import ntut.csie.ezScrum.test.CreateData.CreateSprint;
 import ntut.csie.ezScrum.test.CreateData.InitialSQL;
-import ntut.csie.ezScrum.web.dataObject.AccountObject;
-import ntut.csie.ezScrum.web.dataObject.StoryObject;
-import ntut.csie.ezScrum.web.dataObject.TaskObject;
-import ntut.csie.ezScrum.web.databaseEnum.StoryEnum;
-import ntut.csie.ezScrum.web.databaseEnum.TaskEnum;
-
-import org.codehaus.jettison.json.JSONArray;
-import org.codehaus.jettison.json.JSONException;
-import org.codehaus.jettison.json.JSONObject;
-import org.junit.After;
-import org.junit.Before;
-import org.junit.Test;
 
 public class StoryWebServiceTest {
 	private int mProjectCount = 1;
@@ -131,21 +131,21 @@ public class StoryWebServiceTest {
 		
 		String response = mStoryWebService.updateStory(storyJson.toString());
 		JSONObject responseJson = new JSONObject(response);
-		assertEquals(story.getId(), responseJson.getLong(StoryEnum.ID));
-		assertEquals("NAME", responseJson.getString(StoryEnum.NAME));
-		assertEquals("NOTES", responseJson.getString(StoryEnum.NOTES));
-		assertEquals("HOW_TO_DEMO", responseJson.getString(StoryEnum.HOW_TO_DEMO));
-		assertEquals(21, responseJson.getInt(StoryEnum.ESTIMATE));
-		assertEquals(99, responseJson.getInt(StoryEnum.IMPORTANCE));
-		assertEquals(15, responseJson.getInt(StoryEnum.VALUE));
-		assertEquals(StoryObject.STATUS_DONE, responseJson.getInt(StoryEnum.STATUS));
-		assertEquals(1L, responseJson.getLong(StoryEnum.SPRINT_ID));
+		assertEquals(story.getId(), responseJson.getLong(StoryFieldConsts.ID));
+		assertEquals("NAME", responseJson.getString(StoryFieldConsts.NAME));
+		assertEquals("NOTES", responseJson.getString(StoryFieldConsts.NOTES));
+		assertEquals("HOW_TO_DEMO", responseJson.getString(StoryFieldConsts.HOW_TO_DEMO));
+		assertEquals(21, responseJson.getInt(StoryFieldConsts.ESTIMATION));
+		assertEquals(99, responseJson.getInt(StoryFieldConsts.IMPORTANCE));
+		assertEquals(15, responseJson.getInt(StoryFieldConsts.VALUE));
+		assertEquals(StoryObject.STATUS_DONE, responseJson.getInt(StoryFieldConsts.STATUS));
+		assertEquals(1L, responseJson.getLong(StoryFieldConsts.SPRINT_ID));
 	}
 
 	@Test
 	public void testGetTasksInStory() throws JSONException {
 		StoryObject story = mASTS.getStories().get(0);
-		ArrayList<TaskObject> tasks = story.getTasks();
+		List<TaskObject> tasks = story.getTasksBySpecificStory();
 		
 		String response = mStoryWebService.getTasksInStory(story.getId());
 		JSONObject responseJson = new JSONObject(response);
@@ -153,16 +153,16 @@ public class StoryWebServiceTest {
 		for (int i = 0; i < tasksJson.length(); i++) {
 			JSONObject taskJson = tasksJson.getJSONObject(i);
 			TaskObject task = tasks.get(i);
-			assertEquals(task.getId(), taskJson.getLong(TaskEnum.ID));
-			assertEquals(task.getName(), taskJson.getString(TaskEnum.NAME));
-			assertEquals(task.getNotes(), taskJson.getString(TaskEnum.NOTES));
-			assertEquals(task.getEstimate(), taskJson.getInt(TaskEnum.ESTIMATE));
-			assertEquals(task.getActual(), taskJson.getInt(TaskEnum.ACTUAL));
-			assertEquals(task.getRemains(), taskJson.getInt(TaskEnum.REMAIN));
-			assertEquals(task.getStatus(), taskJson.getInt(TaskEnum.STATUS));
-			assertEquals(task.getSerialId(), taskJson.getInt(TaskEnum.SERIAL_ID));
-			assertEquals(task.getProjectId(), taskJson.getInt(TaskEnum.PROJECT_ID));
-			assertEquals("{}", taskJson.getJSONObject(TaskEnum.HANDLER).toString());
+			assertEquals(task.getId(), taskJson.getLong(TaskFieldConsts.ID));
+			assertEquals(task.getName(), taskJson.getString(TaskFieldConsts.NAME));
+			assertEquals(task.getNotes(), taskJson.getString(TaskFieldConsts.NOTES));
+			assertEquals(task.getEstimate(), taskJson.getInt(TaskFieldConsts.ESTIMATION));
+			assertEquals(task.getActual(), taskJson.getInt(TaskFieldConsts.ACTUAL));
+			assertEquals(task.getRemains(), taskJson.getInt(TaskFieldConsts.REMAIN));
+			assertEquals(task.getStatus(), taskJson.getInt(TaskFieldConsts.STATUS));
+			assertEquals(task.getTaskId(), taskJson.getInt(TaskFieldConsts.TASK_ID));
+			assertEquals(task.getProjectId(), taskJson.getInt(TaskFieldConsts.PROJECT_ID));
+			assertEquals("{}", taskJson.getJSONObject(TaskFieldConsts.HANDLER).toString());
 		}
 	}
 
@@ -170,7 +170,7 @@ public class StoryWebServiceTest {
 	public void testAddExistedTask() {
 		long projectId = mCP.getAllProjects().get(0).getId();
 		StoryObject story = mASTS.getStories().get(0);
-		assertEquals(3, story.getTasks().size());
+		assertEquals(3, story.getTasksBySpecificStory().size());
 		
 		TaskObject task1 = new TaskObject(projectId);
 		task1.setName("TASK_NAME1").save();
@@ -182,13 +182,13 @@ public class StoryWebServiceTest {
 		mStoryWebService.addExistedTask(story.getId(), taskIdJsonString);
 		
 		story.reload();
-		assertEquals(5, story.getTasks().size());
+		assertEquals(5, story.getTasksBySpecificStory().size());
 		
-		TaskObject actualTask1 = story.getTasks().get(3);
+		TaskObject actualTask1 = story.getTasksBySpecificStory().get(3);
 		assertEquals(task1.getId(), actualTask1.getId());
 		assertEquals(task1.getName(), actualTask1.getName());
 		
-		TaskObject actualTask2 = story.getTasks().get(4);
+		TaskObject actualTask2 = story.getTasksBySpecificStory().get(4);
 		assertEquals(task2.getId(), actualTask2.getId());
 		assertEquals(task2.getName(), actualTask2.getName());
 	}

@@ -11,10 +11,10 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.Properties;
 
+import ntut.csie.ezScrum.dao.vo.AccountObject;
+import ntut.csie.ezScrum.dao.vo.ProjectObject;
 import ntut.csie.ezScrum.pic.core.IUserSession;
 import ntut.csie.ezScrum.pic.internal.UserSession;
-import ntut.csie.ezScrum.web.dataObject.ProjectObject;
-import ntut.csie.ezScrum.web.dataObject.AccountObject;
 import ntut.csie.ezScrum.web.mapper.AccountMapper;
 
 public class Configuration {
@@ -35,6 +35,7 @@ public class Configuration {
 	private String dataPath;	     // 預設的 TestData
 	private String workspacePath;	 // 預設的 workspace
 	private String initialSQLPath;	 // 預設的初始SQL檔案位置
+	private String initialFunctionSQLPath; // 預設的初始Function SQL檔案位置
 	
 	private ProjectObject mProject;
 	private IUserSession m_userSession;
@@ -78,7 +79,7 @@ public class Configuration {
 	 * save changes to ini file
 	 */
 	public void save() {
-		List<String> list = new ArrayList<String>();
+		List<String> list = new ArrayList<>();
 		BufferedReader bufferedReader = null;
 		BufferedWriter bufferedWriter = null;
 		try {
@@ -125,6 +126,7 @@ public class Configuration {
 			
 			// initial test upload file
 			initialSQLPath = dataPath + File.separator + "InitialData" + File.separator + "initial_bk.sql";
+			initialFunctionSQLPath = dataPath + File.separator + "InitialData" + File.separator + "initial_function.sql";
 		} else {
 			// initial test data path
 			dataPath = BASEDIR_PATH + File.separator + "WebContent";
@@ -134,6 +136,7 @@ public class Configuration {
 			
 			// initial test upload file
 			initialSQLPath = workspacePath + File.separator + "_metadata" + File.separator + "initial_bk.sql";
+			initialFunctionSQLPath = workspacePath + File.separator + "_metadata" + File.separator + "initial_function.sql";
 		}
 
 		// initial workspace property
@@ -251,6 +254,13 @@ public class Configuration {
 	 */
 	public String getInitialSQLPath() {
 		return initialSQLPath;
+	}
+
+	/**
+	 * return InitialFunctionSQL file path
+	 */
+	public String getInitialFunctionSQLPath() {
+		return initialFunctionSQLPath;
 	}
 
 }

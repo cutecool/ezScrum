@@ -2,20 +2,21 @@ package ntut.csie.ezScrum.web.logic;
 
 import static org.junit.Assert.assertEquals;
 
-import java.util.ArrayList;
+import java.util.List;
 
+import org.junit.After;
+import org.junit.Before;
+import org.junit.Test;
+
+import ntut.csie.ezScrum.dao.vo.ProjectObject;
+import ntut.csie.ezScrum.dao.vo.SprintObject;
 import ntut.csie.ezScrum.issue.sql.service.core.Configuration;
 import ntut.csie.ezScrum.refactoring.manager.ProjectManager;
 import ntut.csie.ezScrum.test.CreateData.AddStoryToSprint;
 import ntut.csie.ezScrum.test.CreateData.CreateProject;
 import ntut.csie.ezScrum.test.CreateData.CreateSprint;
 import ntut.csie.ezScrum.test.CreateData.InitialSQL;
-import ntut.csie.ezScrum.web.dataObject.ProjectObject;
-import ntut.csie.ezScrum.web.dataObject.SprintObject;
-
-import org.junit.After;
-import org.junit.Before;
-import org.junit.Test;
+import ntut.csie.ezScrum.util.DateUtil;
 
 public class SprintPlanLogicTest {
 	private SprintPlanLogic mSprintPlanLogic = null;
@@ -81,7 +82,7 @@ public class SprintPlanLogicTest {
 	@Test
 	public void testGetSprintsSortedById() {
 		// GetSprintsSortById
-		ArrayList<SprintObject> sprints = mSprintPlanLogic.getSprintsSortedById();
+		List<SprintObject> sprints = mSprintPlanLogic.getSprintsSortedById();
 		// assert
 		assertEquals(3, sprints.get(0).getId());
 		assertEquals(2, sprints.get(1).getId());
@@ -95,17 +96,17 @@ public class SprintPlanLogicTest {
 		SprintObject sprint2 = SprintObject.get(mCS.getSprintsId().get(1));
 		SprintObject sprint3 = SprintObject.get(mCS.getSprintsId().get(2));
 		// Update StartDate
-		sprint1.setStartDate("2015/06/22")
-		       .setDemoDate("2015/07/06")
+		sprint1.setStartDate(DateUtil.stringToDate("2015/06/22"))
+		       .setDemoDate(DateUtil.stringToDate("2015/07/06"))
 		       .save();
-		sprint2.setStartDate("2015/07/07")
-		       .setDemoDate("2015/07/21")
+		sprint2.setStartDate(DateUtil.stringToDate("2015/07/07"))
+		       .setDemoDate(DateUtil.stringToDate("2015/07/21"))
 		       .save();
-		sprint3.setStartDate("2015/07/22")
-		       .setDemoDate("2015/08/05")
+		sprint3.setStartDate(DateUtil.stringToDate("2015/07/22"))
+		       .setDemoDate(DateUtil.stringToDate("2015/08/05"))
 		       .save();
 		// GetSprintsSortByStartDate
-		ArrayList<SprintObject> sprints = mSprintPlanLogic.getSprintsSortedByStartDate();
+		List<SprintObject> sprints = mSprintPlanLogic.getSprintsSortedByStartDate();
 		// assert
 		assertEquals(sprint3.getId(), sprints.get(0).getId());
 		assertEquals(sprint2.getId(), sprints.get(1).getId());

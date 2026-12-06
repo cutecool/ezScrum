@@ -5,10 +5,10 @@ import java.io.IOException;
 import java.util.ArrayList;
 import java.util.List;
 
+import ntut.csie.ezScrum.dao.vo.ProjectObject;
 import ntut.csie.ezScrum.plugin.util.PluginModifier;
 import ntut.csie.ezScrum.pluginLoader.PluginManager;
 import ntut.csie.ezScrum.pluginLoader.PluginWrapper;
-import ntut.csie.ezScrum.web.dataObject.ProjectObject;
 import ntut.csie.ezScrum.web.support.SessionManager;
 import ntut.csie.ui.protocol.EzScrumUI;
 import ntut.csie.ui.protocol.PluginUI;

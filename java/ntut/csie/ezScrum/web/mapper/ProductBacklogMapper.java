@@ -1,22 +1,28 @@
 package ntut.csie.ezScrum.web.mapper;
 
+import java.io.File;
 import java.sql.SQLException;
 import java.util.ArrayList;
 import java.util.Date;
+import java.util.List;
 
+import ntut.csie.ezScrum.dao.AttachFileDao;
+import ntut.csie.ezScrum.dao.enums.HistoryType;
+import ntut.csie.ezScrum.dao.enums.IssueType;
+import ntut.csie.ezScrum.dao.exception.DaoCheckException;
+import ntut.csie.ezScrum.dao.vo.AttachFileObject;
+import ntut.csie.ezScrum.dao.vo.HistoryObject;
+import ntut.csie.ezScrum.dao.vo.ProjectObject;
+import ntut.csie.ezScrum.dao.vo.ReleaseObject;
+import ntut.csie.ezScrum.dao.vo.SprintObject;
+import ntut.csie.ezScrum.dao.vo.StoryObject;
+import ntut.csie.ezScrum.dao.vo.TagObject;
+import ntut.csie.ezScrum.dao.vo.TaskObject;
 import ntut.csie.ezScrum.issue.core.IIssue;
 import ntut.csie.ezScrum.issue.sql.service.core.Configuration;
 import ntut.csie.ezScrum.issue.sql.service.internal.MantisService;
 import ntut.csie.ezScrum.web.dataInfo.AttachFileInfo;
 import ntut.csie.ezScrum.web.dataInfo.StoryInfo;
-import ntut.csie.ezScrum.web.dataObject.AttachFileObject;
-import ntut.csie.ezScrum.web.dataObject.HistoryObject;
-import ntut.csie.ezScrum.web.dataObject.ProjectObject;
-import ntut.csie.ezScrum.web.dataObject.ReleaseObject;
-import ntut.csie.ezScrum.web.dataObject.SprintObject;
-import ntut.csie.ezScrum.web.dataObject.StoryObject;
-import ntut.csie.ezScrum.web.dataObject.TagObject;
-import ntut.csie.ezScrum.web.dataObject.TaskObject;
 import ntut.csie.ezScrum.web.helper.ReleasePlanHelper;
 
 public class ProductBacklogMapper {
@@ -25,13 +31,19 @@ public class ProductBacklogMapper {
 
 	public ProductBacklogMapper(ProjectObject project) {
 		mProject = project;
-		Configuration config = new Configuration();
-		mMantisService = new MantisService(config);
+	}
+
+	private MantisService getMantisService() {
+		if (mMantisService == null) {
+			Configuration config = new Configuration();
+			mMantisService = new MantisService(config);
+		}
+		return mMantisService;
 	}
 	
-	public ArrayList<StoryObject> getUnclosedStories() {
-		ArrayList<StoryObject> unclosedStories = new ArrayList<StoryObject>();
-		ArrayList<StoryObject> stories = mProject.getStories();
+	public List<StoryObject> getUnclosedStories() {
+		List<StoryObject> unclosedStories = new ArrayList<>();
+		List<StoryObject> stories = mProject.getStories();
 		for (StoryObject story : stories) {
 			if (story.getStatus() != StoryObject.STATUS_DONE) {
 				unclosedStories.add(story);
@@ -49,14 +61,14 @@ public class ProductBacklogMapper {
 	}
 
 	// get all stories by release
-	public ArrayList<StoryObject> getStoriesByRelease(long releaseId) {
+	public List<StoryObject> getStoriesByRelease(long releaseId) {
 		ReleasePlanHelper releasePlanHelper = new ReleasePlanHelper(mProject);
 		ReleaseObject release = releasePlanHelper.getReleasePlan(releaseId);
 		
-		ArrayList<StoryObject> stories = new ArrayList<StoryObject>();
+		List<StoryObject> stories = new ArrayList<>();
 
-		for (SprintObject sprint : release.getSprints()) {
-			ArrayList<StoryObject> storiesInSprint = sprint.getStories();
+		for (SprintObject sprint : release.getSprintsByRelease()) {
+			List<StoryObject> storiesInSprint = sprint.getStories();
 			for (StoryObject story : storiesInSprint) {
 				stories.add(story);
 			}
@@ -69,7 +81,7 @@ public class ProductBacklogMapper {
 	}
 	
 	public void updateStory(StoryInfo storyInfo) {
-		ArrayList<Long> tagsId = getTagsIdByTagsName(storyInfo.tags);
+		List<Long> tagsId = getTagsIdByTagsName(storyInfo.tags);
 		StoryObject story = StoryObject.get(storyInfo.id);
 		story.setName(storyInfo.name)
 	         .setEstimate(storyInfo.estimate)
@@ -84,8 +96,8 @@ public class ProductBacklogMapper {
 	}
 
 	public StoryObject addStory(long projectId, StoryInfo storyInfo) {
-		ArrayList<Long> tagsId = getTagsIdByTagsName(storyInfo.tags);
-		StoryObject story = new StoryObject(projectId);
+		List<Long> tagsId = getTagsIdByTagsName(storyInfo.tags);
+		StoryObject story = new StoryObject();
 		story.setName(storyInfo.name)
 		     .setEstimate(storyInfo.estimate)
 		     .setImportance(storyInfo.importance)
@@ -95,6 +107,7 @@ public class ProductBacklogMapper {
 		     .setStatus(storyInfo.status)
 		     .setValue(storyInfo.value)
 		     .setTags(tagsId)
+		     .setProjectId(projectId)
 		     .save();
 		return getStory(story.getId());
 	}
@@ -118,10 +131,10 @@ public class ProductBacklogMapper {
 
 	public void removeTask(long taskId, long parentId) {
 		StoryObject story = StoryObject.get(parentId);
-		ArrayList<TaskObject> tasks = story.getTasks();
+		List<TaskObject> tasks = story.getTasksBySpecificStory();
 		for(TaskObject taskObject : tasks){
 			if(taskObject.getId() == taskId){
-				taskObject.setStoryId(TaskObject.NO_PARENT);
+				taskObject.setStoryId(null);
 				taskObject.save();
 			}
 		}
@@ -129,9 +142,9 @@ public class ProductBacklogMapper {
 
 	// 新增自訂分類標籤
 	public long addNewTag(String name) {
-		TagObject tag = new TagObject(name, mProject.getId());
-		tag.save();
-		return tag.getId();
+		TagObject tag = new TagObject();
+		tag.setName(name).setProjectId(mProject.getId()).save();
+		return tag.getObjectId();
 	}
 
 	// 刪除自訂分類標籤
@@ -143,10 +156,9 @@ public class ProductBacklogMapper {
 	}
 
 	// 取得自訂分類標籤列表
-	public ArrayList<TagObject> getTags() {
+	public List<TagObject> getTags() {
 		ProjectObject project = ProjectObject.get(mProject.getName());
-		ArrayList<TagObject> tags = project.getTags();
-		return tags;
+		return project.getTags();
 	}
 
 	// 對Story設定自訂分類標籤
@@ -178,11 +190,7 @@ public class ProductBacklogMapper {
 	public boolean isTagExisting(String name) {
 		ProjectObject project = ProjectObject.get(mProject.getName());
 		TagObject tag = project.getTagByName(name);
-
-		if (tag != null) {
-			return true;
-		}
-		return false;
+		return (tag != null);
 	}
 
 	public TagObject getTagByName(String name) {
@@ -191,53 +199,75 @@ public class ProductBacklogMapper {
 	}
 
 	public long addAttachFile(AttachFileInfo attachFileInfo) {
-		mMantisService.openConnect();
-		long id = mMantisService.addAttachFile(attachFileInfo);
-		mMantisService.closeConnect();
-		return id;
+		AttachFileObject.Builder attachFileBuilder = new AttachFileObject.Builder();
+		attachFileBuilder.setIssueId(attachFileInfo.issueId);
+		attachFileBuilder.setIssueType(attachFileInfo.issueType);
+		attachFileBuilder.setContentType(attachFileInfo.contentType);
+		attachFileBuilder.setName(attachFileInfo.name);
+		attachFileBuilder.setPath(attachFileInfo.path);
+
+		AttachFileObject attachFile = attachFileBuilder.build();
+		long projectId = attachFileInfo.projectId > 0
+				? attachFileInfo.projectId
+				: (mProject != null ? mProject.getId() : 0);
+		attachFile.setProjectId(projectId);
+		if (attachFileInfo.path != null && !attachFileInfo.path.isEmpty()) {
+			File contentFile = new File(attachFileInfo.path);
+			if (contentFile.exists() && contentFile.isFile()) {
+				attachFile.setContent(contentFile);
+				attachFile.setFileSize(contentFile.length());
+			}
+		}
+		try {
+			return AttachFileDao.getInstance().create(attachFile);
+		} catch (DaoCheckException e) {
+			e.printStackTrace();
+			return -1;
+		}
 	}
 
 	// for ezScrum v1.8
 	public void deleteAttachFile(long fileId) {
-		mMantisService.openConnect();
-		mMantisService.deleteAttachFile(fileId);
-		mMantisService.closeConnect();
+		AttachFileDao.getInstance().delete(fileId);
 	}
 
 	/**
 	 * 抓取attach file for ezScrum v1.8
 	 */
 	public AttachFileObject getAttachfile(long fileId) {
-		mMantisService.openConnect();
-		AttachFileObject attachFiles = mMantisService.getAttachFile(fileId);
-		mMantisService.closeConnect();
-		return attachFiles;
+		try {
+			return AttachFileDao.getInstance().get(fileId);
+		} catch (DaoCheckException e) {
+			e.printStackTrace();
+			return null;
+		}
 	}
 	
-	private ArrayList<Long> getTagsIdByTagsName(String originTagsName){
+	private List<Long> getTagsIdByTagsName(String originTagsName){
 		// process story info tag String
-		ArrayList<Long> tagsId = new ArrayList<Long>();
+		List<Long> tagsId = new ArrayList<>();
 		if (originTagsName != null && originTagsName.length() > 0) {
 			for (String tagName : originTagsName.split(",")) {
-				TagObject tag = TagObject.get(tagName);
+				TagObject tag = mProject.getTagByName(tagName);
 				if (tag != null) {
-					tagsId.add(tag.getId());
+					tagsId.add(tag.getObjectId());
 				}
 			}
 		}
 		return tagsId;
 	}
 	
-	public ArrayList<StoryObject> getStories() {
+	public List<StoryObject> getStories() {
 		return mProject.getStories();
 	}
 	
 	// will remove
 	@ Deprecated
 	public IIssue[] getIssues(String category) throws SQLException {
-		mMantisService.openConnect();
-		IIssue[] issues = mMantisService.getIssues(mProject.getName(), category);
-		mMantisService.closeConnect();
+		MantisService mantisService = getMantisService();
+		mantisService.openConnect();
+		IIssue[] issues = mantisService.getIssues(mProject.getName(), category);
+		mantisService.closeConnect();
 		return issues;
 	}
 	
@@ -249,50 +279,52 @@ public class ProductBacklogMapper {
 		
 		if (addHistory) {
 			if (!newIssue.getSummary().equals(oldIssue.getSummary())) {
-				addHistory(issueId, newIssue.getIssueType(), HistoryObject.TYPE_NAME,
+				addHistory(issueId, newIssue.getIssueType(), HistoryType.NAME,
 						oldIssue.getSummary(), newIssue.getSummary());
 			}
 			if (!newIssue.getValue().equals(oldIssue.getValue())) {
-				addHistory(issueId, newIssue.getIssueType(), HistoryObject.TYPE_VALUE,
+				addHistory(issueId, newIssue.getIssueType(), HistoryType.VALUE,
 						oldIssue.getValue(), newIssue.getValue());
 			}
 			if (!newIssue.getImportance().equals(oldIssue.getImportance())) {
-				addHistory(issueId, newIssue.getIssueType(), HistoryObject.TYPE_IMPORTANCE,
+				addHistory(issueId, newIssue.getIssueType(), HistoryType.IMPORTANCE,
 						oldIssue.getImportance(), newIssue.getImportance());
 			}
 			if (!newIssue.getEstimated().equals(oldIssue.getEstimated())) {
-				addHistory(issueId, newIssue.getIssueType(), HistoryObject.TYPE_ESTIMATE,
+				addHistory(issueId, newIssue.getIssueType(), HistoryType.ESTIMATION,
 						oldIssue.getEstimated(), newIssue.getEstimated());
 			}
 			if (!newIssue.getHowToDemo().equals(oldIssue.getHowToDemo())) {
-				addHistory(issueId, newIssue.getIssueType(), HistoryObject.TYPE_HOWTODEMO,
+				addHistory(issueId, newIssue.getIssueType(), HistoryType.HOWTODEMO,
 						oldIssue.getHowToDemo(), newIssue.getHowToDemo());
 			}
 			if (!newIssue.getNotes().equals(oldIssue.getNotes())) {
-				addHistory(issueId, newIssue.getIssueType(), HistoryObject.TYPE_NOTE,
+				addHistory(issueId, newIssue.getIssueType(), HistoryType.NOTE,
 						oldIssue.getNotes(), newIssue.getNotes());
 			}
 		}
-		mMantisService.openConnect();
-		mMantisService.updateBugNote(newIssue);
-		mMantisService.closeConnect();
+		MantisService mantisService = getMantisService();
+		mantisService.openConnect();
+		mantisService.updateBugNote(newIssue);
+		mantisService.closeConnect();
 	}
 	
 	// will remove
 	@ Deprecated
-	public void addHistory(long issueId, int issueType, int historyType,
+	public void addHistory(long issueId, IssueType issueType, HistoryType historyType,
 			String oldValue, String newValue) {
-		HistoryObject history = new HistoryObject(issueId, issueType, historyType,
-				oldValue, newValue, System.currentTimeMillis());
-		history.save();
+		HistoryObject history = new HistoryObject();
+		history.setIssueObjectId(issueId).setIssueType(issueType).setHistoryType(historyType)
+			.setNewValue(newValue).setCreateTime(System.currentTimeMillis()).save();
 	}
 	
 	// will remove
 	@ Deprecated
 	public IIssue getIssue(long id) {
-		mMantisService.openConnect();
-		IIssue issue = mMantisService.getIssue(id);
-		mMantisService.closeConnect();
+		MantisService mantisService = getMantisService();
+		mantisService.openConnect();
+		IIssue issue = mantisService.getIssue(id);
+		mantisService.closeConnect();
 		return issue;
 	}
 	
@@ -300,9 +332,10 @@ public class ProductBacklogMapper {
 	@ Deprecated
 	public void updateStoryRelation(long issueId, String releaseId,
 			String sprintId, String estimate, String importance, Date date) {
-		mMantisService.openConnect();
-		mMantisService.updateStoryRelationTable(issueId, mProject.getName(),
+		MantisService mantisService = getMantisService();
+		mantisService.openConnect();
+		mantisService.updateStoryRelationTable(issueId, mProject.getName(),
 				releaseId, sprintId, estimate, importance, date);
-		mMantisService.closeConnect();
+		mantisService.closeConnect();
 	}
 }

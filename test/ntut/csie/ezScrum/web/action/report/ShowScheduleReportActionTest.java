@@ -2,9 +2,12 @@ package ntut.csie.ezScrum.web.action.report;
 
 import java.io.File;
 import java.io.IOException;
-import java.util.ArrayList;
 import java.util.List;
 
+import ntut.csie.ezScrum.dao.vo.AccountObject;
+import ntut.csie.ezScrum.dao.vo.ProjectObject;
+import ntut.csie.ezScrum.dao.vo.SprintObject;
+import ntut.csie.ezScrum.dao.vo.StoryObject;
 import ntut.csie.ezScrum.issue.sql.service.core.Configuration;
 import ntut.csie.ezScrum.pic.core.IUserSession;
 import ntut.csie.ezScrum.pic.internal.UserSession;
@@ -18,10 +21,6 @@ import ntut.csie.ezScrum.test.CreateData.CreateProject;
 import ntut.csie.ezScrum.test.CreateData.CreateSprint;
 import ntut.csie.ezScrum.test.CreateData.InitialSQL;
 import ntut.csie.ezScrum.web.control.ScheduleReport;
-import ntut.csie.ezScrum.web.dataObject.AccountObject;
-import ntut.csie.ezScrum.web.dataObject.ProjectObject;
-import ntut.csie.ezScrum.web.dataObject.SprintObject;
-import ntut.csie.ezScrum.web.dataObject.StoryObject;
 import ntut.csie.ezScrum.web.helper.SprintPlanHelper;
 import ntut.csie.ezScrum.web.logic.SprintBacklogLogic;
 import ntut.csie.ezScrum.web.mapper.AccountMapper;
@@ -131,8 +130,8 @@ public class ShowScheduleReportActionTest extends MockStrutsTestCase {
 		assertEquals(ExpectedDuration, ActualReport.getDuration()); // 驗證Sprint的Duration時間範圍
 
 		SprintPlanHelper sprintPlanHelper = new SprintPlanHelper(project);
-		ArrayList<SprintObject> expectedSprints = sprintPlanHelper.getSprints();
-		ArrayList<SprintObject> actualSprints = (ArrayList<SprintObject>) request.getAttribute("SprintPlans");
+		List<SprintObject> expectedSprints = sprintPlanHelper.getSprints();
+		List<SprintObject> actualSprints = (List<SprintObject>) request.getAttribute("SprintPlans");
 		for (int i = 0; i < expectedSprints.size(); i++) {
 			assertEquals(expectedSprints.get(i).getId(), actualSprints.get(i).getId());
 		}

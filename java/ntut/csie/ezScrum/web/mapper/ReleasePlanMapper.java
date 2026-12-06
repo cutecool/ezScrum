@@ -1,12 +1,17 @@
 package ntut.csie.ezScrum.web.mapper;
 
-import java.util.ArrayList;
+import java.util.List;
 
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
+
+import ntut.csie.ezScrum.dao.exception.DaoCheckException;
+import ntut.csie.ezScrum.dao.vo.ProjectObject;
+import ntut.csie.ezScrum.dao.vo.ReleaseObject;
 import ntut.csie.ezScrum.web.dataInfo.ReleaseInfo;
-import ntut.csie.ezScrum.web.dataObject.ProjectObject;
-import ntut.csie.ezScrum.web.dataObject.ReleaseObject;
 
 public class ReleasePlanMapper {
+	private static Logger logger = LoggerFactory.getLogger(ReleasePlanMapper.class);
 	private ProjectObject mProject;
 
 	public ReleasePlanMapper(ProjectObject project) {
@@ -18,8 +23,14 @@ public class ReleasePlanMapper {
 		release.setName(releaseInfo.name)
 		       .setDescription(releaseInfo.description)
 		       .setStartDate(releaseInfo.startDate)
-		       .setDueDate(releaseInfo.dueDate)
-		       .save();
+		       .setDueDate(releaseInfo.dueDate);
+		
+		try {
+			release.save();
+		} catch (DaoCheckException ex) {
+			logger.error("ex: {}", ex.getMessage(), ex);
+		}
+		       
 		return release.getId();
 	}
 	
@@ -27,21 +38,24 @@ public class ReleasePlanMapper {
 		return ReleaseObject.get(releaseId);
 	}
 		
-	public ArrayList<ReleaseObject> getReleases() {
+	public List<ReleaseObject> getReleases() {
 		return mProject.getReleases();
 	}	
 	
-	// 修改 release plan
 	public void updateRelease(ReleaseInfo releaseInfo) {
 		ReleaseObject release = ReleaseObject.get(releaseInfo.id);
 		release.setName(releaseInfo.name)
 		       .setDescription(releaseInfo.description)
 		       .setStartDate(releaseInfo.startDate)
-		       .setDueDate(releaseInfo.dueDate)
-		       .save();
+		       .setDueDate(releaseInfo.dueDate);
+
+		try {
+			release.save();
+		} catch (DaoCheckException ex) {
+			logger.error("ex: {}", ex.getMessage(), ex);
+		}
 	}
 	
-	// 刪除 Release
 	public void deleteRelease(long releaseId) {
 		ReleaseObject release = ReleaseObject.get(releaseId);
 		if (release != null) {

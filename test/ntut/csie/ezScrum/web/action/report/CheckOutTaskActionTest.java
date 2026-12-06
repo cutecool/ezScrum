@@ -3,6 +3,9 @@ package ntut.csie.ezScrum.web.action.report;
 import java.io.File;
 import java.io.IOException;
 
+import ntut.csie.ezScrum.dao.enums.TaskStatus;
+import ntut.csie.ezScrum.dao.vo.ProjectObject;
+import ntut.csie.ezScrum.dao.vo.TaskObject;
 import ntut.csie.ezScrum.issue.sql.service.core.Configuration;
 import ntut.csie.ezScrum.refactoring.manager.ProjectManager;
 import ntut.csie.ezScrum.test.CreateData.AddStoryToSprint;
@@ -11,8 +14,6 @@ import ntut.csie.ezScrum.test.CreateData.CreateProductBacklog;
 import ntut.csie.ezScrum.test.CreateData.CreateProject;
 import ntut.csie.ezScrum.test.CreateData.CreateSprint;
 import ntut.csie.ezScrum.test.CreateData.InitialSQL;
-import ntut.csie.ezScrum.web.dataObject.ProjectObject;
-import ntut.csie.ezScrum.web.dataObject.TaskObject;
 import ntut.csie.ezScrum.web.logic.SprintBacklogLogic;
 import ntut.csie.ezScrum.web.mapper.SprintBacklogMapper;
 import ntut.csie.jcis.resource.core.IProject;
@@ -59,9 +60,6 @@ public class CheckOutTaskActionTest extends MockStrutsTestCase {
 		setContextDirectory(new File(mConfig.getBaseDirPath() + "/WebContent"));	// 設定讀取的 struts-config 檔案路徑
 		setServletConfigFile("/WEB-INF/struts-config.xml");
 		setRequestPathInfo("/checkOutTask");
-
-		// ============= release ==============
-		ini = null;
 	}
 
 	protected void tearDown() throws IOException, Exception {
@@ -75,14 +73,6 @@ public class CheckOutTaskActionTest extends MockStrutsTestCase {
 		mConfig.save();
 
 		super.tearDown();
-
-		// ============= release ==============
-		ini = null;
-		mCP = null;
-		mCS = null;
-		mASTS = null;
-		mATTS = null;
-		mConfig = null;
 	}
 
 	/**
@@ -136,12 +126,7 @@ public class CheckOutTaskActionTest extends MockStrutsTestCase {
 		        			.append("}");
 		String actualResponseText = response.getWriterBuffer().toString();
 		assertEquals(expectedResponseText.toString(), actualResponseText);
-		assertEquals(TaskObject.STATUS_CHECK, task.getStatus()); // 判斷Task是不是已經assigned了
-
-		// ============= release ==============
-		project = null;
-		sprintBacklogMapper = null;
-		task = null;
+		assertEquals(TaskStatus.CHECKOUT, task.getStatus()); // 判斷Task是不是已經assigned了
 	}
 
 	
@@ -184,11 +169,6 @@ public class CheckOutTaskActionTest extends MockStrutsTestCase {
 		assertEquals(partners, task.getPartnersUsername());
 		assertEquals("TEST_TASK_NOTES_1", task.getNotes());	// ============= 無法更正 note ============
 		assertEquals(0, task.getDoneTime());
-		
-		// ============= release ==============
-		project = null;
-		sprintBacklogMapper = null;
-		task = null;
 	}
 
 	/**
@@ -222,10 +202,6 @@ public class CheckOutTaskActionTest extends MockStrutsTestCase {
 		String expectedResponseText = "fail...非正確日期的參數";
 		String actualResponseText = response.getWriterBuffer().toString();
 		assertEquals(expectedResponseText, actualResponseText);
-		
-		// ============= release ==============
-		project = null;
-		task = null;
 	}
 
 	/**
@@ -256,8 +232,5 @@ public class CheckOutTaskActionTest extends MockStrutsTestCase {
 		String expectedResponseText = "fail...issue不存在";
 		String actualResponseText = response.getWriterBuffer().toString();
 		assertEquals(expectedResponseText, actualResponseText);
-		
-		// ============= release ==============
-		project = null;
 	}
 }

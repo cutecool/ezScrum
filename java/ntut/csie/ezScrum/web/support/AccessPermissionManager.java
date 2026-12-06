@@ -1,21 +1,23 @@
 package ntut.csie.ezScrum.web.support;
 
-import java.util.HashMap;
+import java.util.Map;
 
 import javax.servlet.http.HttpServletRequest;
 
+import ntut.csie.ezScrum.dao.vo.AccountObject;
+import ntut.csie.ezScrum.dao.vo.ProjectRole;
 import ntut.csie.ezScrum.pic.core.IUserSession;
-import ntut.csie.ezScrum.web.dataObject.AccountObject;
-import ntut.csie.ezScrum.web.dataObject.ProjectRole;
 import ntut.csie.ezScrum.web.logic.ProjectLogic;
 
 public class AccessPermissionManager {
 	
-	static public void setupPermission(HttpServletRequest request, IUserSession userSession){
+	private AccessPermissionManager() {}
+	
+	public static void setupPermission(HttpServletRequest request, IUserSession userSession){
 		// ezScrum v1.8
         //check create project permission
         AccountObject account = userSession.getAccount();
-        HashMap<String, ProjectRole> roleMap = account.getRoles();
+        Map<String, ProjectRole> roleMap = account.getProjectRolesMap();
         ProjectRole role = roleMap.get("system");
         Boolean isAdmin = false;
         if (role != null) isAdmin = true;

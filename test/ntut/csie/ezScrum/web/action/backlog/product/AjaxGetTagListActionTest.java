@@ -4,13 +4,12 @@ import java.io.File;
 import java.io.IOException;
 import java.util.ArrayList;
 
-import ntut.csie.ezScrum.issue.core.IIssueTag;
+import ntut.csie.ezScrum.dao.vo.TagObject;
 import ntut.csie.ezScrum.issue.sql.service.core.Configuration;
 import ntut.csie.ezScrum.refactoring.manager.ProjectManager;
 import ntut.csie.ezScrum.test.CreateData.CreateProject;
 import ntut.csie.ezScrum.test.CreateData.CreateTag;
 import ntut.csie.ezScrum.test.CreateData.InitialSQL;
-import ntut.csie.ezScrum.web.dataObject.TagObject;
 import ntut.csie.ezScrum.web.support.TranslateSpecialChar;
 import servletunit.struts.MockStrutsTestCase;
 
@@ -25,6 +24,7 @@ public class AjaxGetTagListActionTest extends MockStrutsTestCase {
         super(testMethod);
     }
 	
+	@Override
 	protected void setUp() throws Exception {
 		mConfig = new Configuration();
 		mConfig.setTestMode(true);
@@ -52,6 +52,7 @@ public class AjaxGetTagListActionTest extends MockStrutsTestCase {
 		ini = null;
 	}
 	
+	@Override
 	protected void tearDown() throws IOException, Exception {
 		//	刪除資料庫
 		InitialSQL ini = new InitialSQL(mConfig);
@@ -92,8 +93,8 @@ public class AjaxGetTagListActionTest extends MockStrutsTestCase {
 
 		for(TagObject tag: tags){
 			sb.append("<IssueTag>");
-			sb.append("<Id>" + tag.getId() + "</Id>");
-			sb.append("<Name>" + new TranslateSpecialChar().TranslateXMLChar(tag.getName()) + "</Name>");
+			sb.append("<Id>" + tag.getObjectId() + "</Id>");
+			sb.append("<Name>" + TranslateSpecialChar.translateXMLChar(tag.getName()) + "</Name>");
 			sb.append("</IssueTag>");
 		}
 		sb.append("</TagList>");

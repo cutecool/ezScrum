@@ -7,9 +7,9 @@ import java.util.Calendar;
 import java.util.Date;
 import java.util.LinkedHashMap;
 
+import ntut.csie.ezScrum.dao.vo.ProjectObject;
+import ntut.csie.ezScrum.dao.vo.ReleaseObject;
 import ntut.csie.ezScrum.iteration.core.ScrumEnum;
-import ntut.csie.ezScrum.web.dataObject.ProjectObject;
-import ntut.csie.ezScrum.web.dataObject.ReleaseObject;
 import ntut.csie.ezScrum.web.mapper.ProjectMapper;
 import ntut.csie.jcis.core.util.ChartUtil;
 import ntut.csie.jcis.core.util.DateUtil;
@@ -37,7 +37,7 @@ public class ReleaseBoard {
 	private void init() {
 		if (mRelease != null) {
 			Date startDate = DateUtil.dayFilter(mRelease.getStartDateString());
-			Date dueDate = DateUtil.dayFilter(mRelease.getDueDateString());
+			Date dueDate = DateUtil.dayFilter(mRelease.getEndDateString());
 			int totalDays = (int) ((dueDate.getTime() - startDate.getTime()) / OneDay);
 
 			// ============產生繪製story用的資料=======================
@@ -55,7 +55,7 @@ public class ReleaseBoard {
 			int num = 0;
 			// 因為一個 release 可能包含很多個 sprint ，一次顯示所有日期會太多資訊
 			// 所以設定區間為每個 sprint 顯示兩筆資料
-			int interval_count = mRelease.getSprints().size() * 2;
+			int interval_count = mRelease.getSprintsByRelease().size() * 2;
 			int increase_days = (int) (totalDays / interval_count);
 			// 每一天的理想與真實點數
 			while (indexDate.getTimeInMillis() < m_currentDate.getTime()) {
@@ -128,7 +128,7 @@ public class ReleaseBoard {
 	private synchronized void drawGraph(String type, String chartPath) {
 		// 設定圖表內容
 		Date startDate = DateUtil.dayFilter(mRelease.getStartDateString());
-		Date dueDate = DateUtil.dayFilter(mRelease.getDueDateString());
+		Date dueDate = DateUtil.dayFilter(mRelease.getEndDateString());
 		ChartUtil chartUtil = new ChartUtil(
 				"Stories Burndown Chart in Release Plan #"
 						+ mRelease.getId(),

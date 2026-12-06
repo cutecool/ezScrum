@@ -1,56 +1,57 @@
 package ntut.csie.ezScrum.iteration.support.filter;
 
 import java.util.ArrayList;
+import java.util.List;
 
-import ntut.csie.ezScrum.web.dataObject.AccountObject;
-import ntut.csie.ezScrum.web.dataObject.StoryObject;
-import ntut.csie.ezScrum.web.dataObject.TaskObject;
+import ntut.csie.ezScrum.dao.vo.AccountObject;
+import ntut.csie.ezScrum.dao.vo.StoryObject;
+import ntut.csie.ezScrum.dao.vo.TaskObject;
 
 public class StoryDataForFilter {
 	// for filter Backlog、Detail、Done
 	private long mProjectId = 1;
-	private ArrayList<StoryObject> mStories = null;
-	private ArrayList<StoryObject> mStoriesInfo = null;
-	private ArrayList<TaskObject> mTasksInfo = null;
+	private List<StoryObject> mStories = null;
+	private List<StoryObject> mStoriesInfo = null;
+	private List<TaskObject> mTasksInfo = null;
 	
 	public StoryDataForFilter() {
-		mStories = new ArrayList<StoryObject>();
+		mStories = new ArrayList<>();
 
 		for (int i = 0; i < 10; i++) {
-			StoryObject story = new StoryObject(mProjectId);
-			story.save();
+			StoryObject story = new StoryObject();
+			story.setProjectId(mProjectId).save();
 			mStories.add(story);
 		}
 		init();
 	}
 	
 	public StoryDataForFilter(String info) {
-		mStoriesInfo = new ArrayList<StoryObject>();
-		mTasksInfo = new ArrayList<TaskObject>();
+		mStoriesInfo = new ArrayList<>();
+		mTasksInfo = new ArrayList<>();
 
 		for (int i = 0; i < 10; i++) {
 			// add story
-			StoryObject story = new StoryObject(mProjectId);
-			story.save();
+			StoryObject story = new StoryObject();
+			story.setProjectId(mProjectId).save();
 			mStoriesInfo.add(story);
 			// add task
-			TaskObject task = new TaskObject(mProjectId);
-			task.save();
+			TaskObject task = new TaskObject();
+			task.setProjectId(mProjectId).save();
 			mTasksInfo.add(task);
 		}
 		initStory(info);
 		initTask(info);
 	}
 	
-	public ArrayList<StoryObject> getStorirs() {
+	public List<StoryObject> getStorirs() {
 		return mStories;
 	}
 	
-	public ArrayList<StoryObject> getStorirsByInfo() {
+	public List<StoryObject> getStorirsByInfo() {
 		return mStoriesInfo;
 	}
 	
-	public ArrayList<TaskObject> getTasksByInfo() {
+	public List<TaskObject> getTasksByInfo() {
 		return mTasksInfo;
 	}
 	private void init() {
@@ -138,23 +139,23 @@ public class StoryDataForFilter {
 		mTasksInfo.get(9).setNotes("Story_Test_" + info).save();
 		
 		// create accounts
-		AccountObject account = new AccountObject("Yoman");
-		account.save();
+		AccountObject account = new AccountObject();
+		account.setUsername("Yoman").save();
 
-		AccountObject account2 = new AccountObject("Waterman");
-		account2.save();
+		AccountObject account2 = new AccountObject();
+		account2.setUsername("Waterman").save();
 
-		AccountObject account3 = new AccountObject("Ironman");
-		account3.save();
+		AccountObject account3 = new AccountObject();
+		account3.setUsername("Ironman").save();
 
-		AccountObject account4 = new AccountObject(info);
-		account4.save();
+		AccountObject account4 = new AccountObject();
+		account4.setUsername(info).save();
 
-		AccountObject account5 = new AccountObject("superman");
-		account5.save();
+		AccountObject account5 = new AccountObject();
+		account5.setUsername("superman").save();
 
-		AccountObject account6 = new AccountObject("noman");
-		account6.save();
+		AccountObject account6 = new AccountObject();
+		account6.setUsername("noman").save();
 
 		// handlers contains info
 		mTasksInfo.get(0).setHandlerId(account.getId()).save();

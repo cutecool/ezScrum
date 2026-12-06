@@ -6,10 +6,10 @@ import java.util.Date;
 import javax.servlet.http.HttpServletRequest;
 import javax.servlet.http.HttpServletResponse;
 
+import ntut.csie.ezScrum.dao.vo.ProjectObject;
+import ntut.csie.ezScrum.dao.vo.TaskObject;
 import ntut.csie.ezScrum.web.action.PermissionAction;
 import ntut.csie.ezScrum.web.dataInfo.TaskInfo;
-import ntut.csie.ezScrum.web.dataObject.ProjectObject;
-import ntut.csie.ezScrum.web.dataObject.TaskObject;
 import ntut.csie.ezScrum.web.helper.SprintBacklogHelper;
 import ntut.csie.ezScrum.web.support.SessionManager;
 import ntut.csie.ezScrum.web.support.TranslateSpecialChar;
@@ -41,7 +41,7 @@ public class AjaxAddSprintTaskAction extends PermissionAction {
 		// get parameter info
 		long sprintId = Long.parseLong(request.getParameter("sprintId"));
 		long storyId = Long.parseLong(request.getParameter("issueID"));
-		int estimate = request.getParameter("Estimate").equals("") ? 0 : Integer.parseInt(request.getParameter("Estimate"));
+		double estimate = request.getParameter("Estimate").equals("") ? 0 : Double.parseDouble(request.getParameter("Estimate"));
 		String name = request.getParameter("Name");
 		String notes = request.getParameter("Notes");
 		String specificTimeString = request.getParameter("SpecificTime");
@@ -68,16 +68,15 @@ public class AjaxAddSprintTaskAction extends PermissionAction {
 
 		// 組出回傳資訊
 		StringBuilder sb = new StringBuilder();
-		TranslateSpecialChar tsc = new TranslateSpecialChar();
 		sb.append("<AddNewTask><Result>true</Result><Task>");
 		sb.append("<Id>" + task.getId() + "</Id>");
 		sb.append("<Link>/ezScrum/showIssueInformation.do?issueID=" + task.getId()
 				+ "</Link>");
-		sb.append("<Name>" + tsc.TranslateXMLChar(task.getName())
+		sb.append("<Name>" + TranslateSpecialChar.translateXMLChar(task.getName())
 				+ "</Name>");
 		sb.append("<Estimate>" + task.getEstimate() + "</Estimate>");
 		sb.append("<Actual>" + task.getActual() + "</Actual>");
-		sb.append("<Notes>" + tsc.TranslateXMLChar(task.getNotes())
+		sb.append("<Notes>" + TranslateSpecialChar.translateXMLChar(task.getNotes())
 				+ "</Notes>");
 		sb.append("</Task></AddNewTask>");
 		return sb;

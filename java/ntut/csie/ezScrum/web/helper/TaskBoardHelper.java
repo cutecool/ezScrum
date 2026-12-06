@@ -7,18 +7,18 @@ import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
 
+import com.google.gson.Gson;
+import com.google.gson.GsonBuilder;
+
+import ntut.csie.ezScrum.dao.vo.AttachFileObject;
+import ntut.csie.ezScrum.dao.vo.ProjectObject;
+import ntut.csie.ezScrum.dao.vo.SprintObject;
+import ntut.csie.ezScrum.dao.vo.StoryObject;
+import ntut.csie.ezScrum.dao.vo.TaskObject;
 import ntut.csie.ezScrum.web.control.TaskBoard;
-import ntut.csie.ezScrum.web.dataObject.AttachFileObject;
-import ntut.csie.ezScrum.web.dataObject.ProjectObject;
-import ntut.csie.ezScrum.web.dataObject.SprintObject;
-import ntut.csie.ezScrum.web.dataObject.StoryObject;
-import ntut.csie.ezScrum.web.dataObject.TaskObject;
 import ntut.csie.ezScrum.web.logic.SprintBacklogLogic;
 import ntut.csie.ezScrum.web.mapper.SprintBacklogMapper;
 import ntut.csie.ezScrum.web.support.Translation;
-
-import com.google.gson.Gson;
-import com.google.gson.GsonBuilder;
 
 public class TaskBoardHelper {
 	private ProjectObject mProject;
@@ -100,11 +100,11 @@ public class TaskBoardHelper {
 	 */
 	public StringBuilder getTaskBoardStoryTaskListText(String filterName) {
 		int storyLength = 0;
-		ArrayList<TaskBoard_Story> storyList = new ArrayList<TaskBoard_Story>();
+		List<TaskBoard_Story> storyList = new ArrayList<>();
 
 		if ((mSprintBacklogMapper != null) && (mSprintBacklogMapper.getSprintId() > 0)) {
-			ArrayList<StoryObject> stories = mSprintBacklogLogic.getStoriesSortedByImpInSprint();		// 根據Sprint的importance來取Story
-			HashMap<Long, ArrayList<TaskObject>> storyToTasks = getStoryToTasksMap(stories);
+			List<StoryObject> stories = mSprintBacklogLogic.getStoriesSortedByImpInSprint();		// 根據Sprint的importance來取Story
+			Map<Long, List<TaskObject>> storyToTasks = getStoryToTasksMap(stories);
 			stories = filterStory(stories, storyToTasks, filterName);					// filter story
 
 			for (StoryObject story : stories) {
@@ -116,8 +116,8 @@ public class TaskBoardHelper {
 			storyLength = 0;
 		}
 
-		Gson gson = new GsonBuilder().disableHtmlEscaping().create();;
-		LinkedHashMap<String, Object> jsonMap = new LinkedHashMap<String, Object>();
+		Gson gson = new GsonBuilder().disableHtmlEscaping().create();
+		Map<String, Object> jsonMap = new LinkedHashMap<>();
 		jsonMap.put("Stories", storyList);
 		jsonMap.put("success", true);
 		jsonMap.put("Total", storyLength);
@@ -144,17 +144,17 @@ public class TaskBoardHelper {
 		}
 	}
 	
-	private ArrayList<StoryObject> filterStory(ArrayList<StoryObject> stories, Map<Long, ArrayList<TaskObject>> storyToTasksMap, String filtername) {
-		ArrayList<StoryObject> filterStories = new ArrayList<StoryObject>();
+	private List<StoryObject> filterStory(List<StoryObject> stories, Map<Long, List<TaskObject>> storyToTasksMap, String filtername) {
+		List<StoryObject> filterStories = new ArrayList<>();
 		// All member, return all story
 		if (filtername.equals("ALL") || filtername.length() == 0) {
 			return stories;
 		} else {
 			// filter member name by handler, return the story and task map relation
 			for (StoryObject story : stories) {
-				ArrayList<TaskObject> tasks = storyToTasksMap.get(story.getId());
+				List<TaskObject> tasks = storyToTasksMap.get(story.getId());
 				if (tasks != null) {
-					ArrayList<TaskObject> filteredTasks = new ArrayList<TaskObject>();
+					List<TaskObject> filteredTasks = new ArrayList<>();
 
 					for (TaskObject task : tasks) {
 						String handlerUserName = task.getHandler() != null ? task.getHandler().getUsername() : "";
@@ -163,7 +163,7 @@ public class TaskBoardHelper {
 						}
 					}
 
-					if (filteredTasks.size() > 0) {
+					if (!filteredTasks.isEmpty()) {
 						// cover new filter map
 						storyToTasksMap.put(story.getId(), filteredTasks);
 						filterStories.add(story);
@@ -186,7 +186,7 @@ public class TaskBoardHelper {
 		return false;
 	}
 
-	private TaskBoard_Story createTaskBoardStory(StoryObject story, ArrayList<TaskObject> tasks) {
+	private TaskBoard_Story createTaskBoardStory(StoryObject story, List<TaskObject> tasks) {
 		TaskBoard_Story TB_Story = new TaskBoard_Story(story);
 
 		if (tasks != null) {
@@ -212,7 +212,7 @@ public class TaskBoardHelper {
 		String Sprint;
 		Boolean Attach;
 		List<TaskBoard_AttachFile> AttachFileList;
-		ArrayList<TaskBoard_Task> Tasks;
+		List<TaskBoard_Task> Tasks;
 
 		public TaskBoard_Story(StoryObject story) {
 			Id = String.valueOf(story.getId());
@@ -233,7 +233,7 @@ public class TaskBoardHelper {
 			if (!AttachFileList.isEmpty()) Attach = true;
 			else Attach = false;
 
-			Tasks = new ArrayList<TaskBoard_Task>();
+			Tasks = new ArrayList<>();
 		}
 	}
 
@@ -286,25 +286,25 @@ public class TaskBoardHelper {
 		}
 	}
 
-	private ArrayList<TaskBoard_AttachFile> getAttachFilePath(StoryObject story, List<AttachFileObject> list) {
+	private List<TaskBoard_AttachFile> getAttachFilePath(StoryObject story, List<AttachFileObject> list) {
 
-		ArrayList<TaskBoard_AttachFile> array = new ArrayList<TaskBoard_AttachFile>();
+		List<TaskBoard_AttachFile> array = new ArrayList<>();
 		for (AttachFileObject file : list) {
-			array.add(new TaskBoard_AttachFile(file.getId(), file.getName(), "fileDownload.do?projectName="
-			        + ProjectObject.get(story.getProjectId()).getName() + "&fileId=" + file.getId() + "&fileName=" + file.getName()
+			array.add(new TaskBoard_AttachFile(file.getId(), file.getFileName(), "fileDownload.do?projectName="
+			        + ProjectObject.get(story.getProjectId()).getName() + "&fileId=" + file.getId() + "&fileName=" + file.getFileName()
 			        , new Date(file.getCreateTime())));
 		}
 		return array;
 	}
 	
-	private ArrayList<TaskBoard_AttachFile> getAttachFilePath(TaskObject task, List<AttachFileObject> list) {
+	private List<TaskBoard_AttachFile> getAttachFilePath(TaskObject task, List<AttachFileObject> list) {
 
-		ArrayList<TaskBoard_AttachFile> array = new ArrayList<TaskBoard_AttachFile>();
+		List<TaskBoard_AttachFile> array = new ArrayList<>();
 		for (AttachFileObject file : list) {
 			ProjectObject project = ProjectObject.get(task.getProjectId());
 			String projectName = project.getName();
-			array.add(new TaskBoard_AttachFile(file.getId(), file.getName(), "fileDownload.do?projectName="
-			        + projectName + "&fileId=" + file.getId() + "&fileName=" + file.getName()
+			array.add(new TaskBoard_AttachFile(file.getId(), file.getFileName(), "fileDownload.do?projectName="
+			        + projectName + "&fileId=" + file.getId() + "&fileName=" + file.getFileName()
 			        , new Date(file.getCreateTime())));
 		}
 		return array;
@@ -312,16 +312,16 @@ public class TaskBoardHelper {
 
 	private String HandleSpecialChar(String str) {
 		if (str.contains("\n")) {
-			str = str.replaceAll("\n", "<br/>");
+			str = str.replace("\n", "<br/>");
 		}
 
 		return str;
 	}
 	
-	private HashMap<Long, ArrayList<TaskObject>> getStoryToTasksMap(ArrayList<StoryObject> stories) {
-		HashMap<Long, ArrayList<TaskObject>> storyToTasks = new HashMap<Long, ArrayList<TaskObject>>();
+	private Map<Long, List<TaskObject>> getStoryToTasksMap(List<StoryObject> stories) {
+		Map<Long, List<TaskObject>> storyToTasks = new HashMap<>();
 		for (StoryObject story : stories) {
-			storyToTasks.put(story.getId(), story.getTasks());
+			storyToTasks.put(story.getId(), story.getTasksBySpecificStory());
 		}
 		return storyToTasks;
 	}

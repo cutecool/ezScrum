@@ -1,6 +1,6 @@
 package ntut.csie.ezScrum.test.CreateData;
 
-import ntut.csie.ezScrum.web.dataObject.ProjectObject;
+import ntut.csie.ezScrum.dao.vo.ProjectObject;
 import ntut.csie.ezScrum.web.mapper.SprintBacklogMapper;
 
 public class DropTask {

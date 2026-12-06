@@ -1,16 +1,25 @@
 package ntut.csie.ezScrum.web.mapper;
 
 import java.util.ArrayList;
+import java.util.Collections;
 import java.util.Date;
+import java.util.List;
 
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
+
+import ntut.csie.ezScrum.dao.SprintDao;
+import ntut.csie.ezScrum.dao.enums.TaskStatus;
+import ntut.csie.ezScrum.dao.exception.DaoCheckException;
+import ntut.csie.ezScrum.dao.vo.ProjectObject;
+import ntut.csie.ezScrum.dao.vo.SprintObject;
+import ntut.csie.ezScrum.dao.vo.StoryObject;
+import ntut.csie.ezScrum.dao.vo.TaskObject;
 import ntut.csie.ezScrum.web.dataInfo.TaskInfo;
-import ntut.csie.ezScrum.web.dataObject.ProjectObject;
-import ntut.csie.ezScrum.web.dataObject.SprintObject;
-import ntut.csie.ezScrum.web.dataObject.StoryObject;
-import ntut.csie.ezScrum.web.dataObject.TaskObject;
-import ntut.csie.jcis.core.util.DateUtil;
 
 public class SprintBacklogMapper {
+	
+	private static Logger logger = LoggerFactory.getLogger(SprintBacklogMapper.class);
 	private ProjectObject mProject;
 	private SprintObject mSprint;
 
@@ -45,10 +54,31 @@ public class SprintBacklogMapper {
 	public SprintObject getSprint() {
 		return mSprint;
 	}
+	
+	public SprintObject getCurrentSprint() {
+		try {
+			SprintObject currentSprint = SprintDao.getInstance().getCurrentSprintByProjectId(mProject.getId(), new Date());
+			if (currentSprint != null)
+				return currentSprint;
+		} catch (DaoCheckException ex) {
+			logger.error("Failed to get current sprint.");
+		}
+		
+		return getLatestSprint();
+	}
+	
+	private SprintObject getLatestSprint() {
+		try {
+			return SprintDao.getInstance().getLatestSprintByProjectId(mProject.getId());
+		} catch (DaoCheckException ex) {
+			logger.error("Failed to get latest sprint.");
+		}
+		
+		return null;
+	}
 
 	public StoryObject getStory(long storyId) {
-		StoryObject story = StoryObject.get(storyId);
-		return story;
+		return StoryObject.get(storyId);
 	}
 
 	/**
@@ -57,24 +87,24 @@ public class SprintBacklogMapper {
 	 * @param sprintId
 	 * @return ArrayList<StoryObject>
 	 */
-	public ArrayList<StoryObject> getStoriesInSprint() {
+	public List<StoryObject> getStoriesInSprint() {
 		if (mSprint != null) {
 			return mSprint.getStories();
 		}
-		return new ArrayList<StoryObject>();
+		return Collections.emptyList();
 	}
 
 	/**
 	 * 取得被 Drop 掉的 Story
 	 */
-	public ArrayList<StoryObject> getStoriesWithNoParent() {
+	public List<StoryObject> getStoriesWithNoParent() {
 		return mProject.getStoriesWithNoParent();
 	}
 
 	// for ezScrum 1.8
 	public long addTask(long projectId, TaskInfo taskInfo) {
-		TaskObject task = new TaskObject(projectId);
-		task.setName(taskInfo.name).setNotes(taskInfo.notes)
+		TaskObject task = new TaskObject();
+		task.setName(taskInfo.name).setNotes(taskInfo.notes).setProjectId(projectId)
 				.setStoryId(taskInfo.storyId).setHandlerId(taskInfo.handlerId)
 				.setEstimate(taskInfo.estimate).setRemains(taskInfo.estimate)
 				.setActual(0).setCreateTime(taskInfo.specificTime).save();
@@ -94,14 +124,14 @@ public class SprintBacklogMapper {
 	 * 
 	 * @return
 	 */
-	public ArrayList<TaskObject> getTasksInSprint() {
-		ArrayList<TaskObject> tasks = new ArrayList<>();
+	public List<TaskObject> getTasksInSprint() {
+		List<TaskObject> tasks = new ArrayList<>();
 		if (mSprint == null) {
 			return tasks;
 		}
-		ArrayList<StoryObject> stories = mSprint.getStories();
+		List<StoryObject> stories = mSprint.getStories();
 		for (StoryObject story : stories) {
-			tasks.addAll((ArrayList<TaskObject>)story.getTasks());
+			tasks.addAll(story.getTasksBySpecificStory());
 		}
 		return tasks;
 	}
@@ -113,11 +143,11 @@ public class SprintBacklogMapper {
 	 * @param storyId
 	 * @return Tasks of Story list
 	 */
-	public ArrayList<TaskObject> getTasksByStoryId(long storyId) {
+	public List<TaskObject> getTasksByStoryId(long storyId) {
 		StoryObject story = StoryObject.get(storyId);
-		ArrayList<TaskObject> tasks = new ArrayList<>();
+		List<TaskObject> tasks = new ArrayList<>();
 		if (story != null) {
-			tasks = story.getTasks();
+			tasks = story.getTasksBySpecificStory();
 		}
 		return tasks;		
 	}
@@ -144,7 +174,7 @@ public class SprintBacklogMapper {
 	}
 
 	// for ezScrum 1.8
-	public void addExistingTasksToStory(ArrayList<Long> taskIds, long storyId) {
+	public void addExistingTasksToStory(List<Long> taskIds, long storyId) {
 		for (long taskId : taskIds) {
 			TaskObject task = TaskObject.get(taskId);
 			if (task != null) {
@@ -156,7 +186,7 @@ public class SprintBacklogMapper {
 		}
 	}
 
-	public ArrayList<TaskObject> getTasksWithNoParent(long projectId) {
+	public List<TaskObject> getTasksWithNoParent(long projectId) {
 		return ProjectObject.get(projectId).getTasksWithNoParent();
 	}
 
@@ -173,7 +203,7 @@ public class SprintBacklogMapper {
 	public void dropTask(long taskId) {
 		TaskObject task = TaskObject.get(taskId);
 		if (task != null) {
-			task.setStoryId(TaskObject.NO_PARENT).save();
+			task.setStoryId(null).save();
 		}
 	}
 
@@ -192,21 +222,21 @@ public class SprintBacklogMapper {
 		if (mSprint == null) {
 			return null;
 		}
-		return DateUtil.dayFilter(mSprint.getStartDateString());
+		return mSprint.getStartDate();
 	}
 
 	public Date getSprintDemoDate() {
 		if (mSprint == null) {
 			return null;
 		}
-		return DateUtil.dayFilter(mSprint.getDemoDateString());
+		return mSprint.getDemoDate();
 	}
 	
 	public Date getSprintEndDate() {
 		if (mSprint == null) {
 			return null;
 		}
-		return DateUtil.dayFilter(mSprint.getDueDateString());
+		return mSprint.getEndDate();
 	}
 
 	public String getSprintGoal() {
@@ -265,11 +295,11 @@ public class SprintBacklogMapper {
 	 * @param specificDate
 	 */
 	public void checkOutTask(long id, String name, long handlerId,
-			ArrayList<Long> partners, String notes, Date specificDate) {
+			List<Long> partners, String notes, Date specificDate) {
 		TaskObject task = TaskObject.get(id);
 		if (task != null) {
 			task.setName(name).setHandlerId(handlerId).setPartnersId(partners)
-					.setNotes(notes).setStatus(TaskObject.STATUS_CHECK)
+					.setNotes(notes).setStatus(TaskStatus.CHECKOUT)
 					.save(specificDate.getTime());
 		}
 	}
@@ -284,12 +314,12 @@ public class SprintBacklogMapper {
 	 * @param notes
 	 * @param specificDate
 	 */
-	public void closeTask(long id, String name, String notes, int actual,
+	public void closeTask(long id, String name, String notes, double actual,
 			Date specificDate) {
 		TaskObject task = TaskObject.get(id);
 		if (task != null) {
 			task.setName(name).setNotes(notes).setActual(actual)
-					.setStatus(TaskObject.STATUS_DONE).setRemains(0)
+					.setStatus(TaskStatus.DONE).setRemains(0)
 					.setUpdateTime(specificDate.getTime())
 					.save(specificDate.getTime());
 		}
@@ -307,8 +337,8 @@ public class SprintBacklogMapper {
 		TaskObject task = TaskObject.get(id);
 		if (task != null) {
 			task.setName(name).setNotes(notes)
-					.setStatus(TaskObject.STATUS_CHECK)
-					.save(specificDate.getTime());
+				.setStatus(TaskStatus.CHECKOUT)
+				.save(specificDate.getTime());
 		}
 	}
 
@@ -325,9 +355,9 @@ public class SprintBacklogMapper {
 		TaskObject task = TaskObject.get(id);
 		if (task != null) {
 			task.setName(name).setNotes(notes).setHandlerId(noHandler)
-					.setPartnersId(new ArrayList<Long>())
-					.setStatus(TaskObject.STATUS_UNCHECK)
-					.save(specificDate.getTime());
+				.setPartnersId(new ArrayList<>())
+				.setStatus(TaskStatus.UNCHECK)
+				.save(specificDate.getTime());
 		}
 	}
 }

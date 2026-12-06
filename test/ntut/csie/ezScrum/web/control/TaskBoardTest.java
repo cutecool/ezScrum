@@ -3,8 +3,6 @@ package ntut.csie.ezScrum.web.control;
 import static org.junit.Assert.assertEquals;
 import static org.junit.Assert.assertTrue;
 
-import java.io.IOException;
-import java.util.ArrayList;
 import java.util.Calendar;
 import java.util.Date;
 import java.util.List;
@@ -13,7 +11,11 @@ import org.junit.After;
 import org.junit.Before;
 import org.junit.Test;
 
-
+import ntut.csie.ezScrum.dao.enums.TaskStatus;
+import ntut.csie.ezScrum.dao.vo.ProjectObject;
+import ntut.csie.ezScrum.dao.vo.SprintObject;
+import ntut.csie.ezScrum.dao.vo.StoryObject;
+import ntut.csie.ezScrum.dao.vo.TaskObject;
 import ntut.csie.ezScrum.issue.sql.service.core.Configuration;
 import ntut.csie.ezScrum.refactoring.manager.ProjectManager;
 import ntut.csie.ezScrum.test.CreateData.AddStoryToSprint;
@@ -22,13 +24,8 @@ import ntut.csie.ezScrum.test.CreateData.CreateProductBacklog;
 import ntut.csie.ezScrum.test.CreateData.CreateProject;
 import ntut.csie.ezScrum.test.CreateData.CreateSprint;
 import ntut.csie.ezScrum.test.CreateData.InitialSQL;
-import ntut.csie.ezScrum.web.dataObject.ProjectObject;
-import ntut.csie.ezScrum.web.dataObject.SprintObject;
-import ntut.csie.ezScrum.web.dataObject.StoryObject;
-import ntut.csie.ezScrum.web.dataObject.TaskObject;
 import ntut.csie.ezScrum.web.logic.SprintBacklogLogic;
 import ntut.csie.ezScrum.web.mapper.SprintBacklogMapper;
-import ntut.csie.jcis.core.util.DateUtil;
 
 public class TaskBoardTest {
 	private TaskBoard mTaskBoard;
@@ -80,7 +77,7 @@ public class TaskBoardTest {
 	}
 
 	@After
-	public void tearDown() throws IOException, Exception {
+	public void tearDown() {
 		InitialSQL ini = new InitialSQL(mConfig);
 		ini.exe(); // 初始化 SQL
 
@@ -91,24 +88,13 @@ public class TaskBoardTest {
 		// 讓 config 回到  Production 模式
 		mConfig.setTestMode(false);
 		mConfig.save();
-		
-		// release
-		mCP = null;
-		mCS = null;
-		mASTS = null;
-		mATTS = null;
-		mTaskBoard = null;
-		projectManager = null;
-		mConfig = null;
-		mSprintBacklogLogic = null;
-		mSprintBacklogMapper = null;
 	}
 
 	// TaskBoard getStories 照 Importance 排序測試1
 	@Test
-	public void testGetStrories_SortByImportance1() throws Exception {
+	public void testGetStrories_SortByImportance1() {
 		// Story 建立時即為遞減排序測試
-		ArrayList<StoryObject> stories = mTaskBoard.getStories();
+		List<StoryObject> stories = mTaskBoard.getStories();
 		// 驗證 Story 數量
 		assertEquals(mStoryCount, stories.size());
 		// 驗證 Story 是否依 Importance 排列
@@ -120,7 +106,7 @@ public class TaskBoardTest {
 
 	// TaskBoard getStories 照 Importance 排序測試2
 	@Test
-	public void testGetStrories_SortByImportance2() throws Exception {
+	public void testGetStrories_SortByImportance2() {
 		// Story 建立時即為遞增排序測試
 		List<StoryObject> stories = mTaskBoard.getStories();
 		// 驗證 Story 數量
@@ -142,7 +128,7 @@ public class TaskBoardTest {
 
 	// TaskBoard getStories 照 Importance 排序測試3
 	@Test
-	public void testGetStrories_SortByImportance() throws Exception {
+	public void testGetStrories_SortByImportance() {
 		// Story 建立時即為任意順序測試
 		List<StoryObject> stories = mTaskBoard.getStories();
 		// 驗證 Story 數量
@@ -226,33 +212,35 @@ public class TaskBoardTest {
 		calendar.add(Calendar.WEEK_OF_YEAR, -interval);
 		
 		// Create a project
-		ProjectObject project = new ProjectObject(projectName);
-		project.setDisplayName(projectName)
-		       .save();
+		ProjectObject project = new ProjectObject();
+		project.setName(projectName).save();
 		
 		// Create a sprint
-		SprintObject sprint = new SprintObject(project.getId());
-		sprint.setStartDate(DateUtil.formatBySlashForm(calendar.getTime()))
+		SprintObject sprint = new SprintObject();
+		sprint.setStartDate(calendar.getTime())
 		      .setAvailableHours(availableHours)
 		      .setInterval(interval)
 		      .setFocusFactor(focusFactor)
 		      .setGoal(sprintGoal)
-		      .setDemoDate(DateUtil.formatBySlashForm(endDay))
-		      .setDueDate(DateUtil.formatBySlashForm(endDay))
+		      .setDemoDate(endDay)
+		      .setEndDate(endDay)
+		      .setProjectId(project.getId())
 		      .save();
 		
 		// Create a story
-		StoryObject story = new StoryObject(project.getId());
+		StoryObject story = new StoryObject();
 		story.setName(storyName)
 			 .setEstimate(storyEstimate)
 			 .setSprintId(sprint.getId())
+			 .setProjectId(project.getId())
 			 .save();
 		
 		// Create a task
-		TaskObject task = new TaskObject(project.getId());
+		TaskObject task = new TaskObject();
 		task.setName(taskName)
 			.setEstimate(taskEstimate)
 			.setStoryId(story.getId())
+			.setProjectId(project.getId())
 			.save();
 		
 		// Create TaskBoard
@@ -270,7 +258,7 @@ public class TaskBoardTest {
 		// Day 3 - Done all Task and Story
 		calendar.add(Calendar.DAY_OF_YEAR, 1);
 		task.setRemains(0)
-		    .setStatus(TaskObject.STATUS_DONE)
+		    .setStatus(TaskStatus.DONE)
 	        .save(calendar.getTimeInMillis());
 		
 		story.setStatus(StoryObject.STATUS_DONE)

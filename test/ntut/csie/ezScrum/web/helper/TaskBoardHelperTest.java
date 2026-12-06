@@ -1,15 +1,6 @@
 package ntut.csie.ezScrum.web.helper;
 
 import static org.junit.Assert.assertEquals;
-import ntut.csie.ezScrum.issue.sql.service.core.Configuration;
-import ntut.csie.ezScrum.refactoring.manager.ProjectManager;
-import ntut.csie.ezScrum.test.CreateData.AddStoryToSprint;
-import ntut.csie.ezScrum.test.CreateData.AddTaskToStory;
-import ntut.csie.ezScrum.test.CreateData.CreateProject;
-import ntut.csie.ezScrum.test.CreateData.CreateSprint;
-import ntut.csie.ezScrum.test.CreateData.InitialSQL;
-import ntut.csie.ezScrum.web.dataObject.StoryObject;
-import ntut.csie.ezScrum.web.dataObject.TaskObject;
 
 import org.codehaus.jettison.json.JSONArray;
 import org.codehaus.jettison.json.JSONException;
@@ -17,6 +8,16 @@ import org.codehaus.jettison.json.JSONObject;
 import org.junit.After;
 import org.junit.Before;
 import org.junit.Test;
+
+import ntut.csie.ezScrum.dao.enums.TaskStatus;
+import ntut.csie.ezScrum.dao.vo.StoryObject;
+import ntut.csie.ezScrum.issue.sql.service.core.Configuration;
+import ntut.csie.ezScrum.refactoring.manager.ProjectManager;
+import ntut.csie.ezScrum.test.CreateData.AddStoryToSprint;
+import ntut.csie.ezScrum.test.CreateData.AddTaskToStory;
+import ntut.csie.ezScrum.test.CreateData.CreateProject;
+import ntut.csie.ezScrum.test.CreateData.CreateSprint;
+import ntut.csie.ezScrum.test.CreateData.InitialSQL;
 
 public class TaskBoardHelperTest {
 	private Configuration mConfig = null;
@@ -74,19 +75,8 @@ public class TaskBoardHelperTest {
 		// 讓 config 回到 Production 模式
 		mConfig.setTestMode(false);
 		mConfig.save();
-
-		ini = null;
-		mCP = null;
-		mCS = null;
-		mASTS = null;
-		mATTS = null;
 	}
 	
-	/**
-	 * Get all stories and tasks, no filter
-	 * 
-	 * @throws JSONException
-	 */
 	@Test
 	public void testGetTaskBoardStoryTaskListText_ALL() throws JSONException {
 		String response = mTaskBoardHelper.getTaskBoardStoryTaskListText("ALL").toString();
@@ -126,11 +116,6 @@ public class TaskBoardHelperTest {
 		}
 	}
 	
-	/**
-	 * Use username to filter stories and tasks
-	 * 
-	 * @throws JSONException
-	 */
 	@Test
 	public void testGetTaskBoardStoryTaskListText_Filter() throws JSONException {
 		String response = mTaskBoardHelper.getTaskBoardStoryTaskListText("ALL").toString();
@@ -216,9 +201,9 @@ public class TaskBoardHelperTest {
 		
 		// close a story and tasks belong this story
 		mASTS.getStories().get(0).setStatus(StoryObject.STATUS_DONE).save();
-		mATTS.getTasks().get(0).setStatus(TaskObject.STATUS_DONE).setRemains(0).save();
-		mATTS.getTasks().get(1).setStatus(TaskObject.STATUS_DONE).setRemains(0).save();
-		mATTS.getTasks().get(2).setStatus(TaskObject.STATUS_DONE).setRemains(0).save();
+		mATTS.getTasks().get(0).setStatus(TaskStatus.DONE).setRemains(0).save();
+		mATTS.getTasks().get(1).setStatus(TaskStatus.DONE).setRemains(0).save();
+		mATTS.getTasks().get(2).setStatus(TaskStatus.DONE).setRemains(0).save();
 		
 		response = mTaskBoardHelper.getSprintInfoForTaskBoardText().toString();
 		json = new JSONObject(response);

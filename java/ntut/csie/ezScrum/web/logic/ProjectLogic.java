@@ -15,22 +15,23 @@
 package ntut.csie.ezScrum.web.logic;
 import java.io.File;
 import java.io.IOException;
-import java.util.ArrayList;
 import java.util.Collections;
 import java.util.HashMap;
 import java.util.Iterator;
 import java.util.List;
 import java.util.Map;
+
+import org.apache.commons.logging.Log;
+import org.apache.commons.logging.LogFactory;
+
+import ntut.csie.ezScrum.dao.vo.AccountObject;
+import ntut.csie.ezScrum.dao.vo.ProjectObject;
 import ntut.csie.ezScrum.pic.core.IUserSession;
 import ntut.csie.ezScrum.pic.core.ScrumRole;
-import ntut.csie.ezScrum.web.dataObject.AccountObject;
-import ntut.csie.ezScrum.web.dataObject.ProjectObject;
 import ntut.csie.ezScrum.web.mapper.ProjectMapper;
 import ntut.csie.ezScrum.web.support.ProjectComparator;
 import ntut.csie.jcis.core.ISystemPropertyEnum;
 import ntut.csie.jcis.resource.core.IProject;
-import org.apache.commons.logging.Log;
-import org.apache.commons.logging.LogFactory;
 
 public class ProjectLogic {
 	private static Log log = LogFactory.getLog(ProjectLogic.class);
@@ -52,7 +53,7 @@ public class ProjectLogic {
 	 * get all projects use DAO
 	 * @return all project list
 	 */
-	public ArrayList<ProjectObject> getProjects() {
+	public List<ProjectObject> getProjects() {
 		ProjectMapper projectMapper = new ProjectMapper();
 		return projectMapper.getAllProjects();
 	}
@@ -96,7 +97,7 @@ public class ProjectLogic {
 	 * @return
 	 */
 	public boolean isProjectExisted(String projectName) {
-		ArrayList<ProjectObject> projects = getProjects();
+		List<ProjectObject> projects = getProjects();
 		for (ProjectObject project : projects) {
 			String name = project.getName();
 			if (name.equals(projectName)) {

@@ -3,9 +3,7 @@ package ntut.csie.ezScrum.pic.core;
 import java.io.File;
 import java.io.FileOutputStream;
 import java.io.IOException;
-import java.util.ArrayList;
-
-import ntut.csie.ezScrum.web.dataObject.StoryObject;
+import java.util.List;
 
 import org.apache.commons.logging.Log;
 import org.apache.commons.logging.LogFactory;
@@ -20,10 +18,12 @@ import com.lowagie.text.pdf.PdfPCell;
 import com.lowagie.text.pdf.PdfPTable;
 import com.lowagie.text.pdf.PdfWriter;
 
+import ntut.csie.ezScrum.dao.vo.StoryObject;
+
 public class MakePDFService {
 	private static Log log = LogFactory.getLog(MakePDFService.class);
 
-	public File getFile(String ttfPath, ArrayList<StoryObject> issues)
+	public File getFile(String ttfPath, List<StoryObject> issues)
 			throws Exception {
 		File temp = File.createTempFile("ezScrum",
 				Long.toString(System.nanoTime()));

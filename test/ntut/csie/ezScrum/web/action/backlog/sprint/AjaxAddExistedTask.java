@@ -1,8 +1,10 @@
 package ntut.csie.ezScrum.web.action.backlog.sprint;
 
 import java.io.File;
-import java.util.ArrayList;
+import java.util.List;
 
+import ntut.csie.ezScrum.dao.vo.ProjectObject;
+import ntut.csie.ezScrum.dao.vo.TaskObject;
 import ntut.csie.ezScrum.issue.sql.service.core.Configuration;
 import ntut.csie.ezScrum.refactoring.manager.ProjectManager;
 import ntut.csie.ezScrum.test.CreateData.AddStoryToSprint;
@@ -12,8 +14,6 @@ import ntut.csie.ezScrum.test.CreateData.CreateProject;
 import ntut.csie.ezScrum.test.CreateData.CreateSprint;
 import ntut.csie.ezScrum.test.CreateData.DropTask;
 import ntut.csie.ezScrum.test.CreateData.InitialSQL;
-import ntut.csie.ezScrum.web.dataObject.ProjectObject;
-import ntut.csie.ezScrum.web.dataObject.TaskObject;
 import ntut.csie.ezScrum.web.mapper.SprintBacklogMapper;
 import servletunit.struts.MockStrutsTestCase;
 
@@ -119,7 +119,7 @@ public class AjaxAddExistedTask extends MockStrutsTestCase {
 		verifyNoActionMessages();
 
 		SprintBacklogMapper sprintBacklogMapper = new SprintBacklogMapper(mProject, sprintId);
-		ArrayList<TaskObject> tasks = sprintBacklogMapper.getTasksByStoryId(storyId);
+		List<TaskObject> tasks = sprintBacklogMapper.getTasksByStoryId(storyId);
 		assertEquals(expectedTaskId, String.valueOf(tasks.get(0).getId()));
 	}
 }

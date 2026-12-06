@@ -156,7 +156,7 @@ public class MantisAccountManager {
 		MantisAccountMapper mantisAccountMapper = new MantisAccountMapper(project, session);
 		String[] projectScrumWorkerList = mantisAccountMapper.getActorListByUpdaterAccessLevel();
 		
-		List<String> actorList = new ArrayList<String>();
+		List<String> actorList = new ArrayList<>();
 		actorList.add("");
 		for (String actor : projectScrumWorkerList) {
 			if (actor.equalsIgnoreCase("administrator") || actor.equalsIgnoreCase("admin")) {

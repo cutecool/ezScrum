@@ -1,15 +1,14 @@
 package ntut.csie.ezScrum.web.support;
 
-import java.util.ArrayList;
 import java.util.LinkedList;
 import java.util.List;
 
-import ntut.csie.ezScrum.web.dataObject.SprintObject;
+import ntut.csie.ezScrum.dao.vo.SprintObject;
 
 public class SprintPlanUI {
-	private List<SprintPlanItem> Sprints = new LinkedList<SprintPlanItem>();
+	private List<SprintPlanItem> Sprints = new LinkedList<>();
 
-	public SprintPlanUI(ArrayList<SprintObject> sprints) {
+	public SprintPlanUI(List<SprintObject> sprints) {
 		if (sprints != null) {
 			for (SprintObject sprint : sprints) {
 				Sprints.add(new SprintPlanItem(sprint));
@@ -41,8 +40,8 @@ public class SprintPlanUI {
 			this.Goal = sprint.getGoal();
 			this.StartDate = sprint.getStartDateString();
 			this.Interval = String.valueOf(sprint.getInterval());
-			this.DueDate = sprint.getDueDateString();
-			this.Members = String.valueOf(sprint.getTeamSize());
+			this.DueDate = sprint.getEndDateString();
+			this.Members = String.valueOf(sprint.getMembers());
 			this.AvaliableDays = sprint.getAvailableHours() + " hours";
 			this.FocusFactor = String.valueOf(sprint.getFocusFactor());
 			this.DailyScrum = sprint.getDailyInfo();

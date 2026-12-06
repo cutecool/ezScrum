@@ -2,10 +2,24 @@ package ntut.csie.ezScrum.web.helper;
 
 import static org.junit.Assert.assertEquals;
 import static org.junit.Assert.assertNotNull;
+import static org.junit.Assert.assertNull;
 import static org.junit.Assert.assertTrue;
 
 import java.util.ArrayList;
+import java.util.List;
 
+import org.codehaus.jettison.json.JSONArray;
+import org.codehaus.jettison.json.JSONException;
+import org.codehaus.jettison.json.JSONObject;
+import org.junit.After;
+import org.junit.Before;
+import org.junit.Test;
+
+import ntut.csie.ezScrum.dao.enums.TaskStatus;
+import ntut.csie.ezScrum.dao.vo.AccountObject;
+import ntut.csie.ezScrum.dao.vo.ProjectObject;
+import ntut.csie.ezScrum.dao.vo.StoryObject;
+import ntut.csie.ezScrum.dao.vo.TaskObject;
 import ntut.csie.ezScrum.issue.sql.service.core.Configuration;
 import ntut.csie.ezScrum.refactoring.manager.ProjectManager;
 import ntut.csie.ezScrum.test.CreateData.AddStoryToSprint;
@@ -14,17 +28,6 @@ import ntut.csie.ezScrum.test.CreateData.CreateProject;
 import ntut.csie.ezScrum.test.CreateData.CreateSprint;
 import ntut.csie.ezScrum.test.CreateData.InitialSQL;
 import ntut.csie.ezScrum.web.dataInfo.TaskInfo;
-import ntut.csie.ezScrum.web.dataObject.AccountObject;
-import ntut.csie.ezScrum.web.dataObject.ProjectObject;
-import ntut.csie.ezScrum.web.dataObject.StoryObject;
-import ntut.csie.ezScrum.web.dataObject.TaskObject;
-
-import org.codehaus.jettison.json.JSONArray;
-import org.codehaus.jettison.json.JSONException;
-import org.codehaus.jettison.json.JSONObject;
-import org.junit.After;
-import org.junit.Before;
-import org.junit.Test;
 
 public class SprintBacklogHelperTest {
 	private SprintBacklogHelper mSprintBacklogHelper;
@@ -44,7 +47,6 @@ public class SprintBacklogHelperTest {
 		// 初始化 SQL
 		InitialSQL ini = new InitialSQL(mConfig);
 		ini.exe();
-		ini = null;
 
 		// create test data
 		int PROJECT_COUNT = 1;
@@ -74,7 +76,7 @@ public class SprintBacklogHelperTest {
 	}
 
 	@After
-	public void tearDown() throws Exception {
+	public void tearDown() {
 		InitialSQL ini = new InitialSQL(mConfig);
 		ini.exe();
 
@@ -85,13 +87,6 @@ public class SprintBacklogHelperTest {
 		// 讓 config 回到 Production 模式
 		mConfig.setTestMode(false);
 		mConfig.save();
-
-		ini = null;
-		mCP = null;
-		mCS = null;
-		mASTS = null;
-		mATTS = null;
-		mSprintBacklogHelper = null;
 	}
 
 	@Test
@@ -102,16 +97,16 @@ public class SprintBacklogHelperTest {
 		task.setHandlerId(2);
 		task.save();
 		// check task status before test
-		assertEquals(1, task.getStoryId());
+		assertEquals(1, task.getStoryId().longValue());
 		assertEquals(2, task.getHandlerId());
 		// remove task
 		mSprintBacklogHelper.dropTask(1);
 		// get task again
 		task = TaskObject.get(1);
 		// check task status
-		assertEquals(TaskObject.NO_PARENT, task.getStoryId());
+		assertNull(task.getStoryId());
 		assertEquals(-1, task.getHandlerId());
-		assertEquals(TaskObject.STATUS_UNCHECK, task.getStatus());
+		assertEquals(TaskStatus.UNCHECK, task.getStatus());
 	}
 
 	@Test
@@ -162,8 +157,8 @@ public class SprintBacklogHelperTest {
 		taskInfo.actual = task.getActual();
 		taskInfo.notes = task.getNotes();
 		// create handler
-		AccountObject handler = new AccountObject("account_handler");
-		handler.save();
+		AccountObject handler = new AccountObject();
+		handler.setUsername("account_handler").save();
 		// update task
 		mSprintBacklogHelper.updateTask(taskInfo, "account_handler", "");
 		// reload task after update
@@ -193,14 +188,14 @@ public class SprintBacklogHelperTest {
 		taskInfo.actual = task.getActual();
 		taskInfo.notes = task.getNotes();
 		// create handler
-		AccountObject handler = new AccountObject("account_handler");
-		handler.save();
+		AccountObject handler = new AccountObject();
+		handler.setUsername("account_handler").save();
 		// create partner1
-		AccountObject partner1 = new AccountObject("account_partner1");
-		partner1.save();
+		AccountObject partner1 = new AccountObject();
+		partner1.setUsername("account_partner1").save();
 		// create partner2
-		AccountObject partner2 = new AccountObject("account_partner2");
-		partner2.save();
+		AccountObject partner2 = new AccountObject();
+		partner2.setUsername("account_partner2").save();
 		// update task
 		mSprintBacklogHelper.updateTask(taskInfo, "account_handler",
 				"account_partner1;account_partner2");
@@ -221,14 +216,14 @@ public class SprintBacklogHelperTest {
 		// get story
 		StoryObject story = StoryObject.get(storyId);
 		// check story tasks status before test
-		ArrayList<TaskObject> tasks = story.getTasks();
+		List<TaskObject> tasks = story.getTasksBySpecificStory();
 		assertEquals(3, tasks.size());
 		assertEquals(1, tasks.get(0).getId());
 		assertEquals(2, tasks.get(1).getId());
 		assertEquals(3, tasks.get(2).getId());
 		// create a new task
-		TaskObject newTask = new TaskObject(projectId);
-		newTask.save();
+		TaskObject newTask = new TaskObject();
+		newTask.setProjectId(projectId).save();
 		// add new existing task
 		String newTaskStringId = String.valueOf(newTask.getId());
 		String[] selectedTasksStringId = { newTaskStringId };
@@ -237,7 +232,7 @@ public class SprintBacklogHelperTest {
 		// get story again
 		story.reload();
 		// check story tasks status after add new existing task
-		ArrayList<TaskObject> newTasks = story.getTasks();
+		List<TaskObject> newTasks = story.getTasksBySpecificStory();
 		assertEquals(4, newTasks.size());
 		assertEquals(1, newTasks.get(0).getId());
 		assertEquals(2, newTasks.get(1).getId());
@@ -252,17 +247,17 @@ public class SprintBacklogHelperTest {
 		// get story
 		StoryObject story = StoryObject.get(storyId);
 		// check story tasks status before test
-		ArrayList<TaskObject> tasks = story.getTasks();
+		List<TaskObject> tasks = story.getTasksBySpecificStory();
 		assertEquals(3, tasks.size());
 		assertEquals(1, tasks.get(0).getId());
 		assertEquals(2, tasks.get(1).getId());
 		assertEquals(3, tasks.get(2).getId());
 		// create a new task1
-		TaskObject newTask1 = new TaskObject(projectId);
-		newTask1.save();
+		TaskObject newTask1 = new TaskObject();
+		newTask1.setProjectId(projectId).save();
 		// create a new task1
-		TaskObject newTask2 = new TaskObject(projectId);
-		newTask2.save();
+		TaskObject newTask2 = new TaskObject();
+		newTask2.setProjectId(projectId).save();
 		// add new existing tasks
 		String newTask1StringId = String.valueOf(newTask1.getId());
 		String newTask2StringId = String.valueOf(newTask2.getId());
@@ -272,7 +267,7 @@ public class SprintBacklogHelperTest {
 		// get story again
 		story.reload();
 		// check story tasks status after add new existing task
-		ArrayList<TaskObject> newTasks = story.getTasks();
+		List<TaskObject> newTasks = story.getTasksBySpecificStory();
 		assertEquals(5, newTasks.size());
 		assertEquals(1, newTasks.get(0).getId());
 		assertEquals(2, newTasks.get(1).getId());
@@ -284,10 +279,10 @@ public class SprintBacklogHelperTest {
 	@Test
 	public void testAddExistingStory() {
 		long projectId = mCP.getAllProjects().get(0).getId();
-		ArrayList<Long> storiesId = new ArrayList<Long>();
+		ArrayList<Long> storiesId = new ArrayList<>();
 		for (int i = 0; i < 3; i++) {
-			StoryObject story = new StoryObject(projectId);
-			story.setName("QAQ").setNotes("QWQ").setHowToDemo("QOQ")
+			StoryObject story = new StoryObject();
+			story.setProjectId(projectId).setName("QAQ").setNotes("QWQ").setHowToDemo("QOQ")
 					.setStatus(StoryObject.STATUS_UNCHECK).save();
 			storiesId.add(story.getId());
 		}
@@ -295,27 +290,27 @@ public class SprintBacklogHelperTest {
 		mSprintBacklogHelper.addExistingStory(storiesId);
 		for (long storyId : storiesId) {
 			StoryObject story = StoryObject.get(storyId);
-			assertEquals(story.getSprintId(), 1);
+			assertEquals(story.getSprintId().longValue(), 1);
 		}
 	}
 
 	@Test
 	public void testGetExistingStories() {
 		long projectId = mCP.getAllProjects().get(0).getId();
-		ArrayList<Long> storiesId = new ArrayList<Long>();
+		ArrayList<Long> storiesId = new ArrayList<>();
 		for (int i = 0; i < 3; i++) {
-			StoryObject story = new StoryObject(projectId);
-			story.setName("QAQ").setNotes("QWQ").setHowToDemo("QOQ")
+			StoryObject story = new StoryObject();
+			story.setProjectId(projectId).setName("QAQ").setNotes("QWQ").setHowToDemo("QOQ")
 					.setStatus(StoryObject.STATUS_UNCHECK).save();
 			storiesId.add(story.getId());
 		}
 
-		ArrayList<StoryObject> existingStories = mSprintBacklogHelper
+		List<StoryObject> existingStories = mSprintBacklogHelper
 				.getExistingStories();
 		assertEquals(3, existingStories.size());
-		assertEquals(storiesId.get(0), existingStories.get(0).getId());
-		assertEquals(storiesId.get(1), existingStories.get(1).getId());
-		assertEquals(storiesId.get(2), existingStories.get(2).getId());
+		assertEquals(storiesId.get(0).longValue(), existingStories.get(0).getId());
+		assertEquals(storiesId.get(1).longValue(), existingStories.get(1).getId());
+		assertEquals(storiesId.get(2).longValue(), existingStories.get(2).getId());
 	}
 
 	@Test
@@ -431,7 +426,7 @@ public class SprintBacklogHelperTest {
 
 	@Test
 	public void testGetStoriesInSprintResponseText() {
-		ArrayList<StoryObject> stories = mASTS.getStories();
+		List<StoryObject> stories = mASTS.getStories();
 		String actualResponse = mSprintBacklogHelper.getStoriesInSprintResponseText(
 				stories).toString();
 

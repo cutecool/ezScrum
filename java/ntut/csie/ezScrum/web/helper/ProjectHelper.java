@@ -2,17 +2,19 @@ package ntut.csie.ezScrum.web.helper;
 
 import java.text.DateFormat;
 import java.text.SimpleDateFormat;
-import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 
 import javax.servlet.http.HttpServletRequest;
 
+import org.apache.commons.logging.Log;
+import org.apache.commons.logging.LogFactory;
+
+import ntut.csie.ezScrum.dao.vo.AccountObject;
+import ntut.csie.ezScrum.dao.vo.ProjectObject;
 import ntut.csie.ezScrum.pic.core.IUserSession;
 import ntut.csie.ezScrum.web.dataInfo.ProjectInfo;
-import ntut.csie.ezScrum.web.dataObject.AccountObject;
-import ntut.csie.ezScrum.web.dataObject.ProjectObject;
 import ntut.csie.ezScrum.web.form.ProjectInfoForm;
 import ntut.csie.ezScrum.web.logic.ProjectLogic;
 import ntut.csie.ezScrum.web.mapper.ProjectMapper;
@@ -20,9 +22,6 @@ import ntut.csie.ezScrum.web.support.AccessPermissionManager;
 import ntut.csie.ezScrum.web.support.SessionManager;
 import ntut.csie.ezScrum.web.support.TranslateSpecialChar;
 import ntut.csie.jcis.resource.core.IProject;
-
-import org.apache.commons.logging.Log;
-import org.apache.commons.logging.LogFactory;
 
 public class ProjectHelper {
 
@@ -37,13 +36,13 @@ public class ProjectHelper {
 
 	public String getProjectListXML(AccountObject account) {
 		// ezScrum v1.8
-		ArrayList<ProjectObject> projects = mProjectLogic.getProjects();
+		List<ProjectObject> projects = mProjectLogic.getProjects();
 		
 		// get the user and projects permission mapping
 		Map<String, Boolean> map = mProjectLogic.getProjectPermissionMap(account);
 
 		// get the demo date
-		HashMap<String, String> hashMap = new HashMap<String, String>();
+		Map<String, String> hashMap = new HashMap<>();
 		for (ProjectObject project : projects) {
 			SprintPlanHelper sprintPlanHelper = new SprintPlanHelper(project);
 			String demoDate = sprintPlanHelper.getNextDemoDate();
@@ -55,14 +54,13 @@ public class ProjectHelper {
 		DateFormat dateFormat = new SimpleDateFormat("yyyy/MM/dd HH:mm:ss");
 		StringBuilder sb = new StringBuilder();
 		sb.append("<Projects>");
-		TranslateSpecialChar tsc = new TranslateSpecialChar();
 		for (ProjectObject project : projects) {
 			if (map.get(project.getName()) == Boolean.TRUE) {
 				sb.append("<Project>");
-				sb.append("<ID>").append(tsc.TranslateXMLChar(project.getName())).append("</ID>");
-				sb.append("<Name>").append(tsc.TranslateXMLChar(project.getDisplayName())).append("</Name>");
-				sb.append("<Comment>").append(tsc.TranslateXMLChar(project.getComment())).append("</Comment>");
-				sb.append("<ProjectManager>").append(tsc.TranslateXMLChar(project.getManager())).append("</ProjectManager>");
+				sb.append("<ID>").append(TranslateSpecialChar.translateXMLChar(project.getName())).append("</ID>");
+				sb.append("<Name>").append(TranslateSpecialChar.translateXMLChar(project.getName())).append("</Name>");
+				sb.append("<Comment>").append(TranslateSpecialChar.translateXMLChar(project.getComment())).append("</Comment>");
+				sb.append("<ProjectManager>").append(TranslateSpecialChar.translateXMLChar(project.getManager())).append("</ProjectManager>");
 				sb.append("<CreateDate>").append(dateFormat.format(project.getCreateTime())).append("</CreateDate>");
 				sb.append("<DemoDate>").append(hashMap.get(project.getName())).append("</DemoDate>");
 				sb.append("</Project>");
@@ -94,31 +92,23 @@ public class ProjectHelper {
 			if (fromPage.equals("createProject")) {
 				sb.append("<CreateProjectResult>");
 
-				IProject iproject = null;
 				ProjectObject project = null;
 				try {
-					// 轉換格式
-					ProjectInfoForm projectInfoForm = convertProjectInfo(projectInfo);
-
-					iproject = mProjectMapper.createProject(userSession, projectInfoForm);
-
-					// 重新設定權限, 當專案被建立時, 重新讀取此 User 的權限資訊
 					SessionManager sessionManager = new SessionManager(request);
-					sessionManager.setProject(iproject);
-					AccessPermissionManager.setupPermission(request, userSession);
-					
-					// -- ezScrum v1.8 --
 					long projectId = mProjectMapper.createProject(projectInfo.name, projectInfo);
 					project = ProjectObject.get(projectId);
 					sessionManager.setProjectObject(request, project);
+					AccessPermissionManager.setupPermission(request, userSession);
 					
 					sb.append("<Result>Success</Result>");
-					sb.append("<ID>" + project.getName() + "</ID>");
-					// -- ezScrum v1.8 --
+					sb.append("<ID>").append(TranslateSpecialChar.translateXMLChar(project.getName())).append("</ID>");
 				} catch (Exception e) {
-					mProjectMapper.deleteProject(project.getId());
-                    e.printStackTrace();
-                }
+					if (project != null) {
+						mProjectMapper.deleteProject(project.getId());
+					}
+					log.error("Failed to create project.", e);
+					sb.append("<Result>Failure</Result>");
+				}
 
 				sb.append("</CreateProjectResult>");
 			}
@@ -128,7 +118,7 @@ public class ProjectHelper {
 	}
 	
 	// ezScrum v1.8
-	public ArrayList<AccountObject> getProjectMemberList(ProjectObject project) {
+	public List<AccountObject> getProjectMemberList(ProjectObject project) {
 		return mProjectMapper.getProjectMembers(project.getId());
 	}
 

@@ -3,7 +3,7 @@ package ntut.csie.ezScrum.pic.core;
 import java.io.Serializable;
 import java.util.Date;
 
-import ntut.csie.ezScrum.web.dataObject.AccountObject;
+import ntut.csie.ezScrum.dao.vo.AccountObject;
 
 
 public interface IUserSession extends Serializable {

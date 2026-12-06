@@ -1,22 +1,21 @@
 package ntut.csie.ezScrum.web.action.plan;
 
-import java.util.ArrayList;
 import java.util.LinkedList;
 import java.util.List;
 
 import javax.servlet.http.HttpServletRequest;
 import javax.servlet.http.HttpServletResponse;
 
-import ntut.csie.ezScrum.web.action.PermissionAction;
-import ntut.csie.ezScrum.web.dataObject.ProjectObject;
-import ntut.csie.ezScrum.web.dataObject.SprintObject;
-import ntut.csie.ezScrum.web.helper.SprintPlanHelper;
-import ntut.csie.ezScrum.web.support.SessionManager;
-
 import org.apache.struts.action.ActionForm;
 import org.apache.struts.action.ActionMapping;
 
 import com.google.gson.Gson;
+
+import ntut.csie.ezScrum.dao.vo.ProjectObject;
+import ntut.csie.ezScrum.dao.vo.SprintObject;
+import ntut.csie.ezScrum.web.action.PermissionAction;
+import ntut.csie.ezScrum.web.helper.SprintPlanHelper;
+import ntut.csie.ezScrum.web.support.SessionManager;
 
 public class GetSprintPlanComboInfoWithAllAction extends PermissionAction {
 	// private static Log log =
@@ -45,7 +44,7 @@ public class GetSprintPlanComboInfoWithAllAction extends PermissionAction {
 		String currentSprintId = request.getParameter("SprintID");
 
 		SprintPlanHelper sprintPlanHelper = new SprintPlanHelper(project);
-		ArrayList<SprintObject> sprints = sprintPlanHelper.getSprints();
+		List<SprintObject> sprints = sprintPlanHelper.getSprints();
 
 		SprintObject currentSprint = null;
 
@@ -66,8 +65,7 @@ public class GetSprintPlanComboInfoWithAllAction extends PermissionAction {
 		private List<SprintPlanItem> Sprints = new LinkedList<SprintPlanItem>();
 		private SprintPlanItem CurrentSprint = null;
 
-		public SprintPlanUI(ArrayList<SprintObject> sprints,
-				SprintObject currentSprint) {
+		public SprintPlanUI(List<SprintObject> sprints, SprintObject currentSprint) {
 			this.CurrentSprint = new SprintPlanItem(currentSprint);
 
 			// 多一個 all 的選項

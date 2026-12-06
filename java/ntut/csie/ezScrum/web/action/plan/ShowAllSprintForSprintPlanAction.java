@@ -1,16 +1,10 @@
 package ntut.csie.ezScrum.web.action.plan;
 
 import java.util.ArrayList;
+import java.util.List;
 
 import javax.servlet.http.HttpServletRequest;
 import javax.servlet.http.HttpServletResponse;
-
-import ntut.csie.ezScrum.web.action.PermissionAction;
-import ntut.csie.ezScrum.web.dataObject.ProjectObject;
-import ntut.csie.ezScrum.web.dataObject.SprintObject;
-import ntut.csie.ezScrum.web.helper.SprintPlanHelper;
-import ntut.csie.ezScrum.web.support.SessionManager;
-import ntut.csie.ezScrum.web.support.SprintPlanUI;
 
 import org.apache.commons.logging.Log;
 import org.apache.commons.logging.LogFactory;
@@ -18,6 +12,13 @@ import org.apache.struts.action.ActionForm;
 import org.apache.struts.action.ActionMapping;
 
 import com.google.gson.Gson;
+
+import ntut.csie.ezScrum.dao.vo.ProjectObject;
+import ntut.csie.ezScrum.dao.vo.SprintObject;
+import ntut.csie.ezScrum.web.action.PermissionAction;
+import ntut.csie.ezScrum.web.helper.SprintPlanHelper;
+import ntut.csie.ezScrum.web.support.SessionManager;
+import ntut.csie.ezScrum.web.support.SprintPlanUI;
 
 public class ShowAllSprintForSprintPlanAction extends PermissionAction {
 	private static Log log = LogFactory.getLog(ShowAllSprintForSprintPlanAction.class);
@@ -44,7 +45,7 @@ public class ShowAllSprintForSprintPlanAction extends PermissionAction {
 		// get parameter info
 		String lastsprint = request.getParameter("lastsprint");
 		
-		ArrayList<SprintObject> sprints = new ArrayList<>();
+		List<SprintObject> sprints = new ArrayList<>();
 		SprintPlanHelper sprintPlanHelper = new SprintPlanHelper(project);
 		
 		// 只取得最後一筆 sprint
@@ -53,7 +54,8 @@ public class ShowAllSprintForSprintPlanAction extends PermissionAction {
 			if (latestSprint != null) {
 				sprints.add(latestSprint);
 			} else {
-				sprints.add(new SprintObject(project.getId()));	// empty
+				sprints = null;
+//				sprints.add(new SprintObject().setProjectId(project.getId()));	// empty
 			}
 		} else {
 			sprints = sprintPlanHelper.getSprints();

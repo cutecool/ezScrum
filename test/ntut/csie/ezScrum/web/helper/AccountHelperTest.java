@@ -4,23 +4,22 @@ import static org.junit.Assert.assertEquals;
 import static org.junit.Assert.assertNull;
 
 import java.io.IOException;
-import java.util.HashMap;
+import java.util.Map;
 import java.util.Map.Entry;
 
+import org.junit.After;
+import org.junit.Before;
+import org.junit.Test;
+
+import ntut.csie.ezScrum.dao.vo.AccountObject;
+import ntut.csie.ezScrum.dao.vo.ProjectObject;
+import ntut.csie.ezScrum.dao.vo.ProjectRole;
 import ntut.csie.ezScrum.issue.sql.service.core.Configuration;
 import ntut.csie.ezScrum.pic.core.ScrumRole;
 import ntut.csie.ezScrum.refactoring.manager.ProjectManager;
 import ntut.csie.ezScrum.test.CreateData.CreateAccount;
 import ntut.csie.ezScrum.test.CreateData.CreateProject;
 import ntut.csie.ezScrum.test.CreateData.InitialSQL;
-import ntut.csie.ezScrum.web.dataObject.AccountObject;
-import ntut.csie.ezScrum.web.dataObject.ProjectObject;
-import ntut.csie.ezScrum.web.dataObject.ProjectRole;
-import ntut.csie.ezScrum.web.helper.AccountHelper;
-
-import org.junit.After;
-import org.junit.Before;
-import org.junit.Test;
 
 public class AccountHelperTest {
 	private CreateProject mCP;
@@ -30,7 +29,7 @@ public class AccountHelperTest {
 	private AccountHelper mAccountHelper;
 
 	@Before
-	public void setUp() throws Exception {
+	public void setUp() {
 		mConfig = new Configuration();
 		mConfig.setTestMode(true);
 		mConfig.save();
@@ -82,7 +81,7 @@ public class AccountHelperTest {
 	@Test
 	public void testGetAssignedProject() {
 		AccountObject account = mCA.getAccountList().get(0);
-		HashMap<String, ProjectRole> rolesMap = account.getProjectRoleMap();
+		Map<String, ProjectRole> rolesMap = account.getProjectRolesMap();
 		String projectXML = mAccountHelper.getAssignedProject(account.getId());
 		
 		StringBuilder expectStringBuilder = new StringBuilder();
@@ -131,9 +130,9 @@ public class AccountHelperTest {
 		mAccountHelper.addAssignedRole(account3.getId(), project.getId(), "ScrumTeam");
 		
 		// get Role
-		HashMap<String, ProjectRole> role1 = account1.getRoles();
-		HashMap<String, ProjectRole> role2 = account2.getRoles();
-		HashMap<String, ProjectRole> role3 = account3.getRoles();
+		Map<String, ProjectRole> role1 = account1.getProjectRolesMap();
+		Map<String, ProjectRole> role2 = account2.getProjectRolesMap();
+		Map<String, ProjectRole> role3 = account3.getProjectRolesMap();
 		
 		// assert
 		assertEquals("ProductOwner", role1.get(project.getName()).getScrumRole().getRoleName());
@@ -142,7 +141,7 @@ public class AccountHelperTest {
 	}
 	
 	@Test
-	public void testRemoveAssignRole() throws Exception {
+	public void testRemoveAssignRole() {
 		AccountObject account1 = mCA.getAccountList().get(0);
 		AccountObject account2 = mCA.getAccountList().get(1);
 		AccountObject account3 = mCA.getAccountList().get(2);
@@ -159,9 +158,9 @@ public class AccountHelperTest {
 		mAccountHelper.removeAssignRole(account3.getId(), project.getId(), "ScrumTeam");
 		
 		// get Role
-		HashMap<String, ProjectRole> role1 = account1.getRoles();
-		HashMap<String, ProjectRole> role2 = account2.getRoles();
-		HashMap<String, ProjectRole> role3 = account3.getRoles();
+		Map<String, ProjectRole> role1 = account1.getProjectRolesMap();
+		Map<String, ProjectRole> role2 = account2.getProjectRolesMap();
+		Map<String, ProjectRole> role3 = account3.getProjectRolesMap();
 		
 		// assert
 		assertNull(role1.get(project.getName()));

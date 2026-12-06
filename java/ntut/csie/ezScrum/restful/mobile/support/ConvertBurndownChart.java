@@ -3,14 +3,13 @@ package ntut.csie.ezScrum.restful.mobile.support;
 import java.text.DateFormat;
 import java.text.SimpleDateFormat;
 import java.util.Date;
-import java.util.LinkedHashMap;
 import java.util.Map;
-
-import ntut.csie.ezScrum.restful.mobile.util.BurndownChartUtil;
 
 import org.codehaus.jettison.json.JSONArray;
 import org.codehaus.jettison.json.JSONException;
 import org.codehaus.jettison.json.JSONObject;
+
+import ntut.csie.ezScrum.restful.mobile.util.BurndownChartUtil;
 
 public class ConvertBurndownChart {
 	private JSONObject mStoryBurndownChartList, mTaskBurndownChartList;
@@ -30,7 +29,7 @@ public class ConvertBurndownChart {
 				mTaskPoints);
 	}
 
-	public void convertStoryPoint(LinkedHashMap<Date, Double> storyPointMap)
+	public void convertStoryPoint(Map<Date, Double> storyPointMap)
 			throws JSONException {
 		
 		Object[] storyDateArray = storyPointMap.keySet().toArray();
@@ -49,7 +48,7 @@ public class ConvertBurndownChart {
 		}
 	}
 
-	public void convertTaskPoint(LinkedHashMap<Date, Double> taskPointMap)
+	public void convertTaskPoint(Map<Date, Double> taskPointMap)
 			throws JSONException {
 		
 		DateFormat dateFormat = new SimpleDateFormat("yyyy/MM/dd");

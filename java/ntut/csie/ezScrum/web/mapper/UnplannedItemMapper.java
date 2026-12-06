@@ -1,11 +1,11 @@
 package ntut.csie.ezScrum.web.mapper;
 
-import java.util.ArrayList;
+import java.util.List;
 
+import ntut.csie.ezScrum.dao.vo.ProjectObject;
+import ntut.csie.ezScrum.dao.vo.SprintObject;
+import ntut.csie.ezScrum.dao.vo.UnplannedObject;
 import ntut.csie.ezScrum.web.dataInfo.UnplannedInfo;
-import ntut.csie.ezScrum.web.dataObject.ProjectObject;
-import ntut.csie.ezScrum.web.dataObject.SprintObject;
-import ntut.csie.ezScrum.web.dataObject.UnplannedObject;
 
 public class UnplannedItemMapper {
 	
@@ -19,37 +19,36 @@ public class UnplannedItemMapper {
 		return UnplannedObject.get(unplannedId);
 	}
 
-	public ArrayList<UnplannedObject> getUnplannedsInSprint(long sprintId) {
+	public List<UnplannedObject> getUnplannedsInSprint(long sprintId) {
 		SprintObject sprint = SprintObject.get(sprintId);
-		ArrayList<UnplannedObject> unplanneds = sprint.getUnplanneds();
-		return unplanneds;
+		return sprint.getUnplanneds();
 	}
 	
-	public ArrayList<UnplannedObject> getAllUnplanneds() {
-		ArrayList<UnplannedObject> unplanneds = mProject.getUnplanneds();
-		return unplanneds;
+	public List<UnplannedObject> getAllUnplanneds() {
+		return mProject.getUnplanneds();
 	}
 
 	public long addUnplanned(long projectId, long sprintId, UnplannedInfo unplannedInfo) {
-		UnplannedObject unplanned = new UnplannedObject(sprintId, projectId);
+		UnplannedObject unplanned = new UnplannedObject();
 		unplanned.setName(unplannedInfo.name).setNotes(unplannedInfo.notes)
-			.setEstimate(unplannedInfo.estimate).setStatus(unplannedInfo.status)
+			.setEstimation(unplannedInfo.estimate).setStatus(unplannedInfo.status)
 			.setActual(unplannedInfo.actual).setHandlerId(unplannedInfo.handlerId)
+			.setSprintObjectId(sprintId).setProjectObjectId(projectId)
 			.setCreateTime(unplannedInfo.specificTime).save();
 		
 		for (long partnerId : unplannedInfo.partnersId) {
 			unplanned.addPartner(partnerId);
 		}
-		return unplanned.getId();
+		return unplanned.getObjectId();
 	}
 
 	public void updateUnplanned(long unplannedId, UnplannedInfo unplannedInfo) {
 		UnplannedObject unplanned = UnplannedObject.get(unplannedId);
 		if (unplanned != null) {
 			unplanned.setName(unplannedInfo.name).setNotes(unplannedInfo.notes)
-			.setEstimate(unplannedInfo.estimate).setActual(unplannedInfo.actual)
+			.setEstimation(unplannedInfo.estimate).setActual(unplannedInfo.actual)
 			.setHandlerId(unplannedInfo.handlerId).setPartnersId(unplannedInfo.partnersId)
-			.setStatus(unplannedInfo.status).setSprintId(unplannedInfo.sprintId)
+			.setStatus(unplannedInfo.status).setSprintObjectId(unplannedInfo.sprintId)
 			.setUpdateTime(unplannedInfo.specificTime).save();
 		}
 	}

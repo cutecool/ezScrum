@@ -6,10 +6,10 @@ import java.util.Date;
 import javax.servlet.http.HttpServletRequest;
 import javax.servlet.http.HttpServletResponse;
 
+import ntut.csie.ezScrum.dao.vo.ProjectObject;
+import ntut.csie.ezScrum.dao.vo.UnplannedObject;
 import ntut.csie.ezScrum.web.action.PermissionAction;
 import ntut.csie.ezScrum.web.dataInfo.UnplannedInfo;
-import ntut.csie.ezScrum.web.dataObject.ProjectObject;
-import ntut.csie.ezScrum.web.dataObject.UnplannedObject;
 import ntut.csie.ezScrum.web.helper.UnplannedItemHelper;
 import ntut.csie.ezScrum.web.support.SessionManager;
 import ntut.csie.ezScrum.web.support.TranslateSpecialChar;
@@ -77,16 +77,16 @@ public class EditUnplannedItemAction extends PermissionAction {
 
 		StringBuilder result = new StringBuilder();
 		result.append("<EditUnplannedItem><Result>success</Result><UnplannedItem>")
-			  .append("<Id>").append(unplanned.getId()).append("</Id>")
+			  .append("<Id>").append(unplanned.getObjectId()).append("</Id>")
 			  .append("<Link></Link>")
-			  .append("<Name>").append(TranslateSpecialChar.TranslateXMLChar(unplanned.getName())).append("</Name>")
-			  .append("<SprintID>").append(unplanned.getSprintId()).append("</SprintID>")
-			  .append("<Estimate>").append(unplanned.getEstimate()).append("</Estimate>")
-			  .append("<Status>").append(unplanned.getStatusString()).append("</Status>")
+			  .append("<Name>").append(TranslateSpecialChar.translateXMLChar(unplanned.getName())).append("</Name>")
+			  .append("<SprintID>").append(unplanned.getSprintObjectId()).append("</SprintID>")
+			  .append("<Estimate>").append(unplanned.getEstimation()).append("</Estimate>")
+			  .append("<Status>").append(unplanned.getStatus().getName()).append("</Status>")
 			  .append("<ActualHour>").append(unplanned.getActual()).append("</ActualHour>")
 			  .append("<Handler>").append(unplanned.getHandlerName()).append("</Handler>")
 			  .append("<Partners>").append(unplanned.getPartnersUsername()).append("</Partners>")
-			  .append("<Notes>").append(TranslateSpecialChar.TranslateXMLChar(unplanned.getNotes())).append("</Notes>")
+			  .append("<Notes>").append(TranslateSpecialChar.translateXMLChar(unplanned.getNotes())).append("</Notes>")
 			  .append("</UnplannedItem></EditUnplannedItem>");
 		result.toString();
 

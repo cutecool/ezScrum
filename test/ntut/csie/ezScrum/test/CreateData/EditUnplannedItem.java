@@ -1,8 +1,9 @@
 package ntut.csie.ezScrum.test.CreateData;
 
+import ntut.csie.ezScrum.dao.enums.UnplannedStatus;
+import ntut.csie.ezScrum.dao.vo.ProjectObject;
+import ntut.csie.ezScrum.dao.vo.UnplannedObject;
 import ntut.csie.ezScrum.web.dataInfo.UnplannedInfo;
-import ntut.csie.ezScrum.web.dataObject.ProjectObject;
-import ntut.csie.ezScrum.web.dataObject.UnplannedObject;
 import ntut.csie.ezScrum.web.mapper.UnplannedItemMapper;
 
 public class EditUnplannedItem {
@@ -32,12 +33,12 @@ public class EditUnplannedItem {
 	public void exe() {
 		for (UnplannedObject unplanned :  mCU.getUnplanneds()) {
 			UnplannedInfo unplannedInfo = new UnplannedInfo();
-			unplannedInfo.id = unplanned.getId();
-			unplannedInfo.sprintId = unplanned.getSprintId();
+			unplannedInfo.id = unplanned.getObjectId();
+			unplannedInfo.sprintId = unplanned.getSprintObjectId();
 			unplannedInfo.name = unplanned.getName();
 			unplannedInfo.notes = TEST_NOTE;
 			unplannedInfo.status = unplanned.getStatus();
-			unplannedInfo.estimate = unplanned.getEstimate();
+			unplannedInfo.estimate = unplanned.getEstimation();
 			unplannedInfo.actual = unplanned.getActual();
 			unplannedInfo.handlerId = unplanned.getHandlerId();
 			unplannedInfo.partnersId = unplanned.getPartnersId();
@@ -52,12 +53,12 @@ public class EditUnplannedItem {
 	public void exe_CHECKOUT() {
 		for (UnplannedObject unplanned :  mCU.getUnplanneds()) {
 			UnplannedInfo unplannedInfo = new UnplannedInfo();
-			unplannedInfo.id = unplanned.getId();
-			unplannedInfo.sprintId = unplanned.getSprintId();
+			unplannedInfo.id = unplanned.getObjectId();
+			unplannedInfo.sprintId = unplanned.getSprintObjectId();
 			unplannedInfo.name = unplanned.getName();
 			unplannedInfo.notes = TEST_NOTE;
-			unplannedInfo.status = UnplannedObject.STATUS_CHECK;
-			unplannedInfo.estimate = unplanned.getEstimate();
+			unplannedInfo.status = UnplannedStatus.ASSIGNED;
+			unplannedInfo.estimate = unplanned.getEstimation();
 			unplannedInfo.actual = unplanned.getActual();
 			unplannedInfo.handlerId = mCA.getAccountList().get(0).getId();
 			unplannedInfo.partnersId = unplanned.getPartnersId();
@@ -72,12 +73,12 @@ public class EditUnplannedItem {
 	public void exe_DONE() {
 		for (UnplannedObject unplanned : mCU.getUnplanneds()) {
 			UnplannedInfo unplannedInfo = new UnplannedInfo();
-			unplannedInfo.id = unplanned.getId();
-			unplannedInfo.sprintId = unplanned.getSprintId();
+			unplannedInfo.id = unplanned.getObjectId();
+			unplannedInfo.sprintId = unplanned.getSprintObjectId();
 			unplannedInfo.name = unplanned.getName();
 			unplannedInfo.notes = TEST_NOTE;
-			unplannedInfo.status = UnplannedObject.STATUS_DONE;
-			unplannedInfo.estimate = unplanned.getEstimate();
+			unplannedInfo.status = UnplannedStatus.CLOSED;
+			unplannedInfo.estimate = unplanned.getEstimation();
 			unplannedInfo.actual = unplanned.getActual();
 			unplannedInfo.handlerId = mCA.getAccountList().get(0).getId();
 			unplannedInfo.partnersId = unplanned.getPartnersId();

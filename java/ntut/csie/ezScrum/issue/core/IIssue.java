@@ -2,18 +2,17 @@ package ntut.csie.ezScrum.issue.core;
 
 import java.io.Serializable;
 import java.sql.SQLException;
-import java.util.ArrayList;
 import java.util.Date;
 import java.util.List;
 import java.util.Map;
 
-import ntut.csie.ezScrum.issue.internal.IssueRelationship;
-import ntut.csie.ezScrum.issue.internal.IssueTypeField;
-import ntut.csie.ezScrum.web.dataObject.AttachFileObject;
-import ntut.csie.ezScrum.web.dataObject.HistoryObject;
-import ntut.csie.ezScrum.web.dataObject.TagObject;
-
 import org.jdom.Element;
+
+import ntut.csie.ezScrum.dao.enums.IssueType;
+import ntut.csie.ezScrum.dao.vo.AttachFileObject;
+import ntut.csie.ezScrum.dao.vo.HistoryObject;
+import ntut.csie.ezScrum.dao.vo.TagObject;
+import ntut.csie.ezScrum.issue.internal.IssueTypeField;
 
 /**
  * 包含一個Issue在ITS中中必要的欄位及內容,因此定義大量的Get及Set
@@ -38,7 +37,7 @@ import org.jdom.Element;
 public interface IIssue extends Serializable{	
 	public String getCategory();
 	public void setCategory(String category);
-	public int getIssueType();
+	public IssueType getIssueType();
 	
 	public String getReproducibility();
 	public void setReproducibility(String reproducibility);
@@ -107,10 +106,8 @@ public interface IIssue extends Serializable{
 	
 	// temp function for ezScrum v1.8
 	public void addHistory(HistoryObject history);
-	public ArrayList<HistoryObject> getHistories() throws SQLException;
-	public void setHistories(ArrayList<HistoryObject> histories);
-	
-//	public List<IssueRelationship> getRelationships();
+	public List<HistoryObject> getHistories() throws SQLException;
+	public void setHistories(List<HistoryObject> histories);
 	
 	public List<IIssueNote> getIssueNotes();
 	public void setIssueNotes(List<IIssueNote> notes);
@@ -128,14 +125,10 @@ public interface IIssue extends Serializable{
 	public String getNotes();
 	@Deprecated
 	public String getPartners();
-//	@Deprecated
-//	public List<Long> getChildrenID();
-//	@Deprecated
-//	public List<Long> getChildrenID(Date date);
 	
 	
-	public void setChildrenId(ArrayList<Long> childrenId);
-	public ArrayList<Long> getChildrenId();
+	public void setChildrenId(List<Long> childrenId);
+	public List<Long> getChildrenId();
 	
 	public void setParentId(long parentID);
 	public long getParentId();
@@ -163,8 +156,8 @@ public interface IIssue extends Serializable{
 	public long getAssignedDate();
 	public long getCloseDate();
 	
-	public ArrayList<AttachFileObject> getAttachFiles();
-	public void setAttachFiles(ArrayList<AttachFileObject> fileList);
+	public List<AttachFileObject> getAttachFiles();
+	public void setAttachFiles(List<AttachFileObject> fileList);
 	public void addAttachFile(AttachFileObject attach);
 	
 	// 對Story的自訂分類標籤

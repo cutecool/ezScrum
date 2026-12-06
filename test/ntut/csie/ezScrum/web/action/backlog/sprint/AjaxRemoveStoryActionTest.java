@@ -2,7 +2,10 @@ package ntut.csie.ezScrum.web.action.backlog.sprint;
 
 import java.io.File;
 import java.util.ArrayList;
+import java.util.List;
 
+import ntut.csie.ezScrum.dao.vo.ProjectObject;
+import ntut.csie.ezScrum.dao.vo.StoryObject;
 import ntut.csie.ezScrum.issue.sql.service.core.Configuration;
 import ntut.csie.ezScrum.refactoring.manager.ProjectManager;
 import ntut.csie.ezScrum.test.CreateData.AddSprintToRelease;
@@ -11,8 +14,6 @@ import ntut.csie.ezScrum.test.CreateData.CreateProductBacklog;
 import ntut.csie.ezScrum.test.CreateData.CreateProject;
 import ntut.csie.ezScrum.test.CreateData.CreateRelease;
 import ntut.csie.ezScrum.test.CreateData.InitialSQL;
-import ntut.csie.ezScrum.web.dataObject.ProjectObject;
-import ntut.csie.ezScrum.web.dataObject.StoryObject;
 import ntut.csie.ezScrum.web.helper.SprintPlanHelper;
 import ntut.csie.ezScrum.web.logic.ProductBacklogLogic;
 import ntut.csie.jcis.resource.core.IProject;
@@ -95,8 +96,8 @@ public class AjaxRemoveStoryActionTest extends MockStrutsTestCase {
 		ProductBacklogLogic productBacklogLogic = new ProductBacklogLogic(project);
 
 		// 取出所有 Story
-		ArrayList<StoryObject> stories = productBacklogLogic.getStories();
-		ArrayList<Long> storyList = new ArrayList<Long>();
+		List<StoryObject> stories = productBacklogLogic.getStories();
+		List<Long> storyList = new ArrayList<>();
 		for (StoryObject story : stories) {
 			storyList.add(story.getId());
 		}
@@ -125,10 +126,10 @@ public class AjaxRemoveStoryActionTest extends MockStrutsTestCase {
 		stories = productBacklogLogic.getStories();
 		for (StoryObject story : stories) {
 			if (story.getId() == 1) {
-				assertEquals(0, story.getSprintId());
+				assertEquals(0, story.getSprintId().longValue());
 			} else {
 				// 因為1個 sprint 有1個 story 所以 id 是對應的，因此拿來確認 story 所對應 sprint 有無錯誤
-				assertEquals(story.getId(), story.getSprintId());
+				assertEquals(story.getId(), story.getSprintId().longValue());
 			}
 		}
 	}

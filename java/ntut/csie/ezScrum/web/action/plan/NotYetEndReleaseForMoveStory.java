@@ -2,25 +2,25 @@ package ntut.csie.ezScrum.web.action.plan;
 
 import java.text.ParseException;
 import java.text.SimpleDateFormat;
-import java.util.ArrayList;
 import java.util.Date;
+import java.util.List;
 
 import javax.servlet.http.HttpServletRequest;
 import javax.servlet.http.HttpServletResponse;
-
-import ntut.csie.ezScrum.web.action.PermissionAction;
-import ntut.csie.ezScrum.web.dataObject.ProjectObject;
-import ntut.csie.ezScrum.web.dataObject.ReleaseObject;
-import ntut.csie.ezScrum.web.helper.ReleasePlanHelper;
-import ntut.csie.ezScrum.web.support.SessionManager;
 
 import org.apache.commons.logging.Log;
 import org.apache.commons.logging.LogFactory;
 import org.apache.struts.action.ActionForm;
 import org.apache.struts.action.ActionMapping;
 
+import ntut.csie.ezScrum.dao.vo.ProjectObject;
+import ntut.csie.ezScrum.dao.vo.ReleaseObject;
+import ntut.csie.ezScrum.web.action.PermissionAction;
+import ntut.csie.ezScrum.web.helper.ReleasePlanHelper;
+import ntut.csie.ezScrum.web.support.SessionManager;
+
 public class NotYetEndReleaseForMoveStory extends PermissionAction {
-	private static Log log = LogFactory.getLog(ShowReleasePlan2Action.class);
+	private static Log logger = LogFactory.getLog(NotYetEndReleaseForMoveStory.class);
 
 	@Override
 	public boolean isValidAction() {
@@ -41,9 +41,8 @@ public class NotYetEndReleaseForMoveStory extends PermissionAction {
 			HttpServletRequest request, HttpServletResponse response) {
 		// get session info
 		ProjectObject project = SessionManager.getProjectObject(request);
-		ReleasePlanHelper RPhelper = new ReleasePlanHelper(project);
-		StringBuilder result = new StringBuilder(setReleaseToJSon(RPhelper));
-		return result;
+		ReleasePlanHelper rpHelper = new ReleasePlanHelper(project);
+		return new StringBuilder(setReleaseToJSon(rpHelper));
 	}
 
 	// 透過release helper將sprint的資訊寫成JSon
@@ -51,13 +50,13 @@ public class NotYetEndReleaseForMoveStory extends PermissionAction {
 		Date today = new Date();
 		StringBuilder sprintTree = new StringBuilder("");
 
-		ArrayList<ReleaseObject> releases = releasePlanHelper.getReleases();
+		List<ReleaseObject> releases = releasePlanHelper.getReleases();
 		if (releases != null) { // 有 sprint 資訊，則抓取 sprint 的 xml 資料
 			sprintTree.append("[");
 			// 將資訊設定成 JSon 輸出格式 sprint已經開始的無法被移動
 			for (ReleaseObject release : releases) {
 				// 尚未開始的sprint
-				if (stringToDate(release.getDueDateString()).compareTo(
+				if (stringToDate(release.getEndDateString()).compareTo(
 						today) >= 0) {
 					sprintTree.append("{ID:\'" + release.getId() + "\'");
 					sprintTree.append(", Goal:\'" + release.getName()
@@ -77,8 +76,7 @@ public class NotYetEndReleaseForMoveStory extends PermissionAction {
 		try {
 			date = simpleDateFormat.parse(dateString);
 		} catch (ParseException e) {
-			// TODO Auto-generated catch block
-			e.printStackTrace();
+			logger.debug("ex: " + e.getMessage());
 		}
 		return date;
 	}

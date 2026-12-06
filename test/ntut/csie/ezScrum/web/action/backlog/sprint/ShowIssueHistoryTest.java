@@ -2,7 +2,15 @@ package ntut.csie.ezScrum.web.action.backlog.sprint;
 
 import java.io.File;
 import java.util.ArrayList;
+import java.util.List;
 
+import org.codehaus.jettison.json.JSONArray;
+import org.codehaus.jettison.json.JSONException;
+import org.codehaus.jettison.json.JSONObject;
+
+import ntut.csie.ezScrum.dao.vo.ProjectObject;
+import ntut.csie.ezScrum.dao.vo.StoryObject;
+import ntut.csie.ezScrum.dao.vo.TaskObject;
 import ntut.csie.ezScrum.issue.sql.service.core.Configuration;
 import ntut.csie.ezScrum.refactoring.manager.ProjectManager;
 import ntut.csie.ezScrum.test.CreateData.AddStoryToSprint;
@@ -17,16 +25,8 @@ import ntut.csie.ezScrum.test.CreateData.DropTask;
 import ntut.csie.ezScrum.test.CreateData.EditUnplannedItem;
 import ntut.csie.ezScrum.test.CreateData.InitialSQL;
 import ntut.csie.ezScrum.web.dataInfo.TaskInfo;
-import ntut.csie.ezScrum.web.dataObject.ProjectObject;
-import ntut.csie.ezScrum.web.dataObject.StoryObject;
-import ntut.csie.ezScrum.web.dataObject.TaskObject;
 import ntut.csie.ezScrum.web.helper.SprintBacklogHelper;
 import ntut.csie.ezScrum.web.mapper.SprintBacklogMapper;
-
-import org.codehaus.jettison.json.JSONArray;
-import org.codehaus.jettison.json.JSONException;
-import org.codehaus.jettison.json.JSONObject;
-
 import servletunit.struts.MockStrutsTestCase;
 
 public class ShowIssueHistoryTest extends MockStrutsTestCase {
@@ -42,6 +42,7 @@ public class ShowIssueHistoryTest extends MockStrutsTestCase {
 		super(testName);
 	}
 
+	@Override
 	protected void setUp() throws Exception {
 		mConfig = new Configuration();
 		mConfig.setTestMode(true);
@@ -69,6 +70,7 @@ public class ShowIssueHistoryTest extends MockStrutsTestCase {
 		ini = null;
 	}
 
+	@Override
 	protected void tearDown() throws Exception {
 		// 刪除資料庫
 		InitialSQL ini = new InitialSQL(mConfig);
@@ -91,7 +93,7 @@ public class ShowIssueHistoryTest extends MockStrutsTestCase {
 	}
 
 	public void testShowSprintBacklogTreeListInfo() throws Exception {
-		ArrayList<Long> idList = mCS.getSprintsId();
+		List<Long> idList = mCS.getSprintsId();
 		int storyCount = 1;
 		int storyEst = 2;
 		AddStoryToSprint addStoryToSprint = new AddStoryToSprint(storyCount,
@@ -116,9 +118,9 @@ public class ShowIssueHistoryTest extends MockStrutsTestCase {
 		addRequestParameter("issueType", "Task");
 		String expectedTaskName = addTaskToStory.getTasks().get(0).getName();
 		String expectedIssueType = "Task";
-		ArrayList<String> expectedDescription = genArrayList("Create Task #1",
+		List<String> expectedDescription = genArrayList("Create Task #1",
 		        "Append to Story #1");
-		ArrayList<String> expectedHistoryType = genArrayList("", "");
+		List<String> expectedHistoryType = genArrayList("", "");
 
 		// ================ set session info ========================
 		request.getSession().setAttribute("UserSession", mConfig.getUserSession());
@@ -144,7 +146,7 @@ public class ShowIssueHistoryTest extends MockStrutsTestCase {
 	 */
 	public void testShowStoryHistoryTest1() throws Exception {
 		// 加入1個 Sprint
-		ArrayList<Long> idList = mCS.getSprintsId();
+		List<Long> idList = mCS.getSprintsId();
 		long sprintId = idList.get(0);
 		// Sprint 加入1個 Story
 		AddStoryToSprint addStoryToSprint = new AddStoryToSprint(1, 1,
@@ -162,9 +164,9 @@ public class ShowIssueHistoryTest extends MockStrutsTestCase {
 		String expectedStoryId = String.valueOf(storyId);
 		String expectedSprintId = String.valueOf(sprintId);
 		String expectedIssueType = "Story";
-		ArrayList<String> expectedDescription = genArrayList("Create Story #"
+		List<String> expectedDescription = genArrayList("Create Story #"
 		        + storyId, "Append to Sprint #1");
-		ArrayList<String> expectedHistoryType = genArrayList("", "");
+		List<String> expectedHistoryType = genArrayList("", "");
 
 		addRequestParameter("sprintID", expectedSprintId);
 		addRequestParameter("issueID", expectedStoryId);
@@ -191,7 +193,7 @@ public class ShowIssueHistoryTest extends MockStrutsTestCase {
 	 */
 	public void testShowStoryHistoryTest2() throws Exception {
 		// 加入1個 Sprint
-		ArrayList<Long> idList = mCS.getSprintsId();
+		List<Long> idList = mCS.getSprintsId();
 		long sprintId = idList.get(0);
 		// Sprint 加入1個 Story
 		AddStoryToSprint addStoryToSprint = new AddStoryToSprint(1, 1,
@@ -214,9 +216,9 @@ public class ShowIssueHistoryTest extends MockStrutsTestCase {
 		String expectedStoryId = String.valueOf(storyId);
 		String expectedSprintId = String.valueOf(sprintId);
 		String expectedIssueType = "Story";
-		ArrayList<String> expectedDescription = genArrayList("Create Story #1",
+		List<String> expectedDescription = genArrayList("Create Story #1",
 		        "Append to Sprint #1", "Add Task #1");
-		ArrayList<String> expectedHistoryType = genArrayList("", "", "");
+		List<String> expectedHistoryType = genArrayList("", "", "");
 
 		addRequestParameter("sprintID", expectedSprintId);
 		addRequestParameter("issueID", expectedStoryId);
@@ -243,7 +245,7 @@ public class ShowIssueHistoryTest extends MockStrutsTestCase {
 	 */
 	public void testShowStoryHistoryTest3() throws Exception {
 		// 加入1個 Sprint
-		ArrayList<Long> idList = mCS.getSprintsId();
+		List<Long> idList = mCS.getSprintsId();
 		long sprintId = idList.get(0);
 		// Sprint 加入1個 Story
 		AddStoryToSprint addStoryToSprint = new AddStoryToSprint(1, 1,
@@ -271,9 +273,9 @@ public class ShowIssueHistoryTest extends MockStrutsTestCase {
 		String expectedStoryId = String.valueOf(storyId);
 		String expectedSprintId = String.valueOf(sprintId);
 		String expectedIssueType = "Story";
-		ArrayList<String> expectedDescription = genArrayList("Create Story #1",
+		List<String> expectedDescription = genArrayList("Create Story #1",
 		        "Append to Sprint #1", "Add Task #1", "Drop Task #1");
-		ArrayList<String> expectedHistoryType = genArrayList("", "", "", "");
+		List<String> expectedHistoryType = genArrayList("", "", "", "");
 
 		addRequestParameter("sprintID", expectedSprintId);
 		addRequestParameter("issueID", expectedStoryId);
@@ -380,9 +382,9 @@ public class ShowIssueHistoryTest extends MockStrutsTestCase {
 		// get assert data
 		String actualResponseText = response.getWriterBuffer().toString();
 		JSONObject historyObj = new JSONObject(actualResponseText);
-		ArrayList<String> expectedDescription = genArrayList("Create Task #1",
+		List<String> expectedDescription = genArrayList("Create Task #1",
 		        "Append to Story #1");
-		ArrayList<String> expectedHistoryType = genArrayList("", "");
+		List<String> expectedHistoryType = genArrayList("", "");
 
 		assertData(expectedHistoryType, expectedDescription,
 		        historyObj.getJSONArray("IssueHistories"));
@@ -438,11 +440,11 @@ public class ShowIssueHistoryTest extends MockStrutsTestCase {
 		// get assert data
 		String actualResponseText = response.getWriterBuffer().toString();
 		JSONObject historyObj = new JSONObject(actualResponseText);
-		ArrayList<String> expectedDescription = genArrayList("Create Task #1",
+		List<String> expectedDescription = genArrayList("Create Task #1",
 		        "Append to Story #1", "\"TEST_TASK_1\" => \"崩潰啦\"",
 		        "\"TEST_TASK_NOTES_1\" => \"煩死啦\"", "1 => 13", "0 => 2",
 		        "1 => 8", "admin");
-		ArrayList<String> expectedHistoryType = genArrayList("", "", "Name", "Note",
+		List<String> expectedHistoryType = genArrayList("", "", "Name", "Note",
 		        "Estimate", "Actual Hour", "Remains", "Handler");
 
 		assertData(expectedHistoryType, expectedDescription,
@@ -502,11 +504,11 @@ public class ShowIssueHistoryTest extends MockStrutsTestCase {
 		// get assert data
 		String actualResponseText = response.getWriterBuffer().toString();
 		JSONObject historyObj = new JSONObject(actualResponseText);
-		ArrayList<String> expectedDescription = genArrayList("Create Task #1",
+		List<String> expectedDescription = genArrayList("Create Task #1",
 		        "Append to Story #1", "Not Check Out => Check Out", "admin",
 		        "1 => 0", "Check Out => Done", "Done => Check Out",
 		        "Check Out => Not Check Out", "Remove handler admin");
-		ArrayList<String> expectedHistoryType = genArrayList("", "", "Status",
+		List<String> expectedHistoryType = genArrayList("", "", "Status",
 		        "Handler", "Remains", "Status", "Status", "Status", "Handler");
 
 		assertData(expectedHistoryType, expectedDescription,
@@ -575,10 +577,10 @@ public class ShowIssueHistoryTest extends MockStrutsTestCase {
 		// get assert data
 		String actualResponseText = response.getWriterBuffer().toString();
 		JSONObject historyObj = new JSONObject(actualResponseText);
-		ArrayList<String> expectedDescription = genArrayList("Create Task #1",
+		List<String> expectedDescription = genArrayList("Create Task #1",
 		        "Append to Story #1", "Not Check Out => Check Out", "admin",
 		        "admin => TEST_ACCOUNT_ID_1");
-		ArrayList<String> expectedHistoryType = genArrayList("", "", "Status",
+		List<String> expectedHistoryType = genArrayList("", "", "Status",
 		        "Handler", "Handler");
 
 		assertData(expectedHistoryType, expectedDescription,
@@ -613,8 +615,8 @@ public class ShowIssueHistoryTest extends MockStrutsTestCase {
 		verifyForward(null);
 		verifyNoActionErrors();
 
-		ArrayList<String> expectedDescription = genArrayList("Create Unplanned #1");
-		ArrayList<String> expectedHistoryType = genArrayList("");
+		List<String> expectedDescription = genArrayList("Create Unplanned #1");
+		List<String> expectedHistoryType = genArrayList("");
 		String actualResponseText = response.getWriterBuffer().toString();
 		JSONObject historyObj = new JSONObject(actualResponseText);
 
@@ -666,10 +668,10 @@ public class ShowIssueHistoryTest extends MockStrutsTestCase {
 		verifyForwardPath(null);
 		verifyForward(null);
 		verifyNoActionErrors();
-		ArrayList<String> expectedDescription = genArrayList("Create Unplanned #1",
+		List<String> expectedDescription = genArrayList("Create Unplanned #1",
 		        "\"TEST_UNPLANNED_NOTES_1\" => \"i am the update one\"",
 		        "Not Check Out => Check Out", "TEST_ACCOUNT_ID_1");
-		ArrayList<String> expectedHistoryType = genArrayList("", "Note",
+		List<String> expectedHistoryType = genArrayList("", "Note",
 		        "Status", "Handler");
 		String actualResponseText = response.getWriterBuffer().toString();
 		JSONObject historyObj = new JSONObject(actualResponseText);
@@ -725,11 +727,11 @@ public class ShowIssueHistoryTest extends MockStrutsTestCase {
 		verifyForwardPath(null);
 		verifyForward(null);
 		verifyNoActionErrors();
-		ArrayList<String> expectedDescription = genArrayList("Create Unplanned #1",
+		List<String> expectedDescription = genArrayList("Create Unplanned #1",
 				"\"TEST_UNPLANNED_NOTES_1\" => \"i am the update one\"",
 		        "Not Check Out => Check Out", "TEST_ACCOUNT_ID_1",
 		        "Check Out => Done");
-		ArrayList<String> expectedHistoryType = genArrayList("", "Note", "Status",
+		List<String> expectedHistoryType = genArrayList("", "Note", "Status",
 		        "Handler", "Status");
 		String actualResponseText = response.getWriterBuffer().toString();
 		JSONObject object = new JSONObject(actualResponseText);
@@ -743,16 +745,16 @@ public class ShowIssueHistoryTest extends MockStrutsTestCase {
 	/**
 	 * 傳入若干個字串，組合成arrayList傳出
 	 */
-	private ArrayList<String> genArrayList(String... strs) {
-		ArrayList<String> arrayList = new ArrayList<String>();
+	private List<String> genArrayList(String... strs) {
+		List<String> arrayList = new ArrayList<>();
 		for (String str : strs) {
 			arrayList.add(str);
 		}
 		return arrayList;
 	}
 
-	private void assertData(ArrayList<String> expectedHistoryType,
-	        ArrayList<String> expectedDesc, JSONArray actualData)
+	private void assertData(List<String> expectedHistoryType,
+			List<String> expectedDesc, JSONArray actualData)
 	        throws JSONException {
 		assertEquals(expectedHistoryType.size(), expectedDesc.size());
 		assertEquals(expectedDesc.size(), actualData.length());

@@ -1,13 +1,11 @@
 package ntut.csie.ezScrum.web.action.backlog.sprint;
 
 import java.io.File;
-import java.io.IOException;
 import java.util.ArrayList;
 import java.util.Date;
 import java.util.List;
 
-import org.codehaus.jettison.json.JSONObject;
-
+import ntut.csie.ezScrum.dao.vo.ProjectObject;
 import ntut.csie.ezScrum.issue.sql.service.core.Configuration;
 import ntut.csie.ezScrum.refactoring.manager.ProjectManager;
 import ntut.csie.ezScrum.test.TestTool;
@@ -17,7 +15,6 @@ import ntut.csie.ezScrum.test.CreateData.CreateProductBacklog;
 import ntut.csie.ezScrum.test.CreateData.CreateProject;
 import ntut.csie.ezScrum.test.CreateData.CreateSprint;
 import ntut.csie.ezScrum.test.CreateData.InitialSQL;
-import ntut.csie.ezScrum.web.dataObject.ProjectObject;
 import servletunit.struts.MockStrutsTestCase;
 
 public class ShowSprintBacklogListInfoActionTest extends MockStrutsTestCase{
@@ -32,6 +29,7 @@ public class ShowSprintBacklogListInfoActionTest extends MockStrutsTestCase{
 		super(testName);
 	}
 	
+	@Override
 	protected void setUp() throws Exception {
 		mConfig = new Configuration();
 		mConfig.setTestMode(true);
@@ -59,7 +57,8 @@ public class ShowSprintBacklogListInfoActionTest extends MockStrutsTestCase{
 		ini = null;
 	}
 
-	protected void tearDown() throws IOException, Exception {
+	@Override
+	protected void tearDown() throws Exception {
 		// 刪除資料庫
 		InitialSQL ini = new InitialSQL(mConfig);
 		ini.exe();
@@ -84,7 +83,7 @@ public class ShowSprintBacklogListInfoActionTest extends MockStrutsTestCase{
 	 * 沒有stories and tasks
 	 */
 	public void testShowSprintBacklogListInfo_1(){
-		ArrayList<Long> sprintsId = mCS.getSprintsId();
+		List<Long> sprintsId = mCS.getSprintsId();
 		
 		// ================ set request info ========================
 		String projectName = mProject.getName();
@@ -112,7 +111,7 @@ public class ShowSprintBacklogListInfoActionTest extends MockStrutsTestCase{
 	 * @throws Exception 
 	 */
 	public void testShowSprintBacklogListInfo_2() throws Exception{
-		ArrayList<Long> sprintsId = mCS.getSprintsId();
+		List<Long> sprintsId = mCS.getSprintsId();
 		int storyCount = 1;
 		int storyEst = 5;
 		AddStoryToSprint addStoryToSprint = new AddStoryToSprint(storyCount, storyEst, sprintsId.size(), mCP, CreateProductBacklog.COLUMN_TYPE_EST);
@@ -168,7 +167,7 @@ public class ShowSprintBacklogListInfoActionTest extends MockStrutsTestCase{
 	}
 	
 	public void testShowSprintBacklogListInfo_3() throws Exception {
-		ArrayList<Long> sprintsId = mCS.getSprintsId();
+		List<Long> sprintsId = mCS.getSprintsId();
 		int storyCount = 1;
 		int storyEst = 2;
 		AddStoryToSprint addStoryToSprint = new AddStoryToSprint(storyCount, storyEst, sprintsId.size(), mCP, CreateProductBacklog.COLUMN_TYPE_EST);
@@ -212,7 +211,7 @@ public class ShowSprintBacklogListInfoActionTest extends MockStrutsTestCase{
 		String taskType = "Task";
 		long taskId = addTaskToStory.getTasks().get(0).getId();
 		String taskName = addTaskToStory.getTasks().get(0).getName();
-		int taskEstimate = addTaskToStory.getTasks().get(0).getEstimate();
+		double taskEstimate = addTaskToStory.getTasks().get(0).getEstimate();
 		String taskStatus = addTaskToStory.getTasks().get(0).getStatusString();
 		String taskNotes = addTaskToStory.getTasks().get(0).getNotes();
 

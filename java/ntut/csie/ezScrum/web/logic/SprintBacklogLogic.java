@@ -5,24 +5,30 @@ import java.util.ArrayList;
 import java.util.Calendar;
 import java.util.Comparator;
 import java.util.Date;
+import java.util.List;
 
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
+
+import edu.emory.mathcs.backport.java.util.Collections;
+import ntut.csie.ezScrum.dao.vo.AccountObject;
+import ntut.csie.ezScrum.dao.vo.ProjectObject;
+import ntut.csie.ezScrum.dao.vo.SprintObject;
+import ntut.csie.ezScrum.dao.vo.StoryObject;
 import ntut.csie.ezScrum.iteration.core.ScrumEnum;
-import ntut.csie.ezScrum.web.dataObject.AccountObject;
-import ntut.csie.ezScrum.web.dataObject.ProjectObject;
-import ntut.csie.ezScrum.web.dataObject.SprintObject;
-import ntut.csie.ezScrum.web.dataObject.StoryObject;
-import ntut.csie.ezScrum.web.dataObject.TaskObject;
 import ntut.csie.ezScrum.web.mapper.SprintBacklogMapper;
 import ntut.csie.jcis.core.util.DateUtil;
-import edu.emory.mathcs.backport.java.util.Collections;
 
 public class SprintBacklogLogic {
+	
+	private static Logger logger = LoggerFactory.getLogger(SprintBacklogLogic.class);
+	
 	private ProjectObject mProject;
 	private SprintBacklogMapper mSprintBacklogMapper;
 
 	// 儲存目前處理過的 Sprint Date Column
-	private ArrayList<SprintBacklogDateColumn> mCurrentCols = null;
-	private ArrayList<Date> mDates = null;
+	private List<SprintBacklogDateColumn> mCurrentCols = null;
+	private List<Date> mDates = null;
 
 	public SprintBacklogLogic(ProjectObject project) {
 		mProject = project;
@@ -103,7 +109,7 @@ public class SprintBacklogLogic {
 			handlerId = handler.getId();
 		}
 
-		ArrayList<Long> partnersId = new ArrayList<Long>();
+		List<Long> partnersId = new ArrayList<>();
 
 		for (String partnerUsername : partners.split(";")) {
 			AccountObject partner = AccountObject.get(partnerUsername);
@@ -116,7 +122,7 @@ public class SprintBacklogLogic {
 				notes, closeDate);
 	}
 
-	public void closeTask(long id, String name, String notes, int actual,
+	public void closeTask(long id, String name, String notes, double actual,
 			String changeDate) {
 		Date closeDate = parseToDate(changeDate);
 		mSprintBacklogMapper.closeTask(id, name, notes, actual, closeDate);
@@ -155,14 +161,14 @@ public class SprintBacklogLogic {
 	 * @param availableDays
 	 * @return
 	 */
-	public ArrayList<SprintBacklogDateColumn> getSprintBacklogDates(
+	public List<SprintBacklogDateColumn> getSprintBacklogDates(
 			Date startDate, int availableDays) {
 		if (startDate == null) {
-			return new ArrayList<SprintBacklogDateColumn>();
+			return new ArrayList<>();
 		}
 
-		ArrayList<SprintBacklogDateColumn> dateColumns = new ArrayList<SprintBacklogDateColumn>();
-		ArrayList<Date> dates = new ArrayList<Date>();
+		List<SprintBacklogDateColumn> dateColumns = new ArrayList<>();
+		List<Date> dates = new ArrayList<>();
 
 		Calendar cal = Calendar.getInstance();
 		cal.setTime(startDate); // 設定為現在時間
@@ -189,11 +195,11 @@ public class SprintBacklogLogic {
 		return dateColumns;
 	}
 
-	public ArrayList<SprintBacklogDateColumn> getCurrentDateColumns() {
+	public List<SprintBacklogDateColumn> getCurrentDateColumns() {
 		return mCurrentCols;
 	}
 
-	public ArrayList<Date> getCurrentDateList() {
+	public List<Date> getCurrentDateList() {
 		return mDates;
 	}
 
@@ -230,9 +236,8 @@ public class SprintBacklogLogic {
 		if (startDate == null || endDate == null) {
 			return null;
 		}
-		Date workDate = DateUtil.nearWorkDate(endDate,
-				DateUtil.FRONT_DIRECTION);
-		if (workDate.getTime() < startDate.getTime())
+		Date workDate = DateUtil.nearWorkDate(endDate, DateUtil.FRONT_DIRECTION);
+		if (workDate.before(startDate))
 			return endDate;
 		return workDate;
 	}
@@ -250,7 +255,7 @@ public class SprintBacklogLogic {
 		calendar.setTime(getSprintStartWorkDate());
 		long endTime = getSprintEndWorkDate().getTime();
 
-		while (!(calendar.getTimeInMillis() > endTime)) {
+		while (calendar.getTimeInMillis() <= endTime) {
 			// 扣除假日
 			if (!DateUtil.isHoliday(calendar.getTime())) {
 				dayOfSprint++;
@@ -267,13 +272,13 @@ public class SprintBacklogLogic {
 				+ oneDay - 1));
 	}
 
-	public ArrayList<StoryObject> getStoriesSortedByIdInSprint() {
-		ArrayList<StoryObject> stories = mSprintBacklogMapper.getStoriesInSprint();
+	public List<StoryObject> getStoriesSortedByIdInSprint() {
+		List<StoryObject> stories = mSprintBacklogMapper.getStoriesInSprint();
 		return sort(stories, "");
 	}
 
-	public ArrayList<StoryObject> getStoriesSortedByImpInSprint() {
-		ArrayList<StoryObject> stories = mSprintBacklogMapper.getStoriesInSprint();
+	public List<StoryObject> getStoriesSortedByImpInSprint() {
+		List<StoryObject> stories = mSprintBacklogMapper.getStoriesInSprint();
 		return sort(stories, "IMP");
 	}
 
@@ -284,8 +289,7 @@ public class SprintBacklogLogic {
 	 * @param sortedColumn
 	 * @return sorted stories
 	 */
-	private ArrayList<StoryObject> sort(ArrayList<StoryObject> stories,
-			String sortedColumn) {
+	private List<StoryObject> sort(List<StoryObject> stories, String sortedColumn) {
 		if (sortedColumn.equals("EST")) {
 			Collections.sort(stories, new StoryComparator(
 					StoryComparator.TYPE_EST));
@@ -327,10 +331,10 @@ public class SprintBacklogLogic {
 	 * @author cutecool
 	 */
 	private class StoryComparator implements Comparator<StoryObject> {
-		public final static int TYPE_EST = 1;
-		public final static int TYPE_IMP = 2;
-		public final static int TYPE_VAL = 3;
-		public final static int TYPE_ID = 4;
+		public static final int TYPE_EST = 1;
+		public static final int TYPE_IMP = 2;
+		public static final int TYPE_VAL = 3;
+		public static final int TYPE_ID = 4;
 		private int mType = -1;
 
 		public StoryComparator(int columnType) {
@@ -351,7 +355,7 @@ public class SprintBacklogLogic {
 		}
 	}
 	
-	public void addStoriesToSprint(ArrayList<Long> storiesId, long sprintId) {
+	public void addStoriesToSprint(List<Long> storiesId, long sprintId) {
 		for (long storyId : storiesId) {
 			StoryObject story = mSprintBacklogMapper.getStory(storyId);
 			if (sprintId > 0 && story != null) {

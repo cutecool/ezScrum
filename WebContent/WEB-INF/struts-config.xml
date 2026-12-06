@@ -128,7 +128,7 @@
 	            <forward name="error" path="/Error.jsp" />
 	        </action>
     		<action path="/AjaxGetHandlerList"		type="ntut.csie.ezScrum.web.action.backlog.AjaxGetHandlerListAction" />
-    		<action path="/AjaxGetHandlerListAll"	type="ntut.csie.ezScrum.web.action.backlog.AjaxGetHandlerListWithAllAction" />
+    		<action path="/AjaxGetHandlerListAll"	type="ntut.csie.ezScrum.web.action.handler.AjaxGetHandlerListWithAllAction" />
     			<!-- Story Action -->
 			<action path="/ajaxRemoveSprintBacklog"			type="ntut.csie.ezScrum.web.action.backlog.AjaxRemoveSprintBacklogAction" />
 			<action path="/ajaxAddSprintTask"				type="ntut.csie.ezScrum.web.action.backlog.AjaxAddSprintTaskAction" />
@@ -314,7 +314,7 @@
     	
     	
 		<!-- ntut.csie.ezScrum.web.action.report -->
-		<action path="/GetTaskBoardDescription"			type="ntut.csie.ezScrum.web.action.report.AjaxGetTaskBoardDescriptionAction" />
+		<action path="/GetTaskBoardDescription"			type="ntut.csie.ezScrum.web.action.taskboard.AjaxGetTaskBoardDescriptionAction" />
    		<action path="/GetSprintInfoForTaskBoard"		type="ntut.csie.ezScrum.web.action.report.GetSprintInfoForTaskBoardAction" />
     	<action path="/getTaskBoardStoryTaskList"		type="ntut.csie.ezScrum.web.action.report.AjaxGetTaskBoardStoryTaskList"/>
     	<action path="/getTaskBoardStoryTaskList2"		type="ntut.csie.ezScrum.web.action.report.AjaxGetTaskBoardStoryTaskListByGuest"/>

@@ -1,0 +1,54 @@
+package ntut.csie.ezScrum.web.action.handler;
+
+import javax.servlet.http.HttpServletRequest;
+import javax.servlet.http.HttpServletResponse;
+
+import org.apache.struts.action.ActionForm;
+import org.apache.struts.action.ActionMapping;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
+
+import com.ezscrum.common.usecase.UsecaseException;
+
+import ntut.csie.ezScrum.dao.AccountDao;
+import ntut.csie.ezScrum.dao.vo.ProjectObject;
+import com.ezscrum.handler.usecase.GetHandlersInput;
+import com.ezscrum.handler.usecase.GetHandlersInteractor;
+import com.ezscrum.handler.usecase.GetHandlersInteractorImpl;
+import ntut.csie.ezScrum.web.action.PermissionAction;
+import ntut.csie.ezScrum.web.support.SessionManager;
+
+public class AjaxGetHandlerListWithAllAction extends PermissionAction {
+	private static Logger logger = LoggerFactory.getLogger(AjaxGetHandlerListWithAllAction.class);
+	
+	@Override
+	public boolean isValidAction() {
+		return true;
+	}
+
+	@Override
+	public boolean isXML() {
+		return true;
+	}
+
+	@Override
+	public StringBuilder getResponse(ActionMapping mapping, ActionForm form, HttpServletRequest request,
+			HttpServletResponse response) {
+
+		logger.info("Get Handler List With All in AjaxGetHandlerListWithAllAction");
+
+		ProjectObject project = SessionManager.getProjectObject(request);
+		GetHandlersInput input = new GetHandlersInput();
+		input.setPrijectId(project.getId());
+		GetHandlersPresenter output = new GetHandlersPresenter();
+		GetHandlersInteractor interactor = new GetHandlersInteractorImpl(AccountDao.getInstance());
+		
+		try {
+			interactor.execute(input, output);
+			return output.getHandlersResponse();
+		} catch (UsecaseException ex) {
+			logger.error("Failed to get Handlers, ex: {}", ex.getMessage(), ex);
+			return new StringBuilder();
+		}
+	}
+}

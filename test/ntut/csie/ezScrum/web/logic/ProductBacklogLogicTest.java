@@ -1,10 +1,19 @@
 package ntut.csie.ezScrum.web.logic;
 
 import static org.junit.Assert.assertEquals;
+import static org.junit.Assert.assertNull;
 import static org.junit.Assert.assertTrue;
 
 import java.util.ArrayList;
+import java.util.List;
 
+import org.junit.After;
+import org.junit.Before;
+import org.junit.Test;
+
+import ntut.csie.ezScrum.dao.vo.ProjectObject;
+import ntut.csie.ezScrum.dao.vo.ReleaseObject;
+import ntut.csie.ezScrum.dao.vo.StoryObject;
 import ntut.csie.ezScrum.issue.sql.service.core.Configuration;
 import ntut.csie.ezScrum.refactoring.manager.ProjectManager;
 import ntut.csie.ezScrum.test.CreateData.AddSprintToRelease;
@@ -14,13 +23,6 @@ import ntut.csie.ezScrum.test.CreateData.CreateProject;
 import ntut.csie.ezScrum.test.CreateData.CreateRelease;
 import ntut.csie.ezScrum.test.CreateData.CreateSprint;
 import ntut.csie.ezScrum.test.CreateData.InitialSQL;
-import ntut.csie.ezScrum.web.dataObject.ProjectObject;
-import ntut.csie.ezScrum.web.dataObject.ReleaseObject;
-import ntut.csie.ezScrum.web.dataObject.StoryObject;
-
-import org.junit.After;
-import org.junit.Before;
-import org.junit.Test;
 
 public class ProductBacklogLogicTest {
 	private ProductBacklogLogic mProductBacklogLogic = null;
@@ -102,18 +104,18 @@ public class ProductBacklogLogicTest {
 		assertEquals(3, mCS.getSprints().get(0).getStories().size());
 		assertEquals(3, mCS.getSprints().get(1).getStories().size());
 		assertEquals(1, mASTS.getStories().get(0).getId());
-		assertEquals(1, mASTS.getStories().get(0).getSprintId());
+		assertEquals(1, mASTS.getStories().get(0).getSprintId().longValue());
 		assertEquals(2, mASTS.getStories().get(1).getId());
-		assertEquals(1, mASTS.getStories().get(1).getSprintId());
+		assertEquals(1, mASTS.getStories().get(1).getSprintId().longValue());
 		assertEquals(3, mASTS.getStories().get(2).getId());
-		assertEquals(1, mASTS.getStories().get(2).getSprintId());
+		assertEquals(1, mASTS.getStories().get(2).getSprintId().longValue());
 		assertEquals(4, mASTS.getStories().get(3).getId());
-		assertEquals(2, mASTS.getStories().get(3).getSprintId());
+		assertEquals(2, mASTS.getStories().get(3).getSprintId().longValue());
 		assertEquals(5, mASTS.getStories().get(4).getId());
-		assertEquals(2, mASTS.getStories().get(4).getSprintId());
+		assertEquals(2, mASTS.getStories().get(4).getSprintId().longValue());
 		assertEquals(6, mASTS.getStories().get(5).getId());
-		assertEquals(2, mASTS.getStories().get(5).getSprintId());
-		ArrayList<Long> storiesId = new ArrayList<Long>();
+		assertEquals(2, mASTS.getStories().get(5).getSprintId().longValue());
+		List<Long> storiesId = new ArrayList<>();
 		storiesId.add(1l);
 		storiesId.add(2l);
 		storiesId.add(3l);
@@ -121,18 +123,18 @@ public class ProductBacklogLogicTest {
 		assertEquals(0, mCS.getSprints().get(0).getStories().size());
 		assertEquals(6, mCS.getSprints().get(1).getStories().size());
 		assertEquals(1, StoryObject.get(mASTS.getStories().get(0).getId()).getId());
-		assertEquals(2, StoryObject.get(mASTS.getStories().get(0).getId()).getSprintId());
+		assertEquals(2, StoryObject.get(mASTS.getStories().get(0).getId()).getSprintId().longValue());
 		assertEquals(2, StoryObject.get(mASTS.getStories().get(1).getId()).getId());
-		assertEquals(2, StoryObject.get(mASTS.getStories().get(1).getId()).getSprintId());
+		assertEquals(2, StoryObject.get(mASTS.getStories().get(1).getId()).getSprintId().longValue());
 		assertEquals(3, StoryObject.get(mASTS.getStories().get(2).getId()).getId());
-		assertEquals(2, StoryObject.get(mASTS.getStories().get(2).getId()).getSprintId());
+		assertEquals(2, StoryObject.get(mASTS.getStories().get(2).getId()).getSprintId().longValue());
 		assertEquals(4, StoryObject.get(mASTS.getStories().get(3).getId()).getId());
-		assertEquals(2, StoryObject.get(mASTS.getStories().get(3).getId()).getSprintId());
+		assertEquals(2, StoryObject.get(mASTS.getStories().get(3).getId()).getSprintId().longValue());
 		assertEquals(5, StoryObject.get(mASTS.getStories().get(4).getId()).getId());
-		assertEquals(2, StoryObject.get(mASTS.getStories().get(4).getId()).getSprintId());
+		assertEquals(2, StoryObject.get(mASTS.getStories().get(4).getId()).getSprintId().longValue());
 		assertEquals(6, StoryObject.get(mASTS.getStories().get(5).getId()).getId());
-		assertEquals(2, StoryObject.get(mASTS.getStories().get(5).getId()).getSprintId());
-		ArrayList<Long> storiesId2 = new ArrayList<Long>();
+		assertEquals(2, StoryObject.get(mASTS.getStories().get(5).getId()).getSprintId().longValue());
+		List<Long> storiesId2 = new ArrayList<>();
 		storiesId2.add(4l);
 		storiesId2.add(5l);
 		storiesId2.add(6l);
@@ -140,17 +142,17 @@ public class ProductBacklogLogicTest {
 		assertEquals(3, mCS.getSprints().get(0).getStories().size());
 		assertEquals(3, mCS.getSprints().get(1).getStories().size());
 		assertEquals(1, StoryObject.get(mASTS.getStories().get(0).getId()).getId());
-		assertEquals(2, StoryObject.get(mASTS.getStories().get(0).getId()).getSprintId());
+		assertEquals(2, StoryObject.get(mASTS.getStories().get(0).getId()).getSprintId().longValue());
 		assertEquals(2, StoryObject.get(mASTS.getStories().get(1).getId()).getId());
-		assertEquals(2, StoryObject.get(mASTS.getStories().get(1).getId()).getSprintId());
+		assertEquals(2, StoryObject.get(mASTS.getStories().get(1).getId()).getSprintId().longValue());
 		assertEquals(3, StoryObject.get(mASTS.getStories().get(2).getId()).getId());
-		assertEquals(2, StoryObject.get(mASTS.getStories().get(2).getId()).getSprintId());
+		assertEquals(2, StoryObject.get(mASTS.getStories().get(2).getId()).getSprintId().longValue());
 		assertEquals(4, StoryObject.get(mASTS.getStories().get(3).getId()).getId());
-		assertEquals(1, StoryObject.get(mASTS.getStories().get(3).getId()).getSprintId());
+		assertEquals(1, StoryObject.get(mASTS.getStories().get(3).getId()).getSprintId().longValue());
 		assertEquals(5, StoryObject.get(mASTS.getStories().get(4).getId()).getId());
-		assertEquals(1, StoryObject.get(mASTS.getStories().get(4).getId()).getSprintId());
+		assertEquals(1, StoryObject.get(mASTS.getStories().get(4).getId()).getSprintId().longValue());
 		assertEquals(6, StoryObject.get(mASTS.getStories().get(5).getId()).getId());
-		assertEquals(1, StoryObject.get(mASTS.getStories().get(5).getId()).getSprintId());
+		assertEquals(1, StoryObject.get(mASTS.getStories().get(5).getId()).getSprintId().longValue());
 	}
 	
 	@Test
@@ -158,18 +160,18 @@ public class ProductBacklogLogicTest {
 		assertEquals(3, mCS.getSprints().get(0).getStories().size());
 		assertEquals(3, mCS.getSprints().get(1).getStories().size());
 		assertEquals(1, mASTS.getStories().get(0).getId());
-		assertEquals(1, mASTS.getStories().get(0).getSprintId());
+		assertEquals(1, mASTS.getStories().get(0).getSprintId().longValue());
 		assertEquals(2, mASTS.getStories().get(1).getId());
-		assertEquals(1, mASTS.getStories().get(1).getSprintId());
+		assertEquals(1, mASTS.getStories().get(1).getSprintId().longValue());
 		assertEquals(3, mASTS.getStories().get(2).getId());
-		assertEquals(1, mASTS.getStories().get(2).getSprintId());
+		assertEquals(1, mASTS.getStories().get(2).getSprintId().longValue());
 		assertEquals(4, mASTS.getStories().get(3).getId());
-		assertEquals(2, mASTS.getStories().get(3).getSprintId());
+		assertEquals(2, mASTS.getStories().get(3).getSprintId().longValue());
 		assertEquals(5, mASTS.getStories().get(4).getId());
-		assertEquals(2, mASTS.getStories().get(4).getSprintId());
+		assertEquals(2, mASTS.getStories().get(4).getSprintId().longValue());
 		assertEquals(6, mASTS.getStories().get(5).getId());
-		assertEquals(2, mASTS.getStories().get(5).getSprintId());
-		ArrayList<Long> storiesId = new ArrayList<Long>();
+		assertEquals(2, mASTS.getStories().get(5).getSprintId().longValue());
+		List<Long> storiesId = new ArrayList<>();
 		storiesId.add(1l);
 		storiesId.add(2l);
 		storiesId.add(3l);
@@ -180,28 +182,28 @@ public class ProductBacklogLogicTest {
 		assertEquals(3, mCS.getSprints().get(0).getStories().size());
 		assertEquals(3, mCS.getSprints().get(1).getStories().size());
 		assertEquals(1, StoryObject.get(mASTS.getStories().get(0).getId()).getId());
-		assertEquals(1, StoryObject.get(mASTS.getStories().get(0).getId()).getSprintId());
+		assertEquals(1, StoryObject.get(mASTS.getStories().get(0).getId()).getSprintId().longValue());
 		assertEquals(2, StoryObject.get(mASTS.getStories().get(1).getId()).getId());
-		assertEquals(1, StoryObject.get(mASTS.getStories().get(1).getId()).getSprintId());
+		assertEquals(1, StoryObject.get(mASTS.getStories().get(1).getId()).getSprintId().longValue());
 		assertEquals(3, StoryObject.get(mASTS.getStories().get(2).getId()).getId());
-		assertEquals(1, StoryObject.get(mASTS.getStories().get(2).getId()).getSprintId());
+		assertEquals(1, StoryObject.get(mASTS.getStories().get(2).getId()).getSprintId().longValue());
 		assertEquals(4, StoryObject.get(mASTS.getStories().get(3).getId()).getId());
-		assertEquals(2, StoryObject.get(mASTS.getStories().get(3).getId()).getSprintId());
+		assertEquals(2, StoryObject.get(mASTS.getStories().get(3).getId()).getSprintId().longValue());
 		assertEquals(5, StoryObject.get(mASTS.getStories().get(4).getId()).getId());
-		assertEquals(2, StoryObject.get(mASTS.getStories().get(4).getId()).getSprintId());
+		assertEquals(2, StoryObject.get(mASTS.getStories().get(4).getId()).getSprintId().longValue());
 		assertEquals(6, StoryObject.get(mASTS.getStories().get(5).getId()).getId());
-		assertEquals(2, StoryObject.get(mASTS.getStories().get(5).getId()).getSprintId());
+		assertEquals(2, StoryObject.get(mASTS.getStories().get(5).getId()).getSprintId().longValue());
 	}
 	
 	@Test
 	public void testGetExistingStories() {
 		assertEquals(0, mProductBacklogLogic.getExistingStories().size());
-		ArrayList<StoryObject> stories = mASTS.getStories();
-		stories.get(1).setSprintId(-1).save();
+		List<StoryObject> stories = mASTS.getStories();
+		stories.get(1).setSprintId(null).save();
 		assertEquals(1, mProductBacklogLogic.getExistingStories().size());
 		StoryObject addableStory = mProductBacklogLogic.getExistingStories().get(0);
 		assertEquals(stories.get(1).getId(), addableStory.getId());
-		assertEquals(-1, addableStory.getSprintId());
+		assertNull(addableStory.getSprintId());
 	}
 	
 	@Test
@@ -209,10 +211,11 @@ public class ProductBacklogLogicTest {
 		ProjectObject project = mCP.getAllProjects().get(0);
 		long projectId = project.getId();
 		for (int i = 0; i < 3; i++) {
-			StoryObject story = new StoryObject(projectId);
-			story.setName("Test_" + i).setImportance(i*5+10).save();;
+			StoryObject story = new StoryObject();
+			story.setProjectId(projectId);
+			story.setName("Test_" + i).setImportance(i*5+10).save();
 		}
-		ArrayList<StoryObject> stories = mProductBacklogLogic.getStories();
+		List<StoryObject> stories = mProductBacklogLogic.getStories();
 		for (int i = 0; i < stories.size() - 1; i++) {
 			StoryObject story1 = stories.get(i);
 			StoryObject story2 = stories.get(i+1);
@@ -223,11 +226,11 @@ public class ProductBacklogLogicTest {
 	@Test
 	public void testGetStoriesByRelease() {
 		ReleaseObject release = mCR.getReleases().get(0);
-		ArrayList<StoryObject> stories = mProductBacklogLogic.getStoriesByRelease(release);
+		List<StoryObject> stories = mProductBacklogLogic.getStoriesByRelease(release);
 		assertEquals(6, stories.size());
 		
 		// remove one of stories from sprint
-		mASTS.getStories().get(0).setSprintId(-1).save();
+		mASTS.getStories().get(0).setSprintId(null).save();
 		stories = mProductBacklogLogic.getStoriesByRelease(release);
 		assertEquals(5, stories.size());
 		
@@ -262,7 +265,7 @@ public class ProductBacklogLogicTest {
 		story6.setStatus(StoryObject.STATUS_DONE).save();
 		
 		// call GetUnclosedStories
-		ArrayList<StoryObject> actualStories = mProductBacklogLogic.getUnclosedStories();
+		List<StoryObject> actualStories = mProductBacklogLogic.getUnclosedStories();
 		
 		// assert
 		assertEquals(3, actualStories.size());
@@ -281,9 +284,9 @@ public class ProductBacklogLogicTest {
 		StoryObject story5 = mASTS.getStories().get(4);
 		StoryObject story6 = mASTS.getStories().get(5);
 		// remove from sprint
-		story1.setSprintId(StoryObject.NO_PARENT).save();
-		story3.setSprintId(StoryObject.NO_PARENT).save();
-		story5.setSprintId(StoryObject.NO_PARENT).save();
+		story1.setSprintId(null).save();
+		story3.setSprintId(null).save();
+		story5.setSprintId(null).save();
 		// close story
 		story2.setStatus(StoryObject.STATUS_DONE).save();
 		story4.setStatus(StoryObject.STATUS_DONE).save();

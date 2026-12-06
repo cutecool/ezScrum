@@ -3,20 +3,21 @@ package ntut.csie.ezScrum.web.helper;
 import static org.junit.Assert.assertEquals;
 
 import java.util.ArrayList;
+import java.util.List;
 
+import org.junit.After;
+import org.junit.Before;
+import org.junit.Test;
+
+import ntut.csie.ezScrum.dao.vo.ProjectObject;
+import ntut.csie.ezScrum.dao.vo.UnplannedObject;
 import ntut.csie.ezScrum.issue.sql.service.core.Configuration;
 import ntut.csie.ezScrum.refactoring.manager.ProjectManager;
 import ntut.csie.ezScrum.test.CreateData.CreateProject;
 import ntut.csie.ezScrum.test.CreateData.CreateSprint;
 import ntut.csie.ezScrum.test.CreateData.CreateUnplannedItem;
 import ntut.csie.ezScrum.test.CreateData.InitialSQL;
-import ntut.csie.ezScrum.web.dataObject.ProjectObject;
-import ntut.csie.ezScrum.web.dataObject.UnplannedObject;
 import ntut.csie.ezScrum.web.support.TranslateSpecialChar;
-
-import org.junit.After;
-import org.junit.Before;
-import org.junit.Test;
 
 public class UnplannedItemHelperTest {
 
@@ -43,9 +44,6 @@ public class UnplannedItemHelperTest {
 
 		mProject = mCP.getAllProjects().get(0);
 		mUnplannedHelper = new UnplannedItemHelper(mProject);
-
-		// release
-		ini = null;
 	}
 
 	@After
@@ -60,17 +58,11 @@ public class UnplannedItemHelperTest {
 
 		mConfig.setTestMode(false);
 		mConfig.save();
-
-		// release
-		ini = null;
-		mCP = null;
-		mCS = null;
-		mConfig = null;
 	}
 
 	@Test
 	public void testGetListXML_ThereIsNoAnySprint() {
-		ArrayList<UnplannedObject> unplanneds = new ArrayList<UnplannedObject>();
+		List<UnplannedObject> unplanneds = new ArrayList<>();
 		String selectSprint = "-1";
 
 		String expected = genXML(selectSprint, unplanneds);
@@ -80,7 +72,7 @@ public class UnplannedItemHelperTest {
 
 	@Test
 	public void testGetListXML_DefaultSelectSprint() {
-		ArrayList<UnplannedObject> unplanneds = null;
+		List<UnplannedObject> unplanneds = null;
 		long sprintId;
 		String selectSprint = "";
 
@@ -104,7 +96,7 @@ public class UnplannedItemHelperTest {
 
 	@Test
 	public void testGetListXML_SelectOneSprint() {
-		ArrayList<UnplannedObject> unplanneds = null;
+		List<UnplannedObject> unplanneds = null;
 		long sprintId;
 		String selectSprint;
 
@@ -146,7 +138,7 @@ public class UnplannedItemHelperTest {
 		mCUI = new CreateUnplannedItem(3, mCP, mCS);
 		mCUI.exe();
 
-		ArrayList<UnplannedObject> unplanneds = mCUI.getUnplanneds();
+		List<UnplannedObject> unplanneds = mCUI.getUnplanneds();
 		String selectSprint = "ALL";
 
 		String expected = genXML(selectSprint, unplanneds);
@@ -154,7 +146,7 @@ public class UnplannedItemHelperTest {
 		assertEquals(expected, actualed);
 	}
 
-	private String genXML(String selectSprint, ArrayList<UnplannedObject> unplanneds) {
+	private String genXML(String selectSprint, List<UnplannedObject> unplanneds) {
 		StringBuilder result = new StringBuilder();
 		result.append("<UnplannedItems><Sprint>")
 		        .append("<Id>").append(selectSprint).append("</Id>")
@@ -162,16 +154,16 @@ public class UnplannedItemHelperTest {
 		        .append("</Sprint>");
 		for (UnplannedObject unplanned : unplanneds) {
 			result.append("<UnplannedItem>")
-			        .append("<Id>").append(unplanned.getId()).append("</Id>")
+			        .append("<Id>").append(unplanned.getObjectId()).append("</Id>")
 			        .append("<Link></Link>")
-			        .append("<Name>").append(TranslateSpecialChar.TranslateXMLChar(unplanned.getName())).append("</Name>")
-			        .append("<SprintID>").append(unplanned.getSprintId()).append("</SprintID>")
-			        .append("<Estimate>").append(unplanned.getEstimate()).append("</Estimate>")
-			        .append("<Status>").append(unplanned.getStatusString()).append("</Status>")
+			        .append("<Name>").append(TranslateSpecialChar.translateXMLChar(unplanned.getName())).append("</Name>")
+			        .append("<SprintID>").append(unplanned.getSprintObjectId()).append("</SprintID>")
+			        .append("<Estimate>").append(unplanned.getEstimation()).append("</Estimate>")
+			        .append("<Status>").append(unplanned.getStatus().getName()).append("</Status>")
 			        .append("<ActualHour>").append(unplanned.getActual()).append("</ActualHour>")
 			        .append("<Handler>").append(unplanned.getHandlerName()).append("</Handler>")
 			        .append("<Partners>").append(unplanned.getPartnersUsername()).append("</Partners>")
-			        .append("<Notes>").append(TranslateSpecialChar.TranslateXMLChar(unplanned.getNotes())).append("</Notes>")
+			        .append("<Notes>").append(TranslateSpecialChar.translateXMLChar(unplanned.getNotes())).append("</Notes>")
 			        .append("</UnplannedItem>");
 		}
 		result.append("</UnplannedItems>");

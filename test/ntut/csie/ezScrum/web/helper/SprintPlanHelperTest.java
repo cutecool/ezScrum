@@ -3,21 +3,20 @@ package ntut.csie.ezScrum.web.helper;
 import static org.junit.Assert.assertEquals;
 import static org.junit.Assert.assertNull;
 
-import java.io.IOException;
 import java.util.Calendar;
 import java.util.Date;
 
+import org.junit.After;
+import org.junit.Before;
+import org.junit.Test;
+
+import ntut.csie.ezScrum.dao.vo.SprintObject;
 import ntut.csie.ezScrum.issue.sql.service.core.Configuration;
 import ntut.csie.ezScrum.refactoring.manager.ProjectManager;
 import ntut.csie.ezScrum.test.CreateData.CreateProject;
 import ntut.csie.ezScrum.test.CreateData.CreateSprint;
 import ntut.csie.ezScrum.test.CreateData.InitialSQL;
-import ntut.csie.ezScrum.web.dataObject.SprintObject;
-import ntut.csie.jcis.core.util.DateUtil;
-
-import org.junit.After;
-import org.junit.Before;
-import org.junit.Test;
+import ntut.csie.ezScrum.util.DateUtil;
 
 public class SprintPlanHelperTest {
 	private SprintPlanHelper mSprintPlanHelper;
@@ -28,7 +27,7 @@ public class SprintPlanHelperTest {
 	private Configuration mConfig = null;
 
 	@Before
-	public void setUp() throws Exception {
+	public void setUp() {
 		mConfig = new Configuration();
 		mConfig.setTestMode(true);
 		mConfig.save();
@@ -47,7 +46,7 @@ public class SprintPlanHelperTest {
 	}
 
 	@After
-	public void tearDown() throws IOException, Exception {
+	public void tearDown() {
 		InitialSQL ini = new InitialSQL(mConfig);
 		ini.exe(); // 初始化 SQL
 
@@ -80,8 +79,10 @@ public class SprintPlanHelperTest {
 	public void testGetNextDemoDate_BeforeEverySprint() {
 		// Modify first sprint
 		SprintObject firstSprint = SprintObject.get(mCS.getSprintsId().get(0));
-		firstSprint.setStartDate("2015/06/01").setDueDate("2015/06/15")
-				.setDemoDate("2015/06/15").save();
+		firstSprint.setStartDate(DateUtil.stringToDate("2015/06/01"))
+					.setEndDate(DateUtil.stringToDate("2015/06/15"))
+					.setDemoDate(DateUtil.stringToDate("2015/06/15"))
+					.save();
 		// Call GetNextDemoDate
 		String actualNextDamoDate = mSprintPlanHelper.getNextDemoDate();
 		// Get second sprint
@@ -94,16 +95,22 @@ public class SprintPlanHelperTest {
 	public void testGetNextDemoDate_AfterEverySprint() {
 		// Modify first sprint
 		SprintObject firstSprint = SprintObject.get(mCS.getSprintsId().get(0));
-		firstSprint.setStartDate("2015/06/01").setDueDate("2015/06/15")
-				.setDemoDate("2015/06/15").save();
+		firstSprint.setStartDate(DateUtil.stringToDate("2015/06/01"))
+					.setEndDate(DateUtil.stringToDate("2015/06/15"))
+					.setDemoDate(DateUtil.stringToDate("2015/06/15"))
+					.save();
 		// Modify second sprint
 		SprintObject secondSprint = SprintObject.get(mCS.getSprintsId().get(1));
-		secondSprint.setStartDate("2015/06/16").setDueDate("2015/06/30")
-				.setDemoDate("2015/06/30").save();
+		secondSprint.setStartDate(DateUtil.stringToDate("2015/06/16"))
+					.setEndDate(DateUtil.stringToDate("2015/06/30"))
+					.setDemoDate(DateUtil.stringToDate("2015/06/30"))
+					.save();
 		// Modify third sprint
 		SprintObject thirdSprint = SprintObject.get(mCS.getSprintsId().get(2));
-		thirdSprint.setStartDate("2015/07/01").setDueDate("2015/07/15")
-				.setDemoDate("2015/07/15").save();
+		thirdSprint.setStartDate(DateUtil.stringToDate("2015/07/01"))
+					.setEndDate(DateUtil.stringToDate("2015/07/15"))
+					.setDemoDate(DateUtil.stringToDate("2015/07/15"))
+					.save();
 		// Call GetNextDemoDate
 		String actualNextDamoDate = mSprintPlanHelper.getNextDemoDate();
 		// Assert
@@ -120,8 +127,8 @@ public class SprintPlanHelperTest {
 		// assert
 		assertEquals(thirdSprint.getId(), lastSprint.getId());
 		assertEquals(thirdSprint.getProjectId(), lastSprint.getProjectId());
-		assertEquals(thirdSprint.getTeamSize(),
-				lastSprint.getTeamSize());
+		assertEquals(thirdSprint.getMembers(),
+				lastSprint.getMembers());
 		assertEquals(thirdSprint.getInterval(), lastSprint.getInterval());
 		assertEquals(thirdSprint.getFocusFactor(), lastSprint.getFocusFactor());
 		assertEquals(thirdSprint.getAvailableHours(),
@@ -144,7 +151,7 @@ public class SprintPlanHelperTest {
 		// assert
 		assertEquals(firstSprint.getId(), sprint.getId());
 		assertEquals(firstSprint.getProjectId(), sprint.getProjectId());
-		assertEquals(firstSprint.getTeamSize(), sprint.getTeamSize());
+		assertEquals(firstSprint.getMembers(), sprint.getMembers());
 		assertEquals(firstSprint.getInterval(), sprint.getInterval());
 		assertEquals(firstSprint.getFocusFactor(), sprint.getFocusFactor());
 		assertEquals(firstSprint.getAvailableHours(),

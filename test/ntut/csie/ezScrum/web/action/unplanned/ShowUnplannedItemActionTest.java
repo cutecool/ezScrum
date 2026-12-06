@@ -2,21 +2,21 @@ package ntut.csie.ezScrum.web.action.unplanned;
 
 import java.io.File;
 import java.util.ArrayList;
+import java.util.List;
 
+import org.junit.After;
+import org.junit.Before;
+import org.junit.Test;
+
+import ntut.csie.ezScrum.dao.vo.ProjectObject;
+import ntut.csie.ezScrum.dao.vo.SprintObject;
+import ntut.csie.ezScrum.dao.vo.UnplannedObject;
 import ntut.csie.ezScrum.issue.sql.service.core.Configuration;
 import ntut.csie.ezScrum.refactoring.manager.ProjectManager;
 import ntut.csie.ezScrum.test.CreateData.CreateProject;
 import ntut.csie.ezScrum.test.CreateData.CreateSprint;
 import ntut.csie.ezScrum.test.CreateData.CreateUnplannedItem;
 import ntut.csie.ezScrum.test.CreateData.InitialSQL;
-import ntut.csie.ezScrum.web.dataObject.ProjectObject;
-import ntut.csie.ezScrum.web.dataObject.SprintObject;
-import ntut.csie.ezScrum.web.dataObject.UnplannedObject;
-
-import org.junit.After;
-import org.junit.Before;
-import org.junit.Test;
-
 import servletunit.struts.MockStrutsTestCase;
 
 public class ShowUnplannedItemActionTest extends MockStrutsTestCase {
@@ -142,7 +142,7 @@ public class ShowUnplannedItemActionTest extends MockStrutsTestCase {
 		verifyNoActionErrors();
 
 		// 比對資料是否正確 (default sprintId = 1)
-		ArrayList<UnplannedObject> unplanneds = SprintObject.get(sprintId).getUnplanneds();
+		List<UnplannedObject> unplanneds = SprintObject.get(sprintId).getUnplanneds();
 		String expected = genXML(String.valueOf(sprintId), unplanneds);
 		String actualed = response.getWriterBuffer().toString();
 		assertEquals(expected, actualed);
@@ -177,7 +177,7 @@ public class ShowUnplannedItemActionTest extends MockStrutsTestCase {
 		verifyNoActionErrors();
 
 		// 比對資料是否正確 (sprintID = 1)
-		ArrayList<UnplannedObject> unplanneds = SprintObject.get(sprintId).getUnplanneds();
+		List<UnplannedObject> unplanneds = SprintObject.get(sprintId).getUnplanneds();
 		String expected = genXML(selectedSprint, unplanneds);
 		String actualed = response.getWriterBuffer().toString();
 		assertEquals(expected, actualed);
@@ -216,7 +216,7 @@ public class ShowUnplannedItemActionTest extends MockStrutsTestCase {
 		verifyNoActionErrors();
 
 		// 比對資料是否正確
-		ArrayList<UnplannedObject> unplanneds = SprintObject.get(sprintId).getUnplanneds();
+		List<UnplannedObject> unplanneds = SprintObject.get(sprintId).getUnplanneds();
 		String expected = genXML(selectedSprint, unplanneds);
 		String actualed = response.getWriterBuffer().toString();
 		assertEquals(expected, actualed);
@@ -255,7 +255,7 @@ public class ShowUnplannedItemActionTest extends MockStrutsTestCase {
 		verifyNoActionErrors();
 
 		// 比對資料是否正確
-		ArrayList<UnplannedObject> unplanneds = SprintObject.get(sprintId).getUnplanneds();
+		List<UnplannedObject> unplanneds = SprintObject.get(sprintId).getUnplanneds();
 		String expected = genXML(selectedSprint, unplanneds);
 		String actualed = response.getWriterBuffer().toString();
 		assertEquals(expected, actualed);
@@ -296,7 +296,7 @@ public class ShowUnplannedItemActionTest extends MockStrutsTestCase {
 		verifyNoActionErrors();
 
 		// 比對資料是否正確
-		ArrayList<UnplannedObject> unplanneds = SprintObject.get(sprintId).getUnplanneds();
+		List<UnplannedObject> unplanneds = SprintObject.get(sprintId).getUnplanneds();
 		String expected = genXML(selectedSprint, unplanneds);
 		String actualed = response.getWriterBuffer().toString();
 		assertEquals(expected, actualed);
@@ -369,7 +369,7 @@ public class ShowUnplannedItemActionTest extends MockStrutsTestCase {
 		verifyNoActionErrors();
 
 		// 比對資料是否正確
-		ArrayList<UnplannedObject> unplanneds = SprintObject.get(sprintId).getUnplanneds();
+		List<UnplannedObject> unplanneds = SprintObject.get(sprintId).getUnplanneds();
 		String expected = genXML(selectedSprint, unplanneds);
 		String actualed = response.getWriterBuffer().toString();
 		assertEquals(expected, actualed);
@@ -409,7 +409,7 @@ public class ShowUnplannedItemActionTest extends MockStrutsTestCase {
 	}
 
 	// 產生某一個 sprint 下的所有 unplanned item(s)
-	private String genXML(String selectedSprint, ArrayList<UnplannedObject> unplanneds) {
+	private String genXML(String selectedSprint, List<UnplannedObject> unplanneds) {
 		StringBuilder result = new StringBuilder();
 
 		result.append("<UnplannedItems>");
@@ -421,12 +421,12 @@ public class ShowUnplannedItemActionTest extends MockStrutsTestCase {
 		// unplanned item
 		for (UnplannedObject unplanned : unplanneds) {
 			result.append("<UnplannedItem>");
-			result.append("<Id>").append(unplanned.getId()).append("</Id>");
+			result.append("<Id>").append(unplanned.getObjectId()).append("</Id>");
 			result.append("<Link></Link>");
 			result.append("<Name>").append(unplanned.getName()).append("</Name>");
-			result.append("<SprintID>").append(unplanned.getSprintId()).append("</SprintID>");
-			result.append("<Estimate>").append(unplanned.getEstimate()).append("</Estimate>");
-			result.append("<Status>").append(unplanned.getStatusString()).append("</Status>");
+			result.append("<SprintID>").append(unplanned.getSprintObjectId()).append("</SprintID>");
+			result.append("<Estimate>").append(unplanned.getEstimation()).append("</Estimate>");
+			result.append("<Status>").append(unplanned.getStatus().getName()).append("</Status>");
 			result.append("<ActualHour>").append(unplanned.getActual()).append("</ActualHour>");
 			result.append("<Handler>").append(unplanned.getHandlerName()).append("</Handler>");
 			result.append("<Partners>").append(unplanned.getPartnersUsername()).append("</Partners>");

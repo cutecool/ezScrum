@@ -1,8 +1,10 @@
 package ntut.csie.ezScrum.web.action.backlog.product;
 
 import java.io.File;
-import java.util.ArrayList;
+import java.util.List;
 
+import ntut.csie.ezScrum.dao.vo.ProjectObject;
+import ntut.csie.ezScrum.dao.vo.StoryObject;
 import ntut.csie.ezScrum.issue.sql.service.core.Configuration;
 import ntut.csie.ezScrum.refactoring.manager.ProjectManager;
 import ntut.csie.ezScrum.test.CreateData.AddStoryToSprint;
@@ -11,8 +13,6 @@ import ntut.csie.ezScrum.test.CreateData.CreateProductBacklog;
 import ntut.csie.ezScrum.test.CreateData.CreateProject;
 import ntut.csie.ezScrum.test.CreateData.CreateSprint;
 import ntut.csie.ezScrum.test.CreateData.InitialSQL;
-import ntut.csie.ezScrum.web.dataObject.ProjectObject;
-import ntut.csie.ezScrum.web.dataObject.StoryObject;
 import servletunit.struts.MockStrutsTestCase;
 
 public class ShowProductBacklogActionTest extends MockStrutsTestCase {
@@ -44,8 +44,6 @@ public class ShowProductBacklogActionTest extends MockStrutsTestCase {
 		setContextDirectory(new File(mConfig.getBaseDirPath() + "/WebContent"));
 		setServletConfigFile("/WEB-INF/struts-config.xml");
 		setRequestPathInfo(mActionPath);
-
-		ini = null;
 	}
 
 	protected void tearDown() throws Exception {
@@ -61,11 +59,6 @@ public class ShowProductBacklogActionTest extends MockStrutsTestCase {
 		mConfig.save();
 
 		super.tearDown();
-
-		ini = null;
-		projectManager = null;
-		mCP = null;
-		mConfig = null;
 	}
 
 	public void testShowProductBacklogAction_NoStory() {
@@ -153,7 +146,7 @@ public class ShowProductBacklogActionTest extends MockStrutsTestCase {
 		CPB.createBacklogStory(mProject, 0, 0, 0); // backlog
 		CPB.createBacklogStory(mProject, 0, 1, 0); // backlog
 		CPB.createBacklogStory(mProject, 1, 2, 3); // detail
-		ArrayList<StoryObject> stories = CPB.getStories();
+		List<StoryObject> stories = CPB.getStories();
 		// ================ set request info ========================
 		String projectName = mProject.getName();
 		request.setHeader("Referer", "?PID=" + projectName);
@@ -208,7 +201,7 @@ public class ShowProductBacklogActionTest extends MockStrutsTestCase {
 	 * 
 	 * @throws Exception
 	 */
-	public void testShowProductBacklog_Done() throws Exception {
+	public void testShowProductBacklog_Done() {
 		CreateProductBacklog CPB = new CreateProductBacklog();
 		CPB.createBacklogStory(mProject, 0, 0, 0); // backlog
 		CPB.createBacklogStory(mProject, 0, 1, 0); // backlog
@@ -223,7 +216,7 @@ public class ShowProductBacklogActionTest extends MockStrutsTestCase {
 				CS, mCP, CreateProductBacklog.COLUMN_TYPE_EST);
 		ASTS.exe();
 
-		ArrayList<StoryObject> stories = ASTS.getStories();
+		List<StoryObject> stories = ASTS.getStories();
 		ChangeIssueStatus CIS = new ChangeIssueStatus(stories, mCP);
 		CIS.exeCloseStories();
 
@@ -281,7 +274,7 @@ public class ShowProductBacklogActionTest extends MockStrutsTestCase {
 	 * Filter Type = DETAIL
 	 */
 
-	public void testShowProductBacklog_Detail() throws Exception {
+	public void testShowProductBacklog_Detail() {
 		CreateProductBacklog CPB = new CreateProductBacklog();
 		CPB.createBacklogStory(mProject, 0, 0, 0); // backlog
 		CPB.createBacklogStory(mProject, 0, 1, 0); // backlog
@@ -296,7 +289,7 @@ public class ShowProductBacklogActionTest extends MockStrutsTestCase {
 				CS, mCP, CreateProductBacklog.COLUMN_TYPE_EST);
 		ASTS.exe();
 
-		ArrayList<StoryObject> stories = ASTS.getStories();
+		List<StoryObject> stories = ASTS.getStories();
 		ChangeIssueStatus CIS = new ChangeIssueStatus(stories, mCP);
 		CIS.exeCloseStories();
 		// ================ set request info ========================

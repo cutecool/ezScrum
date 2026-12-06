@@ -1,26 +1,26 @@
 package ntut.csie.ezScrum.web.action.backlog;
 
 import java.io.File;
-import java.util.ArrayList;
+import java.util.List;
 
 import javax.servlet.http.HttpServletRequest;
 import javax.servlet.http.HttpServletResponse;
 
-import jxl.Workbook;
-import jxl.write.WritableSheet;
-import jxl.write.WritableWorkbook;
-import ntut.csie.ezScrum.iteration.support.ExcelHandler;
-import ntut.csie.ezScrum.pic.core.IUserSession;
-import ntut.csie.ezScrum.pic.core.ScrumRole;
-import ntut.csie.ezScrum.web.dataObject.ProjectObject;
-import ntut.csie.ezScrum.web.dataObject.StoryObject;
-import ntut.csie.ezScrum.web.logic.ProductBacklogLogic;
-import ntut.csie.ezScrum.web.logic.ScrumRoleLogic;
-import ntut.csie.ezScrum.web.support.SessionManager;
-
 import org.apache.struts.action.ActionForm;
 import org.apache.struts.action.ActionMapping;
 import org.apache.struts.actions.DownloadAction;
+
+import jxl.Workbook;
+import jxl.write.WritableSheet;
+import jxl.write.WritableWorkbook;
+import ntut.csie.ezScrum.dao.vo.ProjectObject;
+import ntut.csie.ezScrum.dao.vo.StoryObject;
+import ntut.csie.ezScrum.iteration.support.ExcelHandler;
+import ntut.csie.ezScrum.pic.core.IUserSession;
+import ntut.csie.ezScrum.pic.core.ScrumRole;
+import ntut.csie.ezScrum.web.logic.ProductBacklogLogic;
+import ntut.csie.ezScrum.web.logic.ScrumRoleLogic;
+import ntut.csie.ezScrum.web.support.SessionManager;
 
 public class ExportStoriesFromProductBacklogAction extends DownloadAction {
 	protected StreamInfo getStreamInfo(ActionMapping mapping, ActionForm form,
@@ -28,7 +28,7 @@ public class ExportStoriesFromProductBacklogAction extends DownloadAction {
 		ProjectObject mProject = SessionManager.getProjectObject(request);
 		IUserSession mUserSession = (IUserSession) request.getSession().getAttribute("UserSession");
 		// get all stories
-		ArrayList<StoryObject> mStories = new ProductBacklogLogic(mProject).getStories();
+		List<StoryObject> mStories = new ProductBacklogLogic(mProject).getStories();
 
 		// set the path of the temp file
 		File mTempFile = File.createTempFile("ezScrumExcel", Long.toString(System.nanoTime()));

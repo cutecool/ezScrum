@@ -3,17 +3,18 @@ package ntut.csie.ezScrum.web.action.backlog;
 import java.io.File;
 import java.io.IOException;
 import java.util.ArrayList;
+import java.util.List;
 
 import javax.servlet.ServletContext;
 import javax.servlet.http.HttpServletRequest;
 import javax.servlet.http.HttpServletResponse;
 
+import ntut.csie.ezScrum.dao.vo.AccountObject;
+import ntut.csie.ezScrum.dao.vo.ProjectObject;
+import ntut.csie.ezScrum.dao.vo.StoryObject;
 import ntut.csie.ezScrum.pic.core.IUserSession;
 import ntut.csie.ezScrum.pic.core.MakePDFService;
 import ntut.csie.ezScrum.pic.core.ScrumRole;
-import ntut.csie.ezScrum.web.dataObject.AccountObject;
-import ntut.csie.ezScrum.web.dataObject.ProjectObject;
-import ntut.csie.ezScrum.web.dataObject.StoryObject;
 import ntut.csie.ezScrum.web.logic.ScrumRoleLogic;
 import ntut.csie.ezScrum.web.logic.SprintBacklogLogic;
 import ntut.csie.ezScrum.web.mapper.SprintBacklogMapper;
@@ -34,14 +35,14 @@ public class ShowPrintableStoryAction extends DownloadAction {
 	        ActionForm form, HttpServletRequest request, HttpServletResponse response) throws Exception {
 
 		// get session info
-		ProjectObject project = (ProjectObject) SessionManager.getProjectObject(request);
+		ProjectObject project = SessionManager.getProjectObject(request);
 		IUserSession session = (IUserSession) request.getSession().getAttribute("UserSession");
 
 		// get parameter info
 		long sprintId = Long.parseLong(request.getParameter("sprintID"));
 		SprintBacklogLogic sprintBacklogLogic = new SprintBacklogLogic(project, sprintId);
 		SprintBacklogMapper backlog = sprintBacklogLogic.getSprintBacklogMapper();
-		ArrayList<StoryObject> issues = sprintBacklogLogic.getStoriesSortedByImpInSprint();
+		List<StoryObject> issues = sprintBacklogLogic.getStoriesSortedByImpInSprint();
 
 		request.setAttribute("SprintID", backlog.getSprintId());
 		request.setAttribute("Stories", issues);

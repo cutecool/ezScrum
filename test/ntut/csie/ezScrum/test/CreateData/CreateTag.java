@@ -2,9 +2,9 @@ package ntut.csie.ezScrum.test.CreateData;
 
 import java.util.ArrayList;
 
-import ntut.csie.ezScrum.dao.ProjectDAO;
-import ntut.csie.ezScrum.web.dataObject.ProjectObject;
-import ntut.csie.ezScrum.web.dataObject.TagObject;
+import ntut.csie.ezScrum.dao.ProjectDao;
+import ntut.csie.ezScrum.dao.vo.ProjectObject;
+import ntut.csie.ezScrum.dao.vo.TagObject;
 import ntut.csie.ezScrum.web.mapper.ProductBacklogMapper;
 
 import org.apache.commons.logging.Log;
@@ -33,10 +33,10 @@ public class CreateTag {
 				.size(); projectIndex++) {
 			mProject = mCP.getAllProjects().get(projectIndex); // TEST_PROJECT_X
 			mProductBacklogMapper = new ProductBacklogMapper(mProject);
-			long projectId = ProjectDAO.getInstance().get(mProject.getName()).getId();
+			long projectId = ProjectDao.getInstance().get(mProject.getName()).getId();
 			for (int tagIndex = 0; tagIndex < mTagCount; tagIndex++) {
-				TagObject tag = new TagObject(TEST_TAG_NAME + Integer.toString(tagIndex + 1), projectId);
-				tag.save();
+				TagObject tag = new TagObject();
+				tag.setName(TEST_TAG_NAME + Integer.toString(tagIndex + 1)).setProjectId(projectId).save();
 				mTags.add(tag);
 			}
 			System.out.println("Project "

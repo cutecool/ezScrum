@@ -5,11 +5,11 @@ import java.io.IOException;
 import java.text.DateFormat;
 import java.text.SimpleDateFormat;
 
+import ntut.csie.ezScrum.dao.vo.ProjectObject;
 import ntut.csie.ezScrum.issue.sql.service.core.Configuration;
 import ntut.csie.ezScrum.refactoring.manager.ProjectManager;
 import ntut.csie.ezScrum.test.CreateData.CreateProject;
 import ntut.csie.ezScrum.test.CreateData.InitialSQL;
-import ntut.csie.ezScrum.web.dataObject.ProjectObject;
 import ntut.csie.ezScrum.web.mapper.ProjectMapper;
 import servletunit.struts.MockStrutsTestCase;
 
@@ -79,7 +79,7 @@ public class ViewProjectListActionTest extends MockStrutsTestCase{
 			"<Projects>" +
 				"<Project>" +
 					"<ID>" + projectOne.getName() + "</ID>" +
-					"<Name>" + projectOne.getDisplayName() + "</Name>" +
+					"<Name>" + projectOne.getName() + "</Name>" +
 					"<Comment>This is Test Project - 1</Comment>" +
 					"<ProjectManager>Project_Manager_1</ProjectManager>" +
 					"<CreateDate>" + dateFormat.format(projectOne.getCreateTime()) + "</CreateDate>" +
@@ -87,7 +87,7 @@ public class ViewProjectListActionTest extends MockStrutsTestCase{
 				"</Project>" +
 				"<Project>" +
 					"<ID>" + projectTwo.getName() + "</ID>" +
-					"<Name>" + projectTwo.getDisplayName() + "</Name>" +
+					"<Name>" + projectTwo.getName() + "</Name>" +
 					"<Comment>This is Test Project - 2</Comment>" +
 					"<ProjectManager>Project_Manager_2</ProjectManager>" +
 					"<CreateDate>" + dateFormat.format(projectTwo.getCreateTime()) + "</CreateDate>" +

@@ -3,10 +3,15 @@ package ntut.csie.ezScrum.web.action.project;
 import java.io.File;
 import java.text.DateFormat;
 import java.text.SimpleDateFormat;
-import java.util.HashMap;
 import java.util.List;
+import java.util.Map;
 import java.util.Map.Entry;
 
+import org.codehaus.jettison.json.JSONObject;
+
+import ntut.csie.ezScrum.dao.vo.AccountObject;
+import ntut.csie.ezScrum.dao.vo.ProjectObject;
+import ntut.csie.ezScrum.dao.vo.ProjectRole;
 import ntut.csie.ezScrum.issue.sql.service.core.Configuration;
 import ntut.csie.ezScrum.pic.core.IUserSession;
 import ntut.csie.ezScrum.pic.internal.UserSession;
@@ -21,15 +26,9 @@ import ntut.csie.ezScrum.test.CreateData.CreateProject;
 import ntut.csie.ezScrum.test.CreateData.CreateSprint;
 import ntut.csie.ezScrum.test.CreateData.InitialSQL;
 import ntut.csie.ezScrum.web.control.TaskBoard;
-import ntut.csie.ezScrum.web.dataObject.AccountObject;
-import ntut.csie.ezScrum.web.dataObject.ProjectObject;
-import ntut.csie.ezScrum.web.dataObject.ProjectRole;
 import ntut.csie.ezScrum.web.form.LogonForm;
 import ntut.csie.ezScrum.web.mapper.AccountMapper;
 import ntut.csie.ezScrum.web.mapper.ProjectMapper;
-
-import org.codehaus.jettison.json.JSONObject;
-
 import servletunit.struts.MockStrutsTestCase;
 
 public class ViewProjectSummaryActionTest extends MockStrutsTestCase {
@@ -61,10 +60,10 @@ public class ViewProjectSummaryActionTest extends MockStrutsTestCase {
 	}
 
 	private IUserSession getUserSession(AccountObject account) {
-		IUserSession userSession = new UserSession(account);
-		return userSession;
+		return new UserSession(account);
 	}
 
+	@Override
 	protected void setUp() throws Exception {
 		mConfig = new Configuration();
 		mConfig.setTestMode(true);
@@ -85,6 +84,7 @@ public class ViewProjectSummaryActionTest extends MockStrutsTestCase {
 		super.setUp();
 	}
 
+	@Override
 	protected void tearDown() throws Exception {
 		// 刪除資料庫
 		InitialSQL ini = new InitialSQL(mConfig);
@@ -151,7 +151,6 @@ public class ViewProjectSummaryActionTest extends MockStrutsTestCase {
 		ProjectMapper projectMapper = new ProjectMapper();
 		ProjectObject project = projectMapper.getProject(projectName);
 		assertEquals(projectName, project.getName());
-		assertEquals(projectDisplayName, project.getDisplayName());
 		assertEquals(2, project.getAttachFileSize());
 		assertEquals(comment, project.getComment());
 		assertEquals(projectManager, project.getManager());
@@ -266,7 +265,7 @@ public class ViewProjectSummaryActionTest extends MockStrutsTestCase {
 		assertEquals(expectedEnable, actualAccount.getEnable());
 
 		// 測試 Role 是否正確
-		HashMap<String, ProjectRole> roleMap = actualAccount.getRoles();
+		Map<String, ProjectRole> roleMap = actualAccount.getProjectRolesMap();
 		boolean isExisted = false;
 		for (Entry<String, ProjectRole> role : roleMap.entrySet()) {
 			if (scrumRole.equals(role.getValue().getScrumRole().getRoleName())) {
@@ -321,7 +320,6 @@ public class ViewProjectSummaryActionTest extends MockStrutsTestCase {
 		DateFormat dateFormat = new SimpleDateFormat("yyyy/MM/dd HH:mm:ss");
 		long expectedProjectId = project.getId();
 		String expectedName = project.getName();
-		String expectedDisplayName = project.getDisplayName();
 		String expectedComment = project.getComment();
 		String expectedManager = project.getManager();
 		String expectedCreateDate = dateFormat.format(project.getCreateTime());
@@ -331,7 +329,7 @@ public class ViewProjectSummaryActionTest extends MockStrutsTestCase {
 		expectedResponse.setLength(0); // clear builder
 		expectedResponse.append("<Projects>").append("<Project>")
 				.append("<ID>").append(expectedName).append("</ID>")
-				.append("<Name>").append(expectedDisplayName).append("</Name>")
+				.append("<Name>").append(expectedName).append("</Name>")
 				.append("<Comment>").append(expectedComment)
 				.append("</Comment>").append("<ProjectManager>")
 				.append(expectedManager).append("</ProjectManager>")
@@ -374,7 +372,7 @@ public class ViewProjectSummaryActionTest extends MockStrutsTestCase {
 				.append(expectedProjectId).append("\",")
 				.append("\"ProjectName\":\"").append(expectedName)
 				.append("\",").append("\"ProjectDisplayName\":\"")
-				.append(expectedDisplayName).append("\",")
+				.append(expectedName).append("\",")
 				.append("\"Commnet\":\"").append(expectedComment).append("\",")
 				.append("\"ProjectManager\":\"").append(expectedManager)
 				.append("\",").append("\"AttachFileSize\":\"")

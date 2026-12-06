@@ -1,9 +1,10 @@
 package ntut.csie.ezScrum.test.CreateData;
 
 import java.util.ArrayList;
+import java.util.List;
 
-import ntut.csie.ezScrum.web.dataObject.ProjectObject;
-import ntut.csie.ezScrum.web.dataObject.UnplannedObject;
+import ntut.csie.ezScrum.dao.vo.ProjectObject;
+import ntut.csie.ezScrum.dao.vo.UnplannedObject;
 
 public class CreateUnplannedItem {
 	private int mProjectCount;
@@ -11,13 +12,13 @@ public class CreateUnplannedItem {
 	private int mUnplannedCount = 1;
 	private CreateProject mCP;
 	private CreateSprint mCS;
-	private ArrayList<Long> mUnplannedItemsId = new ArrayList<Long>();
-	private ArrayList<UnplannedObject> mUnplannedItems = new ArrayList<UnplannedObject>();
+	private List<Long> mUnplannedItemsId = new ArrayList<>();
+	private List<UnplannedObject> mUnplannedItems = new ArrayList<>();
 	private String TEST_NAME = "TEST_UNPLANNED_";
 	private String TEST_NOTE = "TEST_UNPLANNED_NOTES_";
 	private int TEST_EST = 2;
 	private long TEST_HANDLER = -1;
-	private ArrayList<Long> TEST_PARTNER = new ArrayList<Long>();
+	private List<Long> TEST_PARTNER = new ArrayList<>();
 	private long mSpecificTime = System.currentTimeMillis();
 
 	public CreateUnplannedItem(int count, CreateProject CP, CreateSprint CS) {
@@ -32,11 +33,11 @@ public class CreateUnplannedItem {
 		return mUnplannedCount;
 	}
 
-	public ArrayList<Long> getUnplannedsId() {
+	public List<Long> getUnplannedsId() {
 		return mUnplannedItemsId;
 	}
 
-	public ArrayList<UnplannedObject> getUnplanneds() {
+	public List<UnplannedObject> getUnplanneds() {
 		return mUnplannedItems;
 	}
 
@@ -52,13 +53,14 @@ public class CreateUnplannedItem {
 					String name = TEST_NAME + unplannedPositionInSprints;
 					String notes = TEST_NOTE + unplannedPositionInSprints;
 					
-					UnplannedObject unplanned = new UnplannedObject(sprintId, projectId);
-					unplanned.setName(name).setNotes(notes).setEstimate(TEST_EST)
+					UnplannedObject unplanned = new UnplannedObject();
+					unplanned.setName(name).setNotes(notes).setEstimation(TEST_EST)
 					.setActual(0).setHandlerId(TEST_HANDLER).setPartnersId(TEST_PARTNER)
+					.setSprintObjectId(sprintId).setProjectObjectId(projectId)
 					.setCreateTime(mSpecificTime).save();
 					
 					mUnplannedItems.add(unplanned);
-					mUnplannedItemsId.add(unplanned.getId());
+					mUnplannedItemsId.add(unplanned.getObjectId());
 				}
 				System.out.println("   專案:" + project.getName() + " 的sprintID:" + sprintId + " 創建" + mUnplannedCount + "個unplanned item(s) 成功.");
 			}

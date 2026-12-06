@@ -2,16 +2,17 @@ package ntut.csie.ezScrum.web.action.retrospective;
 
 import java.io.File;
 import java.util.ArrayList;
+import java.util.List;
 
+import ntut.csie.ezScrum.dao.enums.RoleEnum;
+import ntut.csie.ezScrum.dao.vo.AccountObject;
+import ntut.csie.ezScrum.dao.vo.ProjectObject;
+import ntut.csie.ezScrum.dao.vo.SprintObject;
 import ntut.csie.ezScrum.issue.sql.service.core.Configuration;
 import ntut.csie.ezScrum.refactoring.manager.ProjectManager;
 import ntut.csie.ezScrum.test.CreateData.CreateProject;
 import ntut.csie.ezScrum.test.CreateData.CreateSprint;
 import ntut.csie.ezScrum.test.CreateData.InitialSQL;
-import ntut.csie.ezScrum.web.dataObject.AccountObject;
-import ntut.csie.ezScrum.web.dataObject.ProjectObject;
-import ntut.csie.ezScrum.web.dataObject.SprintObject;
-import ntut.csie.ezScrum.web.databaseEnum.RoleEnum;
 import ntut.csie.ezScrum.web.mapper.ProjectMapper;
 import servletunit.struts.MockStrutsTestCase;
 
@@ -141,8 +142,8 @@ public class GetAddSprintTaskInfoActionTest extends MockStrutsTestCase {
 		verifyNoActionErrors();	
 		
 		// Get Expected String
-		ArrayList<AccountObject> projectWorkers = ProjectMapper.getProjectWorkers(project.getId());
-		ArrayList<String> actors = new ArrayList<>();
+		List<AccountObject> projectWorkers = ProjectMapper.getProjectWorkers(project.getId());
+		List<String> actors = new ArrayList<>();
 		actors.add("");
 		for (AccountObject worker : projectWorkers) {
 			actors.add(worker.getUsername());

@@ -8,7 +8,18 @@ import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.LinkedHashMap;
 import java.util.List;
+import java.util.Map;
 
+import org.codehaus.jettison.json.JSONArray;
+import org.codehaus.jettison.json.JSONObject;
+
+import com.google.gson.Gson;
+import com.google.gson.internal.LinkedHashTreeMap;
+
+import ntut.csie.ezScrum.dao.enums.IssueType;
+import ntut.csie.ezScrum.dao.vo.ProjectObject;
+import ntut.csie.ezScrum.dao.vo.StoryObject;
+import ntut.csie.ezScrum.dao.vo.TaskObject;
 import ntut.csie.ezScrum.issue.core.ITSEnum;
 import ntut.csie.ezScrum.issue.sql.service.core.Configuration;
 import ntut.csie.ezScrum.refactoring.manager.ProjectManager;
@@ -20,23 +31,12 @@ import ntut.csie.ezScrum.test.CreateData.CreateProject;
 import ntut.csie.ezScrum.test.CreateData.CreateSprint;
 import ntut.csie.ezScrum.test.CreateData.InitialSQL;
 import ntut.csie.ezScrum.web.dataInfo.AttachFileInfo;
-import ntut.csie.ezScrum.web.dataObject.ProjectObject;
-import ntut.csie.ezScrum.web.dataObject.StoryObject;
-import ntut.csie.ezScrum.web.dataObject.TaskObject;
-import ntut.csie.ezScrum.web.databaseEnum.IssueTypeEnum;
 import ntut.csie.ezScrum.web.helper.ProductBacklogHelper;
 import ntut.csie.ezScrum.web.logic.SprintBacklogLogic;
 import ntut.csie.jcis.core.util.FileUtil;
 import ntut.csie.jcis.resource.core.IPath;
 import ntut.csie.jcis.resource.core.IProject;
-
-import org.codehaus.jettison.json.JSONArray;
-import org.codehaus.jettison.json.JSONObject;
-
 import servletunit.struts.MockStrutsTestCase;
-
-import com.google.gson.Gson;
-import com.google.gson.internal.LinkedHashTreeMap;
 
 public class GetTaskBoardStoryTaskListTest extends MockStrutsTestCase {
 	
@@ -74,12 +74,9 @@ public class GetTaskBoardStoryTaskListTest extends MockStrutsTestCase {
 		setContextDirectory(new File(mConfig.getBaseDirPath() + "/WebContent"));	// 設定讀取的struts-config檔案路徑
 		setServletConfigFile("/WEB-INF/struts-config.xml");
 		setRequestPathInfo("/getTaskBoardStoryTaskList");
-
-		// ============= release ==============
-		ini = null;
 	}
 
-	protected void tearDown() throws IOException, Exception {
+	protected void tearDown() throws Exception {
 	 	// 初始化 SQL
 		InitialSQL ini = new InitialSQL(mConfig);
 		ini.exe();
@@ -91,13 +88,6 @@ public class GetTaskBoardStoryTaskListTest extends MockStrutsTestCase {
 		mConfig.setTestMode(false);
 		mConfig.save();
 
-		// ============= release ==============
-		ini = null;
-		mCP = null;
-		mCS = null;
-		mGson = null;
-		mConfig = null;
-		
 		super.tearDown();
 	}
 
@@ -107,7 +97,7 @@ public class GetTaskBoardStoryTaskListTest extends MockStrutsTestCase {
 	 * - 第1個 sprint
 	 * - 所有人 ALL
 	 */
-	public void testGetTaskBoardStoryTaskList_1() throws Exception {
+	public void testGetTaskBoardStoryTaskList_1() {
 		// Sprint 加入1個 Story
 		int storyCount = 1;
 		AddStoryToSprint ASTS = new AddStoryToSprint(storyCount, 1, mCS, mCP, "EST");
@@ -161,7 +151,7 @@ public class GetTaskBoardStoryTaskListTest extends MockStrutsTestCase {
 	 * - 第1個 sprint
 	 * - 所有人 ALL
 	 */
-	public void testGetTaskBoardStoryTaskList_2() throws Exception {
+	public void testGetTaskBoardStoryTaskList_2() {
 		// Sprint 加入10個 Story
 		int storyCount = 10;
 		AddStoryToSprint ASTS = new AddStoryToSprint(storyCount, 1, mCS, mCP, "EST");
@@ -187,7 +177,7 @@ public class GetTaskBoardStoryTaskListTest extends MockStrutsTestCase {
 		HashMap<String, Object> resultMap = mGson.fromJson(result, HashMap.class);
 		ArrayList<LinkedHashTreeMap<String, Object>> storyList = (ArrayList<LinkedHashTreeMap<String, Object>>) resultMap.get("Stories");
 		Number total = (Number) resultMap.get("Total");
-		ArrayList<StoryObject> expectedStories = ASTS.getStories();
+		List<StoryObject> expectedStories = ASTS.getStories();
 		
 
 		assertEquals(true, resultMap.get("success"));
@@ -313,8 +303,8 @@ public class GetTaskBoardStoryTaskListTest extends MockStrutsTestCase {
 
 		SprintBacklogLogic sprintBacklogLogic = new SprintBacklogLogic(mProject, -1);
 		// 將第一個 story 跟 task 全都拉到 done, 用 TEST_ACCOUNT_ID_1 checkout task
-		ArrayList<TaskObject> tasks = ATTS.getTasks();
-		ArrayList<StoryObject> stories = ASTS.getStories();
+		List<TaskObject> tasks = ATTS.getTasks();
+		List<StoryObject> stories = ASTS.getStories();
 		sprintBacklogLogic.checkOutTask(tasks.get(0).getId(), tasks.get(0).getName(), CA.getAccount_ID(1), "", tasks.get(0).getNotes(), "");
 		Thread.sleep(1000);
 		sprintBacklogLogic.closeTask(tasks.get(0).getId(), tasks.get(0).getName(), tasks.get(0).getNotes(), 0, "");
@@ -339,12 +329,12 @@ public class GetTaskBoardStoryTaskListTest extends MockStrutsTestCase {
 		verifyNoActionMessages();
 		
 		String result = response.getWriterBuffer().toString();
-		HashMap<String, Object> resultMap = mGson.fromJson(result, HashMap.class);
-		ArrayList<LinkedHashTreeMap<String, Object>> storyList = (ArrayList<LinkedHashTreeMap<String, Object>>) resultMap.get("Stories");
-		ArrayList<LinkedHashTreeMap<String, Object>> taskList;
+		Map<String, Object> resultMap = mGson.fromJson(result, HashMap.class);
+		List<Map<String, Object>> storyList = (List<Map<String, Object>>) resultMap.get("Stories");
+		List<Map<String, Object>> taskList;
 		Number total = (Number) resultMap.get("Total");
-		ArrayList<StoryObject> expectedStories = ASTS.getStories();
-		ArrayList<TaskObject> expectedTasks = ATTS.getTasks();
+		List<StoryObject> expectedStories = ASTS.getStories();
+		List<TaskObject> expectedTasks = ATTS.getTasks();
 
 		/**
 		 * 一個 Story and task 被 TEST_ACCOUNT_ID_1 拉到 Done
@@ -359,7 +349,7 @@ public class GetTaskBoardStoryTaskListTest extends MockStrutsTestCase {
 			TaskObject task;
 			story = expectedStories.get(i * 2);
 			task = expectedTasks.get(i * 2);
-			taskList = (ArrayList<LinkedHashTreeMap<String, Object>>) storyList.get(i).get("Tasks");
+			taskList = (List<Map<String, Object>>) storyList.get(i).get("Tasks");
 			assertEquals(String.valueOf(story.getId()), storyList.get(i).get("Id"));
 			assertEquals(story.getName(), storyList.get(i).get("Name"));
 			assertEquals(String.valueOf(story.getValue()), storyList.get(i).get("Value"));
@@ -404,7 +394,7 @@ public class GetTaskBoardStoryTaskListTest extends MockStrutsTestCase {
 	 * - 第1個 sprint
 	 * - TEST_ACCOUNT_ID_1
 	 */
-	public void testGetTaskBoardStoryTaskList_AttachFile_Story() throws Exception {
+	public void testGetTaskBoardStoryTaskList_AttachFile_Story() throws IOException {
 		// Sprint 加入1個 Story
 		int storyCount = 1;
 		AddStoryToSprint ASTS = new AddStoryToSprint(storyCount, 1, mCS, mCP, "EST");
@@ -425,7 +415,7 @@ public class GetTaskBoardStoryTaskListTest extends MockStrutsTestCase {
         
         AttachFileInfo attachFileInfo = new AttachFileInfo();
         attachFileInfo.issueId = storyId;
-        attachFileInfo.issueType = IssueTypeEnum.TYPE_STORY;
+        attachFileInfo.issueType = IssueType.STORY;
         attachFileInfo.name = FILE_NAME;
         attachFileInfo.contentType = "text/plain";
         attachFileInfo.projectName = mCP.getProjectList().get(0).getName();
@@ -471,7 +461,7 @@ public class GetTaskBoardStoryTaskListTest extends MockStrutsTestCase {
 		assertEquals(!expectedStory.getAttachFiles().isEmpty(), storyList.get(0).get("Attach"));
 		LinkedHashTreeMap attachFile = ((List<LinkedHashTreeMap>) storyList.get(0).get("AttachFileList")).get(0);
 		assertEquals(expectedStory.getAttachFiles().get(0).getId(), ((Double) attachFile.get("FileId")).longValue());
-		assertEquals(expectedStory.getAttachFiles().get(0).getName(), attachFile.get("FileName"));
+		assertEquals(expectedStory.getAttachFiles().get(0).getFileName(), attachFile.get("FileName"));
 	}
 	
 	/**
@@ -509,7 +499,7 @@ public class GetTaskBoardStoryTaskListTest extends MockStrutsTestCase {
 		
 		AttachFileInfo attachFileInfo = new AttachFileInfo();
         attachFileInfo.issueId = taskId;
-        attachFileInfo.issueType = IssueTypeEnum.TYPE_TASK;
+        attachFileInfo.issueType = IssueType.TASK;
         attachFileInfo.name = FILE_NAME;
         attachFileInfo.contentType = "text/plain";
         attachFileInfo.projectName = mCP.getProjectList().get(0).getName();
@@ -572,6 +562,6 @@ public class GetTaskBoardStoryTaskListTest extends MockStrutsTestCase {
 		assertEquals(task.getRemains(), actualTask.getInt("RemainHours"));
 		assertEquals(task.getActual(), actualTask.getInt("Actual"));
 		assertEquals(task.getNotes(), actualTask.getString("Notes"));
-		assertEquals(task.getStatusString(), actualTask.getString("Status"));
+		assertEquals(task.getStatus().getName(), actualTask.getString("Status"));
 	}
 }

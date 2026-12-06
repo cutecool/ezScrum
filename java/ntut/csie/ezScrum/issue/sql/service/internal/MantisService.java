@@ -1,5 +1,6 @@
 package ntut.csie.ezScrum.issue.sql.service.internal;
 
+import java.io.File;
 import java.io.FileInputStream;
 import java.io.FileNotFoundException;
 import java.io.IOException;
@@ -8,13 +9,26 @@ import java.sql.ResultSet;
 import java.sql.SQLException;
 import java.sql.Timestamp;
 import java.util.ArrayList;
+import java.util.Collections;
 import java.util.Date;
 import java.util.List;
 
-import ntut.csie.ezScrum.dao.AttachFileDAO;
-import ntut.csie.ezScrum.dao.HistoryDAO;
-import ntut.csie.ezScrum.dao.TagDAO;
-import ntut.csie.ezScrum.dao.TaskDAO;
+import org.jdom.Document;
+import org.jdom.Element;
+import org.jdom.JDOMException;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
+
+import ntut.csie.ezScrum.dao.AttachFileDao;
+import ntut.csie.ezScrum.dao.HistoryDao;
+import ntut.csie.ezScrum.dao.TaskDao;
+import ntut.csie.ezScrum.dao.enums.HistoryType;
+import ntut.csie.ezScrum.dao.enums.IssueType;
+import ntut.csie.ezScrum.dao.exception.DaoCheckException;
+import ntut.csie.ezScrum.dao.vo.AttachFileObject;
+import ntut.csie.ezScrum.dao.vo.HistoryObject;
+import ntut.csie.ezScrum.dao.vo.TagObject;
+import ntut.csie.ezScrum.dao.vo.TaskObject;
 import ntut.csie.ezScrum.issue.core.IIssue;
 import ntut.csie.ezScrum.issue.core.IIssueNote;
 import ntut.csie.ezScrum.issue.core.ITSEnum;
@@ -29,12 +43,6 @@ import ntut.csie.ezScrum.iteration.core.IStory;
 import ntut.csie.ezScrum.iteration.core.ScrumEnum;
 import ntut.csie.ezScrum.iteration.support.TranslateSpecialChar;
 import ntut.csie.ezScrum.web.dataInfo.AttachFileInfo;
-import ntut.csie.ezScrum.web.dataObject.AttachFileObject;
-import ntut.csie.ezScrum.web.dataObject.HistoryObject;
-import ntut.csie.ezScrum.web.dataObject.ProjectObject;
-import ntut.csie.ezScrum.web.dataObject.TagObject;
-import ntut.csie.ezScrum.web.dataObject.TaskObject;
-import ntut.csie.ezScrum.web.databaseEnum.IssueTypeEnum;
 import ntut.csie.jcis.account.core.AccountEnum;
 import ntut.csie.jcis.core.util.DateUtil;
 import ntut.csie.jcis.core.util.XmlFileUtil;
@@ -42,19 +50,14 @@ import ntut.csie.jcis.resource.core.IProject;
 import ntut.csie.jcis.resource.core.ResourceFacade;
 import ntut.csie.jcis.resource.core.internal.Workspace;
 
-import org.apache.commons.logging.Log;
-import org.apache.commons.logging.LogFactory;
-import org.jdom.Document;
-import org.jdom.Element;
-import org.jdom.JDOMException;
-
 public class MantisService extends AbstractMantisService implements IITSService {
-	private static Log log = LogFactory.getLog(MantisService.class);
+	private static Logger logger = LoggerFactory.getLogger(MantisService.class);
+	
 	private static String INITIATE_SQL_FILE = "initial_bk.sql";
-	final public static String ROOT_TAG = "root";
+	public static final String ROOT_TAG = "root";
 
-	final private String m_id = "Mantis";
-	final private String PORT_SERVICE_MYSQL = "3306";
+	private final String m_id = "Mantis";
+	private final String PORT_SERVICE_MYSQL = "3306";
 	private String MANTIS_TABLE_TYPE = "Default";
 	private String MANTIS_DB_NAME = "bugtracker";
 
@@ -113,25 +116,88 @@ public class MantisService extends AbstractMantisService implements IITSService 
 	}
 
 	/************************************************************
-	 * 執行SQL Script清空資料庫並且重新建立Table
+	 * 執行SQL Script建立缺少的Table與Stored Functions (non-destructive)
 	 *************************************************************/
 	public boolean initiateDB() throws SQLException {
 		getControl().connect();
 		Connection connection = getControl().getconnection();
+		if (connection == null) {
+			return false;
+		}
 
-		String defaultFile = ResourceFacade.getWorkspace().getRoot()
-				.getFolder(IProject.METADATA).getFullPath()
-				+ "/" + INITIATE_SQL_FILE;
+		String tableSqlFile = getConfig().getInitialSQLPath();
+		String functionSqlFile = getConfig().getInitialFunctionSQLPath();
 		try {
-			TableCreater
-					.importSQL(connection, new FileInputStream(defaultFile));
-		} catch (FileNotFoundException e) {
-			e.printStackTrace();
+			try (FileInputStream tableStream = new FileInputStream(tableSqlFile)) {
+				TableCreater.importLineBasedSQL(connection, tableStream);
+			}
+			File fnFile = new File(functionSqlFile);
+			if (fnFile.exists() && fnFile.isFile()) {
+				try (FileInputStream fnStream = new FileInputStream(fnFile)) {
+					TableCreater.importLineBasedSQL(connection, fnStream);
+				} catch (SQLException fnEx) {
+					logger.warn("Skipped optional legacy sequence functions (SequenceDao uses transactional SQL directly): {}", fnEx.getMessage());
+				}
+			}
+		} catch (IOException e) {
+			logger.error("Failed to initialize database schema from {}", tableSqlFile, e);
 			return false;
 		} finally {
 			getControl().close();
 		}
 		return true;
+	}
+
+	/**
+	 * 初始化資料庫 Stored Functions (sequence helpers)
+	 */
+	public boolean initiateFunctions() throws SQLException {
+		getControl().connect();
+		Connection connection = getControl().getconnection();
+		if (connection == null) {
+			return false;
+		}
+
+		String functionSqlFile = getConfig().getInitialFunctionSQLPath();
+		try (FileInputStream fnStream = new FileInputStream(functionSqlFile)) {
+			TableCreater.importLineBasedSQL(connection, fnStream);
+		} catch (IOException e) {
+			logger.error("Failed to initialize database functions from {}", functionSqlFile, e);
+			return false;
+		} finally {
+			getControl().close();
+		}
+		return true;
+	}
+
+	/**
+	 * 檢查目標資料庫是否已存在於 MySQL Server
+	 */
+	public boolean isDBExist() {
+		if (!MANTIS_TABLE_TYPE.equalsIgnoreCase("MySQL")) {
+			return true;
+		}
+		ISQLControl controller = getControl();
+		controller.connectToServer();
+		try {
+			Connection conn = controller.getconnection();
+			if (conn == null) {
+				return false;
+			}
+			try (ResultSet catalogs = conn.getMetaData().getCatalogs()) {
+				while (catalogs.next()) {
+					String catalog = catalogs.getString(1);
+					if (MANTIS_DB_NAME.equalsIgnoreCase(catalog)) {
+						return true;
+					}
+				}
+			}
+		} catch (SQLException e) {
+			logger.error("Failed to check database existence for '{}'", MANTIS_DB_NAME, e);
+		} finally {
+			controller.close();
+		}
+		return false;
 	}
 
 	/**
@@ -141,7 +207,8 @@ public class MantisService extends AbstractMantisService implements IITSService 
 		ISQLControl controller = getControl();
 		controller.connectToServer();
 		try {
-			String sql = "CREATE DATABASE " + MANTIS_DB_NAME;
+			String sql = "CREATE DATABASE IF NOT EXISTS `" + MANTIS_DB_NAME
+					+ "` DEFAULT CHARACTER SET utf8 COLLATE utf8_general_ci";
 			return controller.execute(sql);
 		} finally {
 			controller.close();
@@ -152,31 +219,31 @@ public class MantisService extends AbstractMantisService implements IITSService 
 	 * Test connection and initialize database
 	 * 
 	 * 1. Test database connection available 
-	 * 2. Create database 
-	 * 3. Check number of table in database 
-	 * 4. Initialize tables in database
+	 * 2. Create database if missing
+	 * 3. Check required v1.8 tables and functions exist
+	 * 4. Initialize missing tables / functions without dropping existing data
 	 * 
 	 */
 	public boolean testAndInitDatabase() {
 		try {
-			System.out.println("Test DB connection...");
+			logger.info("Test DB connection...");
 			testConnect();
 
-			try {
-				System.out.println("Create DB...");
+			if (!isDBExist()) {
+				logger.info("Database '{}' not found. Creating database...", MANTIS_DB_NAME);
 				createDB();
-			} catch (Exception e) {
 			}
 
 			if (!isAllTableExist()) {
-				System.out.println("Create tables...");
-				initiateDB();
+				logger.info("Required v1.8 tables missing in '{}'. Initializing schema...", MANTIS_DB_NAME);
+				if (!initiateDB()) {
+					return false;
+				}
 			}
 
 			return true;
 		} catch (Exception exception) {
-			System.out
-					.println("************** ERROR MESSAGE **************\n\n\n"
+			logger.info("************** ERROR MESSAGE **************\n\n\n"
 							+ "Database connect fail.\n\n"
 							+ "Please check database setting in ezScrum.ini is correct.\n\n\n"
 							+ "*******************************************\n\n\n");
@@ -185,9 +252,7 @@ public class MantisService extends AbstractMantisService implements IITSService 
 	}
 
 	/**
-	 * 
 	 * 測試hostname+port 是否可以正確連線
-	 * 
 	 */
 	public void testConnect() throws Exception {
 		try {
@@ -202,7 +267,7 @@ public class MantisService extends AbstractMantisService implements IITSService 
 		}
 
 	}
-
+	
 	public boolean isAllTableExist() {
 		/*-----------------------------------------------------------
 		 *	如果是MySql需要檢查Table是否存在
@@ -210,6 +275,13 @@ public class MantisService extends AbstractMantisService implements IITSService 
 		if (MANTIS_TABLE_TYPE.equalsIgnoreCase("MySQL")) {
 			return TableCreater.isAllTableExist(getControl());
 
+		}
+		return true;
+	}
+
+	public boolean isAllFunctionExist() {
+		if (MANTIS_TABLE_TYPE.equalsIgnoreCase("MySQL")) {
+			return TableCreater.isAllFunctionExist(getControl(), MANTIS_DB_NAME);
 		}
 		return true;
 	}
@@ -241,47 +313,36 @@ public class MantisService extends AbstractMantisService implements IITSService 
 
 	public long newIssue(IIssue issue) {
 		long issueId = mIssueService.newIssue(issue);
+		IssueType issueType = issue.getIssueType();
 		
-		int issueType = -1;
-		if (issue.getIssueType() == IssueTypeEnum.TYPE_UNPLANNED) {
-			issueType = IssueTypeEnum.TYPE_UNPLANNED;
-		} else if (issue.getIssueType() == IssueTypeEnum.TYPE_STORY) {
-			issueType = IssueTypeEnum.TYPE_STORY;
-		} else if (issue.getIssueType() == IssueTypeEnum.TYPE_TASK) {
-			issueType = IssueTypeEnum.TYPE_TASK;
-		} else if (issue.getIssueType() == IssueTypeEnum.TYPE_RETROSPECTIVE) {
-			issueType = IssueTypeEnum.TYPE_RETROSPECTIVE;
-		}
-		
-		HistoryObject createHisytory = new HistoryObject(
-				issueId, 
-				issueType, 
-				HistoryObject.TYPE_CREATE,
-				"",
-				"",
-				System.currentTimeMillis());
-		createHisytory.save();
+		HistoryObject createHisytory = new HistoryObject();
+		createHisytory.setIssueObjectId(issueId).setIssueType(issueType)
+			.setHistoryType(getCreateHistoryType(issueType)).setNewValue("")
+			.setCreateTime(System.currentTimeMillis()).save();
 		if (issue.getParentId() > 0) {
-			HistoryObject appendHistory = new HistoryObject(
-					issueId, 
-					issueType, 
-					HistoryObject.TYPE_APPEND,
-					"",
-					String.valueOf(issue.getParentId()),
-					System.currentTimeMillis());
-			appendHistory.save();
+			HistoryObject appendHistory = new HistoryObject();
+			appendHistory.setIssueObjectId(issueId).setIssueType(issueType)
+				.setHistoryType(HistoryType.HANDLER).setNewValue(issue.getParentId())
+				.setCreateTime(System.currentTimeMillis()).save();
 		}
 		
 		return issueId;
 	}
-
-//	/************************************************************
-//	 * 可以針對 releaseID 與 SprintID 來搜尋 Story 與 Task，並且只取得最新的資料
-//	 *************************************************************/
-//	public IIssue[] getIssues(String projectName, String category,
-//			String releaseId, String sprintId) {
-//		return getIssues(projectName, category, releaseId, sprintId, null);
-//	}
+	
+	private HistoryType getCreateHistoryType(IssueType issueType) {
+		switch (issueType) {
+		case TASK:
+			return HistoryType.CREATE_TASK;
+		case STORY:
+			return HistoryType.CREATE_STORY;
+		case UNPLANNED:
+			return HistoryType.CREATE_UNPLANNED;
+		case RETROSPECTIVE:
+			return HistoryType.CREATE_RETROSPECTIVE;
+		default:
+			return null;
+		}
+	}
 
 	/************************************************************
 	 * 找出期間限定的Issue
@@ -353,7 +414,7 @@ public class MantisService extends AbstractMantisService implements IITSService 
 	}
 	
 	private void setChildParentRelation(IIssue issue) {
-		ArrayList<Long> childrenId = new ArrayList<Long>();
+		List<Long> childrenId = new ArrayList<>();
 		long parentId = 0;
 		
 		IQueryValueSet valueSet = new MySQLQuerySet();
@@ -385,7 +446,13 @@ public class MantisService extends AbstractMantisService implements IITSService 
 		
 		if (issue.getCategory().equals(ScrumEnum.STORY_ISSUE_TYPE)) {
 			childrenId.clear();
-			ArrayList<TaskObject> tasks = TaskDAO.getInstance().getTasksByStoryId(issue.getIssueID());
+			List<TaskObject> tasks;
+			try {
+				tasks = TaskDao.getInstance().getTasksByStoryId(issue.getIssueID());
+			} catch (DaoCheckException e) {
+				e.printStackTrace();
+				tasks = Collections.emptyList();
+			}
 			for (TaskObject task : tasks) {
 				childrenId.add(task.getId());
 			}
@@ -425,10 +492,10 @@ public class MantisService extends AbstractMantisService implements IITSService 
 						doc = XmlFileUtil.LoadXmlString(note);
 						issue.setTagContent(doc.getRootElement());
 					} catch (JDOMException e) {
-						log.error(e);
+						logger.error("{}", e.getMessage(), e);
 						continue;
 					} catch (IOException e) {
-						log.error(e);
+						logger.error("{}", e.getMessage(), e);
 						continue;
 					}
 				}
@@ -459,7 +526,7 @@ public class MantisService extends AbstractMantisService implements IITSService 
 		int projectID = getProjectID(projectName);
 		List<String> allUserList = getAllUsers();
 
-		List<String> userList = new ArrayList<String>();
+		List<String> userList = new ArrayList<>();
 		for (String username : allUserList) {
 			if (getProjectAccessLevel(getUserID(username), projectID) >= accessLevel)
 				userList.add(username);
@@ -470,7 +537,7 @@ public class MantisService extends AbstractMantisService implements IITSService 
 	}
 
 	public String[] getCategories(String projectName) {
-		List<String> categories = new ArrayList<String>();
+		List<String> categories = new ArrayList<>();
 		int projectID = getProjectID(projectName);
 
 		if (projectID > 0) {
@@ -566,8 +633,7 @@ public class MantisService extends AbstractMantisService implements IITSService 
 	}
 
 	@Override
-	public void addRelationship(long sourceId, long targetId, int type,
-			Date date) {
+	public void addRelationship(long sourceId, long targetId, int type, Date date) {
 		IQueryValueSet valueSet = new MySQLQuerySet();
 		valueSet.addTableName("mantis_bug_relationship_table");
 		valueSet.addInsertValue("source_bug_id", Long.toString(sourceId));
@@ -577,22 +643,15 @@ public class MantisService extends AbstractMantisService implements IITSService 
 		getControl().execute(query);
 		
 		if (type == ITSEnum.PARENT_RELATIONSHIP) {
-			HistoryObject addTaskHistory = new HistoryObject(
-					sourceId, 
-					IssueTypeEnum.TYPE_STORY, 
-					HistoryObject.TYPE_ADD,
-					"",
-					String.valueOf(targetId),
-					date.getTime());
-			addTaskHistory.save();
-			HistoryObject appendedToStoryHistory = new HistoryObject(
-					targetId, 
-					IssueTypeEnum.TYPE_TASK, 
-					HistoryObject.TYPE_APPEND,
-					"",
-					String.valueOf(sourceId),
-					date.getTime());
-			appendedToStoryHistory.save();
+			HistoryObject addTaskHistory = new HistoryObject();
+			addTaskHistory.setIssueObjectId(sourceId).setIssueType(IssueType.STORY)
+				.setHistoryType(HistoryType.ADD_TASK).setNewValue(targetId)
+				.setCreateTime(date.getTime()).save();
+			
+			HistoryObject appendedToStoryHistory = new HistoryObject();
+			appendedToStoryHistory.setIssueObjectId(targetId).setIssueType(IssueType.TASK)
+				.setHistoryType(HistoryType.APPEND_TO_STORY).setNewValue(sourceId)
+				.setCreateTime(date.getTime()).save();
 		}
 	}
 
@@ -611,23 +670,15 @@ public class MantisService extends AbstractMantisService implements IITSService 
 			getControl().execute(query);
 			
 			long time = System.currentTimeMillis();
-			HistoryObject dropTaskHistory = new HistoryObject(
-					sourceId, 
-					IssueTypeEnum.TYPE_STORY, 
-					HistoryObject.TYPE_DROP,
-					"",
-					String.valueOf(targetId),
-					time);
-			dropTaskHistory.save();
+			HistoryObject dropTaskHistory = new HistoryObject();
+			dropTaskHistory.setIssueObjectId(sourceId).setIssueType(IssueType.STORY)
+				.setHistoryType(HistoryType.DROP_TASK).setNewValue(targetId)
+				.setCreateTime(time).save();
 			
-			HistoryObject removedFromStoryHistory = new HistoryObject(
-					targetId, 
-					IssueTypeEnum.TYPE_TASK, 
-					HistoryObject.TYPE_REMOVE,
-					"",
-					String.valueOf(sourceId),
-					time);
-			removedFromStoryHistory.save();
+			HistoryObject removedFromStoryHistory = new HistoryObject();
+			removedFromStoryHistory.setIssueObjectId(targetId).setIssueType(IssueType.TASK)
+				.setHistoryType(HistoryType.REMOVE_FROM_STORY).setNewValue(sourceId)
+				.setCreateTime(time).save();
 		}
 	}
 
@@ -657,15 +708,10 @@ public class MantisService extends AbstractMantisService implements IITSService 
 		if (oldActor > 0) {
 			oldActorString = String.valueOf(oldActor);
 		}
-		HistoryObject handlerHistory = new HistoryObject(
-				issue.getIssueID(), 
-				issue.getIssueType(), 
-				HistoryObject.TYPE_HANDLER,
-				// issue 沒有 actor 會回傳 0, 如果 actor == 0 則存入空字串
-				oldActorString,
-				newUsername,
-				System.currentTimeMillis());
-		handlerHistory.save();
+		HistoryObject handlerHistory = new HistoryObject();
+		handlerHistory.setIssueObjectId(issue.getIssueID()).setIssueType(issue.getIssueType())
+			.setHistoryType(HistoryType.HANDLER).setNewValue(newUsername)
+			.setCreateTime(System.currentTimeMillis()).save();
 	}
 
 	@Override
@@ -688,14 +734,10 @@ public class MantisService extends AbstractMantisService implements IITSService 
 		getControl().execute(updateQuery);
 
 		// 新增歷史記錄
-		HistoryObject nameHistory = new HistoryObject(
-				issue.getIssueID(), 
-				issue.getIssueType(), 
-				HistoryObject.TYPE_NAME,
-				oldSummary,
-				name,
-				modifyDate.getTime());
-		nameHistory.save();
+		HistoryObject nameHistory = new HistoryObject();
+		nameHistory.setIssueObjectId(issue.getIssueID()).setIssueType(issue.getIssueType())
+			.setHistoryType(HistoryType.NAME).setNewValue(name)
+			.setCreateTime(modifyDate.getTime()).save();
 	}
 
 	@Override
@@ -716,14 +758,10 @@ public class MantisService extends AbstractMantisService implements IITSService 
 		getControl().execute(query);
 
 		// 新增歷史記錄,還有一個resolution的history,因為不是很重要,就暫時沒加入
-		HistoryObject statusHistory = new HistoryObject(
-				issue.getIssueID(), 
-				issue.getIssueType(), 
-				HistoryObject.TYPE_STATUS,
-				String.valueOf(oldStatus),
-				String.valueOf(ITSEnum.CLOSED_STATUS),
-				System.currentTimeMillis());
-		statusHistory.save();
+		HistoryObject statusHistory = new HistoryObject();
+		statusHistory.setIssueObjectId(issue.getIssueID()).setIssueType(issue.getIssueType())
+			.setHistoryType(HistoryType.STATUS).setNewValue(ITSEnum.CLOSED_STATUS)
+			.setCreateTime(System.currentTimeMillis()).save();
 		if (bugNote != null && !bugNote.equals("")) {
 			issue.addIssueNote(bugNote);
 			updateBugNote(issue);
@@ -732,15 +770,10 @@ public class MantisService extends AbstractMantisService implements IITSService 
 
 	public void insertBugNote(long issueId, String note) {
 		IIssue issue = getIssue(issueId);
-		mNoteService.insertBugNote(issueId, note);
-		HistoryObject statusHistory = new HistoryObject(
-				issueId,
-				issue.getIssueType(),
-				HistoryObject.TYPE_STATUS,
-				String.valueOf(ITSEnum.NEW_STATUS),
-				String.valueOf(ITSEnum.ASSIGNED_STATUS),
-				System.currentTimeMillis());
-		statusHistory.save();
+		HistoryObject statusHistory = new HistoryObject();
+		statusHistory.setIssueObjectId(issueId).setIssueType(issue.getIssueType())
+			.setHistoryType(HistoryType.STATUS).setNewValue(ITSEnum.ASSIGNED_STATUS)
+			.setCreateTime(System.currentTimeMillis()).save();
 	}
 
 	@Override
@@ -766,14 +799,10 @@ public class MantisService extends AbstractMantisService implements IITSService 
 
 		getControl().execute(query);
 		// 新增歷史記錄,還有一個resolution的history,因為不是很重要,就暫時沒加入
-		HistoryObject statusHistory = new HistoryObject(
-				issue.getIssueID(), 
-				issue.getIssueType(), 
-				HistoryObject.TYPE_STATUS,
-				String.valueOf(oldStatus),
-				String.valueOf(ITSEnum.ASSIGNED_STATUS),
-				reopenDate.getTime());
-		statusHistory.save();
+		HistoryObject statusHistory = new HistoryObject();
+		statusHistory.setIssueObjectId(issue.getIssueID()).setIssueType(issue.getIssueType())
+			.setHistoryType(HistoryType.STATUS).setNewValue(ITSEnum.ASSIGNED_STATUS)
+			.setCreateTime(reopenDate.getTime()).save();
 		if (bugNote != null && !bugNote.equals("")) {
 			Element history = new Element(ScrumEnum.HISTORY_TAG);
 			history.setAttribute(ScrumEnum.ID_HISTORY_ATTR,
@@ -783,7 +812,7 @@ public class MantisService extends AbstractMantisService implements IITSService 
 			notesElem.setText(bugNote);
 			history.addContent(notesElem);
 
-			if (history.getChildren().size() > 0) {
+			if (!history.getChildren().isEmpty()) {
 				issue.addTagValue(history);
 				// 最後將修改的結果更新至DB
 				updateBugNote(issue);
@@ -823,14 +852,10 @@ public class MantisService extends AbstractMantisService implements IITSService 
 		getControl().execute(query);
 
 		// 新增歷史記錄,還有一個 resolution 的 history ,因為不是很重要,就暫時沒加入
-		HistoryObject statusHistory = new HistoryObject(
-				issue.getIssueID(), 
-				issue.getIssueType(), 
-				HistoryObject.TYPE_STATUS,
-				String.valueOf(oldStatus),
-				String.valueOf(ITSEnum.NEW_STATUS),
-				resetDate.getTime());
-		statusHistory.save();
+		HistoryObject statusHistory = new HistoryObject();
+		statusHistory.setIssueObjectId(issue.getIssueID()).setIssueType(issue.getIssueType())
+			.setHistoryType(HistoryType.STATUS).setNewValue(ITSEnum.NEW_STATUS)
+			.setCreateTime(resetDate.getTime()).save();
 		if (bugNote != null && !bugNote.equals("")) {
 			Element history = new Element(ScrumEnum.HISTORY_TAG);
 			history.setAttribute(ScrumEnum.ID_HISTORY_ATTR,
@@ -840,7 +865,7 @@ public class MantisService extends AbstractMantisService implements IITSService 
 			notesElem.setText(bugNote);
 			history.addContent(notesElem);
 
-			if (history.getChildren().size() > 0) {
+			if (!history.getChildren().isEmpty()) {
 				issue.addTagValue(history);
 				// 最後將修改的結果更新至DB
 				updateBugNote(issue);
@@ -848,22 +873,9 @@ public class MantisService extends AbstractMantisService implements IITSService 
 		}
 	}
 
-//	public void updateHistoryModifiedDate(long issueID, long historyID,
-//			Date date) {
-//		if (historyID < Long.parseLong("20000000000000")) {
-//			mHistoryService.updateHistoryModifiedDate(historyID, date);
-//		} else {
-//			mNoteService.updateHistoryModifiedDate(this.getIssue(issueID),
-//					historyID, date);
-//		}
-//	}
-
 	@Override
 	public void updateIssueContent(IIssue modifiedIssue) {
 		mIssueService.updateIssueContent(modifiedIssue);
-		// m_noteService.insertBugNote(modifiedIssue.getIssueID(), modifiedIssue
-		// .getIssueNotes().get(0).getText());
-		// 未修改與修改後的issue比較,更新history
 	}
 
 	public void removeIssue(String ID) {
@@ -873,7 +885,7 @@ public class MantisService extends AbstractMantisService implements IITSService 
 		mIssueService.removeIssue(ID);
 		mNoteService.removeNote(ID);
 		
-		HistoryDAO historyDao = HistoryDAO.getInstance();
+		HistoryDao historyDao = HistoryDao.getInstance();
 		historyDao.deleteByIssue(Long.parseLong(ID), issue.getIssueType());
 
 		// 刪除此Story與其他Sprint or Release的關係
@@ -898,7 +910,7 @@ public class MantisService extends AbstractMantisService implements IITSService 
 			getControl().execute(query);
 			
 			// 刪除History
-			HistoryDAO historyDao = HistoryDAO.getInstance();
+			HistoryDao historyDao = HistoryDao.getInstance();
 			historyDao.deleteByIssue(Long.parseLong(ID), issue.getIssueType());
 		}
 	}
@@ -916,7 +928,7 @@ public class MantisService extends AbstractMantisService implements IITSService 
 		getControl().execute(query);
 		mIssueService.removeIssue(Long.toString(taskID));
 		
-		HistoryDAO historyDao = HistoryDAO.getInstance();
+		HistoryDao historyDao = HistoryDao.getInstance();
 		historyDao.deleteByIssue(taskID, issue.getIssueType());
 	}
 
@@ -1244,70 +1256,81 @@ public class MantisService extends AbstractMantisService implements IITSService 
 		
 		// create AttachFileObject
 		AttachFileObject attachFile = attachFileBuilder.build();
-		long newAttachFileId = AttachFileDAO.getInstance().create(attachFile);
-		return newAttachFileId;
+		if (attachFileInfo.projectId > 0) {
+			attachFile.setProjectId(attachFileInfo.projectId);
+		}
+		if (attachFileInfo.path != null && !attachFileInfo.path.isEmpty()) {
+			File contentFile = new File(attachFileInfo.path);
+			if (contentFile.exists() && contentFile.isFile()) {
+				attachFile.setContent(contentFile);
+				attachFile.setFileSize(contentFile.length());
+			}
+		}
+		try {
+			return AttachFileDao.getInstance().create(attachFile);
+		} catch (DaoCheckException e) {
+			e.printStackTrace();
+			return -1;
+		}
 	}
 	
 	/**
 	 * for ezScrum v1.8
 	 */
 	public void deleteAttachFile(long fileId) {
-		AttachFileDAO.getInstance().delete(fileId);
+		AttachFileDao.getInstance().delete(fileId);
 	}
 	
 	public AttachFileObject getAttachFile(long fileId) {
-		return AttachFileDAO.getInstance().get(fileId);
+		try {
+			return AttachFileDao.getInstance().get(fileId);
+		} catch (DaoCheckException e) {
+			e.printStackTrace();
+			return null;
+		}
 	}
 	
 	@Override
     public long addNewTag(String name, String projectName) {
-	    return TagDAO.getInstance().create(new TagObject(name, ProjectObject.get(projectName).getId()));
+	    return 0;
     }
 
 	@Override
     public void deleteTag(long id, String projectName) {
-	    // TODO Auto-generated method stub
     }
 
 	@Override
     public ArrayList<TagObject> getTagList(String projectName) {
-	    // TODO Auto-generated method stub
 	    return null;
     }
 
 	@Override
     public void addStoryTag(String storyID, long tagID) {
-	    // TODO Auto-generated method stub
 	    
     }
 
 	@Override
     public void removeStoryTag(String storyID, long tagID) {
-	    // TODO Auto-generated method stub
 	    
     }
 
 	@Override
     public List<IStory> getStorys(String name) {
-	    // TODO Auto-generated method stub
 	    return null;
     }
 
 	@Override
     public void updateTag(long tagId, String tagName, String projectName) {
-	    // TODO Auto-generated method stub
 	    
     }
 
 	@Override
     public boolean isTagExist(String name, String projectName) {
-	    // TODO Auto-generated method stub
 	    return false;
     }
 
 	@Override
     public TagObject getTagByName(String name, String projectName) {
-	    // TODO Auto-generated method stub
 	    return null;
     }
 }

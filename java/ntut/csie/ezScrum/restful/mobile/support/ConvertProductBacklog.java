@@ -1,22 +1,17 @@
 package ntut.csie.ezScrum.restful.mobile.support;
 
-import java.text.SimpleDateFormat;
-import java.util.ArrayList;
-import java.util.Date;
-
-import ntut.csie.ezScrum.restful.mobile.util.SprintBacklogUtil;
-import ntut.csie.ezScrum.web.dataObject.HistoryObject;
-import ntut.csie.ezScrum.web.dataObject.StoryObject;
-import ntut.csie.ezScrum.web.dataObject.TagObject;
-import ntut.csie.ezScrum.web.dataObject.TaskObject;
+import java.util.List;
 
 import org.codehaus.jettison.json.JSONArray;
 import org.codehaus.jettison.json.JSONException;
 import org.codehaus.jettison.json.JSONObject;
 
+import ntut.csie.ezScrum.dao.vo.HistoryObject;
+import ntut.csie.ezScrum.dao.vo.StoryObject;
+import ntut.csie.ezScrum.dao.vo.TagObject;
+import ntut.csie.ezScrum.dao.vo.TaskObject;
+
 public class ConvertProductBacklog {
-	public ConvertProductBacklog() {
-	}
 
 	/****
 	 * 確認 Story 是否被新增成功，回傳成敗的 json string
@@ -59,7 +54,7 @@ public class ConvertProductBacklog {
 	 * @param stories
 	 * @return resultString
 	 */
-	public String readStoryList(ArrayList<StoryObject> stories) {
+	public String readStoryList(List<StoryObject> stories) {
 		JSONArray jsonStories = new JSONArray();
 		String resultString = "";
 		JSONObject result = new JSONObject();
@@ -130,7 +125,7 @@ public class ConvertProductBacklog {
 	 * @param tags
 	 * @return JSON String
 	 */
-	public String getTasks(ArrayList<TaskObject> tasks) {
+	public String getTasks(List<TaskObject> tasks) {
 		JSONObject taskJson = new JSONObject();
 		JSONArray tasksJson = new JSONArray();
 		try {
@@ -150,7 +145,7 @@ public class ConvertProductBacklog {
 	 * @param tags
 	 * @return JSON String
 	 */
-	public String getTagList(ArrayList<TagObject> tags) {
+	public String getTagList(List<TagObject> tags) {
 		JSONObject tagJsonObject = new JSONObject();
 		JSONArray tagListJsonArray = new JSONArray();
 		try {
@@ -170,7 +165,7 @@ public class ConvertProductBacklog {
 	 * @param histories
 	 * @return String
 	 */
-	public String getStoryHistory(ArrayList<HistoryObject> histories) {
+	public String getStoryHistory(List<HistoryObject> histories) {
 		JSONObject historyJson = new JSONObject();
 		JSONArray historiesJson = new JSONArray();
 		try {

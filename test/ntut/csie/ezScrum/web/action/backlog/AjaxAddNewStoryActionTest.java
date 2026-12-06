@@ -1,20 +1,20 @@
 package ntut.csie.ezScrum.web.action.backlog;
 
 import java.io.File;
-import java.util.ArrayList;
+import java.util.List;
 
 import org.junit.After;
 import org.junit.Before;
 import org.junit.Test;
 
+import ntut.csie.ezScrum.dao.vo.ProjectObject;
+import ntut.csie.ezScrum.dao.vo.StoryObject;
 import ntut.csie.ezScrum.issue.sql.service.core.Configuration;
 import ntut.csie.ezScrum.refactoring.manager.ProjectManager;
 import ntut.csie.ezScrum.test.CreateData.AddSprintToRelease;
 import ntut.csie.ezScrum.test.CreateData.CreateProject;
 import ntut.csie.ezScrum.test.CreateData.CreateRelease;
 import ntut.csie.ezScrum.test.CreateData.InitialSQL;
-import ntut.csie.ezScrum.web.dataObject.ProjectObject;
-import ntut.csie.ezScrum.web.dataObject.StoryObject;
 import ntut.csie.ezScrum.web.logic.ProductBacklogLogic;
 import servletunit.struts.MockStrutsTestCase;
 
@@ -104,9 +104,9 @@ public class AjaxAddNewStoryActionTest extends MockStrutsTestCase {
 		/*-----------------------------------------------------------
 		*	驗證Story是否有被加入Sprint 1
 		-------------------------------------------------------------*/
-		ArrayList<StoryObject> stories = (new ProductBacklogLogic(project)).getStories();
+		List<StoryObject> stories = (new ProductBacklogLogic(project)).getStories();
 		assertEquals(1, stories.size());
 		StoryObject story = stories.get(0);
-		assertEquals(1, story.getSprintId());
+		assertEquals(Long.valueOf(1), story.getSprintId());
 	}
 }

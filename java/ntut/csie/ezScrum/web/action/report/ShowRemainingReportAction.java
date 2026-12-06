@@ -1,29 +1,29 @@
 package ntut.csie.ezScrum.web.action.report;
 
 import java.text.SimpleDateFormat;
-import java.util.ArrayList;
 import java.util.Collections;
 import java.util.Date;
+import java.util.List;
 
 import javax.servlet.http.HttpServletRequest;
 import javax.servlet.http.HttpServletResponse;
-
-import ntut.csie.ezScrum.iteration.core.ScrumEnum;
-import ntut.csie.ezScrum.pic.core.IUserSession;
-import ntut.csie.ezScrum.pic.core.ScrumRole;
-import ntut.csie.ezScrum.web.control.RemainingWorkReport;
-import ntut.csie.ezScrum.web.dataObject.AccountObject;
-import ntut.csie.ezScrum.web.dataObject.ProjectObject;
-import ntut.csie.ezScrum.web.dataObject.SprintObject;
-import ntut.csie.ezScrum.web.helper.SprintPlanHelper;
-import ntut.csie.ezScrum.web.logic.ScrumRoleLogic;
-import ntut.csie.ezScrum.web.support.SessionManager;
-import ntut.csie.jcis.core.util.DateUtil;
 
 import org.apache.struts.action.Action;
 import org.apache.struts.action.ActionForm;
 import org.apache.struts.action.ActionForward;
 import org.apache.struts.action.ActionMapping;
+
+import ntut.csie.ezScrum.dao.vo.AccountObject;
+import ntut.csie.ezScrum.dao.vo.ProjectObject;
+import ntut.csie.ezScrum.dao.vo.SprintObject;
+import ntut.csie.ezScrum.iteration.core.ScrumEnum;
+import ntut.csie.ezScrum.pic.core.IUserSession;
+import ntut.csie.ezScrum.pic.core.ScrumRole;
+import ntut.csie.ezScrum.web.control.RemainingWorkReport;
+import ntut.csie.ezScrum.web.helper.SprintPlanHelper;
+import ntut.csie.ezScrum.web.logic.ScrumRoleLogic;
+import ntut.csie.ezScrum.web.support.SessionManager;
+import ntut.csie.jcis.core.util.DateUtil;
 
 public class ShowRemainingReportAction extends Action {
 
@@ -44,7 +44,7 @@ public class ShowRemainingReportAction extends Action {
 		}
 
 		SprintPlanHelper sprintPlanHelper = new SprintPlanHelper(project);
-		ArrayList<SprintObject> sprints = sprintPlanHelper.getSprints();
+		List<SprintObject> sprints = sprintPlanHelper.getSprints();
 		Collections.reverse(sprints); // 資料反轉、倒序
 		request.setAttribute("SprintPlans", sprints); // set sprint combo
 

@@ -5,12 +5,12 @@ import java.sql.SQLException;
 import java.util.ArrayList;
 import java.util.List;
 
+import ntut.csie.ezScrum.dao.consts.AccountFieldsConsts;
+import ntut.csie.ezScrum.dao.consts.ProjectFieldsConsts;
 import ntut.csie.ezScrum.issue.core.ITSEnum;
 import ntut.csie.ezScrum.issue.sql.service.core.Configuration;
 import ntut.csie.ezScrum.issue.sql.service.core.IQueryValueSet;
 import ntut.csie.ezScrum.issue.sql.service.tool.ISQLControl;
-import ntut.csie.ezScrum.web.databaseEnum.AccountEnum;
-import ntut.csie.ezScrum.web.databaseEnum.ProjectEnum;
 
 public abstract class AbstractMantisService {
 
@@ -42,14 +42,14 @@ public abstract class AbstractMantisService {
 		// 還沒改到這裡的過渡期程式碼，因為user都已經轉移到資料庫，這個mantis_user_table應該不能用了，改用account
 		// table
 		IQueryValueSet valueSet = new MySQLQuerySet();
-		valueSet.addTableName(AccountEnum.TABLE_NAME);
-		valueSet.addTextFieldEqualCondition(AccountEnum.USERNAME, userName);
+		valueSet.addTableName(AccountFieldsConsts.TABLE_NAME);
+		valueSet.addTextFieldEqualCondition(AccountFieldsConsts.ACCOUNT, userName);
 		String query = valueSet.getSelectQuery();
 		try {
 			ResultSet result = m_control.executeQuery(query);
 			int userID = 0;
 			if (result.next()) {
-				userID = result.getInt(AccountEnum.ID);
+				userID = result.getInt(AccountFieldsConsts.ID);
 			}
 			return userID;
 		} catch (SQLException e) {
@@ -83,14 +83,14 @@ public abstract class AbstractMantisService {
 		// 還沒改到這裡的過渡期程式碼，因為user都已經轉移到資料庫，這個mantis_user_table應該不能用了，改用account
 		// table
 		IQueryValueSet valueSet = new MySQLQuerySet();
-		valueSet.addTableName(AccountEnum.TABLE_NAME);
-		valueSet.addEqualCondition(AccountEnum.ID, Integer.toString(userID));
+		valueSet.addTableName(AccountFieldsConsts.TABLE_NAME);
+		valueSet.addEqualCondition(AccountFieldsConsts.ID, Integer.toString(userID));
 		String query = valueSet.getSelectQuery();
 		try {
 			ResultSet result = m_control.executeQuery(query);
 			String userName = "";
 			if (result.next()) {
-				userName = result.getString(AccountEnum.USERNAME);
+				userName = result.getString(AccountFieldsConsts.ACCOUNT);
 			}
 			return userName;
 		} catch (SQLException e) {
@@ -141,15 +141,15 @@ public abstract class AbstractMantisService {
 
 	protected int getProjectId(String pid) {
 		IQueryValueSet valueSet = new MySQLQuerySet();
-		valueSet.addTableName(ProjectEnum.TABLE_NAME);
-		valueSet.addTextFieldEqualCondition(ProjectEnum.NAME, pid);
+		valueSet.addTableName(ProjectFieldsConsts.TABLE_NAME);
+		valueSet.addTextFieldEqualCondition(ProjectFieldsConsts.NAME, pid);
 		String query = valueSet.getSelectQuery();
 
 		ResultSet result = getControl().executeQuery(query);
 		int projectId = -1;
 		try {
 			if (result.next()) {
-				projectId = result.getInt(ProjectEnum.ID);
+				projectId = result.getInt(ProjectFieldsConsts.ID);
 			}
 		} catch (SQLException e) {
 			e.printStackTrace();

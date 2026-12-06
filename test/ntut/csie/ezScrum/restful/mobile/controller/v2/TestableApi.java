@@ -1,13 +1,13 @@
 package ntut.csie.ezScrum.restful.mobile.controller.v2;
 
-import ntut.csie.ezScrum.web.dataObject.TokenObject;
-
 import org.apache.http.HttpRequest;
+
+import ntut.csie.ezScrum.dao.vo.TokenObject;
 
 public class TestableApi {
 	
 	protected void setHeaders(HttpRequest request, long accountId, String platformType) {
-		TokenObject token = TokenObject.getByPlatform(accountId, platformType);
+		TokenObject token = TokenObject.getByAccountWithPlatform(accountId, platformType);
 		long currentTime = System.currentTimeMillis();
 		request.setHeader("user_id", String.valueOf(accountId));
 		request.setHeader("public_token", token.getPublicToken());

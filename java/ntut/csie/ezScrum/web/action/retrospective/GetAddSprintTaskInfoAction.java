@@ -2,16 +2,10 @@ package ntut.csie.ezScrum.web.action.retrospective;
 
 import java.io.IOException;
 import java.util.ArrayList;
+import java.util.List;
 
 import javax.servlet.http.HttpServletRequest;
 import javax.servlet.http.HttpServletResponse;
-
-import ntut.csie.ezScrum.web.dataObject.AccountObject;
-import ntut.csie.ezScrum.web.dataObject.ProjectObject;
-import ntut.csie.ezScrum.web.logic.SprintBacklogLogic;
-import ntut.csie.ezScrum.web.mapper.ProjectMapper;
-import ntut.csie.ezScrum.web.mapper.SprintBacklogMapper;
-import ntut.csie.ezScrum.web.support.SessionManager;
 
 import org.apache.commons.logging.Log;
 import org.apache.commons.logging.LogFactory;
@@ -19,6 +13,13 @@ import org.apache.struts.action.Action;
 import org.apache.struts.action.ActionForm;
 import org.apache.struts.action.ActionForward;
 import org.apache.struts.action.ActionMapping;
+
+import ntut.csie.ezScrum.dao.vo.AccountObject;
+import ntut.csie.ezScrum.dao.vo.ProjectObject;
+import ntut.csie.ezScrum.web.logic.SprintBacklogLogic;
+import ntut.csie.ezScrum.web.mapper.ProjectMapper;
+import ntut.csie.ezScrum.web.mapper.SprintBacklogMapper;
+import ntut.csie.ezScrum.web.support.SessionManager;
 
 public class GetAddSprintTaskInfoAction extends Action {
 	private static Log log = LogFactory.getLog(GetAddSprintTaskInfoAction.class);
@@ -44,8 +45,8 @@ public class GetAddSprintTaskInfoAction extends Action {
 		if ((sprintBacklogMapper != null) && (sprintBacklogMapper.getSprintId() > 0)) {
 			//	MantisAccountMapper helper = new MantisAccountMapper(project, session);
 			//	List<String> actorList = helper.getScrumWorkerList();
-			ArrayList<AccountObject> projectWorkers = ProjectMapper.getProjectWorkers(project.getId());
-			ArrayList<String> actors = new ArrayList<>();
+			List<AccountObject> projectWorkers = ProjectMapper.getProjectWorkers(project.getId());
+			List<String> actors = new ArrayList<>();
 			actors.add("");
 			for (AccountObject worker : projectWorkers) {
 				actors.add(worker.getUsername());

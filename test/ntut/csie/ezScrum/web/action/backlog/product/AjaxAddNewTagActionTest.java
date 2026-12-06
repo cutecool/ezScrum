@@ -5,12 +5,12 @@ import java.io.IOException;
 import java.util.ArrayList;
 import java.util.List;
 
+import ntut.csie.ezScrum.dao.vo.ProjectObject;
+import ntut.csie.ezScrum.dao.vo.TagObject;
 import ntut.csie.ezScrum.issue.sql.service.core.Configuration;
 import ntut.csie.ezScrum.refactoring.manager.ProjectManager;
 import ntut.csie.ezScrum.test.CreateData.CreateProject;
 import ntut.csie.ezScrum.test.CreateData.InitialSQL;
-import ntut.csie.ezScrum.web.dataObject.ProjectObject;
-import ntut.csie.ezScrum.web.dataObject.TagObject;
 import ntut.csie.ezScrum.web.helper.ProductBacklogHelper;
 import ntut.csie.ezScrum.web.support.TranslateSpecialChar;
 import ntut.csie.jcis.resource.core.IProject;
@@ -140,7 +140,7 @@ public class AjaxAddNewTagActionTest extends MockStrutsTestCase {
 					"<Tags><Result>true</Result>" + 
 					"<IssueTag>" + 
 					"<Id>" + (i+1) + "</Id>" + 
-					"<Name>" + new TranslateSpecialChar().TranslateXMLChar(tagList.get(i)) + "</Name>" + 
+					"<Name>" + TranslateSpecialChar.translateXMLChar(tagList.get(i)) + "</Name>" + 
 					"</IssueTag>" + 
 					"</Tags>";
 			
@@ -149,7 +149,7 @@ public class AjaxAddNewTagActionTest extends MockStrutsTestCase {
 			response.reset();
 		}
 		
-		ArrayList<TagObject> tags = (new ProductBacklogHelper(project)).getTagList();
+		List<TagObject> tags = (new ProductBacklogHelper(project)).getTagList();
 		
 		assertEquals(tags.size(), tagList.size());
 		for(int i = 0; i < tags.size(); i++){

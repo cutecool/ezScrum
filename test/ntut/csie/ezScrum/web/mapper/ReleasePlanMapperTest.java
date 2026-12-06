@@ -3,13 +3,14 @@ package ntut.csie.ezScrum.web.mapper;
 import static org.junit.Assert.assertEquals;
 import static org.junit.Assert.assertNull;
 import static org.junit.Assert.assertTrue;
+
+import ntut.csie.ezScrum.dao.vo.ProjectObject;
+import ntut.csie.ezScrum.dao.vo.ReleaseObject;
 import ntut.csie.ezScrum.issue.sql.service.core.Configuration;
 import ntut.csie.ezScrum.refactoring.manager.ProjectManager;
 import ntut.csie.ezScrum.test.CreateData.CreateProject;
 import ntut.csie.ezScrum.test.CreateData.InitialSQL;
 import ntut.csie.ezScrum.web.dataInfo.ReleaseInfo;
-import ntut.csie.ezScrum.web.dataObject.ProjectObject;
-import ntut.csie.ezScrum.web.dataObject.ReleaseObject;
 
 import org.apache.commons.logging.Log;
 import org.apache.commons.logging.LogFactory;
@@ -90,7 +91,7 @@ public class ReleasePlanMapperTest {
 		assertEquals("TEST_RELEASE_NAME", release.getName());
 		assertEquals("TEST_RELEASE_DESCRIPTION", release.getDescription());
 		assertEquals("2015/06/10", release.getStartDateString());
-		assertEquals("2015/06/24", release.getDueDateString());
+		assertEquals("2015/06/24", release.getEndDateString());
 	}
 
 	
@@ -111,7 +112,7 @@ public class ReleasePlanMapperTest {
 		assertEquals("TEST_RELEASE_NAME_UPDATE", release.getName());
 		assertEquals("TEST_RELEASE_DESCRIPTION_UPDATE", release.getDescription());
 		assertEquals("2015/07/10", release.getStartDateString());
-		assertEquals("2015/07/24", release.getDueDateString());
+		assertEquals("2015/07/24", release.getEndDateString());
 	}
 
 	@Test

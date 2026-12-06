@@ -2,16 +2,15 @@ package ntut.csie.ezScrum.web.action.plan.sprint;
 
 import java.io.File;
 import java.io.IOException;
-import java.util.Date;
 
+import ntut.csie.ezScrum.dao.vo.SprintObject;
 import ntut.csie.ezScrum.issue.sql.service.core.Configuration;
 import ntut.csie.ezScrum.refactoring.manager.ProjectManager;
 import ntut.csie.ezScrum.test.TestTool;
 import ntut.csie.ezScrum.test.CreateData.CreateProject;
 import ntut.csie.ezScrum.test.CreateData.CreateSprint;
 import ntut.csie.ezScrum.test.CreateData.InitialSQL;
-import ntut.csie.ezScrum.web.dataObject.SprintObject;
-import ntut.csie.jcis.core.util.DateUtil;
+import ntut.csie.ezScrum.util.DateUtil;
 import ntut.csie.jcis.resource.core.IProject;
 import servletunit.struts.MockStrutsTestCase;
 
@@ -149,15 +148,15 @@ public class GetOneSprintPlanActionTest extends MockStrutsTestCase {
 		expectedResponseText.append("{\"Sprints\":[{");
 		expectedResponseText.append("\"Id\":\"" + "2" + "\",");
 		expectedResponseText.append("\"Goal\":\"TEST_SPRINTGOAL_2\",");
-		expectedResponseText.append("\"StartDate\":\"" + lastSprint.getStartDateString() + "\",");
+		expectedResponseText.append("\"StartDate\":\"" + DateUtil.dateToString(lastSprint.getStartDate()) + "\",");
 		expectedResponseText.append("\"Interval\":\"2\",");
 		expectedResponseText.append("\"Members\":\"4\",");
 		expectedResponseText.append("\"AvaliableDays\":\"120 hours\",");
 		expectedResponseText.append("\"FocusFactor\":\"80\",");
 		expectedResponseText.append("\"DailyScrum\":\"TEST_SPRINTDAILYINFO_2\",");
-		expectedResponseText.append("\"DemoDate\":\"" + lastSprint.getDemoDateString() + "\",");
+		expectedResponseText.append("\"DemoDate\":\"" + DateUtil.dateToString(lastSprint.getDemoDate()) + "\",");
 		expectedResponseText.append("\"DemoPlace\":\"Lab1321\",");
-		expectedResponseText.append("\"DueDate\":\"" + lastSprint.getDueDateString() + "\"");
+		expectedResponseText.append("\"DueDate\":\"" + DateUtil.dateToString(lastSprint.getEndDate()) + "\"");
 		expectedResponseText.append("}]}");
 		String actualResponseText = response.getWriterBuffer().toString();
 		assertEquals(expectedResponseText.toString(), actualResponseText);

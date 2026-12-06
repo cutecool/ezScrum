@@ -1,12 +1,13 @@
 package ntut.csie.ezScrum.test.CreateData;
 
 import java.util.ArrayList;
-
-import ntut.csie.ezScrum.web.dataObject.ProjectObject;
-import ntut.csie.ezScrum.web.dataObject.StoryObject;
+import java.util.List;
 
 import org.apache.commons.logging.Log;
 import org.apache.commons.logging.LogFactory;
+
+import ntut.csie.ezScrum.dao.vo.ProjectObject;
+import ntut.csie.ezScrum.dao.vo.StoryObject;
 
 public class CreateProductBacklog {
 	private static Log mlog = LogFactory.getLog(CreateProductBacklog.class);
@@ -18,8 +19,8 @@ public class CreateProductBacklog {
 	private int mTestStoryValue = 50;
 	private int mTestStoryImp = 100;
 	private int mTestStoryEst = 2;
-	private ArrayList<StoryObject> mStories = new ArrayList<StoryObject>();
-	private ArrayList<Long> mStoryIds = new ArrayList<Long>();
+	private List<StoryObject> mStories = new ArrayList<>();
+	private List<Long> mStoryIds = new ArrayList<>();
 
 	// ========================== 為了可以設定 story 而新增下列屬性 ===========================
 	public static final String COLUMN_TYPE_EST = "EST";
@@ -51,10 +52,11 @@ public class CreateProductBacklog {
 			
 			for (int j = 0; j < mStoryCount; j++) {
 				int storyNameIndex = j + 1;
-				StoryObject story = new StoryObject(project.getId());
+				StoryObject story = new StoryObject();
 				story
 					.setName(mTestStoryName + storyNameIndex)
-					.setNotes(mTestStoryNotes + storyNameIndex);
+					.setNotes(mTestStoryNotes + storyNameIndex)
+					.setProjectId(project.getId());
 				if (mAutoSetStory) {
 					story
 						.setEstimate(mTestStoryEst)
@@ -86,7 +88,7 @@ public class CreateProductBacklog {
 	public void createBacklogStory(ProjectObject project, int value, int importance, int estimate) {
 		int index = mStoryIds.size();
 		int storyNameIndex = index + 1;
-		StoryObject story = new StoryObject(project.getId());
+		StoryObject story = new StoryObject();
 		story
 			.setName(mTestStoryName + storyNameIndex)
 			.setNotes(mTestStoryNotes + storyNameIndex)
@@ -94,16 +96,17 @@ public class CreateProductBacklog {
 			.setImportance(importance)
 			.setValue(value)
 			.setHowToDemo(mTestStoryHowToDemo + storyNameIndex)
+			.setProjectId(project.getId())
 			.save();
 		mStories.add(story);
 		mStoryIds.add(story.getId());
 	}
 
-	public ArrayList<StoryObject> getStories() {
+	public List<StoryObject> getStories() {
 		return mStories;
 	}
 
-	public ArrayList<Long> getStoryIds() {
+	public List<Long> getStoryIds() {
 		return mStoryIds;
 	}
 }

@@ -3,11 +3,11 @@ package ntut.csie.ezScrum.web.action.project;
 import java.io.File;
 import java.io.IOException;
 
+import ntut.csie.ezScrum.dao.vo.ProjectObject;
 import ntut.csie.ezScrum.issue.sql.service.core.Configuration;
 import ntut.csie.ezScrum.refactoring.manager.ProjectManager;
 import ntut.csie.ezScrum.test.CreateData.CreateProject;
 import ntut.csie.ezScrum.test.CreateData.InitialSQL;
-import ntut.csie.ezScrum.web.dataObject.ProjectObject;
 import ntut.csie.ezScrum.web.mapper.ProjectMapper;
 import servletunit.struts.MockStrutsTestCase;
 
@@ -90,7 +90,6 @@ public class ModifyProjectActionTest extends MockStrutsTestCase{
 		ProjectMapper projectMapper = new ProjectMapper();
 		ProjectObject actualProject = projectMapper.getProject(projectName);
 		assertEquals(projectName, actualProject.getName());
-		assertEquals(expectProjectDisplayName, actualProject.getDisplayName());
 		assertEquals(expectProjectAttachFileSize, actualProject.getAttachFileSize());
 		assertEquals(expectProjectComment, actualProject.getComment());
 		assertEquals(expectProjectManager, actualProject.getManager());

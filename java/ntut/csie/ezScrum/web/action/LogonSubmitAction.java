@@ -27,14 +27,13 @@ package ntut.csie.ezScrum.web.action;
 import javax.servlet.http.HttpServletRequest;
 import javax.servlet.http.HttpServletResponse;
 
+import ntut.csie.ezScrum.dao.vo.AccountObject;
+import ntut.csie.ezScrum.dao.vo.Person;
+import ntut.csie.ezScrum.dao.vo.User;
+import ntut.csie.ezScrum.dao.vo.ezScrumAdmin;
 import ntut.csie.ezScrum.pic.core.IUserSession;
 import ntut.csie.ezScrum.pic.internal.ProjectInfoCenter;
-import ntut.csie.ezScrum.web.dataObject.AccountObject;
-import ntut.csie.ezScrum.web.dataObject.Person;
-import ntut.csie.ezScrum.web.dataObject.User;
-import ntut.csie.ezScrum.web.dataObject.ezScrumAdmin;
 import ntut.csie.ezScrum.web.form.LogonForm;
-import ntut.csie.ezScrum.web.logic.ProjectLogic;
 import ntut.csie.ezScrum.web.support.AccessPermissionManager;
 
 import org.apache.commons.logging.Log;
@@ -80,16 +79,13 @@ public class LogonSubmitAction extends Action {
 		// 為了要讓插件中可以使用session的中使用者的密碼，所以將原本利用MD5加密的密碼轉換成利用Base64加密。如此加密的密碼才可逆
 		request.getSession().setAttribute("passwordForPlugin", encodedPassword);
 
-		ProjectLogic projectLogic = new ProjectLogic();
-		projectLogic.cloneDefaultFile();
-
 		Person person = this.getPerson(userSession.getAccount());
 		
 		return mapping.findForward(person.getForwardName());
 	}
 
 	private Person getPerson(AccountObject account) {
-		if (account.getRoles().get("system") != null) {
+		if (account.getProjectRolesMap().get("system") != null) {
 			return new ezScrumAdmin();
 		} else {
 			return new User();

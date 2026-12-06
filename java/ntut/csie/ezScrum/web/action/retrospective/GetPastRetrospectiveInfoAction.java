@@ -2,23 +2,23 @@ package ntut.csie.ezScrum.web.action.retrospective;
 
 import java.io.IOException;
 import java.text.SimpleDateFormat;
-import java.util.ArrayList;
 import java.util.Date;
+import java.util.List;
 
 import javax.servlet.http.HttpServletRequest;
 import javax.servlet.http.HttpServletResponse;
-
-import ntut.csie.ezScrum.web.dataObject.ProjectObject;
-import ntut.csie.ezScrum.web.dataObject.SprintObject;
-import ntut.csie.ezScrum.web.helper.SprintPlanHelper;
-import ntut.csie.ezScrum.web.support.SessionManager;
-import ntut.csie.ezScrum.web.support.TranslateSpecialChar;
-import ntut.csie.jcis.core.util.DateUtil;
 
 import org.apache.struts.action.Action;
 import org.apache.struts.action.ActionForm;
 import org.apache.struts.action.ActionForward;
 import org.apache.struts.action.ActionMapping;
+
+import ntut.csie.ezScrum.dao.vo.ProjectObject;
+import ntut.csie.ezScrum.dao.vo.SprintObject;
+import ntut.csie.ezScrum.web.helper.SprintPlanHelper;
+import ntut.csie.ezScrum.web.support.SessionManager;
+import ntut.csie.ezScrum.web.support.TranslateSpecialChar;
+import ntut.csie.jcis.core.util.DateUtil;
 
 public class GetPastRetrospectiveInfoAction extends Action {
 	// --------------------------------------------------------- Instance
@@ -27,12 +27,9 @@ public class GetPastRetrospectiveInfoAction extends Action {
 	// --------------------------------------------------------- Methods
 	public ActionForward execute(ActionMapping mapping, ActionForm form, HttpServletRequest request, HttpServletResponse response) {
 		ProjectObject project = SessionManager.getProjectObject(request);
-
 		SprintPlanHelper sprintPlanHelper = new SprintPlanHelper(project);
-		ArrayList<SprintObject> sprints = sprintPlanHelper.getSprints();
-
+		List<SprintObject> sprints = sprintPlanHelper.getSprints();
 		StringBuilder stringBuilder = new StringBuilder();
-		TranslateSpecialChar translateSpecialChar = new TranslateSpecialChar();
 
 		if (sprints.isEmpty()) {
 			// default data for null sprint backlog
@@ -68,7 +65,7 @@ public class GetPastRetrospectiveInfoAction extends Action {
 				/*------------------------------------------------------------
 				 *  判斷此Sprint是否已過期，是否可以編輯
 				 -------------------------------------------------------------*/
-				String endDateString = sprint.getDueDateString(); // 取得日期為轉換成字串的日期
+				String endDateString = sprint.getEndDateString(); // 取得日期為轉換成字串的日期
 																	// yyyy/mm/dd
 				Date endDate = DateUtil.dayFilter(endDateString);
 				SimpleDateFormat format = new SimpleDateFormat("yyyy/MM/dd");
@@ -89,7 +86,7 @@ public class GetPastRetrospectiveInfoAction extends Action {
 				 *	加入Sprint Goal
 				-------------------------------------------------------------*/
 				stringBuilder.append("<Goal>");
-				stringBuilder.append(translateSpecialChar.TranslateXMLChar(sprint.getGoal()));
+				stringBuilder.append(TranslateSpecialChar.translateXMLChar(sprint.getGoal()));
 				stringBuilder.append("</Goal>");
 				stringBuilder.append("</Sprint>");
 			}

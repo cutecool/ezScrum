@@ -2,19 +2,17 @@ package ntut.csie.ezScrum.iteration.support.filter;
 
 import static org.junit.Assert.assertEquals;
 
-import java.util.ArrayList;
-
-import ntut.csie.ezScrum.issue.core.ITSEnum;
-import ntut.csie.ezScrum.issue.sql.service.core.Configuration;
-import ntut.csie.ezScrum.iteration.core.IStory;
-import ntut.csie.ezScrum.refactoring.manager.ProjectManager;
-import ntut.csie.ezScrum.test.CreateData.CreateProject;
-import ntut.csie.ezScrum.test.CreateData.InitialSQL;
-import ntut.csie.ezScrum.web.dataObject.StoryObject;
+import java.util.List;
 
 import org.junit.After;
 import org.junit.Before;
 import org.junit.Test;
+
+import ntut.csie.ezScrum.dao.vo.StoryObject;
+import ntut.csie.ezScrum.issue.sql.service.core.Configuration;
+import ntut.csie.ezScrum.refactoring.manager.ProjectManager;
+import ntut.csie.ezScrum.test.CreateData.CreateProject;
+import ntut.csie.ezScrum.test.CreateData.InitialSQL;
 
 public class DoneFilterTest {
 	private StoryDataForFilter mData = null;
@@ -55,7 +53,7 @@ public class DoneFilterTest {
 	@Test
 	public void testFilterStories() {
 		AProductBacklogFilter filter = new DoneFilter(mData.getStorirs());
-		ArrayList<StoryObject> filterStories = filter.getStories();
+		List<StoryObject> filterStories = filter.getStories();
 
 		assertEquals(3, filterStories.size());
 		for (StoryObject s : filterStories) {

@@ -1,9 +1,9 @@
 package ntut.csie.ezScrum.web.action.backlog.sprint;
 
 import java.io.File;
-import java.io.IOException;
-import java.util.ArrayList;
+import java.util.List;
 
+import ntut.csie.ezScrum.dao.vo.ProjectObject;
 import ntut.csie.ezScrum.issue.sql.service.core.Configuration;
 import ntut.csie.ezScrum.refactoring.manager.ProjectManager;
 import ntut.csie.ezScrum.test.CreateData.AddStoryToSprint;
@@ -12,7 +12,6 @@ import ntut.csie.ezScrum.test.CreateData.CreateProductBacklog;
 import ntut.csie.ezScrum.test.CreateData.CreateProject;
 import ntut.csie.ezScrum.test.CreateData.CreateSprint;
 import ntut.csie.ezScrum.test.CreateData.InitialSQL;
-import ntut.csie.ezScrum.web.dataObject.ProjectObject;
 import servletunit.struts.MockStrutsTestCase;
 
 public class ShowSprintBacklogActionTest extends MockStrutsTestCase {
@@ -27,6 +26,7 @@ public class ShowSprintBacklogActionTest extends MockStrutsTestCase {
 		super(testName);
 	}
 	
+	@Override
 	protected void setUp() throws Exception {
 		mConfig = new Configuration();
 		mConfig.setTestMode(true);
@@ -53,7 +53,8 @@ public class ShowSprintBacklogActionTest extends MockStrutsTestCase {
 		ini = null;
 	}
 
-	protected void tearDown() throws IOException, Exception {
+	@Override
+	protected void tearDown() throws Exception {
 		//	刪除資料庫
 		InitialSQL ini = new InitialSQL(mConfig);
 		ini.exe();
@@ -79,7 +80,7 @@ public class ShowSprintBacklogActionTest extends MockStrutsTestCase {
 	 * 沒有Sprint
 	 */
 	public void testShowSprintBacklog_1(){
-		ArrayList<Long> sprintsId = mCS.getSprintsId();
+		List<Long> sprintsId = mCS.getSprintsId();
 		
 		// ================ set request info ========================
 		String projectName = mProject.getName();
@@ -118,7 +119,7 @@ public class ShowSprintBacklogActionTest extends MockStrutsTestCase {
 	 * @throws Exception 
 	 */
 	public void testShowSprintBacklog_2() throws Exception{
-		ArrayList<Long> sprintsId = mCS.getSprintsId();
+		List<Long> sprintsId = mCS.getSprintsId();
 		long sprintID = sprintsId.get(0);
 		int storyCount = 1;
 		int storyEst = 5;

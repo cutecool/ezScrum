@@ -1,16 +1,15 @@
 package ntut.csie.ezScrum.web.action.retrospective;
 
 import java.io.File;
-import java.io.IOException;
 import java.util.ArrayList;
 
+import ntut.csie.ezScrum.dao.vo.ProjectObject;
+import ntut.csie.ezScrum.dao.vo.RetrospectiveObject;
 import ntut.csie.ezScrum.issue.sql.service.core.Configuration;
 import ntut.csie.ezScrum.refactoring.manager.ProjectManager;
 import ntut.csie.ezScrum.test.CreateData.CreateProject;
 import ntut.csie.ezScrum.test.CreateData.CreateSprint;
 import ntut.csie.ezScrum.test.CreateData.InitialSQL;
-import ntut.csie.ezScrum.web.dataObject.ProjectObject;
-import ntut.csie.ezScrum.web.dataObject.RetrospectiveObject;
 import ntut.csie.ezScrum.web.support.TranslateSpecialChar;
 import servletunit.struts.MockStrutsTestCase;
 
@@ -26,6 +25,7 @@ public class ShowRetrospectiveActionTest extends MockStrutsTestCase {
         super(testMethod);
     }
 	
+	@Override
 	protected void setUp() throws Exception {
 		mConfig = new Configuration();
 		mConfig.setTestMode(true);
@@ -38,8 +38,8 @@ public class ShowRetrospectiveActionTest extends MockStrutsTestCase {
 		mCP.exeCreate(); // 新增一測試專案
 		
 		// Initial ArrayList
-		mGoodRetrospectives = new ArrayList<RetrospectiveObject>();
-		mImprovementRetrospectives = new ArrayList<RetrospectiveObject>();
+		mGoodRetrospectives = new ArrayList<>();
+		mImprovementRetrospectives = new ArrayList<>();
 
 		super.setUp();
 
@@ -53,7 +53,8 @@ public class ShowRetrospectiveActionTest extends MockStrutsTestCase {
 		ini = null;
 	}
 
-	protected void tearDown() throws IOException, Exception {
+	@Override
+	protected void tearDown() throws Exception {
 		InitialSQL ini = new InitialSQL(mConfig);
 		ini.exe(); // 初始化 SQL
 
@@ -280,7 +281,6 @@ public class ShowRetrospectiveActionTest extends MockStrutsTestCase {
     }
 	
 	private String genXML(long sprintId) {
-    	TranslateSpecialChar translateSpecialChar = new TranslateSpecialChar();				
 		StringBuilder sb = new StringBuilder();
 		sb.append("<Retrospectives><Sprint><Id>" + sprintId + "</Id><Name>Sprint #" + sprintId + "</Name></Sprint>");
 		
@@ -291,9 +291,9 @@ public class ShowRetrospectiveActionTest extends MockStrutsTestCase {
 				sb.append("<Id>" + goodRetrospective.getId() + "</Id>");
 				sb.append("<Link></Link>");
 				sb.append("<SprintID>" + goodRetrospective.getSprintId() + "</SprintID>");
-				sb.append("<Name>" + translateSpecialChar.TranslateXMLChar(goodRetrospective.getName()) + "</Name>");
+				sb.append("<Name>" + TranslateSpecialChar.translateXMLChar(goodRetrospective.getName()) + "</Name>");
 				sb.append("<Type>" + goodRetrospective.getType() + "</Type>");
-				sb.append("<Description>" + translateSpecialChar.TranslateXMLChar(goodRetrospective.getDescription()) + "</Description>");
+				sb.append("<Description>" + TranslateSpecialChar.translateXMLChar(goodRetrospective.getDescription()) + "</Description>");
 				sb.append("<Status>" + goodRetrospective.getStatus() + "</Status>");
 				sb.append("</Retrospective>");
 			}
@@ -306,9 +306,9 @@ public class ShowRetrospectiveActionTest extends MockStrutsTestCase {
 				sb.append("<Id>" + improvementRetrospective.getId() + "</Id>");
 				sb.append("<Link></Link>");
 				sb.append("<SprintID>" + improvementRetrospective.getSprintId() + "</SprintID>");
-				sb.append("<Name>" + translateSpecialChar.TranslateXMLChar(improvementRetrospective.getName()) + "</Name>");
+				sb.append("<Name>" + TranslateSpecialChar.translateXMLChar(improvementRetrospective.getName()) + "</Name>");
 				sb.append("<Type>" + improvementRetrospective.getType() + "</Type>");
-				sb.append("<Description>" + translateSpecialChar.TranslateXMLChar(improvementRetrospective.getDescription()) + "</Description>");
+				sb.append("<Description>" + TranslateSpecialChar.translateXMLChar(improvementRetrospective.getDescription()) + "</Description>");
 				sb.append("<Status>" + improvementRetrospective.getStatus() + "</Status>");
 				sb.append("</Retrospective>");
 			}

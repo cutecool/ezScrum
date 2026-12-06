@@ -1,19 +1,19 @@
 package ntut.csie.ezScrum.web.action.retrospective;
 
 import java.io.File;
-import java.io.IOException;
 import java.util.HashMap;
+import java.util.Map;
 
+import ntut.csie.ezScrum.dao.enums.RoleEnum;
+import ntut.csie.ezScrum.dao.vo.AccountObject;
+import ntut.csie.ezScrum.dao.vo.ProjectObject;
+import ntut.csie.ezScrum.dao.vo.ProjectRole;
 import ntut.csie.ezScrum.issue.sql.service.core.Configuration;
 import ntut.csie.ezScrum.pic.core.ScrumRole;
 import ntut.csie.ezScrum.refactoring.manager.ProjectManager;
 import ntut.csie.ezScrum.test.CreateData.CreateProject;
 import ntut.csie.ezScrum.test.CreateData.CreateSprint;
 import ntut.csie.ezScrum.test.CreateData.InitialSQL;
-import ntut.csie.ezScrum.web.dataObject.AccountObject;
-import ntut.csie.ezScrum.web.dataObject.ProjectObject;
-import ntut.csie.ezScrum.web.dataObject.ProjectRole;
-import ntut.csie.ezScrum.web.databaseEnum.RoleEnum;
 import servletunit.struts.MockStrutsTestCase;
 
 public class AjaxGetRetrospectivePermissionActionTest extends MockStrutsTestCase {
@@ -25,6 +25,7 @@ public class AjaxGetRetrospectivePermissionActionTest extends MockStrutsTestCase
 		super(testMethod);
 	}
 	
+	@Override
 	protected void setUp() throws Exception {
 		mConfig = new Configuration();
 		mConfig.setTestMode(true);
@@ -51,7 +52,8 @@ public class AjaxGetRetrospectivePermissionActionTest extends MockStrutsTestCase
 		ini = null;
 	}
 
-	protected void tearDown() throws IOException, Exception {
+	@Override
+	protected void tearDown() throws Exception {
 		InitialSQL ini = new InitialSQL(mConfig);
 		ini.exe(); // 初始化 SQL
 
@@ -77,16 +79,17 @@ public class AjaxGetRetrospectivePermissionActionTest extends MockStrutsTestCase
 		// Get Project
 		ProjectObject project = mCP.getAllProjects().get(0);
 		// Create Account
-		AccountObject account = new AccountObject("TEST_ACCOUNT_NAME");
-		account.setEnable(true)
+		AccountObject account = new AccountObject();
+		account.setUsername("TEST_ACCOUNT_NAME")
+			   .setEnable(true)
 		       .setNickName("TEST_ACCOUNT_NICK_NAME")
 		       .setPassword("TEST_ACCOUNT_PASSWORD")
 		       .save();
 		// Add Project Role
 		account.createProjectRole(project.getId(), RoleEnum.ScrumTeam);
 		// Get Roles
-		HashMap<String, ProjectRole> roles = account.getProjectRoleMap();
-		HashMap<String, ScrumRole> scrumRoles = new HashMap<String, ScrumRole>();
+		Map<String, ProjectRole> roles = account.getProjectRolesMap();
+		Map<String, ScrumRole> scrumRoles = new HashMap<>();
 		
 		for(int i =0; i < roles.size(); i++){
 			scrumRoles.put(project.getName(), roles.get(project.getName()).getScrumRole());
@@ -132,8 +135,8 @@ public class AjaxGetRetrospectivePermissionActionTest extends MockStrutsTestCase
 		// Add Project Role
 		account.createProjectRole(project.getId(), RoleEnum.Guest);
 		// Get Roles
-		HashMap<String, ProjectRole> roles = account.getProjectRoleMap();
-		HashMap<String, ScrumRole> scrumRoles = new HashMap<String, ScrumRole>();
+		Map<String, ProjectRole> roles = account.getProjectRolesMap();
+		Map<String, ScrumRole> scrumRoles = new HashMap<>();
 		
 		for(int i =0; i < roles.size(); i++){
 			scrumRoles.put(project.getName(), roles.get(project.getName()).getScrumRole());

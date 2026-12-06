@@ -2,8 +2,20 @@ package ntut.csie.ezScrum.restful.mobilel.service;
 
 import static org.junit.Assert.assertEquals;
 
-import java.util.ArrayList;
+import java.util.List;
 
+import org.codehaus.jettison.json.JSONArray;
+import org.codehaus.jettison.json.JSONException;
+import org.codehaus.jettison.json.JSONObject;
+import org.junit.After;
+import org.junit.Before;
+import org.junit.Test;
+
+import ntut.csie.ezScrum.dao.consts.StoryFieldConsts;
+import ntut.csie.ezScrum.dao.vo.AccountObject;
+import ntut.csie.ezScrum.dao.vo.ProjectObject;
+import ntut.csie.ezScrum.dao.vo.SprintObject;
+import ntut.csie.ezScrum.dao.vo.StoryObject;
 import ntut.csie.ezScrum.issue.sql.service.core.Configuration;
 import ntut.csie.ezScrum.pic.internal.UserSession;
 import ntut.csie.ezScrum.refactoring.manager.ProjectManager;
@@ -15,20 +27,8 @@ import ntut.csie.ezScrum.test.CreateData.CreateProject;
 import ntut.csie.ezScrum.test.CreateData.CreateRelease;
 import ntut.csie.ezScrum.test.CreateData.CreateSprint;
 import ntut.csie.ezScrum.test.CreateData.InitialSQL;
-import ntut.csie.ezScrum.web.dataObject.AccountObject;
-import ntut.csie.ezScrum.web.dataObject.ProjectObject;
-import ntut.csie.ezScrum.web.dataObject.SprintObject;
-import ntut.csie.ezScrum.web.dataObject.StoryObject;
-import ntut.csie.ezScrum.web.databaseEnum.StoryEnum;
 import ntut.csie.ezScrum.web.helper.SprintPlanHelper;
 import ntut.csie.jcis.account.core.LogonException;
-
-import org.codehaus.jettison.json.JSONArray;
-import org.codehaus.jettison.json.JSONException;
-import org.codehaus.jettison.json.JSONObject;
-import org.junit.After;
-import org.junit.Before;
-import org.junit.Test;
 
 public class SprintPlanWebServiceTest {
 	private int mProjectCount = 1;
@@ -105,7 +105,7 @@ public class SprintPlanWebServiceTest {
 
 		sprintPlanWebService = new SprintPlanWebService(account, projectName);
 
-		ArrayList<SprintObject> sprints = mSprintPlanHelper.getAllSprints();
+		List<SprintObject> sprints = mSprintPlanHelper.getAllSprints();
 		JSONArray sprintJSONArray = new JSONArray(sprintPlanWebService.getAllSprints()); // 從WebService取得Json
 
 		for (int i = 0; i < mSprintCount; i++) {
@@ -116,7 +116,7 @@ public class SprintPlanWebServiceTest {
 			assertEquals(sprints.get(i).getDemoDateString(), sprintJSONObject.get(SprintUtil.TAG_DEMO_DATE));
 			assertEquals(sprints.get(i).getInterval(), sprintJSONObject.get(SprintUtil.TAG_INTERVAL));
 			assertEquals(sprints.get(i).getFocusFactor(), sprintJSONObject.get(SprintUtil.TAG_FOCUS_FACTOR));
-			assertEquals(sprints.get(i).getTeamSize(), sprintJSONObject.get(SprintUtil.TAG_TEAM_SIZE));
+			assertEquals(sprints.get(i).getMembers(), sprintJSONObject.get(SprintUtil.TAG_TEAM_SIZE));
 			assertEquals(sprints.get(i).getAvailableHours(), sprintJSONObject.get(SprintUtil.TAG_HOURS_CAN_COMMIT));
 			assertEquals(sprints.get(i).getDemoPlace(), sprintJSONObject.get(SprintUtil.TAG_DEMO_PLACE));
 		}
@@ -164,7 +164,7 @@ public class SprintPlanWebServiceTest {
 		assertEquals(SprintObject.get(mCS.getSprintsId().get(0)).getDemoDateString(), sprintJSONObject.get(SprintUtil.TAG_DEMO_DATE));
 		assertEquals(SprintObject.get(mCS.getSprintsId().get(0)).getInterval(), sprintJSONObject.get(SprintUtil.TAG_INTERVAL));
 		assertEquals(SprintObject.get(mCS.getSprintsId().get(0)).getFocusFactor(), sprintJSONObject.get(SprintUtil.TAG_FOCUS_FACTOR));
-		assertEquals(SprintObject.get(mCS.getSprintsId().get(0)).getTeamSize(), sprintJSONObject.get(SprintUtil.TAG_TEAM_SIZE));
+		assertEquals(SprintObject.get(mCS.getSprintsId().get(0)).getMembers(), sprintJSONObject.get(SprintUtil.TAG_TEAM_SIZE));
 		assertEquals(SprintObject.get(mCS.getSprintsId().get(0)).getAvailableHours(), sprintJSONObject.get(SprintUtil.TAG_HOURS_CAN_COMMIT));
 		assertEquals(SprintObject.get(mCS.getSprintsId().get(0)).getDemoPlace(), sprintJSONObject.get(SprintUtil.TAG_DEMO_PLACE));
 	}
@@ -201,22 +201,22 @@ public class SprintPlanWebServiceTest {
 		assertEquals(SprintObject.get(mCS.getSprintsId().get(0)).getDemoDateString(), sprintJSONObject.get(SprintUtil.TAG_DEMO_DATE));
 		assertEquals(SprintObject.get(mCS.getSprintsId().get(0)).getInterval(), sprintJSONObject.get(SprintUtil.TAG_INTERVAL));
 		assertEquals(SprintObject.get(mCS.getSprintsId().get(0)).getFocusFactor(), sprintJSONObject.get(SprintUtil.TAG_FOCUS_FACTOR));
-		assertEquals(SprintObject.get(mCS.getSprintsId().get(0)).getTeamSize(), sprintJSONObject.get(SprintUtil.TAG_TEAM_SIZE));
+		assertEquals(SprintObject.get(mCS.getSprintsId().get(0)).getMembers(), sprintJSONObject.get(SprintUtil.TAG_TEAM_SIZE));
 		assertEquals(SprintObject.get(mCS.getSprintsId().get(0)).getAvailableHours(), sprintJSONObject.get(SprintUtil.TAG_HOURS_CAN_COMMIT));
 		assertEquals(SprintObject.get(mCS.getSprintsId().get(0)).getDemoPlace(), sprintJSONObject.get(SprintUtil.TAG_DEMO_PLACE));
 		
 		for (int i = 0; i < storiesJSONArray.length(); i++) {
 			StoryObject story = mASTS.getStories().get(i);
 			JSONObject storyJSONObject = storiesJSONArray.getJSONObject(i);
-			assertEquals(story.getId(), storyJSONObject.get(StoryEnum.ID));
-			assertEquals(story.getName(), storyJSONObject.get(StoryEnum.NAME));
-			assertEquals(story.getSprintId(), storyJSONObject.get(StoryEnum.SPRINT_ID));
-			assertEquals(story.getEstimate(), storyJSONObject.get(StoryEnum.ESTIMATE));
-			assertEquals(story.getImportance(), storyJSONObject.get(StoryEnum.IMPORTANCE));
-			assertEquals(story.getValue(), storyJSONObject.get(StoryEnum.VALUE));
-			assertEquals(story.getHowToDemo(), storyJSONObject.get(StoryEnum.HOW_TO_DEMO));
-			assertEquals(story.getNotes(), storyJSONObject.get(StoryEnum.NOTES));
-			assertEquals(story.getStatus(), storyJSONObject.get(StoryEnum.STATUS));
+			assertEquals(story.getId(), storyJSONObject.get(StoryFieldConsts.ID));
+			assertEquals(story.getName(), storyJSONObject.get(StoryFieldConsts.NAME));
+			assertEquals(story.getSprintId(), storyJSONObject.get(StoryFieldConsts.SPRINT_ID));
+			assertEquals(story.getEstimate(), storyJSONObject.get(StoryFieldConsts.ESTIMATION));
+			assertEquals(story.getImportance(), storyJSONObject.get(StoryFieldConsts.IMPORTANCE));
+			assertEquals(story.getValue(), storyJSONObject.get(StoryFieldConsts.VALUE));
+			assertEquals(story.getHowToDemo(), storyJSONObject.get(StoryFieldConsts.HOW_TO_DEMO));
+			assertEquals(story.getNotes(), storyJSONObject.get(StoryFieldConsts.NOTES));
+			assertEquals(story.getStatus(), storyJSONObject.get(StoryFieldConsts.STATUS));
 		}
 		
 	}

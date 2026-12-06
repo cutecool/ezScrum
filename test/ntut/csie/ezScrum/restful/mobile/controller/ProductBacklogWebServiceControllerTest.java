@@ -3,22 +3,9 @@ package ntut.csie.ezScrum.restful.mobile.controller;
 import static org.junit.Assert.assertEquals;
 
 import java.io.ByteArrayInputStream;
+import java.io.IOException;
 import java.nio.charset.StandardCharsets;
-import java.util.ArrayList;
-
-import ntut.csie.ezScrum.dao.StoryDAO;
-import ntut.csie.ezScrum.dao.TagDAO;
-import ntut.csie.ezScrum.issue.sql.service.core.Configuration;
-import ntut.csie.ezScrum.refactoring.manager.ProjectManager;
-import ntut.csie.ezScrum.test.CreateData.CreateProductBacklog;
-import ntut.csie.ezScrum.test.CreateData.CreateProject;
-import ntut.csie.ezScrum.test.CreateData.InitialSQL;
-import ntut.csie.ezScrum.web.dataObject.HistoryObject;
-import ntut.csie.ezScrum.web.dataObject.ProjectObject;
-import ntut.csie.ezScrum.web.dataObject.StoryObject;
-import ntut.csie.ezScrum.web.dataObject.TagObject;
-import ntut.csie.ezScrum.web.databaseEnum.IssueTypeEnum;
-import ntut.csie.ezScrum.web.helper.ProductBacklogHelper;
+import java.util.List;
 
 import org.apache.commons.codec.binary.Base64;
 import org.apache.http.HttpResponse;
@@ -30,6 +17,7 @@ import org.apache.http.entity.BasicHttpEntity;
 import org.apache.http.impl.client.HttpClientBuilder;
 import org.apache.http.util.EntityUtils;
 import org.codehaus.jettison.json.JSONArray;
+import org.codehaus.jettison.json.JSONException;
 import org.codehaus.jettison.json.JSONObject;
 import org.junit.After;
 import org.junit.Before;
@@ -37,6 +25,21 @@ import org.junit.Test;
 
 import com.sun.jersey.api.container.httpserver.HttpServerFactory;
 import com.sun.net.httpserver.HttpServer;
+
+import ntut.csie.ezScrum.dao.StoryDao;
+import ntut.csie.ezScrum.dao.TagDao;
+import ntut.csie.ezScrum.dao.enums.HistoryType;
+import ntut.csie.ezScrum.dao.enums.IssueType;
+import ntut.csie.ezScrum.dao.exception.DaoCheckException;
+import ntut.csie.ezScrum.dao.vo.ProjectObject;
+import ntut.csie.ezScrum.dao.vo.StoryObject;
+import ntut.csie.ezScrum.dao.vo.TagObject;
+import ntut.csie.ezScrum.issue.sql.service.core.Configuration;
+import ntut.csie.ezScrum.refactoring.manager.ProjectManager;
+import ntut.csie.ezScrum.test.CreateData.CreateProductBacklog;
+import ntut.csie.ezScrum.test.CreateData.CreateProject;
+import ntut.csie.ezScrum.test.CreateData.InitialSQL;
+import ntut.csie.ezScrum.web.helper.ProductBacklogHelper;
 
 public class ProductBacklogWebServiceControllerTest {
 	private static String SERVER_URL = "http://127.0.0.1:8080/ezScrum/web-service";
@@ -56,7 +59,7 @@ public class ProductBacklogWebServiceControllerTest {
 	private String mProjectName;
 
 	@Before
-	public void setUp() throws Exception {
+	public void setUp() throws IOException {
 		// start server
 		mServer = HttpServerFactory.create(SERVER_URL);
 		mServer.start();
@@ -101,22 +104,16 @@ public class ProductBacklogWebServiceControllerTest {
 		
 		mConfig.setTestMode(false);
 		mConfig.save();
-
-		// release
-		mCP = null;
-		mCPB = null;
-		mProject = null;
-		mConfig = null;
 	}
 
 	@Test
-	public void testGetProductBacklogList() throws Exception {
+	public void testGetProductBacklogList() throws IOException, JSONException {
 		String URL = String.format(API_URL, mProjectName, "storylist", mUsername, mPassword);
 		HttpGet httpGet = new HttpGet(URL);
 		HttpResponse httpResponse = mHttpClient.execute(httpGet);
 		String response = EntityUtils.toString(httpResponse.getEntity(), "utf-8");
 		
-		ArrayList<StoryObject> stories = mCPB.getStories();
+		List<StoryObject> stories = mCPB.getStories();
 		
 		JSONObject storiesJson = new JSONObject(response);
 		for (int i = 0; i < stories.size(); i++) {
@@ -130,7 +127,7 @@ public class ProductBacklogWebServiceControllerTest {
 			assertEquals(story.getValue(), storyJson.getInt("value"));
 			assertEquals(story.getEstimate(), storyJson.getInt("estimate"));
 			assertEquals(story.getStatus(), storyJson.getInt("status"));
-			assertEquals(story.getSprintId(), storyJson.getLong("sprint_id"));
+			assertEquals(story.getSprintId().longValue(), storyJson.getLong("sprint_id"));
 		}
 	}
 	
@@ -152,11 +149,11 @@ public class ProductBacklogWebServiceControllerTest {
 		assertEquals(story.getValue(), storyJson.getInt("value"));
 		assertEquals(story.getEstimate(), storyJson.getInt("estimate"));
 		assertEquals(story.getStatus(), storyJson.getInt("status"));
-		assertEquals(story.getSprintId(), storyJson.getLong("sprint_id"));
+		assertEquals(story.getSprintId().longValue(), storyJson.getLong("sprint_id"));
 	}
 	
 	@Test
-	public void testCreateStory() throws Exception {
+	public void testCreateStory() throws JSONException, IOException {
 		JSONObject storyJson = new JSONObject();
 		storyJson
 			.put("name", "TEST_STORY")
@@ -181,7 +178,7 @@ public class ProductBacklogWebServiceControllerTest {
 		
 		// assert result
 		ProductBacklogHelper productBacklogHelper = new ProductBacklogHelper(mProject);
-		ArrayList<StoryObject> stories = productBacklogHelper.getStories();
+		List<StoryObject> stories = productBacklogHelper.getStories();
 		assertEquals(4, stories.size());
 		
 		JSONObject responseJson = new JSONObject(response);
@@ -190,7 +187,7 @@ public class ProductBacklogWebServiceControllerTest {
 	}
 	
 	@Test
-	public void testUpdateStory() throws Exception {
+	public void testUpdateStory() throws JSONException, IOException, DaoCheckException {
 		JSONObject storyJson = new JSONObject();
 		storyJson
 			.put("id", 1)
@@ -205,12 +202,12 @@ public class ProductBacklogWebServiceControllerTest {
 			.put("tags", "QOQ,QAQ");
 		
 		// create tags
-		TagObject tag1 = new TagObject("QOQ", mProject.getId());
-		tag1.save();
-		TagObject tag2 = new TagObject("QAQ", mProject.getId());
-		tag2.save();
-		TagObject tag3 = new TagObject("QWQ", mProject.getId());
-		tag3.save();
+		TagObject tag1 = new TagObject();
+		tag1.setName("QOQ").setProjectId(mProject.getId()).save();
+		TagObject tag2 = new TagObject();
+		tag2.setName("QAQ").setProjectId(mProject.getId()).save();
+		TagObject tag3 = new TagObject();
+		tag3.setName("QWQ").setProjectId(mProject.getId()).save();
 		
 		String URL = String.format(API_URL, mProjectName, "update", mUsername, mPassword);
 		HttpPost httpPost = new HttpPost(URL);
@@ -225,7 +222,7 @@ public class ProductBacklogWebServiceControllerTest {
 		JSONObject responseJson = new JSONObject(response);
 		assertEquals("SUCCESS", responseJson.getString("status"));
 		
-		StoryObject story = StoryDAO.getInstance().get(1);
+		StoryObject story = StoryDao.getInstance().get(1);
 		assertEquals(story.getId(), storyJson.getLong("id"));
 		assertEquals(story.getName(), storyJson.getString("name"));
 		assertEquals(story.getNotes(), storyJson.getString("notes"));
@@ -234,7 +231,7 @@ public class ProductBacklogWebServiceControllerTest {
 		assertEquals(story.getValue(), storyJson.getInt("value"));
 		assertEquals(story.getEstimate(), storyJson.getInt("estimate"));
 		assertEquals(story.getStatus(), storyJson.getInt("status"));
-		assertEquals(story.getSprintId(), storyJson.getLong("sprint_id"));
+		assertEquals(story.getSprintId().longValue(), storyJson.getLong("sprint_id"));
 		
 		// reset story again, and then update it again
 		storyJson
@@ -257,7 +254,7 @@ public class ProductBacklogWebServiceControllerTest {
 		response = EntityUtils.toString(httpResponse.getEntity(), "utf-8");
 		
 		// assert second time, make sure update successfully
-		story = StoryDAO.getInstance().get(1);
+		story = StoryDao.getInstance().get(1);
 		assertEquals(story.getId(), storyJson.getLong("id"));
 		assertEquals(story.getName(), storyJson.getString("name"));
 		assertEquals(story.getNotes(), storyJson.getString("notes"));
@@ -266,11 +263,11 @@ public class ProductBacklogWebServiceControllerTest {
 		assertEquals(story.getValue(), storyJson.getInt("value"));
 		assertEquals(story.getEstimate(), storyJson.getInt("estimate"));
 		assertEquals(story.getStatus(), storyJson.getInt("status"));
-		assertEquals(story.getSprintId(), storyJson.getLong("sprint_id"));
+		assertEquals(story.getSprintId().longValue(), storyJson.getLong("sprint_id"));
 	}
 	
 	@Test
-	public void testDeleteStory() throws Exception {
+	public void testDeleteStory() throws IOException, JSONException, DaoCheckException {
 		StoryObject story = mCPB.getStories().get(0);
 		String URL = String.format(API_URL, mProjectName, "storylist/" + story.getId(), mUsername, mPassword);
 		HttpDelete httpDelete = new HttpDelete(URL);
@@ -280,40 +277,40 @@ public class ProductBacklogWebServiceControllerTest {
 		JSONObject responseJson = new JSONObject(response);
 		assertEquals("SUCCESS", responseJson.getString("status"));
 		
-		story = StoryDAO.getInstance().get(story.getId());
+		story = StoryDao.getInstance().get(story.getId());
 		assertEquals(null, story);
 	}
 	
 	@Test
-	public void testGetTagList() throws Exception {
+	public void testGetTagList() throws IOException, DaoCheckException, JSONException {
 		// create tags
-		TagObject tag1 = new TagObject("QOQ", mProject.getId());
-		tag1.save();
-		TagObject tag2 = new TagObject("QAQ", mProject.getId());
-		tag2.save();
-		TagObject tag3 = new TagObject("QWQ", mProject.getId());
-		tag3.save();
+		TagObject tag1 = new TagObject();
+		tag1.setName("QOQ").setProjectId(mProject.getId()).save();
+		TagObject tag2 = new TagObject();
+		tag2.setName("QAQ").setProjectId(mProject.getId()).save();
+		TagObject tag3 = new TagObject();
+		tag3.setName("QWQ").setProjectId(mProject.getId()).save();
 		
 		String URL = String.format(API_URL, mProjectName, "taglist", mUsername, mPassword);
 		HttpGet httpGet = new HttpGet(URL);
 		HttpResponse httpResponse = mHttpClient.execute(httpGet);
 		String response = EntityUtils.toString(httpResponse.getEntity(), "utf-8");
 		
-		ArrayList<TagObject> tags = TagDAO.getInstance().getTagsByProjectId(mProject.getId());
+		List<TagObject> tags = TagDao.getInstance().getTagsOfProject(mProject.getId());
 		
 		JSONObject responseJson = new JSONObject(response);
 		JSONArray tagsJson = responseJson.getJSONArray("tags");
 		for (int i = 0; i < tagsJson.length(); i++) {
 			TagObject tag = tags.get(i);
 			JSONObject tagJson = tagsJson.getJSONObject(i);
-			assertEquals(tag.getId(), tagJson.getLong("id"));
+			assertEquals(tag.getObjectId(), tagJson.getLong("id"));
 			assertEquals(tag.getName(), tagJson.getString("name"));
 			assertEquals(mProject.getId(), tagJson.getLong("project_id"));
 		}
 	}
 	
 	@Test
-	public void testGetStoryHistory() throws Exception {
+	public void testGetStoryHistory() throws IOException, JSONException {
 		StoryObject story = mCPB.getStories().get(0);
 		
 		String URL = String.format(API_URL, mProjectName, story.getId() + "/history", mUsername, mPassword);
@@ -328,7 +325,7 @@ public class ProductBacklogWebServiceControllerTest {
 		JSONObject historyJson = historiesJson.getJSONObject(0);
 		assertEquals("Create Story #1", historyJson.getString("description"));
 		assertEquals(story.getId(), historyJson.getLong("issue_id"));
-		assertEquals(IssueTypeEnum.TYPE_STORY, historyJson.getInt("issue_type"));
-		assertEquals(HistoryObject.TYPE_CREATE, historyJson.getInt("type"));
+		assertEquals(IssueType.STORY, historyJson.getInt("issue_type"));
+		assertEquals(HistoryType.CREATE_STORY, historyJson.getInt("type"));
 	}
 }

@@ -11,14 +11,14 @@ import org.apache.struts.action.ActionForm;
 import org.apache.struts.action.ActionForward;
 import org.apache.struts.action.ActionMapping;
 
+import ntut.csie.ezScrum.dao.vo.AccountObject;
+import ntut.csie.ezScrum.dao.vo.ProjectObject;
+import ntut.csie.ezScrum.dao.vo.SprintObject;
+import ntut.csie.ezScrum.dao.vo.StoryObject;
+import ntut.csie.ezScrum.dao.vo.TaskObject;
 import ntut.csie.ezScrum.pic.core.IUserSession;
 import ntut.csie.ezScrum.pic.core.ScrumRole;
 import ntut.csie.ezScrum.web.control.TaskBoard;
-import ntut.csie.ezScrum.web.dataObject.AccountObject;
-import ntut.csie.ezScrum.web.dataObject.ProjectObject;
-import ntut.csie.ezScrum.web.dataObject.SprintObject;
-import ntut.csie.ezScrum.web.dataObject.StoryObject;
-import ntut.csie.ezScrum.web.dataObject.TaskObject;
 import ntut.csie.ezScrum.web.helper.SprintPlanHelper;
 import ntut.csie.ezScrum.web.logic.AccountLogic;
 import ntut.csie.ezScrum.web.logic.ScrumRoleLogic;
@@ -26,7 +26,6 @@ import ntut.csie.ezScrum.web.logic.SprintBacklogLogic;
 import ntut.csie.ezScrum.web.mapper.ProjectMapper;
 import ntut.csie.ezScrum.web.mapper.SprintBacklogMapper;
 import ntut.csie.ezScrum.web.support.SessionManager;
-import ntut.csie.jcis.resource.core.IProject;
 
 public class ShowTaskBoardAction extends Action {
 
@@ -59,7 +58,7 @@ public class ShowTaskBoardAction extends Action {
 
 		SprintPlanHelper sprintPlanHelper = new SprintPlanHelper(project);
 
-		ArrayList<SprintObject> sprints = sprintPlanHelper.getSprints();
+		List<SprintObject> sprints = sprintPlanHelper.getSprints();
 
 		SprintBacklogLogic sprintBacklogLogic = new SprintBacklogLogic(project,
 				-1);
@@ -68,12 +67,9 @@ public class ShowTaskBoardAction extends Action {
 
 		// backlog = null 代表取得 sprintBackLog 發生問題，所以進入防錯處理，塞入假資料
 		if (backlog != null) {
-			IProject iProject = new ProjectMapper().getProjectByID(project
-					.getName());
-			List<String> actorList = (new ProjectMapper())
-					.getProjectScrumWorkerList(userSession, iProject);
+			List<String> actorList = new ProjectMapper()
+					.getProjectWorkersUsername(project.getId());
 
-			actorList.remove(0);
 			actorList.add(0, "ALL");
 
 			request.setAttribute("ActorList", actorList);
@@ -101,7 +97,7 @@ public class ShowTaskBoardAction extends Action {
 			request.setAttribute("TaskBoard", board);
 			request.setAttribute("SprintID", board.getSprintId());
 		} else {
-			List<String> ActorList = new ArrayList<String>();
+			List<String> ActorList = new ArrayList<>();
 			request.setAttribute("ActorList", ActorList);
 			request.setAttribute("SprintPlans", sprints);
 			TaskBoard board = null;
@@ -113,13 +109,13 @@ public class ShowTaskBoardAction extends Action {
 
 	private TaskBoard filterUser(String username, TaskBoard board) {
 		List<StoryObject> oldStories = board.getStories();
-		ArrayList<StoryObject> newStories = new ArrayList<StoryObject>();
+		ArrayList<StoryObject> newStories = new ArrayList<>();
 		ArrayList<TaskObject> newTasks = null;
 
 		for (StoryObject story : oldStories) {
-			ArrayList<TaskObject> oldTasks = story.getTasks();
+			List<TaskObject> oldTasks = story.getTasksBySpecificStory();
 			if (!oldTasks.isEmpty()) {
-				newTasks = new ArrayList<TaskObject>();
+				newTasks = new ArrayList<>();
 				for (TaskObject task : oldTasks) {
 					if (task.getHandler() != null) {
 						if (checkParent(username, task.getPartnersUsername(),

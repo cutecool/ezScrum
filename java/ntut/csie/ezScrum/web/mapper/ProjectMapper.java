@@ -10,14 +10,17 @@ import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.List;
 
+import org.apache.commons.logging.Log;
+import org.apache.commons.logging.LogFactory;
+
+import ntut.csie.ezScrum.dao.vo.AccountObject;
+import ntut.csie.ezScrum.dao.vo.ProjectObject;
 import ntut.csie.ezScrum.issue.sql.service.core.Configuration;
 import ntut.csie.ezScrum.issue.sql.service.internal.MantisService;
 import ntut.csie.ezScrum.iteration.iternal.MantisProjectManager;
 import ntut.csie.ezScrum.pic.core.IUserSession;
 import ntut.csie.ezScrum.web.control.MantisAccountManager;
 import ntut.csie.ezScrum.web.dataInfo.ProjectInfo;
-import ntut.csie.ezScrum.web.dataObject.AccountObject;
-import ntut.csie.ezScrum.web.dataObject.ProjectObject;
 import ntut.csie.ezScrum.web.form.ProjectInfoForm;
 import ntut.csie.jcis.project.core.ICVS;
 import ntut.csie.jcis.project.core.IProjectDescription;
@@ -28,14 +31,8 @@ import ntut.csie.jcis.resource.core.IWorkspace;
 import ntut.csie.jcis.resource.core.IWorkspaceRoot;
 import ntut.csie.jcis.resource.core.ResourceFacade;
 
-import org.apache.commons.logging.Log;
-import org.apache.commons.logging.LogFactory;
-
 public class ProjectMapper {
 	private static Log log = LogFactory.getLog(ProjectMapper.class);
-
-	public ProjectMapper() {
-	}
 
 	/**
 	 * @param name projectName
@@ -43,9 +40,9 @@ public class ProjectMapper {
 	 * @return projectId
 	 */
 	public long createProject(String name, ProjectInfo projectInfo) {
-		ProjectObject project = new ProjectObject(name);
+		ProjectObject project = new ProjectObject();
 		project
-			.setDisplayName(projectInfo.displayName)
+			.setName(name)
 			.setComment(projectInfo.common)
 			.setManager(projectInfo.manager)
 			.setAttachFileSize(projectInfo.attachFileSize)
@@ -78,7 +75,7 @@ public class ProjectMapper {
 	 * 
 	 * @return ProjectObject list
 	 */
-	public ArrayList<ProjectObject> getAllProjects() {
+	public List<ProjectObject> getAllProjects() {
 		return ProjectObject.getAllProjects();
 	}
 	
@@ -89,7 +86,7 @@ public class ProjectMapper {
 	public void updateProject(long id, ProjectInfo projectInfo) {
 		ProjectObject project = ProjectObject.get(id);
 		if(project != null) {
-			project.setDisplayName(projectInfo.displayName).setComment(projectInfo.common)
+			project.setComment(projectInfo.common)
 			.setManager(projectInfo.manager).setAttachFileSize(projectInfo.attachFileSize)
 			.save();
 		}
@@ -111,7 +108,7 @@ public class ProjectMapper {
 	 * @param projectId
 	 * @return AccountObject list
 	 */
-	public ArrayList<AccountObject> getProjectMembers(long projectId) {
+	public List<AccountObject> getProjectMembers(long projectId) {
 		return ProjectObject.get(projectId).getProjectMembers();
 	}
 
@@ -121,13 +118,13 @@ public class ProjectMapper {
 	 * @param projectId
 	 * @return AccountObject list
 	 */
-	public static ArrayList<AccountObject> getProjectWorkers(long projectId) {
+	public static List<AccountObject> getProjectWorkers(long projectId) {
 		return ProjectObject.get(projectId).getProjectWorkers();
 	}
 
-	public ArrayList<String> getProjectWorkersUsername(long projectId) {
-		ArrayList<AccountObject> projectWorkers = getProjectWorkers(projectId);
-		ArrayList<String> projectWorkersUsername = new ArrayList<String>();
+	public List<String> getProjectWorkersUsername(long projectId) {
+		List<AccountObject> projectWorkers = getProjectWorkers(projectId);
+		List<String> projectWorkersUsername = new ArrayList<>();
 		for (AccountObject projectWorker : projectWorkers) {
 			projectWorkersUsername.add(projectWorker.getUsername());
 		}
@@ -242,8 +239,7 @@ public class ProjectMapper {
 		root.refreshLocal(IResource.DEPTH_ONE);
 
 		IProject[] projectArray = root.getProjects();
-		List<IProject> list = Arrays.asList(projectArray);
-		return list;
+		return Arrays.asList(projectArray);
 	}
 
 	/**
@@ -256,9 +252,7 @@ public class ProjectMapper {
 	public IProject getProjectByID(String projectID) {
 		IWorkspace workspace = ResourceFacade.getWorkspace();
 		IWorkspaceRoot root = workspace.getRoot();
-
-		IProject project = root.getProject(projectID);
-		return project;
+		return root.getProject(projectID);
 	}
 
 	/**
@@ -318,8 +312,7 @@ public class ProjectMapper {
 	@Deprecated
 	public List<String> getProjectScrumWorkerList(IUserSession userSession, IProject project) {
 		MantisAccountManager mantisAccountManager = new MantisAccountManager(userSession);
-		List<String> scrumWorkers = mantisAccountManager.getScrumWorkers(project);
-		return scrumWorkers;
+		return mantisAccountManager.getScrumWorkers(project);
 	}
 
 	@Deprecated

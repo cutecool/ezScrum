@@ -8,10 +8,16 @@ import java.io.InputStreamReader;
 import java.util.HashMap;
 import java.util.Map;
 
-import ntut.csie.ezScrum.plugin.util.PluginModifier;
 import org.apache.commons.io.FilenameUtils;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
+
+import ntut.csie.ezScrum.plugin.util.PluginModifier;
 
 public class EzScrumDefaultPlugin {
+	
+	private static Logger logger = LoggerFactory.getLogger(EzScrumDefaultPlugin.class);
+	
 	private String pluginWorkspacePath = "./WebContent/pluginWorkspace/";
 	private String filePath = "./WebContent/Pages/ImportPluginList.jsp";
 	private Map<String, Boolean> pluginPathMap;
@@ -58,7 +64,7 @@ public class EzScrumDefaultPlugin {
 			pluginPathMap.put(pluginPath, true);
 			pluginModifier.addPluginImportPath(FilenameUtils.removeExtension(pluginName)); // file name without extension
 		} catch (Exception e) {
-			e.printStackTrace();
+			logger.warn("Error: {}", e.getMessage());
 		}
 	}
 	
@@ -92,7 +98,7 @@ public class EzScrumDefaultPlugin {
 		try {
 			pluginModifier.removePluginImportPath(pluginName);
 		} catch (Exception e) {
-			e.printStackTrace();
+			logger.warn("Error: {}", e.getMessage(), e);
 		}
 	}
 	
@@ -121,7 +127,7 @@ public class EzScrumDefaultPlugin {
 			fileInpuStream.close();
 			
 		}catch (Exception e){//Catch exception if any
-			System.err.println("Error: " + e.getMessage());
+			logger.warn("Error: {}", e.getMessage(), e);
 		}
 		return pluginPathMap;
 	}

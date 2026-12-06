@@ -1,19 +1,21 @@
 package ntut.csie.ezScrum.restful.mobile.support;
 
-import java.util.ArrayList;
-
-import ntut.csie.ezScrum.restful.mobile.util.SprintUtil;
-import ntut.csie.ezScrum.web.dataObject.SprintObject;
-import ntut.csie.ezScrum.web.dataObject.StoryObject;
+import java.util.List;
 
 import org.codehaus.jettison.json.JSONArray;
 import org.codehaus.jettison.json.JSONException;
 import org.codehaus.jettison.json.JSONObject;
 
-public class ConvertSprint {
+import ntut.csie.ezScrum.dao.vo.SprintObject;
+import ntut.csie.ezScrum.dao.vo.StoryObject;
+import ntut.csie.ezScrum.restful.mobile.util.SprintUtil;
+import ntut.csie.ezScrum.util.DateUtil;
 
-	public static String getAllSprint(ArrayList<SprintObject> sprints,
-			long currentSprintID) throws JSONException {
+public class ConvertSprint {
+	
+	private ConvertSprint() {}
+
+	public static String getAllSprint(List<SprintObject> sprints, long currentSprintID) throws JSONException {
 		JSONObject sprintList = new JSONObject();
 		JSONArray sprintArray = new JSONArray();
 		sprintList.put(SprintUtil.TAG_CURRENT_SPRINTID, currentSprintID);
@@ -23,14 +25,14 @@ public class ConvertSprint {
 			JSONObject sprintProperties = new JSONObject();
 			sprintProperties.put(SprintUtil.TAG_ID, sprint.getId())
 							.put(SprintUtil.TAG_PROJECT_ID, sprint.getProjectId())
-							.put(SprintUtil.TAG_START_DATE, sprint.getStartDateString())
+							.put(SprintUtil.TAG_START_DATE, DateUtil.dateToString(sprint.getStartDate()))
 							.put(SprintUtil.TAG_INTERVAL, sprint.getInterval())
-							.put(SprintUtil.TAG_TEAM_SIZE, sprint.getTeamSize())
-							.put(SprintUtil.TAG_SERIAL_ID, sprint.getSerialId())
+							.put(SprintUtil.TAG_TEAM_SIZE, sprint.getMembers())
+							.put(SprintUtil.TAG_SERIAL_ID, sprint.getSprintId())
 							.put(SprintUtil.TAG_SPRINT_GOAL, sprint.getGoal())
 							.put(SprintUtil.TAG_HOURS_CAN_COMMIT, sprint.getAvailableHours())
 							.put(SprintUtil.TAG_FOCUS_FACTOR, sprint.getFocusFactor())
-							.put(SprintUtil.TAG_DEMO_DATE, sprint.getDemoDateString())
+							.put(SprintUtil.TAG_DEMO_DATE, DateUtil.dateToString(sprint.getDemoDate()))
 							.put(SprintUtil.TAG_DEMO_PLACE, sprint.getDemoPlace())
 							.put(SprintUtil.TAG_DAILY_MEETING, sprint.getDailyInfo());
 			sprintPlan.put(SprintUtil.TAG_SPRINT, sprintProperties);
@@ -45,17 +47,17 @@ public class ConvertSprint {
 		JSONObject sprintJson = new JSONObject();
 		sprintJson.put(SprintUtil.TAG_ID, sprint.getId())
 		        .put(SprintUtil.TAG_PROJECT_ID, sprint.getProjectId())
-		        .put(SprintUtil.TAG_START_DATE, sprint.getStartDateString())
+		        .put(SprintUtil.TAG_START_DATE, DateUtil.dateToString(sprint.getStartDate()))
 		        .put(SprintUtil.TAG_INTERVAL, sprint.getInterval())
-		        .put(SprintUtil.TAG_TEAM_SIZE, sprint.getTeamSize())
-		        .put(SprintUtil.TAG_SERIAL_ID, sprint.getSerialId())
+		        .put(SprintUtil.TAG_TEAM_SIZE, sprint.getMembers())
+		        .put(SprintUtil.TAG_SERIAL_ID, sprint.getSprintId())
 		        .put(SprintUtil.TAG_SPRINT_GOAL, sprint.getGoal())
 		        .put(SprintUtil.TAG_HOURS_CAN_COMMIT, sprint.getAvailableHours())
 		        .put(SprintUtil.TAG_FOCUS_FACTOR, sprint.getFocusFactor())
-		        .put(SprintUtil.TAG_DEMO_DATE, sprint.getDemoDateString())
+		        .put(SprintUtil.TAG_DEMO_DATE, DateUtil.dateToString(sprint.getDemoDate()))
 		        .put(SprintUtil.TAG_DEMO_PLACE, sprint.getDemoPlace())
 		        .put(SprintUtil.TAG_DAILY_MEETING, sprint.getDailyInfo())
-				.put(SprintUtil.TAG_DUE_DATE, sprint.getDueDateString());
+				.put(SprintUtil.TAG_DUE_DATE, DateUtil.dateToString(sprint.getEndDate()));
 		
 		JSONArray storiesArray = new JSONArray();
 		for(StoryObject story : sprint.getStories()){
@@ -67,21 +69,20 @@ public class ConvertSprint {
 	}
 
 	// 將 sprint list 轉成 json 字串
-	public static String convertSprintsToJsonString(
-			ArrayList<SprintObject> sprints) throws JSONException {
+	public static String convertSprintsToJsonString(List<SprintObject> sprints) throws JSONException {
 		JSONArray jsonSprints = new JSONArray();
 		for (SprintObject sprint : sprints) {
 			JSONObject jsonSprint = new JSONObject();
 			jsonSprint.put(SprintUtil.TAG_ID, sprint.getId())
 					.put(SprintUtil.TAG_PROJECT_ID, sprint.getProjectId())
-					.put(SprintUtil.TAG_START_DATE, sprint.getStartDateString())
+					.put(SprintUtil.TAG_START_DATE, DateUtil.dateToString(sprint.getStartDate()))
 					.put(SprintUtil.TAG_INTERVAL, sprint.getInterval())
-					.put(SprintUtil.TAG_TEAM_SIZE, sprint.getTeamSize())
-					.put(SprintUtil.TAG_SERIAL_ID, sprint.getSerialId())
+					.put(SprintUtil.TAG_TEAM_SIZE, sprint.getMembers())
+					.put(SprintUtil.TAG_SERIAL_ID, sprint.getSprintId())
 					.put(SprintUtil.TAG_SPRINT_GOAL, sprint.getGoal())
 					.put(SprintUtil.TAG_HOURS_CAN_COMMIT, sprint.getAvailableHours())
 					.put(SprintUtil.TAG_FOCUS_FACTOR, sprint.getFocusFactor())
-					.put(SprintUtil.TAG_DEMO_DATE, sprint.getDemoDateString())
+					.put(SprintUtil.TAG_DEMO_DATE, DateUtil.dateToString(sprint.getDemoDate()))
 					.put(SprintUtil.TAG_DEMO_PLACE, sprint.getDemoPlace())
 					.put(SprintUtil.TAG_DAILY_MEETING, sprint.getDailyInfo());
 			jsonSprints.put(jsonSprint);
