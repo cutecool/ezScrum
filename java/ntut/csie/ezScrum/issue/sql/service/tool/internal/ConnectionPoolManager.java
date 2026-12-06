@@ -68,8 +68,8 @@ public class ConnectionPoolManager {
 			
 			/** Checkin connection時不檢查連線是否有效 */
 			dataSource.setTestConnectionOnCheckin(false);
-			/** Checkout connection時檢查連線的有效性*/
-			dataSource.setTestConnectionOnCheckout(true);
+			/** Checkout connection時不重複檢查（由 idleConnectionTestPeriod 定期驗證） */
+			dataSource.setTestConnectionOnCheckout(false);
 			/** 進行test時使用的 Query設定*/
 			dataSource.setPreferredTestQuery("SELECT 1;");
 			/** Connection的最大有效時數(秒)*/
