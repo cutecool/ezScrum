@@ -1,9 +1,5 @@
 Ext.ns('ezScrum');
 
-/**
- * 尚未將版本寫成讀取後端版本號
- */
-
 ezScrum.FooterPanel = new Ext.Panel({
 	region			: 'south',		// position
 	
@@ -21,8 +17,24 @@ ezScrum.FooterPanel = new Ext.Panel({
     maxSize			: 40,
     lines			: false,
     items : [{
-    	html:'<center><font size="2">ezScrum v1.8.0 Alpha3, the ezScrum Team, Software Systems Lab, NTUT</font></center>' +
+    	html:'<center><font size="2"><span id="FooterSystemVersion">ezScrum</span>, the ezScrum Team, Software Systems Lab, NTUT</font></center>' +
     		 '<center><font size="2">contact[at]scrum[dot]tw</font></center>'+
     		 '<center><font size="2">Science and Research Building Room 1321, No.1, Sec. 3, Jhongsiao E. Rd., Taipei City, Taiwan. 886 2 27712171 to 4263 &copy;2009-2015</font></center>'
-    }]
+    }],
+    listeners: {
+    	afterrender: function() {
+    		Ext.Ajax.request({
+    			url: 'GetTopTitleInfo.do',
+    			success: function(response) {
+    				var obj = Ext.util.JSON.decode(response.responseText);
+    				if (obj && obj.SystemVersion) {
+    					var el = Ext.getDom('FooterSystemVersion');
+    					if (el) {
+    						el.innerHTML = Ext.util.Format.htmlEncode(obj.SystemVersion);
+    					}
+    				}
+    			}
+    		});
+    	}
+    }
 });
