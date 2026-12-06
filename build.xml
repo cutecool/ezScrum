@@ -165,18 +165,17 @@
 	<!-- =================================================================== -->
 	<!-- Target: package-zip / package-tar-gz                                -->
 	<!-- =================================================================== -->
-	<target name="package-zip" depends="stage" description="Create Windows/cross-platform .zip release archive">
+	<target name="package-zip" depends="stage" description="Create Windows .zip release archive (Windows scripts only)">
 		<echo message="Creating ${zip.file}..." />
 		<zip destfile="${zip.file}">
 			<zipfileset dir="${stage.root}" prefix="${pkg.name}" excludes="*.sh" />
-			<zipfileset dir="${stage.root}" prefix="${pkg.name}" includes="*.sh" filemode="755" />
 		</zip>
 	</target>
 
-	<target name="package-tar-gz" depends="stage" description="Create Linux/macOS .tar.gz release archive">
+	<target name="package-tar-gz" depends="stage" description="Create Linux/macOS .tar.gz release archive (Unix shell scripts only)">
 		<echo message="Creating ${targz.file}..." />
 		<tar destfile="${targz.file}" compression="gzip" longfile="gnu">
-			<tarfileset dir="${stage.root}" prefix="${pkg.name}" excludes="*.sh" />
+			<tarfileset dir="${stage.root}" prefix="${pkg.name}" excludes="*.sh,*.bat,*.ps1" />
 			<tarfileset dir="${stage.root}" prefix="${pkg.name}" includes="*.sh" filemode="755" />
 		</tar>
 	</target>
