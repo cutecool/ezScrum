@@ -6,19 +6,6 @@
 <title>Insert title here</title>
 </head>
 <body>
-	<%@page import="ntut.csie.ezScrum.web.support.SessionManager"%>
-	<%@page import="ntut.csie.ezScrum.dao.vo.ProjectObject"%>
-	<%@page import="ntut.csie.ezScrum.stapler.Project"%>
-	<%
-		String projectID = request.getParameter("PID");
-		ProjectObject projectObject = SessionManager.getProjectObject(request);
-		
-		if (projectObject != null) {
-			projectID = projectObject.getName();
-		}
-		Project project = new Project(projectID);
-	%>
-
 	<script type="text/javascript">
 		
 		/* ezScrum 本身的物件更改，使其可以掛上plugin, 更改後讓原本的物件繼承 */
@@ -26,7 +13,7 @@
 		Ext.ns('ezScrum.projectLeftTree');
 		
 		ezScrum.projectLeftTree.contentPanel = Ext.extend(Ext.Panel, {
-			plugins: [<%=project.getProjectPagePluginString()%>],
+			plugins: [],
 			initComponent : function() {
 				ezScrum.projectLeftTree.contentPanel.superclass.initComponent.apply(this, arguments);
 			}
@@ -35,7 +22,7 @@
 		ezScrum.projectLeftTree.treePanel = Ext.extend(Ext.tree.TreePanel, {
 			Page_Index: 0,	// 記錄目前在哪個頁面上( 設定在ezScrumPanel/Conten_Panel.js裡面)
 			Plugin_Clicked: false,	// 記錄是否為plugin上面的node被click，如果是，則在ProjectLeftTreePanelBtnEvent.js裡面所設定Btn Event則忽略
-			plugins: [<%=project.getProjectLeftTreePluginString()%>],
+			plugins: [],
 			initComponent : function() {
 				ezScrum.projectLeftTree.treePanel.superclass.initComponent.apply(this, arguments);
 			},

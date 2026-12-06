@@ -6,25 +6,12 @@
 <title>Insert title here</title>
 </head>
 <body>
-	<%@page import="ntut.csie.ezScrum.web.support.SessionManager"%>
-	<%@page import="ntut.csie.ezScrum.dao.vo.ProjectObject"%>
-	<%@page import="ntut.csie.ezScrum.stapler.ReleasePlan"%>
-	<%
-		String projectID = request.getParameter("PID");
-		ProjectObject project = SessionManager.getProjectObject(request);
-		
-		if (project != null) {
-			projectID = project.getName();
-		}
-		ReleasePlan releasePlan = new ReleasePlan(projectID);
-	%>
-
 	<script type="text/javascript">
 		Ext.ns('ezScrum.releasnPlan');
 		
 		//releaseplan top bar(release action) will be a ui extension point,so separate it from productBacklog page top bar
 		ezScrum.releasnPlan.ButtonGroup = Ext.extend(Ext.ButtonGroup, {
-			plugins : [<%=releasePlan.getToolbarPluginStringList()%>],
+			plugins : [],
 			initComponent : function() {
 				ezScrum.releasnPlan.ButtonGroup.superclass.initComponent.apply(this);
 			}
