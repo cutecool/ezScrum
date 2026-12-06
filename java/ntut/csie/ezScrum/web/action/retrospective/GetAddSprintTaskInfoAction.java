@@ -43,8 +43,6 @@ public class GetAddSprintTaskInfoAction extends Action {
 		SprintBacklogMapper sprintBacklogMapper = (new SprintBacklogLogic(project, Long.parseLong(mSprintId))).getSprintBacklogMapper();
 
 		if ((sprintBacklogMapper != null) && (sprintBacklogMapper.getSprintId() > 0)) {
-			//	MantisAccountMapper helper = new MantisAccountMapper(project, session);
-			//	List<String> actorList = helper.getScrumWorkerList();
 			List<AccountObject> projectWorkers = ProjectMapper.getProjectWorkers(project.getId());
 			List<String> actors = new ArrayList<>();
 			actors.add("");
