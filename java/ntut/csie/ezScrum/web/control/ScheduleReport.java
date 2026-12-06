@@ -41,6 +41,11 @@ import ntut.csie.jcis.core.util.CloseStreamUtil;
 import ntut.csie.jcis.core.util.DateUtil;
 import ntut.csie.jcis.resource.core.IProject;
 
+/**
+ * @deprecated Server-side JFreeChart PNG generation is deprecated for v2 modernization;
+ *             will be replaced by JSON schedule report API + frontend chart rendering in P4/P5.
+ */
+@Deprecated
 public class ScheduleReport {
 	private final long mOneDay = 24 * 3600 * 1000;
 	private Date mStartDate = new Date();
