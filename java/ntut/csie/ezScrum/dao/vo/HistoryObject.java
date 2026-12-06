@@ -178,26 +178,38 @@ public class HistoryObject implements IBaseObject {
 	}
 
 	private String getHandlerDescription() {
-		if (oldValue.equals("-1") && !newValue.equals("-1")) {
-			return AccountDao.getInstance()
-			        .get(Long.parseLong(newValue)).getUsername();
+		String oldVal = (oldValue != null) ? oldValue.trim() : "";
+		String newVal = (newValue != null) ? newValue.trim() : "";
+
+		if ("-1".equals(oldVal) && !"-1".equals(newVal)) {
+			return resolveAccountUsername(newVal);
 		}
 
-		if (!oldValue.equals("-1") && newValue.equals("-1")) {
-			String newUsername = AccountDao.getInstance()
-			        .get(Long.parseLong(oldValue)).getUsername();
-			return "Remove handler " + newUsername;
+		if (!"-1".equals(oldVal) && "-1".equals(newVal)) {
+			return "Remove handler " + resolveAccountUsername(oldVal);
 		}
 
-		if (!oldValue.equals("-1") && !newValue.equals("-1")) {
-			AccountObject newUser = AccountDao.getInstance().get(Long.parseLong(newValue));
-			String newUsername = "";
-			if (newUser != null) {
-				newUsername = newUser.getUsername();
-			}
-			return historyType.getDescription() + newUsername;
+		if (!"-1".equals(oldVal) && !"-1".equals(newVal)) {
+			return historyType.getDescription() + resolveAccountUsername(newVal);
 		}
 		return "";
+	}
+
+	private String resolveAccountUsername(String rawAccountId) {
+		if (rawAccountId == null || rawAccountId.isEmpty()) {
+			return "";
+		}
+		try {
+			long accountId = Long.parseLong(rawAccountId);
+			if (accountId <= 0) {
+				return "";
+			}
+			AccountObject user = AccountDao.getInstance().get(accountId);
+			return (user != null && user.getUsername() != null) ? user.getUsername() : "";
+		} catch (NumberFormatException ex) {
+			logger.warn("Invalid account id '{}' in HistoryObject", rawAccountId);
+			return "";
+		}
 	}
 
 	public long getCreateTime() {
