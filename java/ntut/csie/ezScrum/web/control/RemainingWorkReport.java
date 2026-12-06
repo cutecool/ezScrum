@@ -16,8 +16,6 @@ import ntut.csie.ezScrum.dao.vo.UnplannedObject;
 import ntut.csie.ezScrum.issue.sql.service.core.Configuration;
 import ntut.csie.ezScrum.iteration.core.ScrumEnum;
 import ntut.csie.ezScrum.pic.core.IUserSession;
-import ntut.csie.ezScrum.restful.mobile.support.ConvertRemainingWorkReport;
-import ntut.csie.ezScrum.restful.mobile.support.IScrumReport;
 import ntut.csie.ezScrum.util.DateUtil;
 import ntut.csie.ezScrum.web.iternal.ISummaryEnum;
 import ntut.csie.ezScrum.web.logic.SprintBacklogLogic;
@@ -312,6 +310,11 @@ public class RemainingWorkReport {
 		return "Num. of Tasks";
 	}
 
+	/**
+	 * @deprecated Server-side JFreeChart PNG generation is deprecated for v2 modernization;
+	 *             data maps will be served as JSON in P4/P5.
+	 */
+	@Deprecated
 	private void drawGraph() {
 		// 設定圖表內容
 		ChartUtil chartUtil = new ChartUtil(mProject.getName()
@@ -373,24 +376,6 @@ public class RemainingWorkReport {
 		// web用的路徑
 		return "./Workspace/" + mProject.getName() + "/"
 		        + IProject.METADATA + "/" + mNAME + "/Report" + "/" + mChartPath;
-	}
-
-	public IScrumReport getScrumReport() {
-		ConvertRemainingWorkReport report = new ConvertRemainingWorkReport();
-		report.setChartEndDate(mChartEndDate.getTime());
-		report.setChartStartDate(mChartStartDate.getTime());
-		report.setInterval(mInterval);
-		report.setM_AssignedMap(mAssignedMap);
-		report.setM_DoneMap(mDoneMap);
-		report.setM_nonAssignMap(mNonAssignMap);
-		report.setProjectName(mProject.getName());
-		report.setAssigned(mAssignedQuantity + "");
-		report.setCategory(mCategory);
-		report.setDone(mDoneQuantity + "");
-		report.setTotal(mTotalQuantity + "");
-		report.setNonAssign(mNonAssignQuantity + "");
-		report.setSprintID(mSprintId + "");
-		return report;
 	}
 
 	public int getAssignedQuantity() {

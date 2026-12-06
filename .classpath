@@ -2,7 +2,6 @@
 <classpath>
 	<classpathentry excluding="ntut/csie/ezScrum/SaaS/" kind="src" path="java"/>
 	<classpathentry excluding="ntut/csie/ezScrum/SaaS/" kind="src" path="test"/>
-	<classpathentry kind="src" path="tools"/>
 	<classpathentry kind="lib" path="lib/Jetty/jetty-6.1.22.jar"/>
 	<classpathentry kind="lib" path="lib/Jetty/jetty-util-6.1.22.jar"/>
 	<classpathentry kind="lib" path="lib/tomcat5.5/jsp-api.jar"/>
