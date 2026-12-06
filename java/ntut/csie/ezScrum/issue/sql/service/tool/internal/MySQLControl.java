@@ -35,8 +35,15 @@ public class MySQLControl implements ISQLControl {
 	
 	public MySQLControl(Configuration config) {
 		mConfig = config;
-		mHost = config.getServerUrl();
-		mPort = "3306";
+		String serverUrl = config.getServerUrl();
+		if (serverUrl != null && serverUrl.contains(":")) {
+			int idx = serverUrl.lastIndexOf(':');
+			mHost = serverUrl.substring(0, idx).trim();
+			mPort = serverUrl.substring(idx + 1).trim();
+		} else {
+			mHost = serverUrl;
+			mPort = "3306";
+		}
 		mUser = config.getDBAccount();
 		mPassword = config.getDBPassword();
 		mDbName = config.getDBName();
