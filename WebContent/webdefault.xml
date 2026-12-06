@@ -265,6 +265,22 @@
         <param-name>xpoweredBy</param-name>
         <param-value>false</param-value>
     </init-param>
+    <init-param>
+        <param-name>compilerClassName</param-name>
+        <param-value>org.apache.jasper.compiler.AntCompiler</param-value>
+    </init-param>
+    <init-param>
+        <param-name>compiler</param-name>
+        <param-value>modern</param-value>
+    </init-param>
+    <init-param>
+        <param-name>compilerSourceVM</param-name>
+        <param-value>1.8</param-value>
+    </init-param>
+    <init-param>
+        <param-name>compilerTargetVM</param-name>
+        <param-value>1.8</param-value>
+    </init-param>
     <!--  
     <init-param>
         <param-name>classpath</param-name>
