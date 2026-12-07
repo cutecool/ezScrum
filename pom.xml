@@ -1,0 +1,530 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<project xmlns="http://maven.apache.org/POM/4.0.0"
+         xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+         xsi:schemaLocation="http://maven.apache.org/POM/4.0.0 http://maven.apache.org/xsd/maven-4.0.0.xsd">
+    <modelVersion>4.0.0</modelVersion>
+
+    <groupId>ntut.csie</groupId>
+    <artifactId>ezscrum</artifactId>
+    <version>1.8.0-SNAPSHOT</version>
+    <packaging>jar</packaging>
+
+    <name>ezScrum</name>
+    <description>ezScrum Agile Project Management Web Service (P2 Maven transitional build)</description>
+
+    <properties>
+        <project.build.sourceEncoding>UTF-8</project.build.sourceEncoding>
+        <project.reporting.outputEncoding>UTF-8</project.reporting.outputEncoding>
+        <maven.compiler.source>1.8</maven.compiler.source>
+        <maven.compiler.target>1.8</maven.compiler.target>
+
+        <jersey.version>1.12</jersey.version>
+        <jetty.version>6.1.22</jetty.version>
+        <slf4j.version>1.7.36</slf4j.version>
+        <tomcat.jasper.version>5.5.23</tomcat.jasper.version>
+        <httpclient.version>4.4.1</httpclient.version>
+        <release.version>1.8.0-develop</release.version>
+    </properties>
+
+    <!-- Transitional project-local repository for 5 legacy non-Central JARs (to be retired in P3/P4) -->
+    <repositories>
+        <repository>
+            <id>local-repo</id>
+            <name>ezScrum Local Legacy Repository</name>
+            <url>file://${project.basedir}/local-repo</url>
+        </repository>
+    </repositories>
+
+    <dependencies>
+        <!-- ==================== Servlet / JSP / JSTL ==================== -->
+        <dependency>
+            <groupId>javax.servlet</groupId>
+            <artifactId>servlet-api</artifactId>
+            <version>2.4</version>
+            <scope>provided</scope>
+        </dependency>
+        <dependency>
+            <groupId>javax.servlet</groupId>
+            <artifactId>jsp-api</artifactId>
+            <version>2.0</version>
+            <scope>provided</scope>
+        </dependency>
+        <dependency>
+            <groupId>javax.servlet</groupId>
+            <artifactId>jstl</artifactId>
+            <version>1.1.2</version>
+        </dependency>
+        <dependency>
+            <groupId>taglibs</groupId>
+            <artifactId>standard</artifactId>
+            <version>1.1.2</version>
+        </dependency>
+
+        <!-- ==================== Struts 1.2 ==================== -->
+        <dependency>
+            <groupId>struts</groupId>
+            <artifactId>struts</artifactId>
+            <version>1.2.9</version>
+        </dependency>
+        <dependency>
+            <groupId>struts</groupId>
+            <artifactId>struts-legacy</artifactId>
+            <version>1.1</version>
+        </dependency>
+
+        <!-- ==================== Jersey 1.12 REST ==================== -->
+        <dependency>
+            <groupId>com.sun.jersey</groupId>
+            <artifactId>jersey-server</artifactId>
+            <version>${jersey.version}</version>
+        </dependency>
+        <dependency>
+            <groupId>com.sun.jersey</groupId>
+            <artifactId>jersey-servlet</artifactId>
+            <version>${jersey.version}</version>
+        </dependency>
+        <dependency>
+            <groupId>com.sun.jersey</groupId>
+            <artifactId>jersey-json</artifactId>
+            <version>${jersey.version}</version>
+            <exclusions>
+                <exclusion>
+                    <groupId>org.codehaus.jettison</groupId>
+                    <artifactId>jettison</artifactId>
+                </exclusion>
+            </exclusions>
+        </dependency>
+
+        <!-- ==================== Embedded Jetty 6 & Jasper Runtime ==================== -->
+        <dependency>
+            <groupId>org.mortbay.jetty</groupId>
+            <artifactId>jetty</artifactId>
+            <version>${jetty.version}</version>
+            <scope>provided</scope>
+            <exclusions>
+                <exclusion>
+                    <groupId>org.mortbay.jetty</groupId>
+                    <artifactId>servlet-api</artifactId>
+                </exclusion>
+            </exclusions>
+        </dependency>
+        <dependency>
+            <groupId>org.mortbay.jetty</groupId>
+            <artifactId>jetty-util</artifactId>
+            <version>${jetty.version}</version>
+            <scope>provided</scope>
+        </dependency>
+        <dependency>
+            <groupId>tomcat</groupId>
+            <artifactId>jasper-compiler</artifactId>
+            <version>${tomcat.jasper.version}</version>
+            <scope>provided</scope>
+        </dependency>
+        <dependency>
+            <groupId>tomcat</groupId>
+            <artifactId>jasper-runtime</artifactId>
+            <version>${tomcat.jasper.version}</version>
+            <scope>provided</scope>
+        </dependency>
+        <dependency>
+            <groupId>tomcat</groupId>
+            <artifactId>jasper-compiler-jdt</artifactId>
+            <version>${tomcat.jasper.version}</version>
+            <scope>provided</scope>
+        </dependency>
+        <dependency>
+            <groupId>commons-el</groupId>
+            <artifactId>commons-el</artifactId>
+            <version>1.0</version>
+            <scope>provided</scope>
+        </dependency>
+        <dependency>
+            <groupId>org.apache.ant</groupId>
+            <artifactId>ant</artifactId>
+            <version>1.7.1</version>
+            <scope>provided</scope>
+        </dependency>
+
+        <!-- ==================== Database & Connection Pool ==================== -->
+        <dependency>
+            <groupId>com.mysql</groupId>
+            <artifactId>mysql-connector-j</artifactId>
+            <version>8.0.33</version>
+        </dependency>
+        <dependency>
+            <groupId>c3p0</groupId>
+            <artifactId>c3p0</artifactId>
+            <version>0.9.1.2</version>
+        </dependency>
+
+        <!-- ==================== JSON & XML ==================== -->
+        <dependency>
+            <groupId>com.google.code.gson</groupId>
+            <artifactId>gson</artifactId>
+            <version>2.2.3</version>
+        </dependency>
+        <dependency>
+            <groupId>org.codehaus.jettison</groupId>
+            <artifactId>jettison</artifactId>
+            <version>1.1</version>
+        </dependency>
+        <dependency>
+            <groupId>org.jdom</groupId>
+            <artifactId>jdom</artifactId>
+            <version>1.1</version>
+        </dependency>
+        <dependency>
+            <groupId>dom4j</groupId>
+            <artifactId>dom4j</artifactId>
+            <version>1.6.1</version>
+        </dependency>
+        <dependency>
+            <groupId>xerces</groupId>
+            <artifactId>xercesImpl</artifactId>
+            <version>2.9.1</version>
+        </dependency>
+
+        <!-- ==================== Logging ==================== -->
+        <dependency>
+            <groupId>org.slf4j</groupId>
+            <artifactId>slf4j-api</artifactId>
+            <version>${slf4j.version}</version>
+        </dependency>
+        <dependency>
+            <groupId>org.slf4j</groupId>
+            <artifactId>slf4j-reload4j</artifactId>
+            <version>${slf4j.version}</version>
+        </dependency>
+        <dependency>
+            <groupId>commons-logging</groupId>
+            <artifactId>commons-logging</artifactId>
+            <version>1.1.1</version>
+        </dependency>
+
+        <!-- ==================== Commons & Legacy Utilities ==================== -->
+        <dependency>
+            <groupId>commons-codec</groupId>
+            <artifactId>commons-codec</artifactId>
+            <version>1.10</version>
+        </dependency>
+        <dependency>
+            <groupId>commons-collections</groupId>
+            <artifactId>commons-collections</artifactId>
+            <version>3.2.2</version>
+        </dependency>
+        <dependency>
+            <groupId>commons-lang</groupId>
+            <artifactId>commons-lang</artifactId>
+            <version>2.6</version>
+        </dependency>
+        <dependency>
+            <groupId>commons-io</groupId>
+            <artifactId>commons-io</artifactId>
+            <version>1.4</version>
+        </dependency>
+        <dependency>
+            <groupId>commons-vfs</groupId>
+            <artifactId>commons-vfs</artifactId>
+            <version>1.0</version>
+        </dependency>
+        <dependency>
+            <groupId>ch.ethz.ganymed</groupId>
+            <artifactId>ganymed-ssh2</artifactId>
+            <version>build210</version>
+        </dependency>
+        <dependency>
+            <groupId>backport-util-concurrent</groupId>
+            <artifactId>backport-util-concurrent</artifactId>
+            <version>3.1</version>
+        </dependency>
+
+        <!-- ==================== Reports & Export ==================== -->
+        <dependency>
+            <groupId>net.sourceforge.jexcelapi</groupId>
+            <artifactId>jxl</artifactId>
+            <version>2.6.12</version>
+        </dependency>
+        <dependency>
+            <groupId>com.lowagie</groupId>
+            <artifactId>itext</artifactId>
+            <version>2.1.7</version>
+            <exclusions>
+                <exclusion>
+                    <groupId>bouncycastle</groupId>
+                    <artifactId>bcmail-jdk14</artifactId>
+                </exclusion>
+                <exclusion>
+                    <groupId>bouncycastle</groupId>
+                    <artifactId>bcprov-jdk14</artifactId>
+                </exclusion>
+                <exclusion>
+                    <groupId>bouncycastle</groupId>
+                    <artifactId>bctsp-jdk14</artifactId>
+                </exclusion>
+            </exclusions>
+        </dependency>
+        <dependency>
+            <groupId>com.lowagie</groupId>
+            <artifactId>itext-asian</artifactId>
+            <version>2.1.7</version>
+        </dependency>
+        <dependency>
+            <groupId>jfree</groupId>
+            <artifactId>jfreechart</artifactId>
+            <version>1.0.9</version>
+        </dependency>
+
+        <!-- ==================== Legacy NTUT JCIS (local-repo, retire in P3/P4) ==================== -->
+        <dependency>
+            <groupId>ntut.csie.jcis</groupId>
+            <artifactId>jcis-core</artifactId>
+            <version>1.0</version>
+        </dependency>
+        <dependency>
+            <groupId>ntut.csie.jcis</groupId>
+            <artifactId>jcis-utility</artifactId>
+            <version>1.0</version>
+        </dependency>
+        <dependency>
+            <groupId>ntut.csie.jcis</groupId>
+            <artifactId>jcis-workspace</artifactId>
+            <version>1.0</version>
+        </dependency>
+
+        <!-- ==================== Test Dependencies ==================== -->
+        <dependency>
+            <groupId>junit</groupId>
+            <artifactId>junit</artifactId>
+            <version>4.12</version>
+            <scope>test</scope>
+        </dependency>
+        <dependency>
+            <groupId>org.mockito</groupId>
+            <artifactId>mockito-core</artifactId>
+            <version>4.8.0</version>
+            <scope>test</scope>
+        </dependency>
+        <dependency>
+            <groupId>strutstestcase</groupId>
+            <artifactId>strutstestcase</artifactId>
+            <version>2.1.4</version>
+            <scope>test</scope>
+        </dependency>
+        <dependency>
+            <groupId>com.sun.jersey</groupId>
+            <artifactId>jersey-client</artifactId>
+            <version>${jersey.version}</version>
+            <scope>test</scope>
+        </dependency>
+        <dependency>
+            <groupId>org.apache.httpcomponents</groupId>
+            <artifactId>httpclient</artifactId>
+            <version>${httpclient.version}</version>
+            <scope>test</scope>
+        </dependency>
+        <dependency>
+            <groupId>org.apache.httpcomponents</groupId>
+            <artifactId>httpmime</artifactId>
+            <version>${httpclient.version}</version>
+            <scope>test</scope>
+        </dependency>
+    </dependencies>
+
+    <build>
+        <sourceDirectory>java</sourceDirectory>
+        <testSourceDirectory>test</testSourceDirectory>
+
+        <resources>
+            <resource>
+                <directory>java</directory>
+                <includes>
+                    <include>log4j.properties</include>
+                </includes>
+            </resource>
+            <resource>
+                <directory>WebContent/WEB-INF/classes</directory>
+                <includes>
+                    <include>ApplicationResources.properties</include>
+                </includes>
+            </resource>
+        </resources>
+
+        <plugins>
+            <plugin>
+                <groupId>org.apache.maven.plugins</groupId>
+                <artifactId>maven-compiler-plugin</artifactId>
+                <version>3.11.0</version>
+                <configuration>
+                    <source>${maven.compiler.source}</source>
+                    <target>${maven.compiler.target}</target>
+                    <encoding>${project.build.sourceEncoding}</encoding>
+                    <excludes>
+                        <exclude>**/SaaS/**</exclude>
+                    </excludes>
+                    <testExcludes>
+                        <testExclude>**/SaaS/**</testExclude>
+                    </testExcludes>
+                </configuration>
+            </plugin>
+
+            <plugin>
+                <groupId>org.apache.maven.plugins</groupId>
+                <artifactId>maven-surefire-plugin</artifactId>
+                <version>3.2.5</version>
+                <configuration>
+                    <reuseForks>false</reuseForks>
+                    <argLine>-Dfile.encoding=UTF-8</argLine>
+                    <includes>
+                        <include>**/*Test.java</include>
+                    </includes>
+                    <excludes>
+                        <exclude>**/BaseDaoTest.java</exclude>
+                        <exclude>**/SaaS/**</exclude>
+                    </excludes>
+                </configuration>
+            </plugin>
+
+            <plugin>
+                <groupId>org.apache.maven.plugins</groupId>
+                <artifactId>maven-jar-plugin</artifactId>
+                <version>3.3.0</version>
+                <configuration>
+                    <archive>
+                        <manifestEntries>
+                            <Implementation-Title>ezScrum</Implementation-Title>
+                            <Implementation-Version>${project.version}</Implementation-Version>
+                        </manifestEntries>
+                    </archive>
+                </configuration>
+            </plugin>
+        </plugins>
+    </build>
+
+    <profiles>
+        <!-- Standalone Jetty Web Service release packaging (replaces legacy build.xml):
+             ./mvnw clean package -Prelease -DskipTests -Drelease.version=1.8.0-develop -->
+        <profile>
+            <id>release</id>
+            <build>
+                <plugins>
+                    <plugin>
+                        <groupId>org.apache.maven.plugins</groupId>
+                        <artifactId>maven-dependency-plugin</artifactId>
+                        <version>3.6.1</version>
+                        <executions>
+                            <execution>
+                                <id>copy-webapp-libs</id>
+                                <phase>package</phase>
+                                <goals>
+                                    <goal>copy-dependencies</goal>
+                                </goals>
+                                <configuration>
+                                    <includeScope>runtime</includeScope>
+                                    <outputDirectory>${project.build.directory}/release-stage/ezScrum-${release.version}/WebContent/WEB-INF/lib</outputDirectory>
+                                </configuration>
+                            </execution>
+                            <execution>
+                                <id>copy-server-libs</id>
+                                <phase>package</phase>
+                                <goals>
+                                    <goal>copy-dependencies</goal>
+                                </goals>
+                                <configuration>
+                                    <includeGroupIds>org.mortbay.jetty,javax.servlet,tomcat,commons-el,org.apache.ant</includeGroupIds>
+                                    <excludeArtifactIds>jstl</excludeArtifactIds>
+                                    <outputDirectory>${project.build.directory}/release-stage/ezScrum-${release.version}/lib</outputDirectory>
+                                </configuration>
+                            </execution>
+                        </executions>
+                    </plugin>
+                    <plugin>
+                        <groupId>org.apache.maven.plugins</groupId>
+                        <artifactId>maven-antrun-plugin</artifactId>
+                        <version>3.1.0</version>
+                        <executions>
+                            <execution>
+                                <id>package-standalone-release</id>
+                                <phase>package</phase>
+                                <goals>
+                                    <goal>run</goal>
+                                </goals>
+                                <configuration>
+                                    <target>
+                                        <property name="pkg.name" value="ezScrum-${release.version}" />
+                                        <property name="stage.root" location="${project.build.directory}/release-stage/${pkg.name}" />
+                                        <property name="start.jar.dir" location="${project.build.directory}/release-stage/start_jar_classes" />
+                                        <property name="dist.dir" location="${project.basedir}/dist" />
+
+                                        <mkdir dir="${dist.dir}" />
+                                        <mkdir dir="${start.jar.dir}" />
+
+                                        <!-- Copy WebContent without dev classes or Workspace -->
+                                        <copy todir="${stage.root}/WebContent" includeEmptyDirs="true">
+                                            <fileset dir="${project.basedir}/WebContent">
+                                                <exclude name="WEB-INF/classes/**" />
+                                                <exclude name="WEB-INF/lib/*.jar" />
+                                                <exclude name="Workspace/**" />
+                                            </fileset>
+                                        </copy>
+                                        <copy todir="${stage.root}/WebContent/Workspace/_metadata" includeEmptyDirs="true">
+                                            <fileset dir="${project.basedir}/WebContent/Workspace/_metadata" />
+                                        </copy>
+                                        <mkdir dir="${stage.root}/WebContent/WEB-INF/classes" />
+
+                                        <!-- Copy compiled ezScrum application JAR -->
+                                        <copy file="${project.build.directory}/${project.build.finalName}.jar"
+                                              tofile="${stage.root}/WebContent/WEB-INF/lib/ezscrum-${release.version}.jar" />
+
+                                        <!-- Build start.jar with runtime server lib Class-Path -->
+                                        <copy todir="${start.jar.dir}">
+                                            <fileset dir="${project.build.outputDirectory}" includes="ntut/csie/ezScrum/web/JettyServer*.class" />
+                                        </copy>
+                                        <path id="stage.server.classpath">
+                                            <fileset dir="${stage.root}/lib" includes="**/*.jar" />
+                                        </path>
+                                        <manifestclasspath property="start.jar.classpath" jarfile="${stage.root}/start.jar">
+                                            <classpath refid="stage.server.classpath" />
+                                        </manifestclasspath>
+                                        <jar destfile="${stage.root}/start.jar" basedir="${start.jar.dir}">
+                                            <manifest>
+                                                <attribute name="Main-Class" value="ntut.csie.ezScrum.web.JettyServer" />
+                                                <attribute name="Class-Path" value="${start.jar.classpath}" />
+                                            </manifest>
+                                        </jar>
+
+                                        <!-- Copy config & deploy scripts -->
+                                        <copy file="${project.basedir}/JettyServer.xml" todir="${stage.root}" />
+                                        <copy file="${project.basedir}/ezScrum_default.ini" todir="${stage.root}" />
+                                        <copy file="${project.basedir}/README.md" todir="${stage.root}" />
+                                        <copy todir="${stage.root}">
+                                            <fileset dir="${project.basedir}/scripts/release" />
+                                        </copy>
+                                        <fixcrlf srcdir="${stage.root}" includes="*.sh" eol="lf" eof="remove" encoding="UTF-8" />
+                                        <mkdir dir="${stage.root}/logs" />
+
+                                        <!-- Windows .zip (Windows scripts only) -->
+                                        <delete file="${dist.dir}/${pkg.name}.zip" />
+                                        <zip destfile="${dist.dir}/${pkg.name}.zip">
+                                            <zipfileset dir="${stage.root}" prefix="${pkg.name}" excludes="*.sh" />
+                                        </zip>
+
+                                        <!-- Linux/macOS .tar.gz (Unix scripts only with 755 permissions) -->
+                                        <delete file="${dist.dir}/${pkg.name}.tar.gz" />
+                                        <tar destfile="${dist.dir}/${pkg.name}.tar.gz" compression="gzip" longfile="gnu">
+                                            <tarfileset dir="${stage.root}" prefix="${pkg.name}" excludes="*.sh,*.bat,*.ps1" />
+                                            <tarfileset dir="${stage.root}" prefix="${pkg.name}" includes="*.sh" filemode="755" />
+                                        </tar>
+
+                                        <echo message="=== Maven Release Packaging Completed ===" />
+                                        <echo message="  ZIP   : ${dist.dir}/${pkg.name}.zip" />
+                                        <echo message="  TAR.GZ: ${dist.dir}/${pkg.name}.tar.gz" />
+                                    </target>
+                                </configuration>
+                            </execution>
+                        </executions>
+                    </plugin>
+                </plugins>
+            </build>
+        </profile>
+    </profiles>
+</project>

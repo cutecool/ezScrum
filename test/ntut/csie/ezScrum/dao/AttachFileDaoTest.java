@@ -7,6 +7,7 @@ import static org.junit.Assert.assertTrue;
 import static org.junit.Assert.fail;
 
 import java.io.IOException;
+import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.nio.file.Paths;
@@ -24,7 +25,6 @@ import org.slf4j.LoggerFactory;
 import ntut.csie.ezScrum.dao.enums.IssueType;
 import ntut.csie.ezScrum.dao.exception.DaoCheckException;
 import ntut.csie.ezScrum.dao.vo.AttachFileObject;
-import ntut.csie.ezpatch.model.FileUtil;
 
 public class AttachFileDaoTest extends BaseDaoTest {
 	
@@ -45,7 +45,8 @@ public class AttachFileDaoTest extends BaseDaoTest {
 	public void Should_CreateSuccess_When_CreateAttachFile() throws IOException, DaoCheckException {
 		// Given
 		Path testFile = Paths.get("./TestData/test.txt");
-		FileUtil.create("123", testFile.toString());
+		Files.createDirectories(testFile.getParent());
+		Files.write(testFile, "123".getBytes(StandardCharsets.UTF_8));
 		
 		final long projectId = 1;
 		final long issueId = 123;
