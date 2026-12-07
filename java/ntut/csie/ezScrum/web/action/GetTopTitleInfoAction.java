@@ -25,18 +25,25 @@ public class GetTopTitleInfoAction extends Action {
 		
 		ProjectObject project = SessionManager.getProjectObject(request);
 		IUserSession session = (IUserSession) request.getSession().getAttribute("UserSession");
-		AccountObject account = session.getAccount();
-		
-		String userName = account.getUsername();
-		String nickName = account.getNickName();
-		String userInfo = userName + "(" + nickName + ")";
+		String userInfo = "";
+		if (session != null && session.getAccount() != null) {
+			AccountObject account = session.getAccount();
+			String userName = account.getUsername();
+			String nickName = account.getNickName();
+			userInfo = userName + "(" + nickName + ")";
+		}
 		String projectName = "";
 		
 		if (project != null) {
 			projectName = project.getName();
 		}
 		
-		TopTitleInfoUI ttiui = new TopTitleInfoUI(userInfo, projectName);
+		String systemVersion = System.getProperty("System_Version");
+		if (systemVersion == null || systemVersion.trim().isEmpty()) {
+			systemVersion = "ezScrum";
+		}
+		
+		TopTitleInfoUI ttiui = new TopTitleInfoUI(userInfo, projectName, systemVersion);
 		Gson gson = new Gson();
 		
 		response.setContentType("text/html; charset=utf-8");
@@ -53,10 +60,12 @@ public class GetTopTitleInfoAction extends Action {
 	private class TopTitleInfoUI {
 		private String UserName = "";
 		private String ProjectName = "";
+		private String SystemVersion = "";
 		
-		public TopTitleInfoUI(String username, String projectname) {
+		public TopTitleInfoUI(String username, String projectname, String systemVersion) {
 			this.UserName = username;
 			this.ProjectName = projectname;
+			this.SystemVersion = systemVersion;
 		}
 	}
 }
