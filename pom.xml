@@ -436,7 +436,7 @@
                                     <goal>copy-dependencies</goal>
                                 </goals>
                                 <configuration>
-                                    <includeGroupIds>org.mortbay.jetty,javax.servlet,tomcat,commons-el,org.apache.ant</includeGroupIds>
+                                    <includeGroupIds>org.mortbay.jetty,javax.servlet,tomcat,commons-el,commons-logging,org.apache.ant</includeGroupIds>
                                     <excludeArtifactIds>jstl</excludeArtifactIds>
                                     <outputDirectory>${project.build.directory}/release-stage/ezScrum-${release.version}/lib</outputDirectory>
                                 </configuration>
