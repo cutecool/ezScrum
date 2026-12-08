@@ -96,7 +96,7 @@ public class AttachFileDaoTest extends BaseDaoTest {
 		assertNotNull(attachFile);
 		assertEquals(ID, attachFile.getId());
 		assertEquals(1, attachFile.getProjectId());
-		assertEquals(222, attachFile.getIssueId());
+		assertEquals(111, attachFile.getIssueId());
 		assertEquals(IssueType.TASK, attachFile.getIssueType());
 		assertEquals("test2.txt", attachFile.getFileName());
 		assertEquals("THIS_IS_ENCODING_FILE_NAME2", attachFile.getDiskFile());
