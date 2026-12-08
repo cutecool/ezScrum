@@ -1,5 +1,6 @@
 package com.ezscrum.handler.usecase;
 
+import java.util.Comparator;
 import java.util.List;
 import java.util.stream.Collectors;
 
@@ -26,6 +27,10 @@ public class GetHandlersInteractorImpl implements GetHandlersInteractor {
 		accounts.stream()
 				.filter(this::isNotAdmin)
 				.filter(AccountObject::getEnable)
+				.sorted(Comparator.comparing(
+						(AccountObject a) -> a.getUsername() == null ? "" : a.getUsername(),
+						String.CASE_INSENSITIVE_ORDER)
+						.thenComparing(a -> a.getUsername() == null ? "" : a.getUsername()))
 				.collect(Collectors.toList());
 		
 		output.setHandlers(workers);
