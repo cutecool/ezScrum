@@ -23,3 +23,11 @@ _UnitTest
 /WebContent/Workspace/RoleBase.xml
 /WebContent/Workspace/AttachFile
 /upload_tmp
+
+# Runtime logs
+*.log
+
+# IDE metadata (generated from pom.xml)
+/.settings/
+/.classpath
+/.project
