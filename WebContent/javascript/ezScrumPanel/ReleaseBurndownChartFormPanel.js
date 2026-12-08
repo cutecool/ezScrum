@@ -12,7 +12,7 @@ ezScrum.ReleaseStoryBurndownChart = Ext.extend(ezScrum.layout.Chart, {
 
 		var config = {
 			items: [{
-				xtype: 'linechart',
+				xtype: 'ezburndownchart',
 				store: this.ReleaseStoryStore,
 				xField: 'Date',
 				yField: 'IdealPoint',
@@ -22,7 +22,7 @@ ezScrum.ReleaseStoryBurndownChart = Ext.extend(ezScrum.layout.Chart, {
 					displayName: 'Ideal Point',
 					yField: 'IdealPoint',
 					style: {
-						color: '#99bbe8'
+						color: '#5b9bd5'
 					}
 				}, {
 					type: 'line',

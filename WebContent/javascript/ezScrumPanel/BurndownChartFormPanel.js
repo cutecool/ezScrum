@@ -13,7 +13,7 @@ ezScrum.StoryBurndownChart = Ext.extend(ezScrum.layout.Chart, {
     	
 		var config = {
 			items: [{
-		        xtype: 'linechart',
+		        xtype: 'ezburndownchart',
 		        store: this.StoryStore,
 		        xField: 'Date',
 		        yField: 'IdealPoint',
@@ -23,7 +23,7 @@ ezScrum.StoryBurndownChart = Ext.extend(ezScrum.layout.Chart, {
 		            displayName: 'Ideal Point',
 		            yField: 'IdealPoint',
 		            style: {
-		                color: '#99bbe8'
+		                color: '#5b9bd5'
 		            }
 		        }, {
 		            type:'line',
@@ -47,8 +47,6 @@ ezScrum.StoryBurndownChart = Ext.extend(ezScrum.layout.Chart, {
 		Ext.Ajax.request({
 			url : obj.url + '?SprintID=' + obj.sprintID + '&Type=story',
 			success: function(response) {
-				console.log('@@@@@@@@@@@@@@@@@STORY');
-				console.log(response.responseText)
 				obj.StoryStore.loadData(Ext.decode(response.responseText));
 			},
 			failure: function() {
@@ -73,7 +71,7 @@ ezScrum.TaskBurndownChart =  Ext.extend(ezScrum.layout.Chart, {
     	
 		var config = {
 			items: [{
-		        xtype: 'linechart',
+		        xtype: 'ezburndownchart',
 		        store: this.TaskStore,
 		        xField: 'Date',
 		        yField: 'IdealPoint',
@@ -83,7 +81,7 @@ ezScrum.TaskBurndownChart =  Ext.extend(ezScrum.layout.Chart, {
 		            displayName: 'Ideal Point',
 		            yField: 'IdealPoint',
 		            style: {
-		                color: '#99bbe8'
+		                color: '#5b9bd5'
 		            }
 		        }, {
 		            type:'line',
@@ -107,8 +105,6 @@ ezScrum.TaskBurndownChart =  Ext.extend(ezScrum.layout.Chart, {
 		Ext.Ajax.request({
 			url : obj.url + '?SprintID=' + obj.sprintID + '&Type=task',
 			success: function(response) {
-				console.log('@@@@@@@@@@@@@@@@@TASK');
-				console.log(response.responseText)
 				obj.TaskStore.loadData(Ext.decode(response.responseText));
 			},
 			failure: function() {
