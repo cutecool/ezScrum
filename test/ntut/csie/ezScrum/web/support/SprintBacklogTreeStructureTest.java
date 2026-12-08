@@ -102,11 +102,11 @@ public class SprintBacklogTreeStructureTest {
 		SprintBacklogTreeStructure tree = new SprintBacklogTreeStructure(mStory, tasks, dates);
 		List<SprintBacklogTreeStructure> trees = tree.GetTasksTreeListForTest();
 		for (SprintBacklogTreeStructure taskTree : trees) {
-			assertEquals("9.0", taskTree.GetDatetoRemainMap().get("Date_1"));
-			assertEquals("8.0", taskTree.GetDatetoRemainMap().get("Date_2"));
-			assertEquals("7.0", taskTree.GetDatetoRemainMap().get("Date_3"));
-			assertEquals("6.0", taskTree.GetDatetoRemainMap().get("Date_4"));
-			assertEquals("5.0", taskTree.GetDatetoRemainMap().get("Date_5"));
+			assertEquals("9", taskTree.GetDatetoRemainMap().get("Date_1"));
+			assertEquals("8", taskTree.GetDatetoRemainMap().get("Date_2"));
+			assertEquals("7", taskTree.GetDatetoRemainMap().get("Date_3"));
+			assertEquals("6", taskTree.GetDatetoRemainMap().get("Date_4"));
+			assertEquals("5", taskTree.GetDatetoRemainMap().get("Date_5"));
 		}
 	}
 	
@@ -128,9 +128,9 @@ public class SprintBacklogTreeStructureTest {
 		SprintBacklogTreeStructure tree = new SprintBacklogTreeStructure(mStory, tasks, dates);
 		List<SprintBacklogTreeStructure> trees = tree.GetTasksTreeListForTest();
 		for (SprintBacklogTreeStructure taskTree : trees) {
-			assertEquals("5.0", taskTree.GetDatetoRemainMap().get("Date_1"));
-			assertEquals("5.0", taskTree.GetDatetoRemainMap().get("Date_2"));
-			assertEquals("0.0", taskTree.GetDatetoRemainMap().get("Date_3"));
+			assertEquals("5", taskTree.GetDatetoRemainMap().get("Date_1"));
+			assertEquals("5", taskTree.GetDatetoRemainMap().get("Date_2"));
+			assertEquals("0", taskTree.GetDatetoRemainMap().get("Date_3"));
 		}
 	}
 
@@ -159,11 +159,11 @@ public class SprintBacklogTreeStructureTest {
 		SprintBacklogTreeStructure tree = new SprintBacklogTreeStructure(mStory, tasks, dates);
 		List<SprintBacklogTreeStructure> trees = tree.GetTasksTreeListForTest();
 		for (SprintBacklogTreeStructure taskTree : trees) {
-			assertEquals("13.0", taskTree.GetDatetoRemainMap().get("Date_1"));
-			assertEquals("13.0", taskTree.GetDatetoRemainMap().get("Date_2"));
-			assertEquals("8.0", taskTree.GetDatetoRemainMap().get("Date_3"));
-			assertEquals("3.0", taskTree.GetDatetoRemainMap().get("Date_4"));
-			assertEquals("0.0", taskTree.GetDatetoRemainMap().get("Date_5"));
+			assertEquals("13", taskTree.GetDatetoRemainMap().get("Date_1"));
+			assertEquals("13", taskTree.GetDatetoRemainMap().get("Date_2"));
+			assertEquals("8", taskTree.GetDatetoRemainMap().get("Date_3"));
+			assertEquals("3", taskTree.GetDatetoRemainMap().get("Date_4"));
+			assertEquals("0", taskTree.GetDatetoRemainMap().get("Date_5"));
 		}
 	}
 	
@@ -180,9 +180,9 @@ public class SprintBacklogTreeStructureTest {
 		SprintBacklogTreeStructure tree = new SprintBacklogTreeStructure(mStory, tasks, dates);
 		List<SprintBacklogTreeStructure> trees = tree.GetTasksTreeListForTest();
 		for (SprintBacklogTreeStructure taskTree : trees) {
-			assertEquals("10.0", taskTree.GetDatetoRemainMap().get("Date_1"));
-			assertEquals("10.0", taskTree.GetDatetoRemainMap().get("Date_2"));
-			assertEquals("10.0", taskTree.GetDatetoRemainMap().get("Date_3"));
+			assertEquals("10", taskTree.GetDatetoRemainMap().get("Date_1"));
+			assertEquals("10", taskTree.GetDatetoRemainMap().get("Date_2"));
+			assertEquals("10", taskTree.GetDatetoRemainMap().get("Date_3"));
 		}
 	}
 }

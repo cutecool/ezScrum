@@ -41,12 +41,24 @@ function renderAttachFile(record) {
 
 }
 
+// 格式化 Task Point：整數省略 .0，有小數時保留小數
+function formatTaskPoint(value) {
+	if (value === null || value === undefined || value === '') {
+		return value;
+	}
+	var num = Number(value);
+	if (!isNaN(num) && isFinite(num)) {
+		return String(num);
+	}
+	return value;
+}
+
 // 顯示Name與Estimate
 function taskRenderDescription(description, value, valueName) {
 	return String.format(
 			'<tr><td class="TaskCard_Description"><h1>{0}</h1></td>'
 			+'<td class="TaskCard_Value" >{1} hr</td>'
-			+'</tr>',description,value);
+			+'</tr>',description,formatTaskPoint(value));
 }
 // 顯示Remain Hours與 Handler
 function taskRenderRHH(handler, partners) {

@@ -73,7 +73,7 @@ public class SprintBacklogTreeStructure {
 		ID = String.valueOf(task.getId());
 		Name = task.getName();
 		Handler = task.getHandler() != null ? task.getHandler().getUsername() : "";
-		Estimate = String.valueOf(task.getEstimate());
+		Estimate = Translation.formatPoint(task.getEstimate());
 		Status = task.getStatusString();
 		Notes = task.getNotes();
 		
@@ -110,9 +110,9 @@ public class SprintBacklogTreeStructure {
 		try {
 			point = task.getRemains(date);
 		} catch (Exception e) {
-			return "0.0";
+			return "0";
 		}
-		return String.valueOf(point);
+		return Translation.formatPoint(point);
 	}
 
 	// 將 Task 也轉換成 SprintBacklogTreeStructure 結構

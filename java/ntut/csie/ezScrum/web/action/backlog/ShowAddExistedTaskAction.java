@@ -15,6 +15,7 @@ import ntut.csie.ezScrum.dao.vo.TaskObject;
 import ntut.csie.ezScrum.web.action.PermissionAction;
 import ntut.csie.ezScrum.web.support.SessionManager;
 import ntut.csie.ezScrum.web.support.TranslateSpecialChar;
+import ntut.csie.ezScrum.web.support.Translation;
 
 public class ShowAddExistedTaskAction extends PermissionAction {
 	private static Log log = LogFactory.getLog(ShowAddExistedTaskAction.class);
@@ -60,8 +61,8 @@ public class ShowAddExistedTaskAction extends PermissionAction {
 				  .append("<Link>/ezScrum/showIssueInformation.do?issueID=").append(task.getId()).append("</Link>")
 				  .append("<Name>").append(TranslateSpecialChar.translateXMLChar(task.getName())).append("</Name>")
 				  .append("<Status>").append(task.getStatusString()).append("</Status>")
-				  .append("<Estimate>").append(task.getEstimate()).append("</Estimate>")
-				  .append("<Actual>").append(task.getActual()).append("</Actual>")
+				  .append("<Estimate>").append(Translation.formatPoint(task.getEstimate())).append("</Estimate>")
+				  .append("<Actual>").append(Translation.formatPoint(task.getActual())).append("</Actual>")
 				  .append("<Handler>").append(handlerUsername).append("</Handler>")
 				  .append("<Partners>").append(task.getPartnersUsername()).append("</Partners>")
 				  .append("<Notes>").append(TranslateSpecialChar.translateXMLChar(task.getNotes())).append("</Notes>")

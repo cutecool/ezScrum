@@ -326,9 +326,9 @@ public class ConvertSprintBacklog {
 		public TaskBoard_Task(TaskObject task) {
 			Id = String.valueOf(task.getId());
 			Name = task.getName();
-			Estimate = String.valueOf(task.getEstimate());
-			RemainHours = String.valueOf(task.getRemains());
-			Actual = String.valueOf(task.getActual());
+			Estimate = Translation.formatPoint(task.getEstimate());
+			RemainHours = Translation.formatPoint(task.getRemains());
+			Actual = Translation.formatPoint(task.getActual());
 			Handler = (task.getHandler() == null ? "" : task.getHandler().getUsername());
 			Partners = task.getPartnersUsername();
 			Status = task.getStatusString();
