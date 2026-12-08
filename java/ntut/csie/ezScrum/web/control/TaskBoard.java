@@ -22,6 +22,7 @@ import ntut.csie.ezScrum.issue.core.ITSEnum;
 import ntut.csie.ezScrum.iteration.core.ScrumEnum;
 import ntut.csie.ezScrum.web.logic.SprintBacklogLogic;
 import ntut.csie.ezScrum.web.mapper.SprintBacklogMapper;
+import ntut.csie.ezScrum.web.support.Translation;
 import ntut.csie.jcis.core.util.ChartUtil;
 import ntut.csie.jcis.core.util.DateUtil;
 import ntut.csie.jcis.resource.core.IProject;
@@ -265,9 +266,9 @@ public class TaskBoard {
 	public String getTaskPoint() {
 		SprintObject sprint = mSprintBacklogMapper.getSprint();
 		if(sprint == null){
-			return "0.0 / 0.0";
+			return "0 / 0";
 		}
-		return sprint.getTaskRemainsPoints() + " / " + sprint.getTotalTaskPoints();
+		return Translation.formatPoint(sprint.getTaskRemainsPoints()) + " / " + Translation.formatPoint(sprint.getTotalTaskPoints());
 	}
 
 	public String getInitialStoryPoint() {
@@ -279,7 +280,7 @@ public class TaskBoard {
 	}
 
 	public String getInitialTaskPoint() {
-		return (getPointByDate(mSprintBacklogMapper.getSprintStartDate())[1]) + " / -";
+		return Translation.formatPoint(getPointByDate(mSprintBacklogMapper.getSprintStartDate())[1]) + " / -";
 	}
 
 	public List<StoryObject> getStories() {

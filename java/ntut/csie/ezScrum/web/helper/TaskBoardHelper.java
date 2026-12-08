@@ -254,9 +254,9 @@ public class TaskBoardHelper {
 		public TaskBoard_Task(TaskObject task) {
 			Id = Long.toString(task.getId());
 			Name = HandleSpecialChar(task.getName());
-			Estimate = String.valueOf(task.getEstimate());
-			RemainHours = String.valueOf(task.getRemains());
-			Actual = String.valueOf(task.getActual());
+			Estimate = Translation.formatPoint(task.getEstimate());
+			RemainHours = Translation.formatPoint(task.getRemains());
+			Actual = Translation.formatPoint(task.getActual());
 			HandlerUserName = task.getHandler() == null ? "" : task.getHandler().getUsername();
 			Partners = task.getPartnersUsername();
 			Status = task.getStatusString();

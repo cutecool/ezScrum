@@ -38,13 +38,282 @@ ezScrum.layout.InfoForm = Ext.extend(Ext.form.FormPanel, {
 });
 
 
+// HTML5 SVG Burndown Chart (replaces obsolete ExtJS 3 Flash linechart)
+ezScrum.BurndownSvgChart = Ext.extend(Ext.BoxComponent, {
+	xField: 'Date',
+	autoEl: {
+		tag: 'div',
+		style: 'position:relative;width:100%;height:100%;background:#ffffff;overflow:hidden;'
+	},
+	initComponent: function() {
+		ezScrum.BurndownSvgChart.superclass.initComponent.apply(this, arguments);
+		this._onStoreChanged = this.renderChart.createDelegate(this);
+		if (this.store) {
+			this.store.on('load', this._onStoreChanged);
+			this.store.on('datachanged', this._onStoreChanged);
+			this.store.on('clear', this._onStoreChanged);
+		}
+	},
+	afterRender: function() {
+		ezScrum.BurndownSvgChart.superclass.afterRender.apply(this, arguments);
+		this.renderChart();
+	},
+	onResize: function(adjWidth, adjHeight, rawWidth, rawHeight) {
+		ezScrum.BurndownSvgChart.superclass.onResize.apply(this, arguments);
+		this.renderChart();
+	},
+	beforeDestroy: function() {
+		if (this.store && this._onStoreChanged) {
+			this.store.un('load', this._onStoreChanged);
+			this.store.un('datachanged', this._onStoreChanged);
+			this.store.un('clear', this._onStoreChanged);
+		}
+		ezScrum.BurndownSvgChart.superclass.beforeDestroy.apply(this, arguments);
+	},
+	parseNumeric: function(val) {
+		if (val === null || val === undefined || val === '' || val === 'null') {
+			return null;
+		}
+		var n = Number(val);
+		return (!isNaN(n) && isFinite(n)) ? n : null;
+	},
+	formatNumber: function(val) {
+		if (val === null || val === undefined) {
+			return '-';
+		}
+		var rounded = Math.round(val * 100) / 100;
+		if (rounded === 0) {
+			return '0';
+		}
+		return String(rounded);
+	},
+	formatAxisDate: function(dateStr) {
+		var s = String(dateStr || '');
+		var m = s.match(/^\d{4}[\/\-](\d{1,2}[\/\-]\d{1,2})$/);
+		return m ? m[1] : s;
+	},
+	escapeHtml: function(str) {
+		return String(str || '')
+			.replace(/&/g, '&amp;')
+			.replace(/</g, '&lt;')
+			.replace(/>/g, '&gt;')
+			.replace(/"/g, '&quot;');
+	},
+	computeNiceStep: function(maxVal, targetTicks) {
+		var rough = maxVal / Math.max(targetTicks, 1);
+		var pow10 = Math.pow(10, Math.floor(Math.log(rough) / Math.LN10));
+		var norm = rough / pow10;
+		var step;
+		if (norm <= 1) {
+			step = 1;
+		} else if (norm <= 2) {
+			step = 2;
+		} else if (norm <= 5) {
+			step = 5;
+		} else {
+			step = 10;
+		}
+		return step * pow10;
+	},
+	renderChart: function() {
+		if (!this.rendered || !this.el || !this.el.dom) {
+			return;
+		}
+		var container = this.el.dom;
+		var width = container.clientWidth || (this.ownerCt && this.ownerCt.body ? this.ownerCt.body.getWidth(true) : 0) || 460;
+		var height = container.clientHeight || (this.ownerCt && this.ownerCt.body ? this.ownerCt.body.getHeight(true) : 0) || 260;
+		if (width < 120) { width = 460; }
+		if (height < 120) { height = 260; }
+
+		var records = this.store ? this.store.getRange() : [];
+		if (!records || records.length === 0) {
+			container.innerHTML = '<div style="display:flex;align-items:center;justify-content:center;width:100%;height:100%;color:#888;font:12px Arial,sans-serif;">No data to display</div>';
+			return;
+		}
+
+		var seriesCfg = this.series || [
+			{ displayName: 'Ideal Point', yField: 'IdealPoint', style: { color: '#5b9bd5' } },
+			{ displayName: 'Real Point', yField: 'RealPoint', style: { color: '#FF0000' } }
+		];
+		var xField = this.xField || 'Date';
+
+		var dates = [];
+		var seriesData = [];
+		var maxVal = 0;
+		for (var sIdx = 0; sIdx < seriesCfg.length; sIdx++) {
+			seriesData.push([]);
+		}
+		for (var i = 0; i < records.length; i++) {
+			var rec = records[i];
+			dates.push(rec.get(xField));
+			for (var s = 0; s < seriesCfg.length; s++) {
+				var v = this.parseNumeric(rec.get(seriesCfg[s].yField));
+				seriesData[s].push(v);
+				if (v !== null && v > maxVal) {
+					maxVal = v;
+				}
+			}
+		}
+
+		if (maxVal <= 0) {
+			maxVal = 5;
+		}
+		var yStep = this.computeNiceStep(maxVal, 5);
+		var yMax = Math.ceil(maxVal / yStep) * yStep;
+		if (yMax <= 0) {
+			yMax = 5;
+			yStep = 1;
+		}
+
+		var padTop = 28;
+		var padRight = 18;
+		var padBottom = 42;
+		var padLeft = 44;
+		var plotW = Math.max(width - padLeft - padRight, 40);
+		var plotH = Math.max(height - padTop - padBottom, 40);
+		var count = dates.length;
+		var xPos = function(idx) {
+			if (count <= 1) {
+				return padLeft + plotW / 2;
+			}
+			return padLeft + (plotW * idx) / (count - 1);
+		};
+		var yPos = function(val) {
+			return padTop + plotH - (plotH * val) / yMax;
+		};
+
+		var svg = [];
+		svg.push('<svg xmlns="http://www.w3.org/2000/svg" width="' + width + '" height="' + height + '" viewBox="0 0 ' + width + ' ' + height + '" style="display:block;font-family:Arial,Helvetica,sans-serif;user-select:none;">');
+		svg.push('<rect x="' + padLeft + '" y="' + padTop + '" width="' + plotW + '" height="' + plotH + '" fill="#fcfdff" stroke="#d8e0ea" stroke-width="1"/>');
+
+		// Y-axis gridlines and ticks
+		var tickCount = Math.round(yMax / yStep);
+		for (var t = 0; t <= tickCount; t++) {
+			var yVal = t * yStep;
+			var y = yPos(yVal);
+			svg.push('<line x1="' + padLeft + '" y1="' + y.toFixed(1) + '" x2="' + (padLeft + plotW) + '" y2="' + y.toFixed(1) + '" stroke="' + (t === 0 ? '#9aa8b8' : '#e6ecf2') + '" stroke-width="1"/>');
+			svg.push('<text x="' + (padLeft - 6) + '" y="' + (y + 4).toFixed(1) + '" text-anchor="end" font-size="11" fill="#555">' + this.escapeHtml(this.formatNumber(yVal)) + '</text>');
+		}
+
+		// X-axis labels (auto-skip so labels do not overlap)
+		var maxLabels = Math.max(2, Math.floor(plotW / 54));
+		var labelStep = Math.max(1, Math.ceil(count / maxLabels));
+		for (var xi = 0; xi < count; xi++) {
+			var x = xPos(xi);
+			if (xi % labelStep === 0 || xi === count - 1) {
+				if (xi === count - 1 && count > 1 && (count - 1) % labelStep !== 0 && (xPos(count - 1) - xPos(count - 1 - ((count - 1) % labelStep))) < 38) {
+					continue;
+				}
+				svg.push('<line x1="' + x.toFixed(1) + '" y1="' + (padTop + plotH) + '" x2="' + x.toFixed(1) + '" y2="' + (padTop + plotH + 4) + '" stroke="#9aa8b8" stroke-width="1"/>');
+				svg.push('<text x="' + x.toFixed(1) + '" y="' + (padTop + plotH + 17) + '" text-anchor="middle" font-size="10" fill="#555">' + this.escapeHtml(this.formatAxisDate(dates[xi])) + '</text>');
+			}
+		}
+
+		// Draw each series line and points
+		for (var si = 0; si < seriesCfg.length; si++) {
+			var color = (seriesCfg[si].style && seriesCfg[si].style.color) ? seriesCfg[si].style.color : (si === 0 ? '#5b9bd5' : '#FF0000');
+			var isIdeal = (seriesCfg[si].yField === 'IdealPoint');
+			var vals = seriesData[si];
+			var segments = [];
+			var currentSeg = [];
+			for (var pi = 0; pi < vals.length; pi++) {
+				if (vals[pi] !== null) {
+					currentSeg.push(xPos(pi).toFixed(1) + ',' + yPos(vals[pi]).toFixed(1));
+				} else if (currentSeg.length > 0) {
+					segments.push(currentSeg);
+					currentSeg = [];
+				}
+			}
+			if (currentSeg.length > 0) {
+				segments.push(currentSeg);
+			}
+			for (var sg = 0; sg < segments.length; sg++) {
+				if (segments[sg].length >= 2) {
+					svg.push('<polyline fill="none" stroke="' + color + '" stroke-width="' + (isIdeal ? '2' : '2.5') + '"' + (isIdeal ? ' stroke-dasharray="5,3"' : '') + ' points="' + segments[sg].join(' ') + '"/>');
+				}
+			}
+			for (var di = 0; di < vals.length; di++) {
+				if (vals[di] !== null) {
+					svg.push('<circle cx="' + xPos(di).toFixed(1) + '" cy="' + yPos(vals[di]).toFixed(1) + '" r="' + (isIdeal ? '2.8' : '3.5') + '" fill="' + color + '" stroke="#ffffff" stroke-width="1"/>');
+				}
+			}
+		}
+
+		// Legend (top-right)
+		var legendX = padLeft + plotW;
+		for (var li = seriesCfg.length - 1; li >= 0; li--) {
+			var lColor = (seriesCfg[li].style && seriesCfg[li].style.color) ? seriesCfg[li].style.color : '#5b9bd5';
+			var lName = seriesCfg[li].displayName || seriesCfg[li].yField;
+			var estW = lName.length * 6.5 + 22;
+			legendX -= estW;
+			svg.push('<line x1="' + legendX.toFixed(1) + '" y1="14" x2="' + (legendX + 14).toFixed(1) + '" y2="14" stroke="' + lColor + '" stroke-width="2.5"/>');
+			svg.push('<text x="' + (legendX + 18).toFixed(1) + '" y="18" font-size="11" fill="#333">' + this.escapeHtml(lName) + '</text>');
+			legendX -= 8;
+		}
+
+		// Hover crosshair & hit zones
+		svg.push('<line class="ez-bd-guide" x1="0" y1="' + padTop + '" x2="0" y2="' + (padTop + plotH) + '" stroke="#999" stroke-width="1" stroke-dasharray="3,3" style="display:none;"/>');
+		var slotW = count > 1 ? (plotW / (count - 1)) : plotW;
+		for (var hi = 0; hi < count; hi++) {
+			var hx = xPos(hi) - slotW / 2;
+			var hw = slotW;
+			if (hx < padLeft) { hw -= (padLeft - hx); hx = padLeft; }
+			if (hx + hw > padLeft + plotW) { hw = (padLeft + plotW) - hx; }
+			svg.push('<rect class="ez-bd-hit" data-idx="' + hi + '" x="' + hx.toFixed(1) + '" y="' + padTop + '" width="' + Math.max(hw, 4).toFixed(1) + '" height="' + plotH + '" fill="transparent" style="cursor:crosshair;"/>');
+		}
+		svg.push('</svg>');
+		svg.push('<div class="ez-bd-tip" style="display:none;position:absolute;pointer-events:none;background:rgba(30,36,44,0.92);color:#fff;padding:6px 9px;border-radius:4px;font:11px/1.5 Arial,sans-serif;box-shadow:0 2px 6px rgba(0,0,0,0.25);white-space:nowrap;z-index:10;"></div>');
+
+		container.innerHTML = svg.join('');
+
+		// Attach hover interactivity
+		var self = this;
+		var tipEl = container.querySelector('.ez-bd-tip');
+		var guideEl = container.querySelector('.ez-bd-guide');
+		var hits = container.querySelectorAll('.ez-bd-hit');
+		for (var k = 0; k < hits.length; k++) {
+			(function(hitRect) {
+				hitRect.onmousemove = function() {
+					var idx = parseInt(hitRect.getAttribute('data-idx'), 10);
+					var cx = xPos(idx);
+					guideEl.setAttribute('x1', cx.toFixed(1));
+					guideEl.setAttribute('x2', cx.toFixed(1));
+					guideEl.style.display = 'block';
+
+					var lines = ['<b>' + self.escapeHtml(dates[idx]) + '</b>'];
+					for (var s = 0; s < seriesCfg.length; s++) {
+						var c = (seriesCfg[s].style && seriesCfg[s].style.color) ? seriesCfg[s].style.color : '#5b9bd5';
+						var lbl = seriesCfg[s].displayName || seriesCfg[s].yField;
+						lines.push('<span style="display:inline-block;width:8px;height:8px;border-radius:50%;background:' + c + ';margin-right:5px;"></span>' + self.escapeHtml(lbl) + ': <b>' + self.escapeHtml(self.formatNumber(seriesData[s][idx])) + '</b>');
+					}
+					tipEl.innerHTML = lines.join('<br/>');
+					tipEl.style.display = 'block';
+					var tipW = tipEl.offsetWidth || 130;
+					var left = cx + 10;
+					if (left + tipW > width - 6) {
+						left = Math.max(6, cx - tipW - 10);
+					}
+					tipEl.style.left = left + 'px';
+					tipEl.style.top = (padTop + 6) + 'px';
+				};
+				hitRect.onmouseleave = function() {
+					tipEl.style.display = 'none';
+					guideEl.style.display = 'none';
+				};
+			})(hits[k]);
+		}
+	}
+});
+Ext.reg('ezburndownchart', ezScrum.BurndownSvgChart);
+
+
 // Burndown Chart
 ezScrum.layout.Chart = Ext.extend(Ext.Panel, {
     frame		: true,
     border		: true,
     anchor		: '49%, 100%',
     style		: 'float:left;top:0;left:0;margin:10px;',
-    layout		: 'anchor',
+    layout		: 'fit',
     floating	: false,
     margins		: '5 5 5 5'
 });

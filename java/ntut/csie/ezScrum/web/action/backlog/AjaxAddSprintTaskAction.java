@@ -13,6 +13,7 @@ import ntut.csie.ezScrum.web.dataInfo.TaskInfo;
 import ntut.csie.ezScrum.web.helper.SprintBacklogHelper;
 import ntut.csie.ezScrum.web.support.SessionManager;
 import ntut.csie.ezScrum.web.support.TranslateSpecialChar;
+import ntut.csie.ezScrum.web.support.Translation;
 import ntut.csie.jcis.core.util.DateUtil;
 
 import org.apache.struts.action.ActionForm;
@@ -74,8 +75,8 @@ public class AjaxAddSprintTaskAction extends PermissionAction {
 				+ "</Link>");
 		sb.append("<Name>" + TranslateSpecialChar.translateXMLChar(task.getName())
 				+ "</Name>");
-		sb.append("<Estimate>" + task.getEstimate() + "</Estimate>");
-		sb.append("<Actual>" + task.getActual() + "</Actual>");
+		sb.append("<Estimate>" + Translation.formatPoint(task.getEstimate()) + "</Estimate>");
+		sb.append("<Actual>" + Translation.formatPoint(task.getActual()) + "</Actual>");
 		sb.append("<Notes>" + TranslateSpecialChar.translateXMLChar(task.getNotes())
 				+ "</Notes>");
 		sb.append("</Task></AddNewTask>");

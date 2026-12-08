@@ -1,5 +1,6 @@
 package ntut.csie.ezScrum.web.support;
 
+import java.math.BigDecimal;
 import java.text.DateFormat;
 import java.text.SimpleDateFormat;
 import java.util.ArrayList;
@@ -20,6 +21,20 @@ import ntut.csie.ezScrum.issue.core.IIssue;
 import ntut.csie.ezScrum.iteration.core.ScrumEnum;
 
 public class Translation {
+
+	/**
+	 * Format numeric point/hour values for display: omit trailing ".0" for whole numbers
+	 * while preserving fractional decimals when present (e.g. 5.0 -> "5", 5.5 -> "5.5").
+	 */
+	public static String formatPoint(double value) {
+		if (Double.isNaN(value) || Double.isInfinite(value) || value == 0.0d) {
+			return "0";
+		}
+		if (value == Math.rint(value) && Math.abs(value) < Long.MAX_VALUE) {
+			return Long.toString((long) value);
+		}
+		return BigDecimal.valueOf(value).stripTrailingZeros().toPlainString();
+	}
 
 	// for GetEditStoryInfoAction
 	public static String translateStoryToXML(StoryObject story) {
@@ -285,10 +300,10 @@ public class Translation {
 				"Name",
 				"Sprint #"
 						+ TranslateSpecialChar.translateJSONChar(String.valueOf(currentSprintId)));
-		sprint.put("InitialPoint", String.valueOf(InitialPoint));
-		sprint.put("CurrentPoint", String.valueOf(CurrentPoint));
-		sprint.put("InitialHours", String.valueOf(InitialHours));
-		sprint.put("CurrentHours", String.valueOf(CurrentHours));
+		sprint.put("InitialPoint", formatPoint(InitialPoint));
+		sprint.put("CurrentPoint", formatPoint(CurrentPoint));
+		sprint.put("InitialHours", formatPoint(InitialHours));
+		sprint.put("CurrentHours", formatPoint(CurrentHours));
 		sprint.put(
 				"ReleaseID",
 				"Release #"

@@ -13,6 +13,7 @@ import ntut.csie.ezScrum.web.dataInfo.TaskInfo;
 import ntut.csie.ezScrum.web.helper.SprintBacklogHelper;
 import ntut.csie.ezScrum.web.support.SessionManager;
 import ntut.csie.ezScrum.web.support.TranslateSpecialChar;
+import ntut.csie.ezScrum.web.support.Translation;
 
 public class AjaxEditTaskAction extends PermissionAction {
 	
@@ -75,11 +76,11 @@ public class AjaxEditTaskAction extends PermissionAction {
 		result.append("<Id>").append(task.getId()).append("</Id>");
 		result.append("<Link>").append("LINK").append("</Link>");
 		result.append("<Name>").append(TranslateSpecialChar.translateXMLChar(task.getName())).append("</Name>");
-		result.append("<Estimate>").append(task.getEstimate()).append("</Estimate>");
-		result.append("<Actual>").append(task.getActual()).append("</Actual>");
+		result.append("<Estimate>").append(Translation.formatPoint(task.getEstimate())).append("</Estimate>");
+		result.append("<Actual>").append(Translation.formatPoint(task.getActual())).append("</Actual>");
 		result.append("<Handler>").append(handlerUsername).append("</Handler>");
 		result.append("<Partners>").append(TranslateSpecialChar.translateXMLChar(task.getPartnersUsername())).append("</Partners>");
-		result.append("<Remains>").append(task.getRemains()).append("</Remains>");
+		result.append("<Remains>").append(Translation.formatPoint(task.getRemains())).append("</Remains>");
 		result.append("<Notes>").append(TranslateSpecialChar.translateXMLChar(task.getNotes())).append("</Notes>");
 		result.append("</Task></EditTask>");
 		
