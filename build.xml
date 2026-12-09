@@ -149,13 +149,19 @@
 			</manifest>
 		</jar>
 
-		<!-- 5. Copy server config and interactive/automated deploy scripts -->
-		<echo message="[5/5] Bundling JettyServer.xml and setup/start/stop scripts..." />
+		<!-- 5. Copy server config, deploy scripts, and docs/ -->
+		<echo message="[5/5] Bundling JettyServer.xml, setup/start/stop scripts, and docs/..." />
 		<copy file="JettyServer.xml" todir="${stage.root}" />
 		<copy file="ezScrum_default.ini" todir="${stage.root}" />
-		<copy file="README.md" todir="${stage.root}" />
 		<copy todir="${stage.root}">
-			<fileset dir="${release.scripts.dir}" />
+			<fileset dir="${release.scripts.dir}" excludes="DEPLOY.md" />
+		</copy>
+		<mkdir dir="${stage.root}/docs" />
+		<copy file="README.md" todir="${stage.root}/docs" />
+		<copy file="RELEASE_NOTES.md" todir="${stage.root}/docs" />
+		<copy file="${release.scripts.dir}/DEPLOY.md" todir="${stage.root}/docs" />
+		<copy todir="${stage.root}/docs" failonerror="false">
+			<fileset dir="docs" erroronmissingdir="false" />
 		</copy>
 		<!-- Ensure all shell scripts use Unix LF line endings -->
 		<fixcrlf srcdir="${stage.root}" includes="*.sh" eol="lf" eof="remove" encoding="UTF-8" />

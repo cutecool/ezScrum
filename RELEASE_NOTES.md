@@ -1,0 +1,73 @@
+# ezScrum Release Notes
+
+## v1.8.0 (2026-12-09)
+
+`ezScrum v1.8.0` 是全面脫離舊 Mantis / XML Workspace、原生支援 **JDK 8 + MySQL 8** 的正式里程碑版本，涵蓋資料存取安全重構、查詢效能大幅優化、現代瀏覽器圖表支援，以及全新的跨平台自動化部署打包機制。
+
+---
+
+### 一、架構與安全性升級
+- **完整支援 JDK 8 與 MySQL 8**：
+  - 升級 MySQL Connector/J 8.0.33，修正 MySQL 8 嚴格模式（`STRICT_TRANS_TABLES`）與 SQL 條件優先序問題。
+  - 設定 Jetty Jasper `AntCompiler` 使用 Java 8 `source/target`，確保現代 JSP 正常編譯。
+  - `MySQLControl` 新增 `ServerUrl` 支援 `host:port` 格式（預設維持 3306）。
+- **全面參數化查詢（`PreparedStatement`）與連線池安全**：
+  - 所有 DAO 層全面改用參數化 `PreparedStatement` 並停用 `allowMultiQueries`，徹底防範 SQL Injection。
+  - 改為單次操作借還連線池連線，修正多執行緒競態條件與連線洩漏問題。
+  - `SequenceDao` 以交易內 `SELECT ... FOR UPDATE` 取代舊 MySQL Stored Function，簡化資料庫權限需求並提升並發一致性。
+  - Project / Account CRUD 操作全面納入原子交易管理。
+- **密碼加密升級**：
+  - 導入加鹽 **PBKDF2-HMAC-SHA256** 密碼雜湊（`EncryptUtil`），並支援舊 MD5 密碼登入時透明自動升級。
+- **移除運作路徑中的舊 Mantis / JCIS XML 依賴**：
+  - 全面以 MySQL 資料表儲存專案、角色、Story、Task、History 與附件（`LONGBLOB`）。
+  - 過濾系統保留專案不顯示於一般專案列表，並修正孤兒帳號於 `HistoryObject.getHandlerDescription()` 造成之 NPE。
+
+---
+
+### 二、效能大幅優化
+- **22 組資料庫次要與唯一索引**：
+  - 於新裝基準 Schema（`initial_bk.sql`）與 `ezScrumMigrationTool` Liquibase changelog 全面補齊 `story`、`task`、`sprint`、`history`、`attach_file`、`tag`、`issue_partner_relation`、`project_role` 等關鍵查詢索引。
+  - 停用 c3p0 `testConnectionOnCheckout` 避免每筆查詢額外送出 `SELECT 1`。
+  - 實測 Sprint 看板載入時間由 **7～12 秒大幅降至 57～101 毫秒**（提速超過 **100 倍**）。
+- **附件查詢與下載記憶體優化**：
+  - `AttachFileDao` 列表與中繼資料查詢明確排除 `LONGBLOB content` 欄位，避免瀏覽 Story/Task 列表時載入大量二進位檔。
+  - `FileDownloadAction` 改以 `ByteArrayStreamInfo` 直接串流下載資料庫附件，不再落地產生暫存檔。
+
+---
+
+### 三、UI / UX 與功能修正
+- **全新 HTML5 SVG 互動式 Burndown Chart**：
+  - 以零外部依賴的 HTML5 SVG 元件（`ezScrum.BurndownSvgChart`）全面取代已隨 Adobe Flash 淘汰失效的 ExtJS 3 `linechart`。
+  - 涵蓋 **Story Burndown Chart**、**Task Burndown Chart** 與 **Release Story Counts Burndown Chart**，支援自動刻度、未來日期斷點、視窗縮放重繪與滑鼠懸停數值提示框。
+- **Task 工時與點數顯示最佳化**：
+  - 完整支援小數工時（`double`），並於顯示時自動省略整數多餘的 `.0`（例如 `5.0` 顯示為 `5`，`5.5` 保留 `5.5`），涵蓋 TaskBoard 卡片、Sprint Backlog 樹狀表、編輯視窗與 Project Summary。
+- **TaskBoard 與 Task 選單修正**：
+  - 修正 TaskBoard「Sprint Information」的 Handler 下拉選單誤輸出整段 `AccountObject` JSON 字串的問題，改為正確顯示帳號名稱並保留 `ALL` 置頂。
+  - Task 編輯／Check-out 的 **Handler** 與 **Partners** 選單以及 TaskBoard Handler 選單皆改為依帳號名稱不分大小寫字母排序。
+- **系統版號與版權年份集中管理**：
+  - 登入頁（`Footer.jsp`）與登入後所有頁面（`Footer_Panel.js`）統一由 `WebContent/configurations/SystemVersion.properties` 動態讀取 `System_Version`（`ezScrum v1.8.0`）與 `System_Copyright_Year`（`2009-2026`），消除舊版寫死 `Alpha3` 與 `2009-2015` 的問題。
+- **歷史狀態回放相容性**：
+  - `StoryObject` 與 `TaskObject` 支援新版標準化與舊版狀態碼回放，確保從 v1.7.x 搬遷過來的歷史 Burndown 曲線計算正確。
+
+---
+
+### 四、獨立發行打包與自動化部署
+- **官方 Ant 發行建置腳本（`build.xml`）**：
+  - 將 `java/` 原始碼編譯封裝為 `WebContent/WEB-INF/lib/ezscrum-1.8.0.jar`（`WEB-INF/classes/` 零散落 `.class` 檔），並剔除所有測試與開發期 JAR。
+  - 按作業系統分別打包，僅包含對應平台腳本：
+    - `ezScrum-1.8.0.zip`（Windows：僅含 `setup.bat`、`setup.ps1`、`start.bat`、`stop.bat`）
+    - `ezScrum-1.8.0.tar.gz`（Linux / macOS：僅含 `setup.sh`、`start.sh`、`stop.sh`，自動轉 Unix LF 並保留 `755` 執行權限）
+- **互動式與無互動自動化部署腳本**：
+  - 支援互動引導設定，以及 `--non-interactive` 搭配 CLI 參數、環境變數、`--env-file` 與 `--foreground` 前景啟動模式（詳見隨附 `DEPLOY.md`）。
+
+---
+
+### 五、從 v1.7.x 升級搬遷（搭配 `ezScrumMigrationTool`）
+若需從 `ezScrum v1.7.x`（舊 Mantis DB + Workspace XML）升級至 `v1.8.0`，請搭配獨立可攜工具 **ezScrumMigrationTool**（內嵌 JRE 17，免額外安裝 Java）：
+- **Windows**：`ezscrum-migration-tool-windows.zip`
+- **Linux**：`ezscrum-migration-tool-linux.tar.gz`
+
+工具涵蓋之關鍵升級項目：
+- 透過 Liquibase 完整套用 `1.7.1 → 1.7.2 → 1.8.0` Schema（含全部 22 組效能索引，並支援重複執行冪等性）。
+- 支援單一與多專案搬遷（`FolderName`）、完整保留 History 時分秒時間戳與時間順序、修正 Mantis `type=18/19` 關聯事件映射與關聯 ID 重映射。
+- `admin.resetPassword` 預設為 `false`（不覆寫既有管理員密碼，可依需求手動開啟）。
