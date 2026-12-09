@@ -42,8 +42,12 @@ public class GetTopTitleInfoAction extends Action {
 		if (systemVersion == null || systemVersion.trim().isEmpty()) {
 			systemVersion = "ezScrum";
 		}
+		String systemCopyrightYear = System.getProperty("System_Copyright_Year");
+		if (systemCopyrightYear == null || systemCopyrightYear.trim().isEmpty()) {
+			systemCopyrightYear = "2009-2026";
+		}
 		
-		TopTitleInfoUI ttiui = new TopTitleInfoUI(userInfo, projectName, systemVersion);
+		TopTitleInfoUI ttiui = new TopTitleInfoUI(userInfo, projectName, systemVersion, systemCopyrightYear);
 		Gson gson = new Gson();
 		
 		response.setContentType("text/html; charset=utf-8");
@@ -61,11 +65,13 @@ public class GetTopTitleInfoAction extends Action {
 		private String UserName = "";
 		private String ProjectName = "";
 		private String SystemVersion = "";
+		private String SystemCopyrightYear = "";
 		
-		public TopTitleInfoUI(String username, String projectname, String systemVersion) {
+		public TopTitleInfoUI(String username, String projectname, String systemVersion, String systemCopyrightYear) {
 			this.UserName = username;
 			this.ProjectName = projectname;
 			this.SystemVersion = systemVersion;
+			this.SystemCopyrightYear = systemCopyrightYear;
 		}
 	}
 }

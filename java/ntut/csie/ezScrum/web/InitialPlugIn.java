@@ -160,6 +160,11 @@ public class InitialPlugIn implements org.apache.struts.action.PlugIn {
 		this.configManager.ezScrumConfigLoad();
 		System.setProperty("System_Version",this.configManager.getConfig("System_Version"));
 		log.info("ezScrum Version: " + System.getProperty("System_Version"));
+		String copyrightYear = this.configManager.getConfig("System_Copyright_Year");
+		if (copyrightYear == null || copyrightYear.trim().isEmpty()) {
+			copyrightYear = "2009-2026";
+		}
+		System.setProperty("System_Copyright_Year", copyrightYear);
 		
 		// update ezScrum server url
 		System.setProperty("System_UpdateURL", this.configManager.getConfig("ezScrum.update.server.url"));
