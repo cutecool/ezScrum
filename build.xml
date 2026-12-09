@@ -154,6 +154,7 @@
 		<copy file="JettyServer.xml" todir="${stage.root}" />
 		<copy file="ezScrum_default.ini" todir="${stage.root}" />
 		<copy file="README.md" todir="${stage.root}" />
+		<copy file="RELEASE_NOTES.md" todir="${stage.root}" />
 		<copy todir="${stage.root}">
 			<fileset dir="${release.scripts.dir}" />
 		</copy>
