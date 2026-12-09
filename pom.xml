@@ -498,13 +498,18 @@
                                             </manifest>
                                         </jar>
 
-                                        <!-- Copy config & deploy scripts -->
+                                        <!-- Copy config, deploy scripts, and docs/ -->
                                         <copy file="${project.basedir}/JettyServer.xml" todir="${stage.root}" />
                                         <copy file="${project.basedir}/ezScrum_default.ini" todir="${stage.root}" />
-                                        <copy file="${project.basedir}/README.md" todir="${stage.root}" />
-                                        <copy file="${project.basedir}/RELEASE_NOTES.md" todir="${stage.root}" failonerror="false" />
                                         <copy todir="${stage.root}">
-                                            <fileset dir="${project.basedir}/scripts/release" />
+                                            <fileset dir="${project.basedir}/scripts/release" excludes="DEPLOY.md" />
+                                        </copy>
+                                        <mkdir dir="${stage.root}/docs" />
+                                        <copy file="${project.basedir}/README.md" todir="${stage.root}/docs" />
+                                        <copy file="${project.basedir}/RELEASE_NOTES.md" todir="${stage.root}/docs" failonerror="false" />
+                                        <copy file="${project.basedir}/scripts/release/DEPLOY.md" todir="${stage.root}/docs" />
+                                        <copy todir="${stage.root}/docs" failonerror="false">
+                                            <fileset dir="${project.basedir}/docs" erroronmissingdir="false" />
                                         </copy>
                                         <fixcrlf srcdir="${stage.root}" includes="*.sh" eol="lf" eof="remove" encoding="UTF-8" />
                                         <mkdir dir="${stage.root}/logs" />
