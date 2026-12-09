@@ -32,10 +32,12 @@ public class LogonAction extends Action {
     	}
     	
     	String systemVersion = System.getProperty("System_Version");
+    	String systemCopyrightYear = System.getProperty("System_Copyright_Year", "2009-2026");
 //    	String systemTeam = System.getProperty("System_Team");
 //    	String contactInformation = System.getProperty("contact_information");
     	HttpSession session = request.getSession();
     	session.setAttribute("SystemVersion", systemVersion);
+    	session.setAttribute("SystemCopyrightYear", systemCopyrightYear);
 //    	session.setAttribute("SystemTeam", systemTeam);
 //    	session.setAttribute("ContactInformation", contactInformation);
         return mapping.findForward("success");
