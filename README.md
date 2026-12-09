@@ -58,7 +58,7 @@ The `setup` script prompts for Web Host/Port, MySQL Host/Port/Database/Account/P
 
 ### 2. Non-Interactive / Automated Deployment
 
-Both `setup.bat` and `setup.sh` support CLI flags, environment variables, and `--env-file` for CI/CD, Ansible, or Docker automation (see `DEPLOY.md` inside the release package or `scripts/release/DEPLOY.md` for all options):
+Both `setup.bat` and `setup.sh` support CLI flags, environment variables, and `--env-file` for CI/CD, Ansible, or Docker automation (see `docs/DEPLOY.md` inside the release package or `scripts/release/DEPLOY.md` for all options):
 
 - **Windows**:
   ```cmd
