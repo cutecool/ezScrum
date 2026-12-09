@@ -502,6 +502,7 @@
                                         <copy file="${project.basedir}/JettyServer.xml" todir="${stage.root}" />
                                         <copy file="${project.basedir}/ezScrum_default.ini" todir="${stage.root}" />
                                         <copy file="${project.basedir}/README.md" todir="${stage.root}" />
+                                        <copy file="${project.basedir}/RELEASE_NOTES.md" todir="${stage.root}" failonerror="false" />
                                         <copy todir="${stage.root}">
                                             <fileset dir="${project.basedir}/scripts/release" />
                                         </copy>
