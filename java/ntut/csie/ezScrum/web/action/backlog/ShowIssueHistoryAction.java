@@ -15,6 +15,7 @@ import org.apache.struts.action.ActionMapping;
 import com.google.gson.Gson;
 import com.google.gson.annotations.SerializedName;
 
+import ntut.csie.ezScrum.dao.enums.HistoryType;
 import ntut.csie.ezScrum.dao.enums.IssueType;
 import ntut.csie.ezScrum.dao.vo.HistoryObject;
 import ntut.csie.ezScrum.dao.vo.StoryObject;
@@ -87,14 +88,7 @@ public class ShowIssueHistoryAction extends PermissionAction {
 				link = "";
 				name = unplanned.getName();
 				issueType = IssueType.UNPLANNED.getName();
-
-				if (!unplanned.getHistories().isEmpty()) {
-					for (HistoryObject history : unplanned.getHistories()) {
-						if (history.getDescription().length() > 0) {
-							issueHistories.add(new IssueHistoryList(history));
-						}
-					}
-				}
+				appendVisibleHistories(unplanned.getHistories());
 			}
 		}
 
@@ -104,14 +98,7 @@ public class ShowIssueHistoryAction extends PermissionAction {
 				link = "";
 				name = story.getName();
 				issueType = IssueType.STORY.getName();
-
-				if (!story.getHistories().isEmpty()) {
-					for (HistoryObject history : story.getHistories()) {
-						if (history.getDescription().length() > 0) {
-							issueHistories.add(new IssueHistoryList(history));
-						}
-					}
-				}
+				appendVisibleHistories(story.getHistories());
 			}
 		}
 
@@ -120,9 +107,21 @@ public class ShowIssueHistoryAction extends PermissionAction {
 			link = "";
 			name = task.getName();
 			issueType = IssueType.TASK.getName();
+			appendVisibleHistories(task.getHistories());
+		}
 
-			for (HistoryObject history : task.getHistories()) {
-				issueHistories.add(new IssueHistoryList(history));
+		private void appendVisibleHistories(List<HistoryObject> histories) {
+			if (histories == null || histories.isEmpty()) {
+				return;
+			}
+			for (HistoryObject history : histories) {
+				if (history == null || history.getHistoryType() == HistoryType.UNKNOWN) {
+					continue;
+				}
+				String description = history.getDescription();
+				if (description != null && !description.trim().isEmpty()) {
+					issueHistories.add(new IssueHistoryList(history));
+				}
 			}
 		}
 	}
