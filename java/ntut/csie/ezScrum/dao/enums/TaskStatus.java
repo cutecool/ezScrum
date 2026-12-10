@@ -55,9 +55,11 @@ public enum TaskStatus {
 		switch (trimmed.toLowerCase()) {
 			case "1":
 			case "10":
+			case "uncheck":
 				return UNCHECK;
 			case "2":
 			case "50":
+			case "checkout":
 				return CHECKOUT;
 			case "3":
 			case "80":

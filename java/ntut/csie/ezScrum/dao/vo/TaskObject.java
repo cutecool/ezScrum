@@ -196,11 +196,18 @@ public class TaskObject implements IBaseObject {
 
 	public TaskStatus getStatus(Date date) {
 		long lastSecondOfTheDate = getLastMillisecondOfDate(date);
-		TaskStatus status = this.status;
+		List<HistoryObject> statusHistories = new ArrayList<>();
 		for (HistoryObject history : getHistories()) {
-			long historyTime = history.getCreateTime();
-			HistoryType historyType = history.getHistoryType();
-			if (historyType == HistoryType.STATUS && historyTime <= lastSecondOfTheDate) {
+			if (history.getHistoryType() == HistoryType.STATUS) {
+				statusHistories.add(history);
+			}
+		}
+		if (statusHistories.isEmpty()) {
+			return this.status;
+		}
+		TaskStatus status = TaskStatus.UNCHECK;
+		for (HistoryObject history : statusHistories) {
+			if (history.getCreateTime() <= lastSecondOfTheDate) {
 				String statusInHistory = history.getNewValue();
 				if (statusInHistory != null && !statusInHistory.trim().isEmpty()) {
 					status = TaskStatus.parse(statusInHistory);
@@ -260,28 +267,74 @@ public class TaskObject implements IBaseObject {
 		double remains = this.remains;
 		List<HistoryObject> histories = getHistories();
 		List<HistoryObject> remainsHistories = new ArrayList<>();
+		List<HistoryObject> estimationHistories = new ArrayList<>();
 		for (HistoryObject history : histories) {
 			if (history.getHistoryType() == HistoryType.REMAINS) {
 				remainsHistories.add(history);
+			} else if (history.getHistoryType() == HistoryType.ESTIMATION) {
+				estimationHistories.add(history);
 			}
 		}
 		if (!remainsHistories.isEmpty()) {
-			String firstRemainsOldValue = remainsHistories.get(0).getOldValue();
-			remains = Double.parseDouble(firstRemainsOldValue); // Because
-																// create task
-																// no remains
-																// history, get
-																// first remains
-																// history old
-																// value
+			long firstRemainsTime = remainsHistories.get(0).getCreateTime();
+			Double initialRemains = parseDoubleOrNull(remainsHistories.get(0).getOldValue());
+			if (initialRemains == null) {
+				initialRemains = resolveInitialRemainsFromEstimation(
+						estimationHistories, lastSecondOfTheDate, firstRemainsTime);
+			}
+			remains = initialRemains;
 		}
 		for (HistoryObject remainsHistory : remainsHistories) {
 			if (remainsHistory.getCreateTime() <= lastSecondOfTheDate) {
-				String remainsInHistory = remainsHistory.getNewValue();
-				remains = Double.parseDouble(remainsInHistory);
+				Double remainsInHistory = parseDoubleOrNull(remainsHistory.getNewValue());
+				if (remainsInHistory != null) {
+					remains = remainsInHistory;
+				}
 			}
 		}
 		return remains;
+	}
+
+	private double resolveInitialRemainsFromEstimation(
+			List<HistoryObject> estimationHistories, long lastSecondOfTheDate, long firstRemainsTime) {
+		Double latestBeforeDate = null;
+		Double earliestBeforeFirstRemains = null;
+		long cutoff = Math.min(lastSecondOfTheDate, firstRemainsTime);
+		for (HistoryObject history : estimationHistories) {
+			Double parsed = parseDoubleOrNull(history.getNewValue());
+			if (parsed == null) {
+				continue;
+			}
+			long historyTime = history.getCreateTime();
+			if (historyTime <= firstRemainsTime && earliestBeforeFirstRemains == null) {
+				earliestBeforeFirstRemains = parsed;
+			}
+			if (historyTime <= cutoff) {
+				latestBeforeDate = parsed;
+			}
+		}
+		if (latestBeforeDate != null) {
+			return latestBeforeDate;
+		}
+		if (earliestBeforeFirstRemains != null) {
+			return earliestBeforeFirstRemains;
+		}
+		return this.estimation;
+	}
+
+	private static Double parseDoubleOrNull(String value) {
+		if (value == null) {
+			return null;
+		}
+		String trimmed = value.trim();
+		if (trimmed.isEmpty()) {
+			return null;
+		}
+		try {
+			return Double.parseDouble(trimmed);
+		} catch (NumberFormatException e) {
+			return null;
+		}
 	}
 
 	public long getProjectId() {
@@ -474,6 +527,7 @@ public class TaskObject implements IBaseObject {
 		setStatus(task.getStatus());
 		setCreateTime(task.getCreateTime());
 		setUpdateTime(task.getUpdateTime());
+		hostories = null;
 	}
 
 	private void doCreate() throws DaoCheckException {
@@ -646,6 +700,9 @@ public class TaskObject implements IBaseObject {
 		history.setIssueObjectId(issueId).setIssueType(issueType).setNewValue(newValue)
 			.setHistoryType(type).setCreateTime(time);
 		HistoryDao.getInstance().create(history);
+		if (issueType == IssueType.TASK) {
+			hostories = null;
+		}
 	}
 	
 	private String handleSpecialChar(String str) {
