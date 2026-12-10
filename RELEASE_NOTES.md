@@ -1,6 +1,6 @@
 # ezScrum Release Notes
 
-## v1.8.0 (2026-12-09)
+## v1.8.0 (2026-12-10)
 
 `ezScrum v1.8.0` 是全面脫離舊 Mantis / XML Workspace、原生支援 **JDK 8 + MySQL 8** 的正式里程碑版本，涵蓋資料存取安全重構、查詢效能大幅優化、現代瀏覽器圖表支援，以及全新的跨平台自動化部署打包機制。
 
@@ -9,7 +9,8 @@
 ### 一、架構與安全性升級
 - **完整支援 JDK 8 與 MySQL 8**：
   - 升級 MySQL Connector/J 8.0.33，修正 MySQL 8 嚴格模式（`STRICT_TRANS_TABLES`）與 SQL 條件優先序問題。
-  - 設定 Jetty Jasper `AntCompiler` 使用 Java 8 `source/target`，確保現代 JSP 正常編譯。
+  - `initial_function.sql` 四支 `nextval_*` 函式補齊 `DETERMINISTIC` 宣告（`DETERMINISTIC MODIFIES SQL DATA`），在 MySQL 8 預設開啟 binlog 且 `log_bin_trust_function_creators = 0` 下即可正常建立，不再觸發 Error 1418。
+  - 設定 Jetty Jasper `AntCompiler` 使用 Java 8 `source/target`，並新增 `JspClasspathListener` 自動解碼編譯 classpath 的 `%20` 路徑，徹底解決安裝於含空格目錄（如 `C:\Program Files\ezScrum`）時 JSP 全面回傳 HTTP 500 的問題。
   - `MySQLControl` 新增 `ServerUrl` 支援 `host:port` 格式（預設維持 3306）。
 - **全面參數化查詢（`PreparedStatement`）與連線池安全**：
   - 所有 DAO 層全面改用參數化 `PreparedStatement` 並停用 `allowMultiQueries`，徹底防範 SQL Injection。
@@ -46,8 +47,9 @@
   - Task 編輯／Check-out 的 **Handler** 與 **Partners** 選單以及 TaskBoard Handler 選單皆改為依帳號名稱不分大小寫字母排序。
 - **系統版號與版權年份集中管理**：
   - 登入頁（`Footer.jsp`）與登入後所有頁面（`Footer_Panel.js`）統一由 `WebContent/configurations/SystemVersion.properties` 動態讀取 `System_Version`（`ezScrum v1.8.0`）與 `System_Copyright_Year`（`2009-2026`），消除舊版寫死 `Alpha3` 與 `2009-2015` 的問題。
-- **歷史狀態回放相容性**：
-  - `StoryObject` 與 `TaskObject` 支援新版標準化與舊版狀態碼回放，確保從 v1.7.x 搬遷過來的歷史 Burndown 曲線計算正確。
+- **歷史狀態、剩餘工時回放與 History 顯示修正**：
+  - `StoryObject` 與 `TaskObject` 支援新版標準化與舊版狀態碼回放，並修正 `TaskObject.getRemains(Date)` 因 `history` 表無 `old_value` 欄位導致 Sprint Backlog 各日剩餘工時全顯示 `0` 的問題（改以 `ESTIMATION` 歷史／估算工時推算初始值後重播 `REMAINS` 紀錄），同時修正已結案 Task 在結案前於 Task Burndown Chart 被誤判為 `DONE` 的問題。
+  - `ShowIssueHistoryAction` 統一於 Task / Story / Unplanned 歷史視窗過濾 `HistoryType.UNKNOWN` 與空描述項目，不再顯示空白 `Unknown` 列。
 
 ---
 
@@ -58,7 +60,9 @@
     - `ezScrum-1.8.0.zip`（Windows：僅含 `setup.bat`、`setup.ps1`、`start.bat`、`stop.bat`）
     - `ezScrum-1.8.0.tar.gz`（Linux / macOS：僅含 `setup.sh`、`start.sh`、`stop.sh`，自動轉 Unix LF 並保留 `755` 執行權限）
 - **互動式與無互動自動化部署腳本**：
-  - 支援互動引導設定，以及 `--non-interactive` 搭配 CLI 參數、環境變數、`--env-file` 與 `--foreground` 前景啟動模式（詳見隨附 `DEPLOY.md`）。
+  - 支援互動引導設定，以及 `--non-interactive` 搭配 CLI 參數、環境變數、`--env-file` 與 `--foreground` 前景啟動模式（詳見隨附 `docs/DEPLOY.md`）。
+  - 強化 Windows `start.bat` 背景啟動參數傳遞機制，完整支援安裝路徑與 `JAVA_HOME` 包含空格或特殊字元。
+  - 發行壓縮包統一於 `docs/` 目錄收錄 `README.md`、`RELEASE_NOTES.md` 與 `DEPLOY.md`。
 
 ---
 
@@ -69,5 +73,7 @@
 
 工具涵蓋之關鍵升級項目：
 - 透過 Liquibase 完整套用 `1.7.1 → 1.7.2 → 1.8.0` Schema（含全部 22 組效能索引，並支援重複執行冪等性）。
-- 支援單一與多專案搬遷（`FolderName`）、完整保留 History 時分秒時間戳與時間順序、修正 Mantis `type=18/19` 關聯事件映射與關聯 ID 重映射。
+- 支援單一與多專案搬遷（`FolderName`）、完整保留 History 時分秒時間戳與時間順序、修正 Mantis `type=18/19` 關聯事件映射與關聯 ID 重映射，並自動排除無對應類型的 Mantis 內部 `UNKNOWN` 雜訊事件。
+- 修正 Mantis note 缺少 `<Remains>` 標籤時未結案（`new` / `assigned`）Task 剩餘工時誤存為 `0` 的問題（自動預設為 `estimation`）。
+- 完整相容 MySQL 8：保留字資料表 `` `system` `` 與動態表名加上反引號、`ezscrum_function.sql` 四支 `nextval_*` 補齊 `DETERMINISTIC` 宣告並新增 Error 1418/1419 權限提示。
 - `admin.resetPassword` 預設為 `false`（不覆寫既有管理員密碼，可依需求手動開啟）。
