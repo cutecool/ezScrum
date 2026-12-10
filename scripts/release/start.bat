@@ -60,5 +60,6 @@ if exist "ezscrum.pid" (
 )
 
 echo Starting ezScrum v1.8.0 in background on http://%JETTY_HOST%:%JETTY_PORT%/ezScrum ...
-powershell -NoProfile -Command "$p = Start-Process -FilePath '%JAVA_EXE%' -ArgumentList '%JVM_OPTS% -Djetty.host=%JETTY_HOST% -Djetty.port=%JETTY_PORT% -cp \"%CP%\" ntut.csie.ezScrum.web.JettyServer' -WorkingDirectory '%CD%' -RedirectStandardOutput 'logs\jetty-stdout.log' -RedirectStandardError 'logs\jetty-stderr.log' -WindowStyle Hidden -PassThru; [System.IO.File]::WriteAllText('ezscrum.pid', [string]$p.Id); Write-Host ('[OK] ezScrum started (PID ' + $p.Id + '). Logs: logs\jetty-stderr.log')"
+set "EZ_WORK_DIR=%CD%"
+powershell -NoProfile -Command "$cpArg = [char]34 + $env:CP + [char]34; $argList = @($env:JVM_OPTS.Split(' ', [System.StringSplitOptions]::RemoveEmptyEntries)) + @('-Djetty.host=' + $env:JETTY_HOST, '-Djetty.port=' + $env:JETTY_PORT, '-cp', $cpArg, 'ntut.csie.ezScrum.web.JettyServer'); $p = Start-Process -FilePath $env:JAVA_EXE -ArgumentList $argList -WorkingDirectory $env:EZ_WORK_DIR -RedirectStandardOutput 'logs\jetty-stdout.log' -RedirectStandardError 'logs\jetty-stderr.log' -WindowStyle Hidden -PassThru; [System.IO.File]::WriteAllText('ezscrum.pid', [string]$p.Id); Write-Host ('[OK] ezScrum started (PID ' + $p.Id + '). Logs: logs\jetty-stderr.log')"
 exit /b %ERRORLEVEL%

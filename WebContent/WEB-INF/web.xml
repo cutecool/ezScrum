@@ -39,6 +39,11 @@
 	    <listener-class>ntut.csie.ezScrum.stapler.WebAppMain</listener-class>
     </listener>
 	
+	<!-- Ensure JSP compiler receives decoded classpath when install path contains spaces -->
+	<listener>
+	 	<listener-class>ntut.csie.ezScrum.web.support.JspClasspathListener</listener-class>
+	</listener>
+
 	<!-- Session setting-->	
 	<listener>
 	 	<listener-class>ntut.csie.ezScrum.web.support.HttpSessionCollector</listener-class>
