@@ -34,6 +34,9 @@ public class ShowRemainingReportAction extends Action {
 		ProjectObject project = SessionManager.getProjectObject(request);
 		IUserSession session = (IUserSession) request.getSession()
 				.getAttribute("UserSession");
+		if (project == null || session == null) {
+			return mapping.findForward("error");
+		}
 
 		String sprintId = request.getParameter("sprintID");
 		String category = request.getParameter("type");
@@ -66,8 +69,8 @@ public class ShowRemainingReportAction extends Action {
 
 		Date Today = new Date(); // 設定今日日期
 		Date currentDate = null;
-		if (date != null && date != "") { // 得到使用者設定的時間
-			date += ":00";
+		if (date != null && !date.trim().isEmpty()) { // 得到使用者設定的時間
+			date = date.trim() + ":00";
 			currentDate = DateUtil
 					.dayFillter(date, DateUtil._16DIGIT_DATE_TIME);
 		}
@@ -87,12 +90,16 @@ public class ShowRemainingReportAction extends Action {
 					currentDate = Today; // default set today to show report
 				}
 
-				currentId = sprintPlanHelper.getSprintByDate(currentDate)
-						.getId();
+				SprintObject sprintByDate = sprintPlanHelper.getSprintByDate(currentDate);
+				if (sprintByDate != null) {
+					currentId = sprintByDate.getId();
+				}
 
-				// 若 user 選擇的日期不在任何 sprint 內，且目前沒有進行中的 sprint
-				if (currentId == -1) {
-					currentId = sprintPlanHelper.getCurrentSprint().getId();
+				// 若 user 選擇的日期不在任何 sprint 內，改用目前進行中或最新的 sprint
+				if (currentId <= 0) {
+					request.setAttribute("OutofSprint", true);
+					SprintObject currentSprint = sprintPlanHelper.getCurrentSprint();
+					currentId = (currentSprint != null) ? currentSprint.getId() : sprints.get(0).getId();
 				}
 
 				report = new RemainingWorkReport(project, session, category,
@@ -103,10 +110,16 @@ public class ShowRemainingReportAction extends Action {
 				request.setAttribute("setDate", format.format(currentDate));
 			} else {
 				// generate by sprint
-				if (sprintId == null) {
-					currentId = sprintPlanHelper.getCurrentSprint().getId();
+				if (sprintId == null || sprintId.trim().isEmpty()) {
+					SprintObject currentSprint = sprintPlanHelper.getCurrentSprint();
+					currentId = (currentSprint != null) ? currentSprint.getId() : sprints.get(0).getId();
 				} else {
-					currentId = Integer.parseInt(sprintId);
+					try {
+						currentId = Long.parseLong(sprintId.trim());
+					} catch (NumberFormatException e) {
+						SprintObject currentSprint = sprintPlanHelper.getCurrentSprint();
+						currentId = (currentSprint != null) ? currentSprint.getId() : sprints.get(0).getId();
+					}
 				}
 
 				report = new RemainingWorkReport(project, session, category,
@@ -120,7 +133,7 @@ public class ShowRemainingReportAction extends Action {
 
 			AccountObject account = session.getAccount();
 			ScrumRole sr = new ScrumRoleLogic().getScrumRole(project, account);
-			if (sr.getReadReport()) {
+			if (sr != null && sr.getReadReport()) {
 				return mapping.findForward("success");
 			}
 		} catch (Exception e) {

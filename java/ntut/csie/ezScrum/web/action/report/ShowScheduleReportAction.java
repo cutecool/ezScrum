@@ -28,14 +28,21 @@ public class ShowScheduleReportAction extends Action {
 		ProjectObject project = SessionManager.getProjectObject(request);
 		IUserSession session = (IUserSession) request.getSession()
 				.getAttribute("UserSession");
+		if (project == null || session == null) {
+			return mapping.findForward("error");
+		}
 
 		String iter = request.getParameter("sprintID");
 		ScheduleReport report = null;
-		if (iter == null) {
+		if (iter == null || iter.trim().isEmpty()) {
 			report = new ScheduleReport(project, session);
 		} else {
-			report = new ScheduleReport(project, session,
-					Integer.parseInt(iter));
+			try {
+				report = new ScheduleReport(project, session,
+						Integer.parseInt(iter.trim()));
+			} catch (NumberFormatException ex) {
+				report = new ScheduleReport(project, session);
+			}
 		}
 
 		try {
@@ -62,7 +69,7 @@ public class ShowScheduleReportAction extends Action {
 		AccountObject account = session.getAccount();
 		ScrumRole scrumRole = new ScrumRoleLogic().getScrumRole(project,
 				account);
-		if (scrumRole.getReadReport()) {
+		if (scrumRole != null && scrumRole.getReadReport()) {
 			return mapping.findForward("success");
 		} else {
 			String message = "System failure!";// "目前無法產生任何圖表"

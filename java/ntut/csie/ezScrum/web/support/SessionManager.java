@@ -146,39 +146,32 @@ public class SessionManager {
 	private static String getURLParameter(HttpServletRequest request, String paramName) {
 		try {
 			/**
-			 * 拿到request header的URL parameter 如果拿不到referer資訊此時回傳null
+			 * 拿到request header的URL parameter 如果拿不到referer資訊則嘗試從 request parameter 取得
 			 */
 			String referer = request.getHeader("Referer");
-			if (referer == null) return null;
-			// 將URL轉換成沒有萬用字元符號
-			String url = URLDecoder.decode(referer, "UTF-8");
+			if (referer != null) {
+				// 將URL轉換成沒有萬用字元符號
+				String url = URLDecoder.decode(referer, "UTF-8");
 
-			/**
-			 * 如果用 "?"拆除出來的params是null或只有一個urlParams 代表網址後面沒有帶參數 此時回傳null
-			 */
-			String[] urlParams = url.split("\\?");
-			if (urlParams == null || urlParams.length <= 1) return null;
-
-			// 取得URL 問號後面的Parameter參數
-			url = urlParams[1];
-			// params 裡面存的大概像這樣 [{id=15}, {op=55}]，為各個parameter
-			String[] params = url.split("&");
-			// value 用來接params的 parameter的key跟value ex: [id, 15]
-			String[] value;
-
-			/**
-			 * 找到對應的parameter name並把value回傳給使用者
-			 */
-			for (int i = 0; i < params.length; i++) {
-				value = params[i].split("=");
-				if (value[0].equals(paramName)) {
-					return value[1];
+				/**
+				 * 如果用 "?"拆除出來的params有查詢參數，嘗試從中找出對應的 parameter
+				 */
+				String[] urlParams = url.split("\\?");
+				if (urlParams != null && urlParams.length > 1) {
+					// 取得URL 問號後面的Parameter參數
+					String[] params = urlParams[1].split("&");
+					for (int i = 0; i < params.length; i++) {
+						String[] value = params[i].split("=");
+						if (value.length >= 2 && value[0].equals(paramName)) {
+							return value[1];
+						}
+					}
 				}
 			}
 		} catch (UnsupportedEncodingException e) {
 			e.printStackTrace();
 		}
-		return paramName;
+		return request.getParameter(paramName);
 	}
 
 	/**

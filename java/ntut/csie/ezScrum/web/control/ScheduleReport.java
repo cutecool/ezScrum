@@ -31,10 +31,12 @@ import org.jfree.data.gantt.TaskSeriesCollection;
 import org.jfree.data.time.SimpleTimePeriod;
 
 import ntut.csie.ezScrum.dao.vo.ProjectObject;
+import ntut.csie.ezScrum.dao.vo.SprintObject;
 import ntut.csie.ezScrum.dao.vo.StoryObject;
 import ntut.csie.ezScrum.dao.vo.TaskObject;
 import ntut.csie.ezScrum.issue.sql.service.core.Configuration;
 import ntut.csie.ezScrum.pic.core.IUserSession;
+import ntut.csie.ezScrum.web.helper.SprintPlanHelper;
 import ntut.csie.ezScrum.web.logic.SprintBacklogLogic;
 import ntut.csie.ezScrum.web.mapper.SprintBacklogMapper;
 import ntut.csie.jcis.core.util.CloseStreamUtil;
@@ -93,18 +95,24 @@ public class ScheduleReport {
 		SprintBacklogLogic sprintBacklogLogic = new SprintBacklogLogic(
 				mProject, mIteration);
 		SprintBacklogMapper sb = sprintBacklogLogic.getSprintBacklogMapper();
-		TaskSeriesCollection collection = null;
-		if (mIteration == -1) {
-			mIteration = sb.getSprintId();
+		if (sb == null && mIteration == -1) {
+			SprintObject latestSprint = new SprintPlanHelper(mProject).getLatestSprint();
+			if (latestSprint != null) {
+				mIteration = latestSprint.getId();
+				sprintBacklogLogic = new SprintBacklogLogic(mProject, mIteration);
+				sb = sprintBacklogLogic.getSprintBacklogMapper();
+			}
 		}
-
+		TaskSeriesCollection collection = null;
 		if (sb != null) {
+			if (mIteration == -1) {
+				mIteration = sb.getSprintId();
+			}
 			// 設定抓取iter 時間
 			mStartDate = sb.getSprintStartDate();
 			mEndDate = sb.getSprintEndDate();
 			mSprintGoal = sb.getSprintGoal();
 			collection = initTaskCollection(sprintBacklogLogic, sb);
-
 		}
 		return collection;
 	}
@@ -129,8 +137,8 @@ public class ScheduleReport {
 			String name = story.getName();
 			List<TaskObject> tasks = story.getTasksBySpecificStory();
 
-			// 因為Story下面有時候會沒有Task所以如果沒有Task就跳過?
-			if (tasks == null) {
+			// 因為Story下面有時候會沒有Task所以如果沒有Task就跳過
+			if (tasks == null || tasks.isEmpty()) {
 				continue;
 			}
 
@@ -155,10 +163,14 @@ public class ScheduleReport {
 				}
 			}
 			SimpleTimePeriod per;
-			if (doneDate == 0)
+			if (doneDate == 0) {
 				per = new SimpleTimePeriod(0, 0);
-			else
+			} else {
+				if (openDate <= 0 || openDate > doneDate) {
+					openDate = doneDate;
+				}
 				per = new SimpleTimePeriod(openDate, doneDate);
+			}
 			Task work = new Task(name, per);
 			seriesOne.add(work);
 		}
@@ -202,6 +214,12 @@ public class ScheduleReport {
 		 * 以下為調整日期顯示的間隔
 		 */
 
+		if (mStartDate == null) {
+			mStartDate = new Date();
+		}
+		if (mEndDate == null || mEndDate.getTime() <= mStartDate.getTime()) {
+			mEndDate = new Date(mStartDate.getTime() + mOneDay);
+		}
 		int totalDays = (int) ((mEndDate.getTime() - mStartDate.getTime()) / mOneDay);
 
 		// 自動產生
@@ -212,7 +230,7 @@ public class ScheduleReport {
 		 * if start Date 2010/12/20 end Date 就是2010/12/26 26-20 = 6 所以6/7 = 0
 		 * 因此圖會畫不出來丟出exception 其他13/7 = 1 , 20/7 = 2 ...皆為正常
 		 */
-		if (intervalNum == 0) {
+		if (intervalNum <= 0) {
 			intervalNum = 1;
 		}
 		if (intervalNum <= 30)
@@ -252,9 +270,7 @@ public class ScheduleReport {
 			// 將圖表檔輸出
 			fos = new FileOutputStream(mChartPath);
 			ChartUtilities.writeChartAsPNG(fos, chart, 800, 600);
-			fos.close();
-			while (!f.exists()) {
-			}
+			fos.flush();
 		} catch (FileNotFoundException e) {
 			e.printStackTrace();
 		} catch (IOException e) {
