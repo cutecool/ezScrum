@@ -8,7 +8,9 @@ import java.sql.PreparedStatement;
 import java.sql.ResultSet;
 import java.sql.SQLException;
 import java.util.ArrayList;
+import java.util.HashMap;
 import java.util.List;
+import java.util.Map;
 
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -103,6 +105,23 @@ public class AttachFileDao extends AbstractDao<AttachFileObject, AttachFileObjec
 				attachFiles.add(convert(result));
 			}
 			return attachFiles;
+		});
+	}
+
+	public Map<Long, List<AttachFileObject>> getStoryAttachFilesGroupedByStoryId(long projectId) throws DaoCheckException {
+		String sql = "SELECT " + METADATA_COLUMNS + " FROM `" + AttachFileConsts.TABLE_NAME + "` WHERE `"
+				+ AttachFileConsts.PROJECT_ID + "` = ? AND `" + AttachFileConsts.ISSUE_TYPE
+				+ "` = ? ORDER BY `" + AttachFileConsts.ISSUE_ID + "` ASC, `" + AttachFileConsts.CREATE_TIME + "` ASC";
+		return executePreparedQuery(sql, ps -> {
+			ps.setLong(1, projectId);
+			ps.setInt(2, IssueType.STORY.getIndex());
+		}, result -> {
+			Map<Long, List<AttachFileObject>> attachFilesByStoryId = new HashMap<>();
+			while (result.next()) {
+				AttachFileObject attachFile = convert(result);
+				attachFilesByStoryId.computeIfAbsent(attachFile.getIssueId(), k -> new ArrayList<>()).add(attachFile);
+			}
+			return attachFilesByStoryId;
 		});
 	}
 	

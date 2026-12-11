@@ -58,7 +58,8 @@ public class ProductBacklogLogic {
 	public ArrayList<StoryObject> getAddableStories() {
 		ArrayList<StoryObject> stories = new ArrayList<StoryObject>();
 		for (StoryObject story : getUnclosedStories()) {
-			if (story.getSprintId() <= 0) {
+			Long sprintId = story.getSprintId();
+			if (sprintId == null || sprintId <= 0) {
 				stories.add(story);
 			}
 		}
@@ -109,9 +110,9 @@ public class ProductBacklogLogic {
 		// 不能直接使用Arrays.asList,因為沒有實作到remove,所以必須要使用Arrays
 		ArrayList<StoryObject> stories = new ArrayList<>();
 		for (StoryObject story : allStories) {
-			long sprintId = story.getSprintId();
+			Long sprintId = story.getSprintId();
 			// 此 story ID 有包含於 sprint ID，則不列入 list
-			if (sprintId > 0) {
+			if (sprintId != null && sprintId > 0) {
 				continue;
 			}
 			stories.add(story);
