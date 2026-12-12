@@ -134,17 +134,21 @@ public class HistoryObject implements IBaseObject {
 				return getCreateDescription();
 			case NAME:
 			case NOTE:
+			case HOWTODEMO:
 				return getValueChangeDescriptionWithQuote();
+			case PARTNERS:
+				return getPartnersDescription();
 			case ESTIMATION:
 			case REMAINS:
 			case ACTUAL:
 			case IMPORTANCE:
 			case VALUE:
 			case SPECIFIC_TIME:
-			case STATUS:
 			case RELEASE:
 			case RESOLUTION:
 				return getValueChangeDescription();
+			case STATUS:
+				return getStatusDescription();
 			case HANDLER:
 				return getHandlerDescription();
 			case ATTACH_FILE:
@@ -174,23 +178,100 @@ public class HistoryObject implements IBaseObject {
 	}
 	
 	private String getValueChangeDescriptionWithQuote() {
-		return String.format("Change [%s] to \"%s\"", historyType.getDescription(), newValue);
+		String val = (newValue != null) ? newValue : "";
+		return String.format("Change [%s] to \"%s\"", historyType.getDescription(), val);
+	}
+
+	private String getPartnersDescription() {
+		String val = (newValue != null) ? newValue.trim() : "";
+		if (val.isEmpty()) {
+			return "Remove Partners";
+		}
+		return String.format("Change [%s] to \"%s\"", historyType.getDescription(), val);
+	}
+
+	private String getStatusDescription() {
+		return String.format("Change [%s] to %s", historyType.getDescription(), formatStatusValue(newValue));
+	}
+
+	private String formatStatusValue(String rawStatus) {
+		if (rawStatus == null) {
+			return "";
+		}
+		String trimmed = rawStatus.trim();
+		if (trimmed.isEmpty()) {
+			return "";
+		}
+		String lower = trimmed.toLowerCase();
+		if (issueType == IssueType.STORY) {
+			switch (lower) {
+				case "0":
+				case "10":
+				case "new":
+					return "new";
+				case "1":
+				case "80":
+				case "90":
+				case "closed":
+				case "done":
+					return "closed";
+				default:
+					return trimmed;
+			}
+		}
+		if (issueType == IssueType.RETROSPECTIVE) {
+			switch (lower) {
+				case "10":
+				case "new":
+					return "new";
+				case "80":
+				case "resolved":
+					return "resolved";
+				case "90":
+				case "closed":
+					return "closed";
+				default:
+					return trimmed;
+			}
+		}
+		switch (lower) {
+			case "1":
+			case "10":
+			case "new":
+				return "new";
+			case "2":
+			case "50":
+			case "assigned":
+				return "assigned";
+			case "3":
+			case "80":
+			case "90":
+			case "closed":
+				return "closed";
+			default:
+				return trimmed;
+		}
 	}
 
 	private String getHandlerDescription() {
 		String oldVal = (oldValue != null) ? oldValue.trim() : "";
 		String newVal = (newValue != null) ? newValue.trim() : "";
 
-		if ("-1".equals(oldVal) && !"-1".equals(newVal)) {
+		if ("-1".equals(oldVal) && !"-1".equals(newVal) && !"0".equals(newVal) && !newVal.isEmpty()) {
 			return resolveAccountUsername(newVal);
 		}
 
-		if (!"-1".equals(oldVal) && "-1".equals(newVal)) {
-			return "Remove handler " + resolveAccountUsername(oldVal);
+		if (("-1".equals(newVal) || "0".equals(newVal) || newVal.isEmpty()) && !"-1".equals(oldVal)) {
+			String removed = resolveAccountUsername(oldVal);
+			return removed.isEmpty() ? "Remove handler" : "Remove handler " + removed;
 		}
 
 		if (!"-1".equals(oldVal) && !"-1".equals(newVal)) {
-			return historyType.getDescription() + resolveAccountUsername(newVal);
+			String username = resolveAccountUsername(newVal);
+			if (username.isEmpty()) {
+				return "Remove handler";
+			}
+			return historyType.getDescription() + username;
 		}
 		return "";
 	}

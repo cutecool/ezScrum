@@ -4,7 +4,9 @@ import java.math.BigDecimal;
 import java.text.DateFormat;
 import java.text.SimpleDateFormat;
 import java.util.ArrayList;
+import java.util.Collections;
 import java.util.Date;
+import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 
@@ -12,6 +14,9 @@ import org.codehaus.jettison.json.JSONArray;
 import org.codehaus.jettison.json.JSONException;
 import org.codehaus.jettison.json.JSONObject;
 
+import ntut.csie.ezScrum.dao.AttachFileDao;
+import ntut.csie.ezScrum.dao.TagDao;
+import ntut.csie.ezScrum.dao.exception.DaoCheckException;
 import ntut.csie.ezScrum.dao.vo.AttachFileObject;
 import ntut.csie.ezScrum.dao.vo.ProjectObject;
 import ntut.csie.ezScrum.dao.vo.StoryObject;
@@ -60,10 +65,11 @@ public class Translation {
 				+ TranslateSpecialChar.translateXMLChar(story.getHowToDemo())
 				+ "</HowToDemo>");
 		responseText.append("<Release></Release>");
-		if (story.getSprintId() == StoryObject.NO_PARENT) {
+		Long xmlSprintId = story.getSprintId();
+		if (xmlSprintId == null || xmlSprintId == StoryObject.NO_PARENT || xmlSprintId <= 0) {
 			responseText.append("<Sprint>None</Sprint>");			
 		} else {
-			responseText.append("<Sprint>" + story.getSprintId() + "</Sprint>");
+			responseText.append("<Sprint>" + xmlSprintId + "</Sprint>");
 		}
 		responseText.append("<Tag>"
 				+ TranslateSpecialChar.translateXMLChar(Join(story.getTags(), ","))
@@ -92,55 +98,95 @@ public class Translation {
 			responseText.put("success", true);
 			responseText.put("Total", stories.size());
 			JSONArray jsonStroies = new JSONArray();
+
+			// Batch preload tags, attach files, and project names per projectId to avoid N+1 queries
+			Map<Long, Map<Long, List<TagObject>>> projectTagsCache = new HashMap<>();
+			Map<Long, Map<Long, List<AttachFileObject>>> projectAttachCache = new HashMap<>();
+			Map<Long, ProjectObject> projectCache = new HashMap<>();
+			DateFormat dateFormat = DateFormat.getDateTimeInstance(DateFormat.DEFAULT, DateFormat.DEFAULT);
+
+			for (StoryObject story : stories) {
+				long projectId = story.getProjectId();
+				if (projectId > 0 && !projectTagsCache.containsKey(projectId)) {
+					try {
+						projectTagsCache.put(projectId, TagDao.getInstance().getTagsGroupedByStoryId(projectId));
+					} catch (DaoCheckException e) {
+						projectTagsCache.put(projectId, null);
+					}
+					try {
+						projectAttachCache.put(projectId,
+								AttachFileDao.getInstance().getStoryAttachFilesGroupedByStoryId(projectId));
+					} catch (DaoCheckException e) {
+						projectAttachCache.put(projectId, null);
+					}
+				}
+			}
+
 			for (int i = 0; i < stories.size(); i++) {
+				StoryObject story = stories.get(i);
+				long projectId = story.getProjectId();
 				JSONObject jsonStory = new JSONObject();
 
-				jsonStory.put("Id", stories.get(i).getId());
+				Map<Long, List<TagObject>> tagsByStory = projectTagsCache.get(projectId);
+				List<TagObject> tags = (tagsByStory != null)
+						? tagsByStory.getOrDefault(story.getId(), Collections.emptyList())
+						: story.getTags();
+
+				Map<Long, List<AttachFileObject>> attachByStory = projectAttachCache.get(projectId);
+				List<AttachFileObject> attachFiles = (attachByStory != null)
+						? attachByStory.getOrDefault(story.getId(), Collections.emptyList())
+						: story.getAttachFiles();
+
+				jsonStory.put("Id", story.getId());
 				jsonStory.put("Type", "Story");
-				jsonStory.put("Name", TranslateSpecialChar.translateJSONChar((stories.get(i).getName())));
-				jsonStory.put("Value", stories.get(i).getValue());
-				jsonStory.put("Estimate", stories.get(i).getEstimate());
-				jsonStory.put("Importance", stories.get(i).getImportance());
-				jsonStory.put("Tag", TranslateSpecialChar.translateJSONChar(Join(stories.get(i).getTags(), ",")));
-				jsonStory.put("Status", stories.get(i).getStatusString());
-				jsonStory.put("Notes", TranslateSpecialChar.translateJSONChar(stories.get(i).getNotes()));
-				jsonStory.put("HowToDemo", TranslateSpecialChar.translateJSONChar(stories.get(i).getHowToDemo()));
+				jsonStory.put("Name", TranslateSpecialChar.translateJSONChar(story.getName()));
+				jsonStory.put("Value", story.getValue());
+				jsonStory.put("Estimate", story.getEstimate());
+				jsonStory.put("Importance", story.getImportance());
+				jsonStory.put("Tag", TranslateSpecialChar.translateJSONChar(Join(tags, ",")));
+				jsonStory.put("Status", story.getStatusString());
+				jsonStory.put("Notes", TranslateSpecialChar.translateJSONChar(story.getNotes()));
+				jsonStory.put("HowToDemo", TranslateSpecialChar.translateJSONChar(story.getHowToDemo()));
 				jsonStory.put("Link", "");
 				jsonStory.put("Release", "");
-				if (stories.get(i).getSprintId() == StoryObject.NO_PARENT) {
+				Long sprintId = story.getSprintId();
+				if (sprintId == null || sprintId == StoryObject.NO_PARENT || sprintId <= 0) {
 					jsonStory.put("Sprint", "None");
 				} else {
-					jsonStory.put("Sprint", stories.get(i).getSprintId());				
+					jsonStory.put("Sprint", sprintId);
 				}
-				jsonStory.put("FilterType", getFilterType(stories.get(i)));
+				jsonStory.put("FilterType", getFilterType(story));
 
-				if (stories.get(i).getAttachFiles().isEmpty())
-					jsonStory.put("Attach", false);
-				else
-					jsonStory.put("Attach", true);
+				jsonStory.put("Attach", !attachFiles.isEmpty());
 
-				List<AttachFileObject> attachFiles = stories.get(i).getAttachFiles();
 				JSONArray jsonAttachFiles = new JSONArray();
-				for (AttachFileObject attachFile : attachFiles) {
-					JSONObject jsonAttachFile = new JSONObject();
-					jsonAttachFile.put("IssueId", attachFile.getIssueId());
-					jsonAttachFile.put("FileId", attachFile.getId());
-					jsonAttachFile.put("FileName", TranslateSpecialChar.translateJSONChar(attachFile.getFileName()));
+				if (!attachFiles.isEmpty()) {
+					ProjectObject project = null;
+					if (projectId > 0) {
+						if (!projectCache.containsKey(projectId)) {
+							projectCache.put(projectId, ProjectObject.get(projectId));
+						}
+						project = projectCache.get(projectId);
+					}
+					String projectName = (project != null && project.getName() != null) ? project.getName() : "";
 
-					// parse Dateformat as Gson Default DateFormat (TaskBoard
-					// page)
-					DateFormat dateFormat = DateFormat.getDateTimeInstance(
-							DateFormat.DEFAULT, DateFormat.DEFAULT);
-					Date date = new Date(attachFile.getCreateTime());
-					String attachTime = dateFormat.format(date);
-					ProjectObject project = ProjectObject.get(stories.get(i)
-							.getId());
-					jsonAttachFile.put("UploadDate", attachTime);
-					jsonAttachFile.put("FilePath",
-							"fileDownload.do?projectName=" + project.getName()
-									+ "&fileId=" + attachFile.getId()
-									+ "&fileName=" + attachFile.getFileName());
-					jsonAttachFiles.put(jsonAttachFile);
+					for (AttachFileObject attachFile : attachFiles) {
+						JSONObject jsonAttachFile = new JSONObject();
+						jsonAttachFile.put("IssueId", attachFile.getIssueId());
+						jsonAttachFile.put("FileId", attachFile.getId());
+						jsonAttachFile.put("FileName", TranslateSpecialChar.translateJSONChar(attachFile.getFileName()));
+
+						// parse Dateformat as Gson Default DateFormat (TaskBoard
+						// page)
+						Date date = new Date(attachFile.getCreateTime());
+						String attachTime = dateFormat.format(date);
+						jsonAttachFile.put("UploadDate", attachTime);
+						jsonAttachFile.put("FilePath",
+								"fileDownload.do?projectName=" + projectName
+										+ "&fileId=" + attachFile.getId()
+										+ "&fileName=" + attachFile.getFileName());
+						jsonAttachFiles.put(jsonAttachFile);
+					}
 				}
 				jsonStory.put("AttachFileList", jsonAttachFiles);
 

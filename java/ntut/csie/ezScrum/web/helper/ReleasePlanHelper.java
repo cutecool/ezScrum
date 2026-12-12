@@ -73,19 +73,20 @@ public class ReleasePlanHelper {
 		return releases;
 	}
 
-	// return the releaseID which has the sprintID
+	// return the releaseID which has the sprintID (0 if none, matching v1.5.0)
 	public long getReleaseIdBySprintId(long sprintId) {
-		long releaseId = -1;
+		SprintObject sprint = SprintObject.get(sprintId);
+		if (sprint == null) {
+			return 0;
+		}
 		List<ReleaseObject> releases = mReleasePlanMapper.getReleases();
-
 		for (ReleaseObject release : releases) {
-			SprintObject sprint = SprintObject.get(sprintId);
 			if (release.containsSprint(sprint)) {
 				return release.getId();
 			}
 		}
 
-		return releaseId;
+		return 0;
 	}
 
 	/*

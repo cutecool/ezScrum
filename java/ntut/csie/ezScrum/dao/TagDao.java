@@ -3,7 +3,9 @@ package ntut.csie.ezScrum.dao;
 import java.sql.ResultSet;
 import java.sql.SQLException;
 import java.util.ArrayList;
+import java.util.HashMap;
 import java.util.List;
+import java.util.Map;
 
 import ntut.csie.ezScrum.dao.consts.StoryTagRelationFieldConsts;
 import ntut.csie.ezScrum.dao.consts.TagFieldConsts;
@@ -116,6 +118,26 @@ public class TagDao extends AbstractDao<TagObject, TagObject> {
 				tags.add(convert(result));
 			}
 			return tags;
+		});
+	}
+
+	public Map<Long, List<TagObject>> getTagsGroupedByStoryId(long projectId) throws DaoCheckException {
+		String sql = "SELECT B.`" + StoryTagRelationFieldConsts.STORY_OBJECT_ID + "`, A.* FROM `"
+				+ TagFieldConsts.TABLE_NAME + "` AS A INNER JOIN `"
+				+ StoryTagRelationFieldConsts.TABLE_NAME + "` AS B ON B.`"
+				+ StoryTagRelationFieldConsts.TAG_OBJECT_ID + "` = A.`"
+				+ TagFieldConsts.OBJECT_ID + "` WHERE A.`"
+				+ TagFieldConsts.PROJECT_ID + "` = ? ORDER BY B.`"
+				+ StoryTagRelationFieldConsts.STORY_OBJECT_ID + "` ASC, A.`"
+				+ TagFieldConsts.OBJECT_ID + "` ASC";
+
+		return executePreparedQuery(sql, ps -> ps.setLong(1, projectId), result -> {
+			Map<Long, List<TagObject>> tagsByStoryId = new HashMap<>();
+			while (result.next()) {
+				long storyObjectId = result.getLong(StoryTagRelationFieldConsts.STORY_OBJECT_ID);
+				tagsByStoryId.computeIfAbsent(storyObjectId, k -> new ArrayList<>()).add(convert(result));
+			}
+			return tagsByStoryId;
 		});
 	}
 	

@@ -114,15 +114,26 @@ public class RemainingWorkReport {
 		mNonAssignQuantity = 0;
 		// 設計sprint NO.
 		SprintBacklogMapper sprintBacklogMapper = (new SprintBacklogLogic(mProject, sprintId)).getSprintBacklogMapper();
-		// 設定起始時間
-		mChartStartDate = sprintBacklogMapper.getSprintStartDate();
-		// 設定結束時間
-		mChartEndDate = sprintBacklogMapper.getSprintEndDate();
+		if (sprintBacklogMapper != null) {
+			// 設定起始時間
+			mChartStartDate = sprintBacklogMapper.getSprintStartDate();
+			// 設定結束時間
+			mChartEndDate = sprintBacklogMapper.getSprintEndDate();
+		}
+		if (mChartStartDate == null) {
+			mChartStartDate = mToday;
+		}
+		if (mChartEndDate == null) {
+			mChartEndDate = mChartStartDate;
+		}
 		nowExistReport();
 	}
 
 	private void createTaskDataBySprint() {
 		SprintBacklogMapper sprintBacklogMapper = (new SprintBacklogLogic(mProject, mSprintId)).getSprintBacklogMapper();
+		if (sprintBacklogMapper == null || mChartStartDate == null || mChartEndDate == null) {
+			return;
+		}
 		List<TaskObject> tasks = sprintBacklogMapper.getTasksInSprint();
 		Date timeStamp = new Date(mChartStartDate.getTime());
 		while (timeStamp.getTime() <= mChartEndDate.getTime()) {
@@ -173,8 +184,14 @@ public class RemainingWorkReport {
 	}
 	
 	private void createStoryDataBySprint() {
+		if (mChartStartDate == null || mChartEndDate == null) {
+			return;
+		}
 		SprintBacklogLogic sprintBacklogLogic = new SprintBacklogLogic(mProject, mSprintId);
 		List<StoryObject> stories = sprintBacklogLogic.getStoriesSortedByIdInSprint();
+		if (stories == null) {
+			return;
+		}
 		Date timeStamp = new Date(mChartStartDate.getTime());
 		while (timeStamp.getTime() <= mChartEndDate.getTime()) {
 			// timeNode為今天日期則要傳入現在的時間或使用者設定的時間
@@ -230,16 +247,25 @@ public class RemainingWorkReport {
 	}
 	
 	private void createIssueData() {
-		mIITS = ITSServiceFactory.getInstance().getService(
-		        ITSEnum.MANTIS_SERVICE_ID, mConfiguration);
-		mIITS.openConnect();
-		IIssue[] issues = mIITS.getIssues(mProject.getName());
-		mIITS.closeConnect();
+		if (mChartStartDate == null) {
+			return;
+		}
 		List<IIssue> tempIssues = new ArrayList<>();
-		for (IIssue issue : issues) {
-			if (issue.getCategory().equals(mCategory)) {
-				tempIssues.add(issue);
+		try {
+			mIITS = ITSServiceFactory.getInstance().getService(
+			        ITSEnum.MANTIS_SERVICE_ID, mConfiguration);
+			mIITS.openConnect();
+			IIssue[] issues = mIITS.getIssues(mProject.getName());
+			mIITS.closeConnect();
+			if (issues != null) {
+				for (IIssue issue : issues) {
+					if (mCategory.equals(issue.getCategory())) {
+						tempIssues.add(issue);
+					}
+				}
 			}
+		} catch (Exception e) {
+			// Legacy Mantis ITS may not be available in v1.8.0; render empty series cleanly
 		}
 		Date timeStamp = new Date(mChartStartDate.getTime());
 		while (timeStamp.getTime() <= mToday.getTime()) {

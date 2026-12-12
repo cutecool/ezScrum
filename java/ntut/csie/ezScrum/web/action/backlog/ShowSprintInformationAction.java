@@ -23,6 +23,7 @@ import ntut.csie.ezScrum.web.logic.SprintBacklogLogic;
 import ntut.csie.ezScrum.web.mapper.ProjectMapper;
 import ntut.csie.ezScrum.web.mapper.SprintBacklogMapper;
 import ntut.csie.ezScrum.web.support.SessionManager;
+import ntut.csie.ezScrum.web.support.Translation;
 import ntut.csie.jcis.core.util.DateUtil;
 
 public class ShowSprintInformationAction extends Action {
@@ -32,19 +33,26 @@ public class ShowSprintInformationAction extends Action {
 		// get session info
 		ProjectObject project = SessionManager.getProjectObject(request);
 		IUserSession userSession = (IUserSession) request.getSession().getAttribute("UserSession");
+		if (project == null || userSession == null) {
+			return mapping.findForward("error");
+		}
 
 		/*
-		 * 原因:由於在ShowSprintInformation.jsp 中的 ${Project.projectDesc.displayName },
-		 * 其中
-		 * 1. Project是對應request中的key of attribute
-		 * 2. projectDesc是對應 Project(class) 的 getProjectDesc(method)
-		 * 3. displayName對應 IProjectPreference(class) 的 getDisplayName(method)
+		 * 原因:由於在ShowSprintInformation.jsp 中的 ${Project.displayName },
 		 * 目的:解決開不同分頁瀏覽不同專案時，在Sprint backlog點選Sprint Information顯示正確的sprint information.
 		 */
 		request.setAttribute(IProjectSummaryEnum.PROJECT, project);
  
 		// get parameter info
-		long sprintId = Long.parseLong(request.getParameter("sprintID"));
+		long sprintId = -1;
+		String sprintIdParam = request.getParameter("sprintID");
+		if (sprintIdParam != null && !sprintIdParam.trim().isEmpty()) {
+			try {
+				sprintId = Long.parseLong(sprintIdParam.trim());
+			} catch (NumberFormatException e) {
+				sprintId = -1;
+			}
+		}
 		SprintBacklogLogic sprintBacklogLogic = new SprintBacklogLogic(project, sprintId);
 		SprintBacklogMapper sprintBacklogMapper = sprintBacklogLogic.getSprintBacklogMapper();
 		if (sprintBacklogMapper == null) {
@@ -58,7 +66,7 @@ public class ShowSprintInformationAction extends Action {
 		request.setAttribute("SprintID", sprintBacklogMapper.getSprintId());
 		request.setAttribute("Stories", stories);
 
-		request.setAttribute("StoryPoint", sprint.getTotalStoryPoints());
+		request.setAttribute("StoryPoint", Translation.formatPoint(sprint.getTotalStoryPoints()));
 
 		
 		request.setAttribute("SprintPlan", sprint);

@@ -14,7 +14,7 @@ public enum HistoryType {
 	SPECIFIC_TIME(10, "Specific Time"),
 	NOTE(11, "Note"),
 	HOWTODEMO(12, "How To Demo"),
-	PARTNERS(13, ""),
+	PARTNERS(13, "Partners"),
 	
 	SPRINTID(14, "Change Sprint to #"),
 	STATUS(15, "Status"),

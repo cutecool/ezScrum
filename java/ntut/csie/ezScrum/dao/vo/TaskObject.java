@@ -540,7 +540,7 @@ public class TaskObject implements IBaseObject {
 		
 		HistoryObject history = new HistoryObject();
 		history.setIssueObjectId(objectId).setIssueType(IssueType.TASK)
-			.setHistoryType(HistoryType.CREATE_STORY).setCreateTime(createTime);
+			.setHistoryType(HistoryType.CREATE_TASK).setCreateTime(createTime);
 		HistoryDao.getInstance().create(history);
 		// add task relation history
 		if (storyId > 0) {
