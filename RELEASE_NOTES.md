@@ -1,6 +1,6 @@
 # ezScrum Release Notes
 
-## v1.8.0 (2026-12-10)
+## v1.8.0 (2026-12-12)
 
 `ezScrum v1.8.0` 是全面脫離舊 Mantis / XML Workspace、原生支援 **JDK 8 + MySQL 8** 的正式里程碑版本，涵蓋資料存取安全重構、查詢效能大幅優化、現代瀏覽器圖表支援，以及全新的跨平台自動化部署打包機制。
 
@@ -33,6 +33,8 @@
 - **附件查詢與下載記憶體優化**：
   - `AttachFileDao` 列表與中繼資料查詢明確排除 `LONGBLOB content` 欄位，避免瀏覽 Story/Task 列表時載入大量二進位檔。
   - `FileDownloadAction` 改以 `ByteArrayStreamInfo` 直接串流下載資料庫附件，不再落地產生暫存檔。
+- **Product Backlog 批次查詢優化（消除 N+1 查詢瓶頸）**：
+  - 於 `TagDao` 與 `AttachFileDao` 新增依專案批次分組查詢，讓 `Translation.translateStoriesToJson` 載入數千筆 Story 時從上萬次逐筆 SQL 降為固定 2 次批次查詢，並修正 `sprint_id` 為 `NULL` 時 auto-unboxing NPE 與附件連結誤取 `storyId` 的問題。
 
 ---
 
@@ -50,6 +52,11 @@
 - **歷史狀態、剩餘工時回放與 History 顯示修正**：
   - `StoryObject` 與 `TaskObject` 支援新版標準化與舊版狀態碼回放，並修正 `TaskObject.getRemains(Date)` 因 `history` 表無 `old_value` 欄位導致 Sprint Backlog 各日剩餘工時全顯示 `0` 的問題（改以 `ESTIMATION` 歷史／估算工時推算初始值後重播 `REMAINS` 紀錄），同時修正已結案 Task 在結案前於 Task Burndown Chart 被誤判為 `DONE` 的問題。
   - `ShowIssueHistoryAction` 統一於 Task / Story / Unplanned 歷史視窗過濾 `HistoryType.UNKNOWN` 與空描述項目，不再顯示空白 `Unknown` 列。
+  - `HistoryObject` 與 `HistoryType` 將舊 Mantis 狀態碼（`10`/`50`/`80`/`90`）格式化為可讀狀態名稱（`new`/`assigned`/`resolved`/`closed`），補齊 `Partners` 與 `How To Demo` 歷史顯示以消除空白列，修正未指派 Handler 顯示，並修正新建 Task 誤寫入 `CREATE_STORY` 歷史類型的問題。
+- **Sprint Information、ReleaseID 與 Scrum Report 修正**：
+  - 修正 `ShowSprintInformation.jsp` 與 `ProjectName.jsp` 殘留舊版 EL 屬性造成 Sprint Backlog「Sprint Information」頁面 HTTP 500 的問題，並補齊 Action 參數防呆與點數格式化。
+  - 修正未關聯任何 Release 的 Sprint 顯示為 `Release #-1` 的問題，恢復與 v1.5.0 一致的 `Release #0`。
+  - 修正 Scrum Report（`Remaining Work Report` 與 `Schedule Report`）JSP 殘留 `${element.ID}` 造成 `ELException` 錯誤頁的問題，並強化 Action / Report 報表產生器的空值、日期區間與 `SessionManager` 請求 `PID` 參數 fallback 防呆。
 
 ---
 
@@ -76,4 +83,4 @@
 - 支援單一與多專案搬遷（`FolderName`）、完整保留 History 時分秒時間戳與時間順序、修正 Mantis `type=18/19` 關聯事件映射與關聯 ID 重映射，並自動排除無對應類型的 Mantis 內部 `UNKNOWN` 雜訊事件。
 - 修正 Mantis note 缺少 `<Remains>` 標籤時未結案（`new` / `assigned`）Task 剩餘工時誤存為 `0` 的問題（自動預設為 `estimation`）。
 - 完整相容 MySQL 8：保留字資料表 `` `system` `` 與動態表名加上反引號、`ezscrum_function.sql` 四支 `nextval_*` 補齊 `DETERMINISTIC` 宣告並新增 Error 1418/1419 權限提示。
-- `admin.resetPassword` 預設為 `false`（不覆寫既有管理員密碼，可依需求手動開啟）。
+- `admin.resetPassword` 預設為 `false`，並改為從來源 `WebContent/RoleBase.xml` 讀取並保留既有 `admin`（與各帳號）原始密碼雜湊，不再誤用 Mantis `administrator` 密碼；如需重設為預設 `admin` 可手動開啟 `admin.resetPassword=true`。
