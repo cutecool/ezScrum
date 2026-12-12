@@ -18,9 +18,7 @@ public class AccessPermissionManager {
         //check create project permission
         AccountObject account = userSession.getAccount();
         Map<String, ProjectRole> roleMap = account.getProjectRolesMap();
-        ProjectRole role = roleMap.get("system");
-        Boolean isAdmin = false;
-        if (role != null) isAdmin = true;
+        Boolean isAdmin = account.isAdmin() || roleMap.get("system") != null;
         
         // 設定使用者是否擁有建立專案的權限
         request.getSession().setAttribute("CreateProject", isAdmin);

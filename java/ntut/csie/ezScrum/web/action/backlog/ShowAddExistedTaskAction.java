@@ -54,7 +54,7 @@ public class ShowAddExistedTaskAction extends PermissionAction {
 		if (existingTasks != null) {
     		for(int i = 0; i < existingTasks.size(); i++) {
     			TaskObject task = existingTasks.get(i);
-    			String handlerUsername = task.getHandler() != null ? task.getHandler().getUsername() : "";
+    			String handlerName = task.getHandler() != null ? task.getHandler().getDisplayName() : "";
     			
 				sb.append("<Task>")
 				  .append("<Id>").append(task.getId()).append("</Id>")
@@ -63,8 +63,8 @@ public class ShowAddExistedTaskAction extends PermissionAction {
 				  .append("<Status>").append(task.getStatusString()).append("</Status>")
 				  .append("<Estimate>").append(Translation.formatPoint(task.getEstimate())).append("</Estimate>")
 				  .append("<Actual>").append(Translation.formatPoint(task.getActual())).append("</Actual>")
-				  .append("<Handler>").append(handlerUsername).append("</Handler>")
-				  .append("<Partners>").append(task.getPartnersUsername()).append("</Partners>")
+				  .append("<Handler>").append(TranslateSpecialChar.translateXMLChar(handlerName)).append("</Handler>")
+				  .append("<Partners>").append(TranslateSpecialChar.translateXMLChar(task.getPartnersDisplayName())).append("</Partners>")
 				  .append("<Notes>").append(TranslateSpecialChar.translateXMLChar(task.getNotes())).append("</Notes>")
 				.append("</Task>");
 			}

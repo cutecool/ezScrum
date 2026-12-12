@@ -114,17 +114,19 @@ public class SprintBacklogHelper {
 
 	public void updateTask(TaskInfo taskInfo, String handlerUsername,
 			String partnersUsername) {
-		AccountObject handler = AccountObject.get(handlerUsername);
+		AccountObject handler = AccountObject.resolveAccount(handlerUsername);
 		long handlerId = -1;
 		if (handler != null) {
 			handlerId = handler.getId();
 		}
 
 		ArrayList<Long> partnersId = new ArrayList<Long>();
-		for (String partnerUsername : partnersUsername.split(";")) {
-			AccountObject partner = AccountObject.get(partnerUsername);
-			if (partner != null) {
-				partnersId.add(partner.getId());
+		if (partnersUsername != null && !partnersUsername.trim().isEmpty()) {
+			for (String partnerUsername : partnersUsername.split(";")) {
+				AccountObject partner = AccountObject.resolveAccount(partnerUsername);
+				if (partner != null) {
+					partnersId.add(partner.getId());
+				}
 			}
 		}
 

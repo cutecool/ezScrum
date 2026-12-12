@@ -89,6 +89,24 @@ public class AccountDao extends AbstractDao<AccountObject, AccountObject> {
 		return null;
 	}
 
+	public AccountObject getByNickName(String nickName) {
+		IQueryValueSet valueSet = new MySQLQuerySet();
+		valueSet.addTableName(AccountFieldsConsts.TABLE_NAME);
+		valueSet.addTextFieldEqualCondition(AccountFieldsConsts.NICK_NAME, nickName);
+
+		try {
+			return executeQuery(valueSet.getPreparedSelectQuery(), result -> {
+				if (result.next()) {
+					return convertAccount(result);
+				}
+				return null;
+			});
+		} catch (DaoCheckException ex) {
+			logger.error("Failed to get account data by nick_name. ex: {}", ex.getMessage(), ex);
+		}
+		return null;
+	}
+
 	public List<AccountObject> getAllAccounts() {
 		IQueryValueSet valueSet = new MySQLQuerySet();
 		valueSet.addTableName(AccountFieldsConsts.TABLE_NAME);

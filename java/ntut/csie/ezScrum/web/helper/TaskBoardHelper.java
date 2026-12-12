@@ -158,7 +158,9 @@ public class TaskBoardHelper {
 
 					for (TaskObject task : tasks) {
 						String handlerUserName = task.getHandler() != null ? task.getHandler().getUsername() : "";
-						if (checkParent(filtername, task.getPartnersUsername(), handlerUserName)) {
+						String handlerDisplayName = task.getHandler() != null ? task.getHandler().getDisplayName() : "";
+						if (checkParent(filtername, task.getPartnersUsername(), handlerUserName)
+								|| checkParent(filtername, task.getPartnersDisplayName(), handlerDisplayName)) {
 							filteredTasks.add(task);
 						}
 					}
@@ -257,8 +259,8 @@ public class TaskBoardHelper {
 			Estimate = Translation.formatPoint(task.getEstimate());
 			RemainHours = Translation.formatPoint(task.getRemains());
 			Actual = Translation.formatPoint(task.getActual());
-			HandlerUserName = task.getHandler() == null ? "" : task.getHandler().getUsername();
-			Partners = task.getPartnersUsername();
+			HandlerUserName = task.getHandler() == null ? "" : task.getHandler().getDisplayName();
+			Partners = task.getPartnersDisplayName();
 			Status = task.getStatusString();
 			Notes = HandleSpecialChar(task.getNotes());
 			Link = "";

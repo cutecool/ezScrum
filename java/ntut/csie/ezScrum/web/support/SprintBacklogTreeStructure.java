@@ -72,7 +72,7 @@ public class SprintBacklogTreeStructure {
 		Type = ScrumEnum.TASK_ISSUE_TYPE;
 		ID = String.valueOf(task.getId());
 		Name = task.getName();
-		Handler = task.getHandler() != null ? task.getHandler().getUsername() : "";
+		Handler = task.getHandler() != null ? task.getHandler().getDisplayName() : "";
 		Estimate = Translation.formatPoint(task.getEstimate());
 		Status = task.getStatusString();
 		Notes = task.getNotes();

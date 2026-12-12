@@ -103,18 +103,19 @@ public class SprintBacklogLogic {
 					DateUtil._16DIGIT_DATE_TIME);
 		}
 
-		AccountObject handler = AccountObject.get(handlerUsername);
+		AccountObject handler = AccountObject.resolveAccount(handlerUsername);
 		long handlerId = -1;
 		if (handler != null) {
 			handlerId = handler.getId();
 		}
 
 		List<Long> partnersId = new ArrayList<>();
-
-		for (String partnerUsername : partners.split(";")) {
-			AccountObject partner = AccountObject.get(partnerUsername);
-			if (partner != null) {
-				partnersId.add(partner.getId());
+		if (partners != null && !partners.trim().isEmpty()) {
+			for (String partnerUsername : partners.split(";")) {
+				AccountObject partner = AccountObject.resolveAccount(partnerUsername);
+				if (partner != null) {
+					partnersId.add(partner.getId());
+				}
 			}
 		}
 

@@ -286,7 +286,7 @@ public class HistoryObject implements IBaseObject {
 				return "";
 			}
 			AccountObject user = AccountDao.getInstance().get(accountId);
-			return (user != null && user.getUsername() != null) ? user.getUsername() : "";
+			return (user != null && user.getDisplayName() != null) ? user.getDisplayName() : "";
 		} catch (NumberFormatException ex) {
 			logger.warn("Invalid account id '{}' in HistoryObject", rawAccountId);
 			return "";

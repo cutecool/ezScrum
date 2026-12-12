@@ -27,13 +27,13 @@ public class GetHandlersPresenter implements GetHandlersOutput {
 		if (handlers != null) {
 			List<AccountObject> sortedHandlers = new ArrayList<>(handlers);
 			sortedHandlers.sort(Comparator.comparing(
-					(AccountObject a) -> a.getUsername() == null ? "" : a.getUsername(),
+					(AccountObject a) -> a.getDisplayName() == null ? "" : a.getDisplayName(),
 					String.CASE_INSENSITIVE_ORDER)
-					.thenComparing(a -> a.getUsername() == null ? "" : a.getUsername()));
+					.thenComparing(a -> a.getDisplayName() == null ? "" : a.getDisplayName()));
 			for (AccountObject handler : sortedHandlers) {
-				if (handler != null && handler.getUsername() != null) {
+				if (handler != null && handler.getDisplayName() != null) {
 					result.append("<Handler>");
-					result.append("<Name>").append(TranslateSpecialChar.translateXMLChar(handler.getUsername())).append("</Name>");
+					result.append("<Name>").append(TranslateSpecialChar.translateXMLChar(handler.getDisplayName())).append("</Name>");
 					result.append("</Handler>");
 				}
 			}
