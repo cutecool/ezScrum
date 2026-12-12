@@ -44,7 +44,7 @@ public class ShowCheckOutIssueAction extends PermissionAction {
 		ProductBacklogHelper productBacklogHelper = new ProductBacklogHelper(project);
 		SprintBacklogHelper sprintBacklogHelper = new SprintBacklogHelper(project);
 
-		String defaultHandlerUsername = session.getAccount().getUsername();
+		String defaultHandlerUsername = session.getAccount().getDisplayName();
 		try {
 			long issueId = Long.parseLong(request.getParameter("issueID"));
 			String issueType = request.getParameter("issueType");
@@ -90,7 +90,7 @@ public class ShowCheckOutIssueAction extends PermissionAction {
 			result.append("{\"Task\":{")
 			        .append("\"Id\":\"").append(task.getId()).append("\",")
 			        .append("\"Name\":\"").append(translate.TranslateJSONChar(task.getName())).append("\",")
-			        .append("\"Partners\":\"").append(task.getPartnersUsername()).append("\",")
+			        .append("\"Partners\":\"").append(task.getPartnersDisplayName()).append("\",")
 			        .append("\"Notes\":\"").append(translate.TranslateJSONChar(task.getNotes())).append("\",")
 			        .append("\"Handler\":\"").append(handlerUsername).append("\",")
 			        .append("\"IssueType\":\"").append("Task").append("\"")

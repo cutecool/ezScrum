@@ -53,16 +53,16 @@ public class GetEditTaskInfoAction extends PermissionAction {
 		StringBuilder result = new StringBuilder();
 		TaskObject task = sprintBacklogHelper.getTask(taskId);
 		
-		String handlerUsername = task.getHandler() != null ? task.getHandler().getUsername() : "";
+		String handlerName = task.getHandler() != null ? task.getHandler().getDisplayName() : "";
 
 		result.append("<EditTask><Task>");
 		result.append("<Id>").append(task.getId()).append("</Id>");
 		result.append("<Name>").append(TranslateSpecialChar.translateXMLChar(task.getName())).append("</Name>");
 		result.append("<Estimate>").append(Translation.formatPoint(task.getEstimate())).append("</Estimate>");
 		result.append("<Actual>").append(Translation.formatPoint(task.getActual())).append("</Actual>");
-		result.append("<Handler>").append(TranslateSpecialChar.translateXMLChar(handlerUsername)).append("</Handler>");
+		result.append("<Handler>").append(TranslateSpecialChar.translateXMLChar(handlerName)).append("</Handler>");
 		result.append("<Remains>").append(Translation.formatPoint(task.getRemains())).append("</Remains>");
-		result.append("<Partners>").append(TranslateSpecialChar.translateXMLChar(task.getPartnersUsername())).append("</Partners>");
+		result.append("<Partners>").append(TranslateSpecialChar.translateXMLChar(task.getPartnersDisplayName())).append("</Partners>");
 		result.append("<Notes>").append(TranslateSpecialChar.translateXMLChar(task.getNotes())).append("</Notes>");
 		result.append("</Task></EditTask>");
 		

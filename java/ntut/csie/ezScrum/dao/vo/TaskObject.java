@@ -388,6 +388,20 @@ public class TaskObject implements IBaseObject {
 		return partnersName.toString();
 	}
 
+	public String getPartnersDisplayName() {
+		StringBuilder partnersName = new StringBuilder();
+		List<AccountObject> partners = getPartners();
+		int partnersAmount = partners.size();
+		int lastIndex = partnersAmount - 1;
+		for (int i = 0; i < partnersAmount; i++) {
+			partnersName.append(partners.get(i).getDisplayName());
+			if (i != lastIndex) {
+				partnersName.append(";");
+			}
+		}
+		return partnersName.toString();
+	}
+
 	public List<HistoryObject> getHistories() {
 		if (hostories == null) {
 			hostories = new ArrayList<>();

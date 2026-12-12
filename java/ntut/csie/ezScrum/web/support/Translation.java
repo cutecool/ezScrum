@@ -304,8 +304,8 @@ public class Translation {
 			jsonIssue.put("Link", "");
 			jsonIssue.put("Name", task.getName());
 			jsonIssue.put("Handler", task.getHandler() == null ? "" : task
-					.getHandler().getUsername());
-			jsonIssue.put("Partners", task.getPartnersUsername());
+					.getHandler().getDisplayName());
+			jsonIssue.put("Partners", task.getPartnersDisplayName());
 			responseText.put("Issue", jsonIssue);
 		} catch (JSONException e) {
 			e.printStackTrace();

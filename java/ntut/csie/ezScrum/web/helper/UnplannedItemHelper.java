@@ -127,7 +127,7 @@ public class UnplannedItemHelper {
 
 	private long getHandlerId(String handlerUsername) {
 		long handlerId = -1;
-		AccountObject handler = AccountObject.get(handlerUsername);
+		AccountObject handler = AccountObject.resolveAccount(handlerUsername);
 		if (handler != null) {
 			handlerId = handler.getId();
 		}
@@ -136,10 +136,12 @@ public class UnplannedItemHelper {
 	
 	private List<Long> getPartnersId(String partnersUsername) {
 		List<Long> partnersId = new ArrayList<>();
-		for (String partnerUsername : partnersUsername.split(";")) {
-			AccountObject partner = AccountObject.get(partnerUsername);
-			if (partner != null) {
-				partnersId.add(partner.getId());
+		if (partnersUsername != null && !partnersUsername.trim().isEmpty()) {
+			for (String partnerUsername : partnersUsername.split(";")) {
+				AccountObject partner = AccountObject.resolveAccount(partnerUsername);
+				if (partner != null) {
+					partnersId.add(partner.getId());
+				}
 			}
 		}
 		return partnersId;

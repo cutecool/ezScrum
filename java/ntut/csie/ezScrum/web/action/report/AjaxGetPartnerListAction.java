@@ -42,17 +42,17 @@ public class AjaxGetPartnerListAction extends PermissionAction {
 
 		List<AccountObject> users = new ArrayList<>(new ProjectHelper().getProjectScrumWorkersForDb(userSession, project));
 		users.sort(Comparator.comparing(
-				(AccountObject a) -> a.getUsername() == null ? "" : a.getUsername(),
+				(AccountObject a) -> a.getDisplayName() == null ? "" : a.getDisplayName(),
 				String.CASE_INSENSITIVE_ORDER)
-				.thenComparing(a -> a.getUsername() == null ? "" : a.getUsername()));
+				.thenComparing(a -> a.getDisplayName() == null ? "" : a.getDisplayName()));
 		StringBuilder result = new StringBuilder();
 		result.append("<Partners><Result>success</Result>");
 
 		for (int i = 0, size = users.size(); i < size; i++) {
-			String username = users.get(i).getUsername();
-			if (username != null) {
+			String displayName = users.get(i).getDisplayName();
+			if (displayName != null) {
 				result.append("<Partner>")
-				      .append("<Name>").append(TranslateSpecialChar.translateXMLChar(username)).append("</Name>")
+				      .append("<Name>").append(TranslateSpecialChar.translateXMLChar(displayName)).append("</Name>")
 				      .append("</Partner>");
 			}
 		}
