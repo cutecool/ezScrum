@@ -113,6 +113,16 @@ public class AccountObject implements IBaseObject {
 		return mNickName;
 	}
 
+	/**
+	 * Display name for UI (User Name / nick_name, falling back to User ID / account when blank).
+	 */
+	public String getDisplayName() {
+		if (mNickName != null && !mNickName.trim().isEmpty()) {
+			return mNickName.trim();
+		}
+		return mUsername;
+	}
+
 	public AccountObject setNickName(String nickName) {
 		mNickName = nickName;
 		return this;
@@ -130,12 +140,25 @@ public class AccountObject implements IBaseObject {
 	public Map<String, ProjectRole> getProjectRolesMap() {
 		List<ProjectRole> projectRoles = AccountDao.getInstance().getProjectRoles(mId);
 		Map<String, ProjectRole> roles = new HashMap<>();
-		for (ProjectRole role: projectRoles) {
+		for (ProjectRole role : projectRoles) {
 			ProjectObject project = ProjectDao.getInstance().get(role.getProjectId());
+			if (project == null) {
+				continue;
+			}
 			ScrumRole scrumRole = project.getScrumRole(role.getRole());
 			role.setProject(project);
 			role.setScrumRole(scrumRole);
 			roles.put(project.getName(), role);
+		}
+		if (isAdmin() && !roles.containsKey("system")) {
+			ScrumRole adminScrumRole = new ScrumRole("system", "admin");
+			adminScrumRole.setisAdmin(true);
+			ProjectRole systemRole = new ProjectRole();
+			systemRole.setAccountId(mId);
+			systemRole.setRole(RoleEnum.ProductOwner);
+			systemRole.setProject(ProjectDao.getInstance().get("system"));
+			systemRole.setScrumRole(adminScrumRole);
+			roles.put("system", systemRole);
 		}
 		return roles;
 	}
@@ -146,6 +169,21 @@ public class AccountObject implements IBaseObject {
 
 	public static AccountObject get(String username) {
 		return AccountDao.getInstance().get(username);
+	}
+
+	/**
+	 * Resolve an account by User ID (account) first, falling back to User Name (nick_name).
+	 */
+	public static AccountObject resolveAccount(String usernameOrNickName) {
+		if (usernameOrNickName == null || usernameOrNickName.trim().isEmpty()) {
+			return null;
+		}
+		String trimmed = usernameOrNickName.trim();
+		AccountObject account = AccountDao.getInstance().get(trimmed);
+		if (account != null) {
+			return account;
+		}
+		return AccountDao.getInstance().getByNickName(trimmed);
 	}
 
 	public static List<AccountObject> getAllAccounts() {
