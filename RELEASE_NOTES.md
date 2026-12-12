@@ -46,7 +46,9 @@
   - 完整支援小數工時（`double`），並於顯示時自動省略整數多餘的 `.0`（例如 `5.0` 顯示為 `5`，`5.5` 保留 `5.5`），涵蓋 TaskBoard 卡片、Sprint Backlog 樹狀表、編輯視窗與 Project Summary。
 - **TaskBoard 與 Task 選單修正**：
   - 修正 TaskBoard「Sprint Information」的 Handler 下拉選單誤輸出整段 `AccountObject` JSON 字串的問題，改為正確顯示帳號名稱並保留 `ALL` 置頂。
-  - Task 編輯／Check-out 的 **Handler** 與 **Partners** 選單以及 TaskBoard Handler 選單皆改為依帳號名稱不分大小寫字母排序。
+  - Task 編輯／Check-out 的 **Handler** 與 **Partners** 選單以及 TaskBoard 卡片、Handler 篩選與 Sprint Backlog 列表改為統一顯示 **User Name（`nick_name`，空值退回 User ID）** 並依名稱不分大小寫字母排序；後端同時相容以 User ID 或 User Name 查詢與儲存。
+- **系統管理員（`admin`）全域權限修正**：
+  - 修正 `AccountObject.getProjectRolesMap()`、`ScrumRoleLogic` 與 `AccessPermissionManager` 未檢查 `system` 表的管理員身分（`isAdmin()`），導致 `admin` 看不到任何專案也無法進入系統管理頁的問題；修正後所有系統管理員皆可檢視與管理全部專案與帳號。
 - **系統版號與版權年份集中管理**：
   - 登入頁（`Footer.jsp`）與登入後所有頁面（`Footer_Panel.js`）統一由 `WebContent/configurations/SystemVersion.properties` 動態讀取 `System_Version`（`ezScrum v1.8.0`）與 `System_Copyright_Year`（`2009-2026`），消除舊版寫死 `Alpha3` 與 `2009-2015` 的問題。
 - **歷史狀態、剩餘工時回放與 History 顯示修正**：
@@ -83,4 +85,4 @@
 - 支援單一與多專案搬遷（`FolderName`）、完整保留 History 時分秒時間戳與時間順序、修正 Mantis `type=18/19` 關聯事件映射與關聯 ID 重映射，並自動排除無對應類型的 Mantis 內部 `UNKNOWN` 雜訊事件。
 - 修正 Mantis note 缺少 `<Remains>` 標籤時未結案（`new` / `assigned`）Task 剩餘工時誤存為 `0` 的問題（自動預設為 `estimation`）。
 - 完整相容 MySQL 8：保留字資料表 `` `system` `` 與動態表名加上反引號、`ezscrum_function.sql` 四支 `nextval_*` 補齊 `DETERMINISTIC` 宣告並新增 Error 1418/1419 權限提示。
-- `admin.resetPassword` 預設為 `false`，並改為從來源 `WebContent/RoleBase.xml` 讀取並保留既有 `admin`（與各帳號）原始密碼雜湊，不再誤用 Mantis `administrator` 密碼；如需重設為預設 `admin` 可手動開啟 `admin.resetPassword=true`。
+- `admin.resetPassword` 預設為 `false`，並改為從來源 `WebContent/RoleBase.xml` 讀取並保留既有 `admin`（與各帳號）原始密碼雜湊，不再誤用 Mantis `administrator` 密碼；同時補匯入僅存在於 `RoleBase.xml` 而不在 `mantis_user_table` 的帳號，完整保留所有帳號的專案與系統權限（如需重設 `admin` 密碼可手動開啟 `admin.resetPassword=true`）。
