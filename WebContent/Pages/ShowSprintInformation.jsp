@@ -20,7 +20,7 @@
 <body>
 <table class="NoBorderTable" width="95%">
 <tr>
-	<td class="InformationTitle" align="center">${Project.displayName }, Sprint ${SprintID }
+	<td class="InformationTitle" align="center">${Project.name }, Sprint ${SprintID }
 	</td>
 </tr>
 <tr>
