@@ -43,7 +43,7 @@ public class TaskDao extends AbstractDao<TaskObject, TaskObject> {
 		TaskStatus status = task.getStatus() != null ? task.getStatus() : TaskStatus.UNCHECK;
 		valueSet.addInsertValue(TaskFieldConsts.STATUS, status.getName());
 		valueSet.addInsertValue(TaskFieldConsts.PROJECT_ID, task.getProjectId());
-		valueSet.addInsertValue(TaskFieldConsts.STORY_ID, task.getStoryId());
+		valueSet.addInsertValue(TaskFieldConsts.STORY_ID, normalizeStoryId(task.getStoryId()));
 		valueSet.addInsertValue(TaskFieldConsts.CREATE_TIME, currentTime);
 		valueSet.addInsertValue(TaskFieldConsts.UPDATE_TIME, currentTime);
 		
@@ -78,7 +78,7 @@ public class TaskDao extends AbstractDao<TaskObject, TaskObject> {
 		valueSet.addInsertValue(TaskFieldConsts.NOTES, task.getNotes());
 		TaskStatus status = task.getStatus() != null ? task.getStatus() : TaskStatus.UNCHECK;
 		valueSet.addInsertValue(TaskFieldConsts.STATUS, status.getName());
-		valueSet.addInsertValue(TaskFieldConsts.STORY_ID, task.getStoryId());
+		valueSet.addInsertValue(TaskFieldConsts.STORY_ID, normalizeStoryId(task.getStoryId()));
 		valueSet.addInsertValue(TaskFieldConsts.UPDATE_TIME, updateTime);
 		valueSet.addEqualCondition(TaskFieldConsts.ID, task.getId());
 
@@ -174,6 +174,10 @@ public class TaskDao extends AbstractDao<TaskObject, TaskObject> {
 		valueSet.addEqualCondition(IssuePartnerRelationConsts.PROJECT_ID, projectId);
 
 		return executeQuery(valueSet.getPreparedSelectQuery(), result -> result.next());
+	}
+
+	private static Long normalizeStoryId(Long storyId) {
+		return (storyId != null && storyId > 0) ? storyId : null;
 	}
 
 	private TaskObject convert(ResultSet result) throws SQLException {

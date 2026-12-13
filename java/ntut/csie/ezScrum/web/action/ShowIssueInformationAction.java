@@ -158,15 +158,22 @@ public class ShowIssueInformationAction extends Action {
 		view.estimated = Translation.formatPoint(task.getEstimate());
 		view.notes = safe(task.getNotes());
 
-		if (task.getStoryId() > 0) {
-			StoryObject parentStory = StoryObject.get(task.getStoryId());
+		Long storyId = task.getStoryId();
+		if (storyId != null && storyId > 0) {
+			StoryObject parentStory = StoryObject.get(storyId);
 			if (parentStory != null && parentStory.getSprintId() != null && parentStory.getSprintId() > 0) {
 				long sprintId = parentStory.getSprintId();
 				view.sprintID = String.valueOf(sprintId);
 				if (project != null) {
 					view.releaseID = String.valueOf(new ReleasePlanHelper(project).getReleaseIdBySprintId(sprintId));
 				}
+			} else {
+				view.sprintID = "None";
+				view.releaseID = "0";
 			}
+		} else {
+			view.sprintID = "None";
+			view.releaseID = "0";
 		}
 		return view;
 	}

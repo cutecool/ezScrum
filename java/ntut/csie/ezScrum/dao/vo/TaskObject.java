@@ -557,9 +557,10 @@ public class TaskObject implements IBaseObject {
 			.setHistoryType(HistoryType.CREATE_TASK).setCreateTime(createTime);
 		HistoryDao.getInstance().create(history);
 		// add task relation history
-		if (storyId > 0) {
-			addHistoryOfTaskAppendToStory(storyId); // for task
-			addHitoryOfStoryAddTask(storyId); // for story
+		long normalizedStoryId = normalizeStoryId(storyId);
+		if (normalizedStoryId > 0) {
+			addHistoryOfTaskAppendToStory(normalizedStoryId); // for task
+			addHitoryOfStoryAddTask(normalizedStoryId); // for story
 		}
 	}
 
@@ -587,15 +588,17 @@ public class TaskObject implements IBaseObject {
 		if (remains != oldTask.getRemains()) {
 			addHistoryForTask(HistoryType.REMAINS,	remains);
 		}
-		if (!storyId.equals(oldTask.getStoryId())) {
-			if (storyId <= 0 && oldTask.getStoryId() > 0) {
-				addHistoryOfTaskRemoveFromStory(oldTask.getStoryId()); // for task
-				addHistoryOfStoryDropTask(oldTask.getStoryId()); // for story
+		long newStoryId = normalizeStoryId(storyId);
+		long oldStoryId = normalizeStoryId(oldTask.getStoryId());
+		if (newStoryId != oldStoryId) {
+			if (oldStoryId > 0) {
+				addHistoryOfTaskRemoveFromStory(oldStoryId); // for task
+				addHistoryOfStoryDropTask(oldStoryId); // for story
 			}
 			// task append to story
-			else if (storyId > 0 && oldTask.getStoryId() <= 0) {
-				addHistoryOfTaskAppendToStory(storyId); // for task
-				addHitoryOfStoryAddTask(storyId); // for story
+			if (newStoryId > 0) {
+				addHistoryOfTaskAppendToStory(newStoryId); // for task
+				addHitoryOfStoryAddTask(newStoryId); // for story
 			}
 		}
 		if (handlerId != oldTask.getHandlerId()) {
@@ -627,21 +630,27 @@ public class TaskObject implements IBaseObject {
 		if (status != oldTask.getStatus()) {
 			addHistoryForTaskWithTime(HistoryType.STATUS, status.getName(), specificTime);
 		}
-		if (!storyId.equals(oldTask.getStoryId())) {
+		long newStoryId = normalizeStoryId(storyId);
+		long oldStoryId = normalizeStoryId(oldTask.getStoryId());
+		if (newStoryId != oldStoryId) {
 			// task drop from story
-			if (storyId <= 0 && oldTask.getStoryId() > 0) {
-				addHistoryOfTaskRemoveFromStory(oldTask.getStoryId(), specificTime); // for task
-				addHistoryOfStoryDropTask(oldTask.getStoryId(), specificTime); // for story
+			if (oldStoryId > 0) {
+				addHistoryOfTaskRemoveFromStory(oldStoryId, specificTime); // for task
+				addHistoryOfStoryDropTask(oldStoryId, specificTime); // for story
 			}
 			// task append to story
-			else if (storyId > 0 && oldTask.getStoryId() <= 0) {
-				addHistoryOfTaskAppendToStory(storyId, specificTime);
-				addHitoryOfStoryAddTask(storyId, specificTime);
+			if (newStoryId > 0) {
+				addHistoryOfTaskAppendToStory(newStoryId, specificTime);
+				addHitoryOfStoryAddTask(newStoryId, specificTime);
 			}
 		}
 		if (handlerId != oldTask.getHandlerId()) {
 			addHistoryForTaskWithTime(HistoryType.HANDLER, handlerId, specificTime);
 		}
+	}
+
+	private static long normalizeStoryId(Long storyId) {
+		return (storyId != null && storyId > 0) ? storyId : 0L;
 	}
 
 	private void addHistoryOfTaskAppendToStory(long storyId) {
