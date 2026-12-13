@@ -1,6 +1,6 @@
 # ezScrum Release Notes
 
-## v1.8.0 (2026-12-12)
+## v1.8.0 (2026-12-13)
 
 `ezScrum v1.8.0` is an official milestone release that fully decouples ezScrum from legacy Mantis / XML workspace storage with native **JDK 8 + MySQL 8** support. It delivers comprehensive data-access security hardening, major query performance optimizations, modern browser chart support, and a new cross-platform automated deployment and packaging pipeline.
 
@@ -32,9 +32,9 @@
   - Reduced live Sprint TaskBoard load times from **7–12 seconds down to 57–101 milliseconds** (over **100x faster**).
 - **Attachment Query & Download Memory Optimization**:
   - Excluded the `LONGBLOB content` column from `AttachFileDao` metadata/list queries so browsing Story/Task lists never loads large binary payloads into memory.
-  - Updated `FileDownloadAction` to stream database attachments directly via `ByteArrayStreamInfo` without writing temporary files to disk.
+  - Updated `FileDownloadAction` to stream database attachments directly via `ByteArrayStreamInfo` without writing temporary files to disk, and fixed an NPE in Struts `DownloadAction.execute()` when returning HTTP 403/404 responses.
 - **Product Backlog Batch Query Optimization (Eliminating N+1 Queries)**:
-  - Added project-level batched grouping queries in `TagDao` and `AttachFileDao` so `Translation.translateStoriesToJson` loads thousands of stories in a constant 2 batch queries instead of thousands of individual SQL queries, while fixing auto-unboxing NPEs when `sprint_id` is `NULL` and fixing attachment download links that mistakenly passed `storyId` instead of `projectName`.
+  - Added project-level batched grouping queries in `TagDao` and `AttachFileDao` so `Translation.translateStoriesToJson` loads thousands of stories in a constant 2 batch queries instead of thousands of individual SQL queries, while fixing auto-unboxing NPEs when `sprint_id` is `NULL` (across `Translation`, `StoryObject`, and `StoryDao`) and fixing attachment download links that mistakenly passed `storyId` instead of `projectName`.
 
 ---
 
@@ -59,6 +59,10 @@
   - Fixed stale EL expressions in `ShowSprintInformation.jsp` and `ProjectName.jsp` that caused HTTP 500 errors on Sprint Backlog "Sprint Information", and added parameter guards and point formatting in `ShowSprintInformationAction`.
   - Fixed sprints not associated with any release displaying `Release #-1`, restoring `Release #0` for consistency with v1.5.0.
   - Fixed stale `${element.ID}` EL expressions in Scrum Reports (`Remaining Work Report` and `Schedule Report`) that triggered `ELException`, and hardened the report Actions, chart generators, and `SessionManager` (`PID` query-parameter fallback) against null/invalid parameters and out-of-sprint dates.
+- **Clickable Issue Detail Links, Sprint Dropdown Order & Retrospective Visibility**:
+  - Restored clickable Issue ID links across **Product Backlog**, **Release Plan**, **Sprint Plan / Sprint Backlog**, **TaskBoard**, **Retrospective**, and **Unplanned** views, backed by modernized MySQL DAO implementations of `/viewIssueInfo` (`ShowIssueInformationAction`) and `/ajaxGetIssueInfo` (`AjaxGetIssueInfoAction`) with `issueType` disambiguation and working attachment download links (`fileId`).
+  - Fixed the Sprint selector dropdown (`GetSprintPlanComboInfoWithAllAction`) on Retrospective and Unplanned pages so `ALL` stays pinned first followed by sprints sorted in descending order (newest to oldest), with automatic fallback to the latest sprint when no sprint covers today.
+  - Fixed Retrospectives not appearing in v1.8.0 by updating `RetrospectiveDao`, `RetrospectiveMapper`, `RetrospectiveHelper`, and `ShowRetrospectiveAction` to query project-wide items for `ALL`, query the requested historical sprint ID instead of only the current sprint, and fall back to the latest sprint (matching the same fallback fix in `UnplannedItemHelper`).
 
 ---
 
