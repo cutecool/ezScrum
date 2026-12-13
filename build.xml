@@ -155,13 +155,12 @@
 		<copy file="JettyServer.xml" todir="${stage.root}" />
 		<copy file="ezScrum_default.ini" todir="${stage.root}" />
 		<copy todir="${stage.root}">
-			<fileset dir="${release.scripts.dir}" excludes="DEPLOY.md" />
+			<fileset dir="${release.scripts.dir}" />
 		</copy>
 		<mkdir dir="${stage.root}/docs" />
 		<copy todir="${stage.root}/docs">
 			<fileset dir="${docs.dir}" />
 		</copy>
-		<copy file="${release.scripts.dir}/DEPLOY.md" todir="${stage.root}/docs" />
 		<!-- Ensure all shell scripts use Unix LF line endings -->
 		<fixcrlf srcdir="${stage.root}" includes="*.sh" eol="lf" eof="remove" encoding="UTF-8" />
 		<mkdir dir="${stage.root}/logs" />
