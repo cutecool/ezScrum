@@ -4,7 +4,9 @@ import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
 import java.util.ArrayList;
+import java.util.Calendar;
 import java.util.Collections;
+import java.util.Date;
 import java.util.List;
 import java.util.Objects;
 
@@ -176,6 +178,42 @@ public class UnplannedObject implements IBaseObject {
 
 	public UnplannedStatus getStatus() {
 		return status;
+	}
+
+	public UnplannedStatus getStatus(Date date) {
+		long lastSecondOfTheDate = getLastMillisecondOfDate(date);
+		List<HistoryObject> statusHistories = new ArrayList<>();
+		for (HistoryObject history : getHistories()) {
+			if (history.getHistoryType() == HistoryType.STATUS) {
+				statusHistories.add(history);
+			}
+		}
+		if (statusHistories.isEmpty()) {
+			return this.status;
+		}
+		UnplannedStatus currentStatus = UnplannedStatus.NEW;
+		for (HistoryObject history : statusHistories) {
+			if (history.getCreateTime() <= lastSecondOfTheDate) {
+				String statusInHistory = history.getNewValue();
+				if (statusInHistory != null && !statusInHistory.trim().isEmpty()) {
+					currentStatus = UnplannedStatus.parse(statusInHistory);
+				}
+			}
+		}
+		return currentStatus;
+	}
+
+	private long getLastMillisecondOfDate(Date date) {
+		if (date == null) {
+			date = new Date();
+		}
+		Calendar calendar = Calendar.getInstance();
+		calendar.setTime(date);
+		calendar.set(Calendar.HOUR_OF_DAY, calendar.getMaximum(Calendar.HOUR_OF_DAY));
+		calendar.set(Calendar.MINUTE, calendar.getMaximum(Calendar.MINUTE));
+		calendar.set(Calendar.SECOND, calendar.getMaximum(Calendar.SECOND));
+		calendar.set(Calendar.MILLISECOND, calendar.getMaximum(Calendar.MILLISECOND));
+		return calendar.getTimeInMillis();
 	}
 
 	public long getProjectObjectId() {
