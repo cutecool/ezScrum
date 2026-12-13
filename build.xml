@@ -18,6 +18,7 @@
 	<property name="web.dir" location="WebContent" />
 	<property name="web.lib.dir" location="WebContent/WEB-INF/lib" />
 	<property name="lib.dir" location="lib" />
+	<property name="docs.dir" location="docs" />
 	<property name="release.scripts.dir" location="scripts/release" />
 
 	<property name="dist.dir" location="dist" />
@@ -157,12 +158,10 @@
 			<fileset dir="${release.scripts.dir}" excludes="DEPLOY.md" />
 		</copy>
 		<mkdir dir="${stage.root}/docs" />
-		<copy file="README.md" todir="${stage.root}/docs" />
-		<copy file="RELEASE_NOTES.md" todir="${stage.root}/docs" />
-		<copy file="${release.scripts.dir}/DEPLOY.md" todir="${stage.root}/docs" />
-		<copy todir="${stage.root}/docs" failonerror="false">
-			<fileset dir="docs" erroronmissingdir="false" />
+		<copy todir="${stage.root}/docs">
+			<fileset dir="${docs.dir}" />
 		</copy>
+		<copy file="${release.scripts.dir}/DEPLOY.md" todir="${stage.root}/docs" />
 		<!-- Ensure all shell scripts use Unix LF line endings -->
 		<fixcrlf srcdir="${stage.root}" includes="*.sh" eol="lf" eof="remove" encoding="UTF-8" />
 		<mkdir dir="${stage.root}/logs" />

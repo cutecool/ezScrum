@@ -1,0 +1,88 @@
+# ezScrum Release Notes
+
+## v1.8.0 (2026-12-12)
+
+`ezScrum v1.8.0` is an official milestone release that fully decouples ezScrum from legacy Mantis / XML workspace storage with native **JDK 8 + MySQL 8** support. It delivers comprehensive data-access security hardening, major query performance optimizations, modern browser chart support, and a new cross-platform automated deployment and packaging pipeline.
+
+---
+
+### 1. Architecture & Security Upgrades
+- **Full JDK 8 & MySQL 8 Support**:
+  - Upgraded MySQL Connector/J to 8.0.33 and resolved MySQL 8 strict mode (`STRICT_TRANS_TABLES`) and SQL operator-precedence issues.
+  - Added explicit `DETERMINISTIC` declarations (`DETERMINISTIC MODIFIES SQL DATA`) to all four `nextval_*` stored functions in `initial_function.sql`, allowing clean creation on MySQL 8 with binary logging enabled and `log_bin_trust_function_creators = 0` (eliminating Error 1418).
+  - Configured Jetty Jasper `AntCompiler` for Java 8 `source/target` and added `JspClasspathListener` to automatically decode `%20` segments in the JSP compiler classpath, fixing HTTP 500 errors across all pages when installed in directories containing spaces (e.g., `C:\Program Files\ezScrum`).
+  - Enhanced `MySQLControl` so `ServerUrl` supports `host:port` syntax (defaulting to port `3306`).
+- **Parameterized Queries (`PreparedStatement`) & Connection Pool Safety**:
+  - Migrated the entire DAO layer to parameterized `PreparedStatement` queries and disabled `allowMultiQueries` to eliminate SQL Injection risks.
+  - Switched to per-operation connection borrow/return semantics to eliminate multi-threaded race conditions and connection leaks.
+  - Replaced legacy MySQL stored-function calls in `SequenceDao` with transactional `SELECT ... FOR UPDATE`, reducing required DB privileges and improving concurrency consistency.
+  - Wrapped Project and Account CRUD operations in atomic database transactions.
+- **Password Hashing Upgrade**:
+  - Introduced salted **PBKDF2-HMAC-SHA256** password hashing (`EncryptUtil`) with transparent automatic upgrade from legacy MD5 hashes upon login.
+- **Removal of Legacy Mantis / JCIS XML Runtime Dependencies**:
+  - Stored all projects, roles, stories, tasks, histories, and attachments (`LONGBLOB`) directly in MySQL tables.
+  - Filtered system-reserved projects from general project listings and prevented NPEs in `HistoryObject.getHandlerDescription()` for orphaned accounts.
+
+---
+
+### 2. Major Performance Optimizations
+- **22 Secondary & Unique Database Indexes**:
+  - Added comprehensive query indexes across `story`, `task`, `sprint`, `history`, `attach_file`, `tag`, `issue_partner_relation`, and `project_role` in both the fresh-install baseline schema (`initial_bk.sql`) and `ezScrumMigrationTool` Liquibase changelogs.
+  - Disabled c3p0 `testConnectionOnCheckout` to avoid sending an extra `SELECT 1` on every query.
+  - Reduced live Sprint TaskBoard load times from **7–12 seconds down to 57–101 milliseconds** (over **100x faster**).
+- **Attachment Query & Download Memory Optimization**:
+  - Excluded the `LONGBLOB content` column from `AttachFileDao` metadata/list queries so browsing Story/Task lists never loads large binary payloads into memory.
+  - Updated `FileDownloadAction` to stream database attachments directly via `ByteArrayStreamInfo` without writing temporary files to disk.
+- **Product Backlog Batch Query Optimization (Eliminating N+1 Queries)**:
+  - Added project-level batched grouping queries in `TagDao` and `AttachFileDao` so `Translation.translateStoriesToJson` loads thousands of stories in a constant 2 batch queries instead of thousands of individual SQL queries, while fixing auto-unboxing NPEs when `sprint_id` is `NULL` and fixing attachment download links that mistakenly passed `storyId` instead of `projectName`.
+
+---
+
+### 3. UI / UX & Functional Bug Fixes
+- **New HTML5 SVG Interactive Burndown Charts**:
+  - Replaced the defunct Flash-based ExtJS 3 `linechart` with a zero-dependency HTML5 SVG component (`ezScrum.BurndownSvgChart`).
+  - Covers **Story Burndown Chart**, **Task Burndown Chart**, and **Release Story Counts Burndown Chart**, with automatic axis scaling, future-date breakpoints, responsive resize redrawing, and hover tooltips.
+- **Task Hours & Point Display Formatting**:
+  - Full `double` decimal-hour support with clean display formatting that omits trailing `.0` for whole numbers (e.g., `5.0` displays as `5`, while `5.5` stays `5.5`) across TaskBoard cards, Sprint Backlog tree tables, edit dialogs, and Project Summary.
+- **TaskBoard & Task Dropdown Fixes**:
+  - Fixed the TaskBoard "Sprint Information" Handler dropdown outputting raw serialized `AccountObject` JSON strings; now displays clean user names with `ALL` pinned at the top.
+  - Standardized Task edit/check-out **Handler** and **Partners** dropdowns, TaskBoard cards, Handler filtering, and Sprint Backlog listings to display **User Name (`nick_name`, falling back to User ID if blank)** sorted case-insensitively; backend lookups and saves remain backwards-compatible with both User ID and User Name.
+- **System Administrator (`admin`) Global Permissions Fix**:
+  - Fixed `AccountObject.getProjectRolesMap()`, `ScrumRoleLogic`, and `AccessPermissionManager` to honor `system`-table administrator status (`isAdmin()`), ensuring system administrators can view and manage all projects and accounts even without explicit `project_role` rows.
+- **Centralized System Version & Copyright Year**:
+  - Unified the login page (`Footer.jsp`) and authenticated views (`Footer_Panel.js`) to dynamically load `System_Version` (`ezScrum v1.8.0`) and `System_Copyright_Year` (`2009-2026`) from `WebContent/configurations/SystemVersion.properties`, removing hardcoded `Alpha3` and `2009-2015` values.
+- **History Status, Remaining Hours Replay & Issue History Display Fixes**:
+  - Updated `StoryObject` and `TaskObject` to support both normalized and legacy status codes during history replay, fixed `TaskObject.getRemains(Date)` displaying `0` across all Sprint Backlog days when `history` lacks an `old_value` column (now seeds initial remains from `ESTIMATION` history before replaying `REMAINS`), and fixed closed tasks being prematurely treated as `DONE` prior to their close date in the Task Burndown Chart.
+  - Updated `ShowIssueHistoryAction` to filter out `HistoryType.UNKNOWN` and empty-description entries across Task, Story, and Unplanned history dialogs so blank `Unknown` rows no longer appear.
+  - Updated `HistoryObject` and `HistoryType` to format legacy Mantis status codes (`10`/`50`/`80`/`90`) into readable names (`new`/`assigned`/`resolved`/`closed`), render `Partners` and `How To Demo` entries instead of blank rows, format unassigned handlers cleanly, and record `CREATE_TASK` (instead of `CREATE_STORY`) when creating new tasks.
+- **Sprint Information, ReleaseID & Scrum Report Fixes**:
+  - Fixed stale EL expressions in `ShowSprintInformation.jsp` and `ProjectName.jsp` that caused HTTP 500 errors on Sprint Backlog "Sprint Information", and added parameter guards and point formatting in `ShowSprintInformationAction`.
+  - Fixed sprints not associated with any release displaying `Release #-1`, restoring `Release #0` for consistency with v1.5.0.
+  - Fixed stale `${element.ID}` EL expressions in Scrum Reports (`Remaining Work Report` and `Schedule Report`) that triggered `ELException`, and hardened the report Actions, chart generators, and `SessionManager` (`PID` query-parameter fallback) against null/invalid parameters and out-of-sprint dates.
+
+---
+
+### 4. Standalone Release Packaging & Automated Deployment
+- **Official Ant Release Build Script (`build.xml`)**:
+  - Compiles `java/` sources into `WebContent/WEB-INF/lib/ezscrum-1.8.0.jar` (with zero loose `.class` files under `WEB-INF/classes/`) and excludes all test/development-only JARs.
+  - Produces OS-specific release archives containing only scripts for the target platform:
+    - `ezScrum-1.8.0.zip` (Windows: `setup.bat`, `setup.ps1`, `start.bat`, `stop.bat` only)
+    - `ezScrum-1.8.0.tar.gz` (Linux / macOS: `setup.sh`, `start.sh`, `stop.sh` only, normalized to Unix LF with `755` executable permissions)
+- **Interactive & Non-Interactive Deployment Scripts**:
+  - Supports interactive setup prompts as well as `--non-interactive` mode via CLI flags, environment variables, `--env-file`, and `--foreground` execution (see bundled `docs/DEPLOY.md`).
+  - Hardened Windows `start.bat` background argument passing to reliably support installation directories and `JAVA_HOME` paths containing spaces or special characters.
+  - Bundles `README.md`, `RELEASE_NOTES.md`, and `DEPLOY.md` cleanly under the `docs/` directory in every release archive.
+
+---
+
+### 5. Upgrading from v1.7.x (via `ezScrumMigrationTool`)
+To upgrade from `ezScrum v1.7.x` (legacy Mantis DB + Workspace XML) to `v1.8.0`, use the standalone portable **ezScrumMigrationTool** (bundled with JRE 17 — no separate Java installation required):
+- **Windows**: `ezscrum-migration-tool-windows.zip`
+- **Linux**: `ezscrum-migration-tool-linux.tar.gz`
+
+Key migration capabilities:
+- Applies the full `1.7.1 → 1.7.2 → 1.8.0` Liquibase schema (including all 22 performance indexes) with idempotent re-run support.
+- Supports single- and multi-project migration (`FolderName`), preserves full `HH:mm:ss` history timestamps and chronological order, fixes Mantis `type=18/19` relation event mapping and ID remapping, and excludes unmapped Mantis internal `UNKNOWN` noise entries.
+- Fixes open (`new` / `assigned`) tasks whose Mantis notes lacked `<Remains>` tags being migrated with `0` remaining hours (automatically defaults to `estimation`).
+- Full MySQL 8 compatibility: quotes reserved table names (`` `system` ``) and dynamic table names with backticks, adds `DETERMINISTIC` declarations to all four `nextval_*` functions in `ezscrum_function.sql`, and surfaces clear Error 1418/1419 privilege guidance.
+- Defaults `admin.resetPassword` to `false` and reads original password hashes for `admin` (and other accounts) from source `WebContent/RoleBase.xml` instead of Mantis's `administrator` account; also imports accounts present only in `RoleBase.xml` (absent from `mantis_user_table`) so all project and system role assignments are preserved without skipped warnings (set `admin.resetPassword=true` only if you explicitly wish to reset the `admin` password).
