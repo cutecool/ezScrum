@@ -229,7 +229,8 @@ public class TaskBoardHelper {
 			Release = "";
 			Sprint = String.valueOf(story.getSprintId());
 
-			Link = "";
+			String projectName = (mProject != null && mProject.getName() != null) ? mProject.getName() : "";
+			Link = Translation.buildIssueLink(projectName, story.getId(), "Story");
 			AttachFileList = getAttachFilePath(story, story.getAttachFiles());
 
 			if (!AttachFileList.isEmpty()) Attach = true;
@@ -263,7 +264,8 @@ public class TaskBoardHelper {
 			Partners = task.getPartnersDisplayName();
 			Status = task.getStatusString();
 			Notes = HandleSpecialChar(task.getNotes());
-			Link = "";
+			String projectName = (mProject != null && mProject.getName() != null) ? mProject.getName() : "";
+			Link = Translation.buildIssueLink(projectName, task.getId(), "Task");
 			AttachFileList = getAttachFilePath(task, task.getAttachFiles());
 			if (!AttachFileList.isEmpty()) Attach = true;
 			else Attach = false;

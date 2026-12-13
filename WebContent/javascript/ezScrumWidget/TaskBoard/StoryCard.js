@@ -1,8 +1,7 @@
 Ext.ns('ezScrum');
 
 function renderStoryTitle(record) {
-//	var value = makeIssueDetailUrl2(record.get('Link'), record.id);
-	var value = record.id;
+	var value = makeIssueDetailUrl2(record.get('Link'), record.id);
 	return String.format('[Story]  #{0}', value);
 }
 

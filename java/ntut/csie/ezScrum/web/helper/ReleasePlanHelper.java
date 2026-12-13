@@ -365,15 +365,17 @@ public class ReleasePlanHelper {
 			stories = sortStories(stories);
 
 			// write stories to XML format
+			String projectName = (mProject != null && mProject.getName() != null) ? mProject.getName() : "";
 			StringBuilder stringBuilder = new StringBuilder();
 			stringBuilder.append("<ExistingStories>");
 
 			for (int i = 0; i < stories.size(); i++) {
 
-				long sprintId = stories.get(i).getSprintId();
+				Long rawSprintId = stories.get(i).getSprintId();
+				long sprintId = (rawSprintId != null) ? rawSprintId.longValue() : -1;
 				stringBuilder.append("<Story>");
 				stringBuilder.append("<Id>" + stories.get(i).getId() + "</Id>");
-				stringBuilder.append("<Link></Link>");
+				stringBuilder.append("<Link>" + Translation.buildIssueLinkXml(projectName, stories.get(i).getId(), "Story") + "</Link>");
 				stringBuilder.append("<Name>"
 						+ replaceStr(stories.get(i).getName()) + "</Name>");
 				stringBuilder.append("<Value>" + stories.get(i).getValue()

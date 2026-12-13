@@ -58,7 +58,7 @@ public class ShowAddExistedTaskAction extends PermissionAction {
     			
 				sb.append("<Task>")
 				  .append("<Id>").append(task.getId()).append("</Id>")
-				  .append("<Link>/ezScrum/showIssueInformation.do?issueID=").append(task.getId()).append("</Link>")
+				  .append("<Link>").append(Translation.buildIssueLinkXml(project.getName(), task.getId(), "Task")).append("</Link>")
 				  .append("<Name>").append(TranslateSpecialChar.translateXMLChar(task.getName())).append("</Name>")
 				  .append("<Status>").append(task.getStatusString()).append("</Status>")
 				  .append("<Estimate>").append(Translation.formatPoint(task.getEstimate())).append("</Estimate>")

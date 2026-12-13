@@ -1,8 +1,11 @@
 package ntut.csie.ezScrum.web.mapper;
 
+import java.util.ArrayList;
 import java.util.Collections;
 import java.util.List;
 
+import ntut.csie.ezScrum.dao.RetrospectiveDao;
+import ntut.csie.ezScrum.dao.exception.DaoCheckException;
 import ntut.csie.ezScrum.dao.vo.ProjectObject;
 import ntut.csie.ezScrum.dao.vo.RetrospectiveObject;
 import ntut.csie.ezScrum.dao.vo.SprintObject;
@@ -49,6 +52,31 @@ public class RetrospectiveMapper {
 			return Collections.emptyList();
 		}
 		return mSprint.getRetrospectiveByType(type);
+	}
+
+	public List<RetrospectiveObject> getRetrospectivesByProject() {
+		if (mProject == null) {
+			return Collections.emptyList();
+		}
+		return mProject.getRetrospectives();
+	}
+
+	public List<RetrospectiveObject> getRetrospectivesBySprint(long sprintId) {
+		if (mProject == null || sprintId <= 0) {
+			return Collections.emptyList();
+		}
+		try {
+			List<RetrospectiveObject> allInSprint = RetrospectiveDao.getInstance().getRetrospectivesBySprintId(sprintId);
+			List<RetrospectiveObject> filtered = new ArrayList<>();
+			for (RetrospectiveObject item : allInSprint) {
+				if (item.getProjectId() == mProject.getId()) {
+					filtered.add(item);
+				}
+			}
+			return filtered;
+		} catch (DaoCheckException e) {
+			return Collections.emptyList();
+		}
 	}
 	
 	public void updateRetrospective(RetrospectiveInfo retrospectiveInfo) {

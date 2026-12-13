@@ -13,6 +13,7 @@ import ntut.csie.ezScrum.web.dataInfo.UnplannedInfo;
 import ntut.csie.ezScrum.web.helper.UnplannedItemHelper;
 import ntut.csie.ezScrum.web.support.SessionManager;
 import ntut.csie.ezScrum.web.support.TranslateSpecialChar;
+import ntut.csie.ezScrum.web.support.Translation;
 import ntut.csie.jcis.core.util.DateUtil;
 
 import org.apache.struts.action.ActionForm;
@@ -78,7 +79,7 @@ public class EditUnplannedItemAction extends PermissionAction {
 		StringBuilder result = new StringBuilder();
 		result.append("<EditUnplannedItem><Result>success</Result><UnplannedItem>")
 			  .append("<Id>").append(unplanned.getObjectId()).append("</Id>")
-			  .append("<Link></Link>")
+			  .append("<Link>").append(Translation.buildIssueLinkXml(project.getName(), unplanned.getObjectId(), "Unplanned")).append("</Link>")
 			  .append("<Name>").append(TranslateSpecialChar.translateXMLChar(unplanned.getName())).append("</Name>")
 			  .append("<SprintID>").append(unplanned.getSprintObjectId()).append("</SprintID>")
 			  .append("<Estimate>").append(unplanned.getEstimation()).append("</Estimate>")

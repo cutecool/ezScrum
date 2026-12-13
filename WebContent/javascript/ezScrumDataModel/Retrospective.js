@@ -24,7 +24,7 @@ var RetrospectiveStore = new Ext.data.GroupingStore({
 
 var RetrospectiveColumnModel = function () {
     var columns = [
-        {dataIndex: 'Id', header:'Id', width: 30, filterable: true/*, renderer: makeIssueDetailUrl*/},
+        {dataIndex: 'Id', header:'Id', width: 30, filterable: true, renderer: makeIssueDetailUrl},
         {dataIndex: 'SprintID',header: 'SprintID', width: 30},
         {dataIndex: 'Name',header: 'Name', width: 200},
         {dataIndex: 'Type',hidden: true, header: 'Type', width: 30},

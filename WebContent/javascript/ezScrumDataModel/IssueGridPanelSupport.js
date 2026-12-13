@@ -4,11 +4,18 @@
 
 // 將 Issue ID 產生一個 hyper link to view issue page, for render function
 function makeIssueDetailUrl(value, metaData, record, rowIndex, colIndex, store) {
-	return "<a href=\"" + record.data['Link'] + "\" target=\"_blank\">" + value + "</a>";
+	var link = (record && record.data) ? record.data['Link'] : '';
+	if (!link) {
+		return value;
+	}
+	return "<a href=\"" + link + "\" target=\"_blank\">" + value + "</a>";
 }
 
 // 將 Issue ID 產生一個 hyper link to view issue page
 function makeIssueDetailUrl2(url, Id) {
+	if (!url) {
+		return Id;
+	}
 	return "<a href=\"" + url + "\" target=\"_blank\">" + Id + "</a>";
 }
 

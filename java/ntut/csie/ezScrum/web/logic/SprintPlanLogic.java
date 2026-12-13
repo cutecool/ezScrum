@@ -41,7 +41,11 @@ public class SprintPlanLogic {
 		Collections.sort(sprints, new Comparator<SprintObject>() {
 			@Override
 			public int compare(SprintObject o1, SprintObject o2) {
-				return DateUtil.dayFilter(o2.getStartDateString()).compareTo(DateUtil.dayFilter(o1.getStartDateString()));
+				int dateCmp = DateUtil.dayFilter(o2.getStartDateString()).compareTo(DateUtil.dayFilter(o1.getStartDateString()));
+				if (dateCmp != 0) {
+					return dateCmp;
+				}
+				return Long.compare(o2.getId(), o1.getId());
 			}
 		});
 		return sprints;

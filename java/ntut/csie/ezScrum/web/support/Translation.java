@@ -1,6 +1,8 @@
 package ntut.csie.ezScrum.web.support;
 
+import java.io.UnsupportedEncodingException;
 import java.math.BigDecimal;
+import java.net.URLEncoder;
 import java.text.DateFormat;
 import java.text.SimpleDateFormat;
 import java.util.ArrayList;
@@ -41,15 +43,62 @@ public class Translation {
 		return BigDecimal.valueOf(value).stripTrailingZeros().toPlainString();
 	}
 
+	/**
+	 * Build a relative URL to the Issue Detail page (ShowIssueInformation.jsp).
+	 * Includes issueType to disambiguate Story / Task / Retrospective / Unplanned IDs across separate tables.
+	 */
+	public static String buildIssueLink(String projectName, long issueId, String issueType) {
+		if (issueId <= 0) {
+			return "";
+		}
+		StringBuilder url = new StringBuilder("showIssueInformation.do?issueID=").append(issueId);
+		if (issueType != null && !issueType.trim().isEmpty()) {
+			url.append("&issueType=").append(encodeUrlParam(issueType.trim()));
+		}
+		if (projectName != null && !projectName.trim().isEmpty()) {
+			url.append("&projectName=").append(encodeUrlParam(projectName.trim()));
+		}
+		return url.toString();
+	}
+
+	public static String buildIssueLinkXml(String projectName, long issueId, String issueType) {
+		return TranslateSpecialChar.translateXMLChar(buildIssueLink(projectName, issueId, issueType));
+	}
+
+	private static String encodeUrlParam(String value) {
+		try {
+			return URLEncoder.encode(value, "UTF-8");
+		} catch (UnsupportedEncodingException e) {
+			return value;
+		}
+	}
+
+	private static String resolveProjectName(long projectId, Map<Long, ProjectObject> projectCache) {
+		if (projectId <= 0) {
+			return "";
+		}
+		ProjectObject project;
+		if (projectCache != null) {
+			if (!projectCache.containsKey(projectId)) {
+				projectCache.put(projectId, ProjectObject.get(projectId));
+			}
+			project = projectCache.get(projectId);
+		} else {
+			project = ProjectObject.get(projectId);
+		}
+		return (project != null && project.getName() != null) ? project.getName() : "";
+	}
+
 	// for GetEditStoryInfoAction
 	public static String translateStoryToXML(StoryObject story) {
+		String projectName = resolveProjectName(story.getProjectId(), null);
 
 		StringBuilder responseText = new StringBuilder();
 		responseText.append("<ProductBacklog>");
 		responseText.append("<Total>1</Total>");
 		responseText.append("<Story>");
 		responseText.append("<Id>" + story.getId() + "</Id>");
-		responseText.append("<Link></Link>");
+		responseText.append("<Link>" + buildIssueLinkXml(projectName, story.getId(), "Story") + "</Link>");
 		responseText.append("<Name>"
 				+ TranslateSpecialChar.translateXMLChar(story.getName()) + "</Name>");
 		responseText.append("<Value>" + story.getValue() + "</Value>");
@@ -147,7 +196,8 @@ public class Translation {
 				jsonStory.put("Status", story.getStatusString());
 				jsonStory.put("Notes", TranslateSpecialChar.translateJSONChar(story.getNotes()));
 				jsonStory.put("HowToDemo", TranslateSpecialChar.translateJSONChar(story.getHowToDemo()));
-				jsonStory.put("Link", "");
+				String projectName = resolveProjectName(projectId, projectCache);
+				jsonStory.put("Link", buildIssueLink(projectName, story.getId(), "Story"));
 				jsonStory.put("Release", "");
 				Long sprintId = story.getSprintId();
 				if (sprintId == null || sprintId == StoryObject.NO_PARENT || sprintId <= 0) {
@@ -161,15 +211,6 @@ public class Translation {
 
 				JSONArray jsonAttachFiles = new JSONArray();
 				if (!attachFiles.isEmpty()) {
-					ProjectObject project = null;
-					if (projectId > 0) {
-						if (!projectCache.containsKey(projectId)) {
-							projectCache.put(projectId, ProjectObject.get(projectId));
-						}
-						project = projectCache.get(projectId);
-					}
-					String projectName = (project != null && project.getName() != null) ? project.getName() : "";
-
 					for (AttachFileObject attachFile : attachFiles) {
 						JSONObject jsonAttachFile = new JSONObject();
 						jsonAttachFile.put("IssueId", attachFile.getIssueId());
@@ -215,7 +256,8 @@ public class Translation {
 			jsonTask.put("Status", task.getStatusString());
 			jsonTask.put("Notes", TranslateSpecialChar.translateJSONChar(task.getNotes()));
 			jsonTask.put("HowToDemo", "");
-			jsonTask.put("Link", "");
+			String projectName = resolveProjectName(task.getProjectId(), null);
+			jsonTask.put("Link", buildIssueLink(projectName, task.getId(), "Task"));
 			jsonTask.put("Release", "");
 			jsonTask.put("Sprint", "");
 			jsonTask.put("FilterType", "");
@@ -282,7 +324,8 @@ public class Translation {
 			JSONObject jsonIssue = new JSONObject();
 			// 若需要其他欄位請再新增
 			jsonIssue.put("Id", story.getId());
-			jsonIssue.put("Link", "");
+			String projectName = resolveProjectName(story.getProjectId(), null);
+			jsonIssue.put("Link", buildIssueLink(projectName, story.getId(), "Story"));
 			jsonIssue.put("Name", story.getName());
 			jsonIssue.put("Estimate", story.getEstimate());
 			jsonIssue.put("Handler", "");
@@ -301,7 +344,8 @@ public class Translation {
 			JSONObject jsonIssue = new JSONObject();
 			// 若需要其他欄位請再新增
 			jsonIssue.put("Id", task.getId());
-			jsonIssue.put("Link", "");
+			String projectName = resolveProjectName(task.getProjectId(), null);
+			jsonIssue.put("Link", buildIssueLink(projectName, task.getId(), "Task"));
 			jsonIssue.put("Name", task.getName());
 			jsonIssue.put("Handler", task.getHandler() == null ? "" : task
 					.getHandler().getDisplayName());
@@ -391,11 +435,13 @@ public class Translation {
 			responseText.put("Sprint", sprint);
 
 			JSONArray jsonStories = new JSONArray();
+			Map<Long, ProjectObject> projectCache = new HashMap<>();
 			for (StoryObject story : stories) {
 				JSONObject jsonStory = new JSONObject();
+				String projectName = resolveProjectName(story.getProjectId(), projectCache);
 
 				jsonStory.put("Id", story.getId());
-				jsonStory.put("Link", "");
+				jsonStory.put("Link", buildIssueLink(projectName, story.getId(), "Story"));
 				jsonStory.put("Name", TranslateSpecialChar.translateJSONChar(story.getName()));
 				jsonStory.put("Value", story.getValue());
 				jsonStory.put("Importance", story.getImportance());

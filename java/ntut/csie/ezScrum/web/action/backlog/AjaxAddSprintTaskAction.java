@@ -71,8 +71,7 @@ public class AjaxAddSprintTaskAction extends PermissionAction {
 		StringBuilder sb = new StringBuilder();
 		sb.append("<AddNewTask><Result>true</Result><Task>");
 		sb.append("<Id>" + task.getId() + "</Id>");
-		sb.append("<Link>/ezScrum/showIssueInformation.do?issueID=" + task.getId()
-				+ "</Link>");
+		sb.append("<Link>" + Translation.buildIssueLinkXml(project.getName(), task.getId(), "Task") + "</Link>");
 		sb.append("<Name>" + TranslateSpecialChar.translateXMLChar(task.getName())
 				+ "</Name>");
 		sb.append("<Estimate>" + Translation.formatPoint(task.getEstimate()) + "</Estimate>");

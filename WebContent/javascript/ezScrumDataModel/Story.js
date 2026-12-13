@@ -34,7 +34,7 @@ var storyStore = new Ext.data.Store({
 
 var createStoryCloumns = function() {
 	var columns = [
-			{ dataIndex : 'Id',	header : 'ID', width : 50/*,renderer : makeIssueDetailUrl*/ }, 	//	story URL 顯示於 sprint plan pag
+			{ dataIndex : 'Id',	header : 'ID', width : 50, renderer : makeIssueDetailUrl }, 	//	story URL 顯示於 sprint plan pag
 			{ dataIndex : 'Tag', header : 'Tag', width : 90}, 
 			{ dataIndex : 'Name', header : 'Story Name', width : 400},
 			{ dataIndex : 'Value', header : 'Value', width : 90}, 

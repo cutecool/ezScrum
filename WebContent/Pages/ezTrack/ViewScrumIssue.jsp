@@ -13,9 +13,9 @@
 <!-- JavaScript -->
 <script type="text/javascript">
 
-function clickIssue(issueID){
+function clickIssue(issueID, issueType){
 	var projectName = "${issue.projectName}";
-	parent.getTabComponent().addTab(projectName, issueID);
+	parent.getTabComponent().addTab(projectName, issueID, issueType);
 }
 
 Ext.onReady(function() {
@@ -215,6 +215,7 @@ Ext.onReady(function() {
 			var issueId = record.data['IssueID'];
 			var relationID = record.data['RelationID'];
 			var relationType = record.data['RelationType'];
+			var relationIssueType = record.data['RelationIssueType'] || '';
 			var relationIssueName = record.data['RelationissueName'];
 			//component
 			var relationset = Ext.getCmp('RelationshipsSet');
@@ -225,7 +226,7 @@ Ext.onReady(function() {
 				items: [
 					/* issue category */
     				{width: 120, cls: 'TaskReportHead', xtype: 'displayfield', value: relationType + '&nbsp;' },
-    				{width: 430, cls: 'ReportFrameTitle', xtype: 'displayfield', value: '<a href="javascript:clickIssue('+relationID+')">'+relationID+'</a>  ' + relationIssueName }
+    				{width: 430, cls: 'ReportFrameTitle', xtype: 'displayfield', value: '<a href="javascript:clickIssue('+relationID+',\''+relationIssueType+'\')">'+relationID+'</a>  ' + relationIssueName }
     			]
 			});
 			//insert
@@ -249,7 +250,7 @@ Ext.onReady(function() {
 				items: [
 					/* issue category */
     				{width: 120, cls: 'TaskReportHead', xtype: 'displayfield', value: 'File&nbsp;' },
-    				{width: 150, cls: 'ReportFrameTitle', xtype: 'displayfield', value: '<a href="fileDownload.do?projectName='+projectName+'&fileID='+fileId+'&fileName='+filename+'&fileType='+filetype+'" target="_blank">'+filename+'</a>' }
+    				{width: 150, cls: 'ReportFrameTitle', xtype: 'displayfield', value: '<a href="fileDownload.do?projectName='+encodeURIComponent(projectName)+'&fileId='+fileId+'&fileName='+encodeURIComponent(filename)+'&fileType='+encodeURIComponent(filetype)+'" target="_blank">'+filename+'</a>' }
     			]
 			});
 			//insert
@@ -305,6 +306,7 @@ Ext.onReady(function() {
 		initialdData:function(){
 			var issueID = ${issue.issueID};
 			var projectName = "${issue.projectName}";
+			var issueType = "${issue.issueType}";
 			/* load info of issue */
 			Ext.Ajax.request({
 				url:'ajaxGetIssueInfo.do',
@@ -317,9 +319,6 @@ Ext.onReady(function() {
 							form.addRelatonships(index, record);
 						}
 					}
-					else{
-						failure();
-					}
 				
 					var rs2 = attachFileReader.readRecords(response.responseXML);
 					if(rs2.success){
@@ -328,9 +327,6 @@ Ext.onReady(function() {
 							var record = rs2.records[index];
 							form.addFiles(index, record);
 						}
-					}
-					else{
-						failure();
 					}
 										
 					var rs3 = historyReader.readRecords(response.responseXML);
@@ -344,15 +340,12 @@ Ext.onReady(function() {
 							form.addHistory(index+1, record);
 						}
 					}
-					else{
-						failure();
-					}
 					
 				},
 				failure:function(response){
 					Ext.example.msg('Load Relationship', 'Load Relationship failure.');
 				},
-				params:{issueID: issueID, projectName: projectName}
+				params:{issueID: issueID, projectName: projectName, issueType: issueType}
 			});
 			
 		}

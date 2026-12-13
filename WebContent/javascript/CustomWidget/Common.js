@@ -63,7 +63,7 @@ var handlerReader = new Ext.data.XmlReader({
 
 
 var Relationship = Ext.data.Record.create([
-   'IssueID', 'RelationID', 'RelationType', 'RelationissueName'
+   'IssueID', 'RelationID', 'RelationType', 'RelationIssueType', 'RelationissueName'
 ]);
 
 /* Relationship XML Parser */

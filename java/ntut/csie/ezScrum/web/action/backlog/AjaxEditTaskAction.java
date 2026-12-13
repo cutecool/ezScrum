@@ -74,7 +74,7 @@ public class AjaxEditTaskAction extends PermissionAction {
 		StringBuilder result = new StringBuilder("");
 		result.append("<EditTask><Result>true</Result><Task>");
 		result.append("<Id>").append(task.getId()).append("</Id>");
-		result.append("<Link>").append("LINK").append("</Link>");
+		result.append("<Link>").append(Translation.buildIssueLinkXml(project.getName(), task.getId(), "Task")).append("</Link>");
 		result.append("<Name>").append(TranslateSpecialChar.translateXMLChar(task.getName())).append("</Name>");
 		result.append("<Estimate>").append(Translation.formatPoint(task.getEstimate())).append("</Estimate>");
 		result.append("<Actual>").append(Translation.formatPoint(task.getActual())).append("</Actual>");

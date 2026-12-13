@@ -290,14 +290,16 @@ public class SprintBacklogHelper {
 	 * path: AjaxShowStoryfromSprint.do class: AjaxShowStoryFromSprintAction
 	 */
 	public StringBuilder getStoriesInSprintResponseText(List<StoryObject> stories) {
+		String projectName = (mProject != null && mProject.getName() != null) ? mProject.getName() : "";
 		StringBuilder sb = new StringBuilder();
 		sb.append("<ExistingStories>");
 
 		for (StoryObject story : stories) {
-			long sprintId = story.getSprintId();
+			Long rawSprintId = story.getSprintId();
+			long sprintId = (rawSprintId != null) ? rawSprintId.longValue() : -1;
 			sb.append("<Story>");
 			sb.append("<Id>" + story.getId() + "</Id>");
-			sb.append("<Link></Link>");
+			sb.append("<Link>" + Translation.buildIssueLinkXml(projectName, story.getId(), "Story") + "</Link>");
 			sb.append("<Name>" + TranslateSpecialChar.translateXMLChar(story.getName())
 					+ "</Name>");
 			sb.append("<Value>" + story.getValue() + "</Value>");

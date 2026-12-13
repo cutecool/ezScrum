@@ -6,6 +6,7 @@ import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 
+import ntut.csie.ezScrum.dao.vo.ProjectObject;
 import ntut.csie.ezScrum.dao.vo.StoryObject;
 import ntut.csie.ezScrum.dao.vo.TaskObject;
 import ntut.csie.ezScrum.iteration.core.ScrumEnum;
@@ -53,7 +54,9 @@ public class SprintBacklogTreeStructure {
 		Tag = Translation.Join(story.getTags(), ", ");
 		Status = story.getStatusString();
 		Notes = HandleSpecialChar(story.getNotes());
-		Link = "";
+		ProjectObject project = story.getProjectId() > 0 ? ProjectObject.get(story.getProjectId()) : null;
+		String projectName = (project != null && project.getName() != null) ? project.getName() : "";
+		Link = Translation.buildIssueLink(projectName, story.getId(), "Story");
 		SprintID = String.valueOf(story.getSprintId());
 		ReleaseID = "";
 		
@@ -76,6 +79,9 @@ public class SprintBacklogTreeStructure {
 		Estimate = Translation.formatPoint(task.getEstimate());
 		Status = task.getStatusString();
 		Notes = task.getNotes();
+		ProjectObject project = task.getProjectId() > 0 ? ProjectObject.get(task.getProjectId()) : null;
+		String projectName = (project != null && project.getName() != null) ? project.getName() : "";
+		Link = Translation.buildIssueLink(projectName, task.getId(), "Task");
 		
 		leaf = true;
 		cls = "file";

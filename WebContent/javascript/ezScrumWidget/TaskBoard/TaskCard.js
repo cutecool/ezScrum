@@ -2,8 +2,7 @@
  * Task Card
  ******************************************************************************/
 function renderTaskTitle(record) {
-//	var value = makeIssueDetailUrl2(record.Link, record.Id);
-	var value = record.Id;
+	var value = makeIssueDetailUrl2(record.Link, record.Id);
 	return String.format('[Task]  #{0}', value);
 }
 
