@@ -97,6 +97,21 @@ public class RetrospectiveDao extends
 		});
 	}
 
+	public List<RetrospectiveObject> getRetrospectivesByProjectId(long projectId) throws DaoCheckException {
+		IQueryValueSet valueSet = new MySQLQuerySet();
+		valueSet.addTableName(RetrospectiveFieldConsts.TABLE_NAME);
+		valueSet.addEqualCondition(RetrospectiveFieldConsts.PROJECT_ID, projectId);
+		valueSet.setOrderBy(RetrospectiveFieldConsts.SPRINT_ID, IQueryValueSet.DESC_ORDER);
+
+		return executeQuery(valueSet.getPreparedSelectQuery(), result -> {
+			List<RetrospectiveObject> retrospectives = new ArrayList<>();
+			while (result.next()) {
+				retrospectives.add(convert(result));
+			}
+			return retrospectives;
+		});
+	}
+
 	private RetrospectiveObject convert(ResultSet result) throws SQLException{
 		RetrospectiveObject retrospective = new RetrospectiveObject();
 		retrospective.setId(result.getLong(RetrospectiveFieldConsts.ID))

@@ -26,7 +26,7 @@ var UnplannedItemStore = new Ext.data.Store({
 
 var UnplannedItemColumnModel = function () {
 	var columns = [
-		{dataIndex: 'Id',header: 'Id', width: 50, filterable: true/*, renderer: makeIssueDetailUrl*/},	//	makeIssueDetailUrl function in IssueGridPanelSupport.js
+		{dataIndex: 'Id',header: 'Id', width: 50, filterable: true, renderer: makeIssueDetailUrl},	//	makeIssueDetailUrl function in IssueGridPanelSupport.js
 		{dataIndex: 'Name',header: 'Name', width: 300},
 		{dataIndex: 'SprintID',header: 'SprintID', width: 50},
 		{dataIndex: 'Estimate',header: 'Estimate', width: 70},

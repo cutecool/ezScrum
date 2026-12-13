@@ -11,6 +11,7 @@ import ntut.csie.ezScrum.dao.vo.UnplannedObject;
 import ntut.csie.ezScrum.web.dataInfo.UnplannedInfo;
 import ntut.csie.ezScrum.web.mapper.UnplannedItemMapper;
 import ntut.csie.ezScrum.web.support.TranslateSpecialChar;
+import ntut.csie.ezScrum.web.support.Translation;
 
 public class UnplannedItemHelper {
 
@@ -71,45 +72,54 @@ public class UnplannedItemHelper {
 	
 	public StringBuilder getListXML(String selectedSprint) {
 		List<UnplannedObject> unplanneds = null;
+		String normalizedSprint = (selectedSprint != null) ? selectedSprint.trim() : "";
 		/**
 		 * 如果沒有指定 sprint 的 id，則以目前的 sprint 為準
 		 * 如果也沒有的話，則以最後一個 sprint 為準
 		 * 如果一個 sprint 都沒有的話，則回傳空的 unplanned list
 		 */ 
 		// Get all unplanneds
-		if (selectedSprint.equals("ALL")) {
+		if ("ALL".equalsIgnoreCase(normalizedSprint)) {
 			unplanneds = getAllUnplanneds();
 		}
 		// Get current sprint unplanneds
-		else if (selectedSprint.equals("")) {
+		else if (normalizedSprint.isEmpty()) {
 			SprintPlanHelper sprintPlanHelper = new SprintPlanHelper(mProject);
 			// if there is not current sprint, then get latest sprint
 			SprintObject sprint = sprintPlanHelper.getCurrentSprint();
+			if (sprint == null) {
+				sprint = sprintPlanHelper.getLatestSprint();
+			}
 			// The project has no any sprint
 			if (sprint == null) {
 				unplanneds = new ArrayList<>();
-				selectedSprint = "-1";
+				normalizedSprint = "-1";
 			} else {
 				unplanneds = getUnplannedsInSprint(sprint.getId());
-				selectedSprint = String.valueOf(sprint.getId());
+				normalizedSprint = String.valueOf(sprint.getId());
 			}
 		}
 		// Get select sprint unplanneds
 		else {
-			unplanneds = getUnplannedsInSprint(Long.parseLong(selectedSprint));
+			try {
+				unplanneds = getUnplannedsInSprint(Long.parseLong(normalizedSprint));
+			} catch (NumberFormatException e) {
+				unplanneds = new ArrayList<>();
+			}
 		}
 
 		// write stories to XML format
+		String projectName = (mProject != null && mProject.getName() != null) ? mProject.getName() : "";
 		StringBuilder result = new StringBuilder();
 
 		result.append("<UnplannedItems><Sprint>")
-			.append("<Id>").append(selectedSprint).append("</Id>")
-			.append("<Name>Sprint ").append(selectedSprint).append("</Name>")
+			.append("<Id>").append(normalizedSprint).append("</Id>")
+			.append("<Name>Sprint ").append(normalizedSprint).append("</Name>")
 			.append("</Sprint>");
 		for (UnplannedObject unplanned : unplanneds) {
 			result.append("<UnplannedItem>");
 			result.append("<Id>").append(unplanned.getObjectId()).append("</Id>");
-			result.append("<Link></Link>");
+			result.append("<Link>").append(Translation.buildIssueLinkXml(projectName, unplanned.getObjectId(), "Unplanned")).append("</Link>");
 			result.append("<Name>").append(TranslateSpecialChar.translateXMLChar(unplanned.getName())).append("</Name>");
 			result.append("<SprintID>").append(unplanned.getSprintObjectId()).append("</SprintID>");
 			result.append("<Estimate>").append(unplanned.getEstimation()).append("</Estimate>");

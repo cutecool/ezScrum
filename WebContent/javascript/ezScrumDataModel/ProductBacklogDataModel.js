@@ -61,7 +61,8 @@ var ProductBacklogCreateColModel = function() {
 		dataIndex: 'Id',
 		header: 'Id',
 		width: 50,
-		filterable: true
+		filterable: true,
+		renderer: makeIssueDetailUrl
 	}, {
 		dataIndex: 'Tag',
 		header: 'Tag',

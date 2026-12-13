@@ -108,6 +108,7 @@ var createReleaseStoryCloumns = function() {
 		dataIndex: 'Id',
 		header: 'ID',
 		width: 50,
+		renderer: makeIssueDetailUrl
 	}, {
 		dataIndex: 'Tag',
 		header: 'Tag',
@@ -193,7 +194,8 @@ var ReleaseBacklogColumns = function() {
 	var columns = [{
 		dataIndex: 'Id',
 		header: 'Story ID',
-		width: 60
+		width: 60,
+		renderer: makeIssueDetailUrl
 	}, {
 		dataIndex: 'Name',
 		header: 'Story Name',

@@ -48,13 +48,15 @@
 		
 		var m_issueID = "";
 		var m_projectID = "";
+		var m_issueType = "";
 		var url = new String(window.location);
 		var index=url.indexOf('?');  
         if(index!=-1){  
             url=url.substring(index+1);
             var urlJSON=Ext.urlDecode(url);
-            m_issueID=urlJSON.issueID;
-            m_projectID=urlJSON.projectName;
+            m_issueID=urlJSON.issueID || "";
+            m_projectID=urlJSON.projectName || "";
+            m_issueType=urlJSON.issueType || "";
         }
         
 		//the tab
@@ -67,13 +69,15 @@
 	        frame:true,
 	        items:[
 				{
-					id : 'Tab' + m_issueID,
+					id : 'Tab_' + m_issueType + '_' + m_issueID,
 					html : '<iframe src="viewIssueInfo.do?projectName='
-							+ m_projectID
+							+ encodeURIComponent(m_projectID)
 							+ '&issueID='
-							+ m_issueID
+							+ encodeURIComponent(m_issueID)
+							+ '&issueType='
+							+ encodeURIComponent(m_issueType)
 							+ '" width="100%" height="100%" frameborder="0" scrolling="auto"></iframe>',
-					title : 'Issue ' + m_issueID
+					title : (m_issueType ? m_issueType : 'Issue') + ' #' + m_issueID
 				}/*,
 				{
 					id : 'Issue_Commit_Logs' + m_issueID,
@@ -88,19 +92,23 @@
 					}
 				}*/
 			],
-			addTab: function(projectName, issueID) {
-				var tab = this.getItem('Tab' + issueID);
+			addTab: function(projectName, issueID, issueType) {
+				var type = issueType || "";
+				var tabId = 'Tab_' + type + '_' + issueID;
+				var tab = this.getItem(tabId);
 				if (tab) {
 					tab.show();
 				} else {
 					this.add({
-						id : 'Tab' + issueID,
+						id : tabId,
 						html : '<iframe src="viewIssueInfo.do?projectName='
-								+ projectName
+								+ encodeURIComponent(projectName || "")
 								+ '&issueID='
-								+ issueID
+								+ encodeURIComponent(issueID)
+								+ '&issueType='
+								+ encodeURIComponent(type)
 								+ '" width="100%" height="100%" frameborder="0" scrolling="auto"></iframe>',
-						title : 'Issue ' + issueID,
+						title : (type ? type : 'Issue') + ' #' + issueID,
 						closable : true
 					}).show();
 				}

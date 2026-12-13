@@ -346,6 +346,11 @@
 
 		<!-- Issue Detail Information page -->
         <action path="/showIssueInformation" forward="project.IssueInformation" />
+        <action path="/viewIssueInfo" type="ntut.csie.ezScrum.web.action.ShowIssueInformationAction">
+            <forward name="scrumIssue" path="viewScrumIssue.show" />
+            <forward name="error" path="/Error.jsp" />
+        </action>
+        <action path="/ajaxGetIssueInfo" type="ntut.csie.ezScrum.web.action.AjaxGetIssueInfoAction" />
 
 		<action path="/initialDatabase" type="ntut.csie.ezScrum.web.action.InitDatabaseAction" />
 		<action path="/createDatabase" type="ntut.csie.ezScrum.web.action.CreateDatabaseAction" />

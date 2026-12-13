@@ -48,11 +48,20 @@ public class GetSprintPlanComboInfoWithAllAction extends PermissionAction {
 
 		SprintObject currentSprint = null;
 
-		if (currentSprintId == null) {
+		if (currentSprintId == null || currentSprintId.trim().isEmpty() || "ALL".equalsIgnoreCase(currentSprintId.trim())) {
 			currentSprint = sprintPlanHelper.getCurrentSprint();
+			if (currentSprint == null) {
+				currentSprint = sprintPlanHelper.getLatestSprint();
+			}
 		} else {
-			currentSprint = sprintPlanHelper.getSprint(Long
-					.parseLong(currentSprintId));
+			try {
+				currentSprint = sprintPlanHelper.getSprint(Long.parseLong(currentSprintId.trim()));
+			} catch (NumberFormatException e) {
+				currentSprint = sprintPlanHelper.getCurrentSprint();
+				if (currentSprint == null) {
+					currentSprint = sprintPlanHelper.getLatestSprint();
+				}
+			}
 		}
 
 		SprintPlanUI sprintPlanUI = new SprintPlanUI(sprints, currentSprint);
@@ -68,13 +77,12 @@ public class GetSprintPlanComboInfoWithAllAction extends PermissionAction {
 		public SprintPlanUI(List<SprintObject> sprints, SprintObject currentSprint) {
 			this.CurrentSprint = new SprintPlanItem(currentSprint);
 
-			// 多一個 all 的選項
+			// 多一個 ALL 選項置頂，其餘 Sprint 維持由最新到最舊倒序排列
 			if (sprints != null && sprints.size() > 0) {
 				this.Sprints.add(new SprintPlanItem("ALL", "ALL"));
-			}
-
-			for (int i = sprints.size() - 1; i >= 0; i--) {
-				Sprints.add(new SprintPlanItem(sprints.get(i)));
+				for (SprintObject sprint : sprints) {
+					Sprints.add(new SprintPlanItem(sprint));
+				}
 			}
 		}
 	}

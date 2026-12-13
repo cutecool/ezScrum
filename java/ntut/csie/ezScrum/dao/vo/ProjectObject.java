@@ -13,6 +13,7 @@ import org.slf4j.LoggerFactory;
 import ntut.csie.ezScrum.dao.AccountDao;
 import ntut.csie.ezScrum.dao.ProjectDao;
 import ntut.csie.ezScrum.dao.ReleaseDao;
+import ntut.csie.ezScrum.dao.RetrospectiveDao;
 import ntut.csie.ezScrum.dao.SprintDao;
 import ntut.csie.ezScrum.dao.StoryDao;
 import ntut.csie.ezScrum.dao.TagDao;
@@ -190,6 +191,15 @@ public class ProjectObject implements IBaseObject {
 	public List<UnplannedObject> getUnplanneds() {
 		try {
 			return UnplannedDao.getInstance().getUnplannedsInProject(mId);
+		} catch (DaoCheckException e) {
+			logger.error("Error in ProjectObject: {}", e.getMessage(), e);
+		}
+		return Collections.emptyList();
+	}
+
+	public List<RetrospectiveObject> getRetrospectives() {
+		try {
+			return RetrospectiveDao.getInstance().getRetrospectivesByProjectId(mId);
 		} catch (DaoCheckException e) {
 			logger.error("Error in ProjectObject: {}", e.getMessage(), e);
 		}

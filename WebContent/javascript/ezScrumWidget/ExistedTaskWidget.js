@@ -40,7 +40,7 @@
     var createColModel = function () {
         var columns = [
         			sm,
-		            {dataIndex: 'Id',header: 'Id', width: 50,filterable: true/*, renderer: makeIssueDetailUrl*/},
+		            {dataIndex: 'Id',header: 'Id', width: 50,filterable: true, renderer: makeIssueDetailUrl},
 		            {dataIndex: 'Name',header: 'Name', width: 300},
 		            {dataIndex: 'Status',header: 'Status', width: 70},
 		            {dataIndex: 'Estimate',header: 'Estimate', width: 70},

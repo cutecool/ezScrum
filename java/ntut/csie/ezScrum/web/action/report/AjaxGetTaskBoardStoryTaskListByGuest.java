@@ -104,7 +104,9 @@ public class AjaxGetTaskBoardStoryTaskListByGuest extends Action {
 			Release = "";
 			Sprint = Long.toString(story.getSprintId());
 
-			Link = "";
+			ProjectObject proj = story.getProjectId() > 0 ? ProjectObject.get(story.getProjectId()) : null;
+			String projName = (proj != null && proj.getName() != null) ? proj.getName() : "";
+			Link = Translation.buildIssueLink(projName, story.getId(), "Story");
 			AttachFileList = getAttachFilePath(story, story.getAttachFiles());
 
 			if (!AttachFileList.isEmpty())

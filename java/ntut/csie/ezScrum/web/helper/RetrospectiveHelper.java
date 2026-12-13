@@ -1,21 +1,28 @@
 package ntut.csie.ezScrum.web.helper;
 
+import java.util.ArrayList;
+import java.util.Collections;
 import java.util.List;
 
 import ntut.csie.ezScrum.dao.vo.ProjectObject;
 import ntut.csie.ezScrum.dao.vo.RetrospectiveObject;
+import ntut.csie.ezScrum.dao.vo.SprintObject;
 import ntut.csie.ezScrum.web.dataInfo.RetrospectiveInfo;
 import ntut.csie.ezScrum.web.mapper.RetrospectiveMapper;
 import ntut.csie.ezScrum.web.support.TranslateSpecialChar;
+import ntut.csie.ezScrum.web.support.Translation;
 
 public class RetrospectiveHelper {
 	private RetrospectiveMapper mRetrospectiveMapper;
+	private ProjectObject mProject;
 
 	public RetrospectiveHelper(ProjectObject project) {
+		mProject = project;
 		mRetrospectiveMapper = new RetrospectiveMapper(project);
 	}
 
 	public RetrospectiveHelper(ProjectObject project, long sprintId) {
+		mProject = project;
 		mRetrospectiveMapper = new RetrospectiveMapper(project, sprintId);
 	}
 
@@ -54,9 +61,11 @@ public class RetrospectiveHelper {
 		result.append("<" + tag + "Retrospective><Result>true</Result><Retrospective>");
 		result.append("<Id>" + retrospective.getId() + "</Id>");
 
+		String projectName = (mProject != null && mProject.getName() != null) ? mProject.getName() : "";
+
 		// get的順序跟別人不一樣,先 Name再SprintID -> 前端認XML tag所以順序沒關係
 		if (actionType.equals("add") || actionType.equals("edit") || actionType.equals("get")) {
-			result.append("<Link>" + "/ezScrum/showIssueInformation.do?issueID=" + retrospective.getId() + "</Link>");
+			result.append("<Link>" + Translation.buildIssueLinkXml(projectName, retrospective.getId(), "Retrospective") + "</Link>");
 			result.append("<SprintID>" + retrospective.getSprintId() + "</SprintID>");
 			result.append("<Name>" + TranslateSpecialChar.translateXMLChar(retrospective.getName()) + "</Name>");
 			result.append("<Type>" + retrospective.getType() + "</Type>");
@@ -73,53 +82,66 @@ public class RetrospectiveHelper {
 
 	// 前端XML格式定義在: ShowRetrospective.jsp 之 變數 retrospectiveStore
 	public StringBuilder getListXML(String sprintId) {
-		// Good Retrospective 封裝成 XML 給 Ext 使用
-		List<RetrospectiveObject> goods = mRetrospectiveMapper.getRetrospectivesByType(RetrospectiveObject.TYPE_GOOD);
+		String projectName = (mProject != null && mProject.getName() != null) ? mProject.getName() : "";
+		String resolvedSprintId = (sprintId != null) ? sprintId.trim() : "";
+
+		if (resolvedSprintId.isEmpty() && mProject != null) {
+			SprintPlanHelper sprintPlanHelper = new SprintPlanHelper(mProject);
+			SprintObject currentSprint = sprintPlanHelper.getCurrentSprint();
+			if (currentSprint == null) {
+				currentSprint = sprintPlanHelper.getLatestSprint();
+			}
+			if (currentSprint != null) {
+				resolvedSprintId = String.valueOf(currentSprint.getId());
+			}
+		}
+
+		List<RetrospectiveObject> allRetrospectives;
+		if ("ALL".equalsIgnoreCase(resolvedSprintId)) {
+			allRetrospectives = mRetrospectiveMapper.getRetrospectivesByProject();
+		} else if (resolvedSprintId.isEmpty()) {
+			allRetrospectives = Collections.emptyList();
+		} else {
+			try {
+				long parsedSprintId = Long.parseLong(resolvedSprintId);
+				allRetrospectives = mRetrospectiveMapper.getRetrospectivesBySprint(parsedSprintId);
+			} catch (NumberFormatException e) {
+				allRetrospectives = Collections.emptyList();
+			}
+		}
+
+		List<RetrospectiveObject> goods = new ArrayList<>();
+		List<RetrospectiveObject> improvements = new ArrayList<>();
+		for (RetrospectiveObject item : allRetrospectives) {
+			if (RetrospectiveObject.TYPE_GOOD.equalsIgnoreCase(item.getType())) {
+				goods.add(item);
+			} else if (RetrospectiveObject.TYPE_IMPROVEMENT.equalsIgnoreCase(item.getType())) {
+				improvements.add(item);
+			}
+		}
 
 		StringBuilder result = new StringBuilder();
+		result.append("<Retrospectives><Sprint><Id>" + resolvedSprintId + "</Id><Name>Sprint #" + resolvedSprintId + "</Name></Sprint>");
 
-		result.append("<Retrospectives><Sprint><Id>" + sprintId + "</Id><Name>Sprint #" + sprintId + "</Name></Sprint>");
+		appendRetrospectiveItems(result, goods, projectName);
+		appendRetrospectiveItems(result, improvements, projectName);
 
-		String specialSprintId = "All";// 這個特殊的sprintID主要是為了抓出所有 good 和
-										// improve(待改善) 的 retrospective
-		for (int i = 0; i < goods.size(); i++) {
-			RetrospectiveObject good = goods.get(i);
-			// 如果sprintID是All則立即加入該筆retrospective如果不是則轉換到檢查good retrospectives
-			// 裡是否存在屬於該sprintID的retrospective
-			if (sprintId.equalsIgnoreCase(specialSprintId) || String.valueOf(good.getSprintId()).compareTo(sprintId) == 0) {
-				result.append("<Retrospective>");
-				result.append("<Id>" + good.getId() + "</Id>");
-				result.append("<Link></Link>");
-				result.append("<SprintID>" + good.getSprintId() + "</SprintID>");
-				result.append("<Name>" + TranslateSpecialChar.translateXMLChar(good.getName()) + "</Name>");
-				result.append("<Type>" + good.getType() + "</Type>");
-				result.append("<Description>" + TranslateSpecialChar.translateXMLChar(good.getDescription()) + "</Description>");
-				result.append("<Status>" + good.getStatus() + "</Status>");
-				result.append("</Retrospective>");
-			}
-		}
-		
-		// Improvement Retrospective 封裝成 XML 給 Ext 使用
-		List<RetrospectiveObject> improvements = mRetrospectiveMapper.getRetrospectivesByType(RetrospectiveObject.TYPE_IMPROVEMENT);
-
-		for (int i = 0; i < improvements.size(); i++) {
-			RetrospectiveObject improvement = improvements.get(i);
-			// 如果sprintID是All則立即加入該筆retrospective如果不是則轉換到檢查improve(待改善)
-			// retrospectives 裡是否存在屬於該sprintID的retrospective
-			if (sprintId.equalsIgnoreCase(specialSprintId) || String.valueOf(improvement.getSprintId()).compareTo(sprintId) == 0) {
-				result.append("<Retrospective>");
-				result.append("<Id>" + improvement.getId() + "</Id>");
-				result.append("<Link></Link>");
-				result.append("<SprintID>" + improvement.getSprintId() + "</SprintID>");
-				result.append("<Name>" + TranslateSpecialChar.translateXMLChar(improvement.getName()) + "</Name>");
-				result.append("<Type>" + improvement.getType() + "</Type>");
-				result.append("<Description>" + TranslateSpecialChar.translateXMLChar(improvement.getDescription()) + "</Description>");
-				result.append("<Status>" + improvement.getStatus() + "</Status>");
-				result.append("</Retrospective>");
-			}
-		}
 		result.append("</Retrospectives>");
 		return result;
+	}
+
+	private void appendRetrospectiveItems(StringBuilder result, List<RetrospectiveObject> items, String projectName) {
+		for (RetrospectiveObject item : items) {
+			result.append("<Retrospective>");
+			result.append("<Id>" + item.getId() + "</Id>");
+			result.append("<Link>" + Translation.buildIssueLinkXml(projectName, item.getId(), "Retrospective") + "</Link>");
+			result.append("<SprintID>" + item.getSprintId() + "</SprintID>");
+			result.append("<Name>" + TranslateSpecialChar.translateXMLChar(item.getName()) + "</Name>");
+			result.append("<Type>" + item.getType() + "</Type>");
+			result.append("<Description>" + TranslateSpecialChar.translateXMLChar(item.getDescription()) + "</Description>");
+			result.append("<Status>" + item.getStatus() + "</Status>");
+			result.append("</Retrospective>");
+		}
 	}
 
 }

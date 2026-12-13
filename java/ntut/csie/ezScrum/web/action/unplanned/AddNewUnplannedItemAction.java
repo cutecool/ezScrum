@@ -16,6 +16,7 @@ import ntut.csie.ezScrum.web.dataInfo.UnplannedInfo;
 import ntut.csie.ezScrum.web.helper.UnplannedItemHelper;
 import ntut.csie.ezScrum.web.support.SessionManager;
 import ntut.csie.ezScrum.web.support.TranslateSpecialChar;
+import ntut.csie.ezScrum.web.support.Translation;
 import ntut.csie.jcis.core.util.DateUtil;
 
 public class AddNewUnplannedItemAction extends PermissionAction {
@@ -73,7 +74,7 @@ public class AddNewUnplannedItemAction extends PermissionAction {
 		result.append("<AddUnplannedItem><Result>success</Result>")
 			  .append("<UnplannedItem>")
 			  .append("<Id>").append(unplannedItem.getObjectId()).append("</Id>")
-			  .append("<Link></Link>")
+			  .append("<Link>").append(Translation.buildIssueLinkXml(project.getName(), unplannedItem.getObjectId(), "Unplanned")).append("</Link>")
 			  .append("<Name>").append(TranslateSpecialChar.translateXMLChar(unplannedItem.getName())).append("</Name>")
 			  .append("<SprintID>").append(unplannedItem.getSprintObjectId()).append("</SprintID>")
 			  .append("<Estimate>").append(unplannedItem.getEstimation()).append("</Estimate>")

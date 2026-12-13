@@ -38,7 +38,7 @@ var DateColumnStore = new Ext.data.Store({
 //================= Tree Structure info ================ 
 var SprintBacklogColumns = 
 [
-	{dataIndex: 'ID', header: 'ID', align: 'center', width: 80, filterable: true/*, renderer: makeIssueDetailUrl*/},
+	{dataIndex: 'ID', header: 'ID', align: 'center', width: 80, filterable: true, tpl: new Ext.XTemplate('<tpl if="Link"><a href="{Link}" target="_blank">{ID}</a></tpl><tpl if="!Link">{ID}</tpl>')},
 	{dataIndex: 'Tag', header: 'Tag', align: 'center', width: 100},
 	{dataIndex: 'Name', header: 'Name', align: 'left', width: 400},
 	{dataIndex: 'Importance', header: 'Importance',	align: 'center', width: 70},

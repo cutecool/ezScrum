@@ -37,7 +37,7 @@ var ExistedStory_Filter = new Ext.ux.grid.GridFilters({
 var ExistedStoryColumnModel = function() {
     var columns = [
 		ExistedStory_Expander, ExistedStory_CheckBoxModel,
-		{dataIndex: 'Id',header: 'Id', width: 30, filterable: true/*, renderer: makeIssueDetailUrl*/},
+		{dataIndex: 'Id',header: 'Id', width: 30, filterable: true, renderer: makeIssueDetailUrl},
 		{dataIndex: 'Tag',header: 'Tag', width: 30},
 		{dataIndex: 'Name',header: 'Name', width: 300},
 		{dataIndex: 'Release',header: 'Release', width: 50},

@@ -15,6 +15,7 @@ import ntut.csie.ezScrum.dao.vo.UnplannedObject;
 import ntut.csie.ezScrum.web.helper.UnplannedItemHelper;
 import ntut.csie.ezScrum.web.support.SessionManager;
 import ntut.csie.ezScrum.web.support.TranslateSpecialChar;
+import ntut.csie.ezScrum.web.support.Translation;
 
 public class ShowEditUnplannedItemAction extends Action {
 	
@@ -33,7 +34,7 @@ public class ShowEditUnplannedItemAction extends Action {
 		StringBuilder result = new StringBuilder();
 		result.append("<EditUnplannedItem><UnplannedItem>")
 		  .append("<Id>").append(unplanned.getObjectId()).append("</Id>")
-		  .append("<Link></Link>")
+		  .append("<Link>").append(Translation.buildIssueLinkXml(project.getName(), unplanned.getObjectId(), "Unplanned")).append("</Link>")
 		  .append("<Name>").append(TranslateSpecialChar.translateXMLChar(unplanned.getName())).append("</Name>")
 		  .append("<SprintID>").append(unplanned.getSprintObjectId()).append("</SprintID>")
 		  .append("<Estimate>").append(unplanned.getEstimation()).append("</Estimate>")
