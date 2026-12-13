@@ -38,8 +38,9 @@ public class StoryDao extends AbstractDao<StoryObject, StoryObject> {
 		valueSet.addInsertValue(StoryFieldConsts.VALUE, story.getValue());
 		valueSet.addInsertValue(StoryFieldConsts.NOTES, story.getNotes());
 		valueSet.addInsertValue(StoryFieldConsts.HOW_TO_DEMO, story.getHowToDemo());
+		Long sprintId = (story.getSprintId() != null && story.getSprintId() > 0) ? story.getSprintId() : null;
 		valueSet.addInsertValue(StoryFieldConsts.PROJECT_ID, story.getProjectId());
-		valueSet.addInsertValue(StoryFieldConsts.SPRINT_ID, story.getSprintId());
+		valueSet.addInsertValue(StoryFieldConsts.SPRINT_ID, sprintId);
 		valueSet.addInsertValue(StoryFieldConsts.CREATE_TIME, currentTime);
 		valueSet.addInsertValue(StoryFieldConsts.UPDATE_TIME, currentTime);
 		
@@ -72,8 +73,9 @@ public class StoryDao extends AbstractDao<StoryObject, StoryObject> {
 		valueSet.addInsertValue(StoryFieldConsts.IMPORTANCE, story.getImportance());
 		valueSet.addInsertValue(StoryFieldConsts.VALUE, story.getValue());
 		valueSet.addInsertValue(StoryFieldConsts.NOTES, story.getNotes());
+		Long sprintId = (story.getSprintId() != null && story.getSprintId() > 0) ? story.getSprintId() : null;
 		valueSet.addInsertValue(StoryFieldConsts.HOW_TO_DEMO, story.getHowToDemo());
-		valueSet.addInsertValue(StoryFieldConsts.SPRINT_ID, story.getSprintId());
+		valueSet.addInsertValue(StoryFieldConsts.SPRINT_ID, sprintId);
 		valueSet.addInsertValue(StoryFieldConsts.UPDATE_TIME, updateTime);
 		valueSet.addEqualCondition(StoryFieldConsts.ID, story.getId());
 		

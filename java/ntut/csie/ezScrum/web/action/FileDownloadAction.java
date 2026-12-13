@@ -3,6 +3,7 @@ package ntut.csie.ezScrum.web.action;
 import java.io.ByteArrayInputStream;
 import java.io.File;
 import java.io.InputStream;
+import java.io.OutputStream;
 
 import javax.servlet.http.HttpServletRequest;
 import javax.servlet.http.HttpServletResponse;
@@ -17,11 +18,37 @@ import ntut.csie.ezScrum.web.helper.ProjectHelper;
 import ntut.csie.ezScrum.web.support.SessionManager;
 
 import org.apache.struts.action.ActionForm;
+import org.apache.struts.action.ActionForward;
 import org.apache.struts.action.ActionMapping;
 import org.apache.struts.actions.DownloadAction;
 
 
 public class FileDownloadAction extends DownloadAction {
+	@Override
+	public ActionForward execute(ActionMapping mapping, ActionForm form,
+			HttpServletRequest request, HttpServletResponse response) throws Exception {
+		StreamInfo info = getStreamInfo(mapping, form, request, response);
+		if (info == null) {
+			return null;
+		}
+		String contentType = info.getContentType();
+		if (contentType != null) {
+			response.setContentType(contentType);
+		}
+		try (InputStream stream = info.getInputStream()) {
+			if (stream != null) {
+				OutputStream out = response.getOutputStream();
+				byte[] buffer = new byte[8192];
+				int bytesRead;
+				while ((bytesRead = stream.read(buffer)) != -1) {
+					out.write(buffer, 0, bytesRead);
+				}
+				out.flush();
+			}
+		}
+		return null;
+	}
+
 	protected StreamInfo getStreamInfo(ActionMapping mapping, ActionForm form,
 	        HttpServletRequest request, HttpServletResponse response) throws Exception {
 		IUserSession session = (IUserSession) request.getSession().getAttribute("UserSession");

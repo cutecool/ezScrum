@@ -461,6 +461,10 @@ public class StoryObject implements IBaseObject {
 		return false;
 	}
 	
+	private static long normalizeSprintId(Long sprintId) {
+		return (sprintId == null || sprintId <= 0) ? DEFAULT_VALUE : sprintId.longValue();
+	}
+
 	private void doCreate() {
 		try {
 			storyObjectId = StoryDao.getInstance().create(this);
@@ -471,9 +475,10 @@ public class StoryObject implements IBaseObject {
 		reload();
 		
 		addHistory(HistoryType.CREATE_STORY, "", String.valueOf(storyObjectId), mCreateTime);
-		if (sprintId != DEFAULT_VALUE) {
+		long normalizedSprintId = normalizeSprintId(sprintId);
+		if (normalizedSprintId != DEFAULT_VALUE) {
 			// Append this story to sprint
-			addHistory(HistoryType.APPEND_TO_SPRINT, "", String.valueOf(sprintId), mCreateTime);
+			addHistory(HistoryType.APPEND_TO_SPRINT, "", String.valueOf(normalizedSprintId), mCreateTime);
 		}
 	}
 	
@@ -504,16 +509,18 @@ public class StoryObject implements IBaseObject {
 		if (mStatus != oldStory.getStatus()) {
 			addHistory(HistoryType.STATUS, oldStory.getStatus(), mStatus);
 		}
-		if (sprintId != oldStory.getSprintId()) {
-			if (sprintId == DEFAULT_VALUE) {
+		long newSprintId = normalizeSprintId(sprintId);
+		long oldSprintId = normalizeSprintId(oldStory.getSprintId());
+		if (newSprintId != oldSprintId) {
+			if (newSprintId == DEFAULT_VALUE) {
 				// Remove this story from sprint
-				addHistory(HistoryType.REMOVE_FROM_SPRINT, "", String.valueOf(oldStory.getSprintId()));				
-			} else if (sprintId != DEFAULT_VALUE) {
+				addHistory(HistoryType.REMOVE_FROM_SPRINT, "", String.valueOf(oldSprintId));
+			} else {
 				// Append this story to sprint
-				if (oldStory.getSprintId() != DEFAULT_VALUE) {
-					addHistory(HistoryType.REMOVE_FROM_SPRINT, "", String.valueOf(oldStory.getSprintId()));
+				if (oldSprintId != DEFAULT_VALUE) {
+					addHistory(HistoryType.REMOVE_FROM_SPRINT, "", String.valueOf(oldSprintId));
 				}
-				addHistory(HistoryType.APPEND_TO_SPRINT, "", String.valueOf(sprintId));
+				addHistory(HistoryType.APPEND_TO_SPRINT, "", String.valueOf(newSprintId));
 			}
 		}
 	}
@@ -544,16 +551,18 @@ public class StoryObject implements IBaseObject {
 		if (mStatus != oldStory.getStatus()) {
 			addHistory(HistoryType.STATUS, oldStory.getStatus(), mStatus, specificTime);
 		}
-		if (sprintId != oldStory.getSprintId()) {
-			if (sprintId == DEFAULT_VALUE) {
+		long newSprintId = normalizeSprintId(sprintId);
+		long oldSprintId = normalizeSprintId(oldStory.getSprintId());
+		if (newSprintId != oldSprintId) {
+			if (newSprintId == DEFAULT_VALUE) {
 				// Remove this story from sprint
-				addHistory(HistoryType.REMOVE_FROM_SPRINT, "", String.valueOf(oldStory.getSprintId()), specificTime);				
-			} else if (sprintId != DEFAULT_VALUE) {
+				addHistory(HistoryType.REMOVE_FROM_SPRINT, "", String.valueOf(oldSprintId), specificTime);
+			} else {
 				// Append this story to sprint
-				if (oldStory.getSprintId() != DEFAULT_VALUE) {
-					addHistory(HistoryType.REMOVE_FROM_SPRINT, "", String.valueOf(oldStory.getSprintId()), specificTime);
+				if (oldSprintId != DEFAULT_VALUE) {
+					addHistory(HistoryType.REMOVE_FROM_SPRINT, "", String.valueOf(oldSprintId), specificTime);
 				}
-				addHistory(HistoryType.APPEND_TO_SPRINT, "", String.valueOf(sprintId), specificTime);
+				addHistory(HistoryType.APPEND_TO_SPRINT, "", String.valueOf(newSprintId), specificTime);
 			}
 		}
 	}
