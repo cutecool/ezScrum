@@ -1,4 +1,4 @@
-package ntut.csie.ezScrum.web.action.v180;
+package ntut.csie.ezScrum.web.action;
 
 import java.text.SimpleDateFormat;
 import java.util.ArrayList;
@@ -27,7 +27,7 @@ import ntut.csie.ezScrum.dao.vo.TaskObject;
  *    whole number point formatting, and Handler nick_name display.
  * 3. /getSprintBurndownChartData: ensuring closed tasks still contribute to RealPoint before their close date.
  */
-public class IssueHistoryAndRemainsActionIntegrationTest extends AbstractV180ActionIntegrationTest {
+public class IssueHistoryAndRemainsActionIntegrationTest extends AbstractActionIntegrationTest {
 
 	public IssueHistoryAndRemainsActionIntegrationTest(String testName) {
 		super(testName);

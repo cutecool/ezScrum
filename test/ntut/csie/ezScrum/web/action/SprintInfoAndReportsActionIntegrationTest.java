@@ -1,4 +1,4 @@
-package ntut.csie.ezScrum.web.action.v180;
+package ntut.csie.ezScrum.web.action;
 
 import org.codehaus.jettison.json.JSONObject;
 
@@ -16,7 +16,7 @@ import ntut.csie.ezScrum.dao.vo.StoryObject;
  * 3. /showRemainingReport & /showScheduleReport: active sprint, non-numeric sprintID fallback,
  *    PID query parameter fallback without Referer, and fallback when today is outside all sprints.
  */
-public class SprintInfoAndReportsActionIntegrationTest extends AbstractV180ActionIntegrationTest {
+public class SprintInfoAndReportsActionIntegrationTest extends AbstractActionIntegrationTest {
 
 	public SprintInfoAndReportsActionIntegrationTest(String testName) {
 		super(testName);

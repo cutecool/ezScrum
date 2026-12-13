@@ -1,4 +1,4 @@
-package ntut.csie.ezScrum.web.action.v180;
+package ntut.csie.ezScrum.web.action;
 
 import java.util.List;
 
@@ -17,7 +17,7 @@ import ntut.csie.ezScrum.dao.vo.TaskObject;
  * case-insensitive alphabetical sorting, elimination of JSON leak in Handler combo,
  * dual resolution (nick_name + account/User ID), and clean decimal point formatting.
  */
-public class TaskBoardUserNameActionIntegrationTest extends AbstractV180ActionIntegrationTest {
+public class TaskBoardUserNameActionIntegrationTest extends AbstractActionIntegrationTest {
 
 	public TaskBoardUserNameActionIntegrationTest(String testName) {
 		super(testName);

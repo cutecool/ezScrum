@@ -1,4 +1,4 @@
-package ntut.csie.ezScrum.web.action.v180;
+package ntut.csie.ezScrum.web.action;
 
 import java.io.ByteArrayOutputStream;
 import java.io.File;
@@ -22,7 +22,7 @@ import ntut.csie.ezScrum.dao.vo.TagObject;
  * Action-level integration tests for Product Backlog batch queries (tags & attachments),
  * null sprint_id handling, attachment FilePath projectName fix, and DB LONGBLOB download streaming.
  */
-public class ProductBacklogAndAttachmentActionIntegrationTest extends AbstractV180ActionIntegrationTest {
+public class ProductBacklogAndAttachmentActionIntegrationTest extends AbstractActionIntegrationTest {
 
 	public ProductBacklogAndAttachmentActionIntegrationTest(String testName) {
 		super(testName);

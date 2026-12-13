@@ -1,4 +1,4 @@
-package ntut.csie.ezScrum.web.action.v180;
+package ntut.csie.ezScrum.web.action;
 
 import java.util.Map;
 
@@ -15,7 +15,7 @@ import ntut.csie.ezScrum.web.form.LogonForm;
  * Action-level integration tests verifying system admin global visibility and access
  * when admin exists only in the `system` table and has zero rows in `project_role`.
  */
-public class AdminGlobalAccessActionIntegrationTest extends AbstractV180ActionIntegrationTest {
+public class AdminGlobalAccessActionIntegrationTest extends AbstractActionIntegrationTest {
 
 	public AdminGlobalAccessActionIntegrationTest(String testName) {
 		super(testName);

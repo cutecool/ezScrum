@@ -1,4 +1,4 @@
-package ntut.csie.ezScrum.web.action.v180;
+package ntut.csie.ezScrum.web.action;
 
 import java.io.File;
 import java.sql.SQLException;
@@ -27,14 +27,14 @@ import servletunit.struts.MockStrutsTestCase;
  * Uses real MySQL (unit_test DB via Configuration testMode) and Struts MockStrutsTestCase,
  * initializing schema once per JVM and truncating all tables between tests for fast isolation.
  */
-public abstract class AbstractV180ActionIntegrationTest extends MockStrutsTestCase {
+public abstract class AbstractActionIntegrationTest extends MockStrutsTestCase {
 
 	private static boolean sSchemaInitialized = false;
 
 	protected Configuration mConfig;
 	protected InitialSQL mInitialSql;
 
-	public AbstractV180ActionIntegrationTest(String testName) {
+	public AbstractActionIntegrationTest(String testName) {
 		super(testName);
 	}
 

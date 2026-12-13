@@ -1,4 +1,4 @@
-package ntut.csie.ezScrum.web.action.v180;
+package ntut.csie.ezScrum.web.action;
 
 import org.codehaus.jettison.json.JSONObject;
 
@@ -13,7 +13,7 @@ import ntut.csie.ezScrum.web.form.LogonForm;
  * Action-level integration tests for PBKDF2 login with transparent MD5 upgrade (/logonSubmit)
  * and dynamic System_Version / System_Copyright_Year loading (/GetTopTitleInfo).
  */
-public class LogonAndTopTitleActionIntegrationTest extends AbstractV180ActionIntegrationTest {
+public class LogonAndTopTitleActionIntegrationTest extends AbstractActionIntegrationTest {
 
 	public LogonAndTopTitleActionIntegrationTest(String testName) {
 		super(testName);
