@@ -1,7 +1,6 @@
 package ntut.csie.ezScrum.web.action.report;
 
 import java.text.SimpleDateFormat;
-import java.util.Collections;
 import java.util.Date;
 import java.util.List;
 
@@ -42,14 +41,11 @@ public class ShowRemainingReportAction extends Action {
 		String category = request.getParameter("type");
 		String date = request.getParameter("Date");
 
-		if (category == null) {
-			category = ScrumEnum.TASK_ISSUE_TYPE; // default category
-		}
+		category = RemainingWorkReport.normalizeCategory(category);
 
 		SprintPlanHelper sprintPlanHelper = new SprintPlanHelper(project);
 		List<SprintObject> sprints = sprintPlanHelper.getSprints();
-		Collections.reverse(sprints); // 資料反轉、倒序
-		request.setAttribute("SprintPlans", sprints); // set sprint combo
+		request.setAttribute("SprintPlans", sprints); // newest sprint first (descending)
 
 		// 專案中目前沒有存在 sprint
 		if (sprints.isEmpty()) {
@@ -59,9 +55,7 @@ public class ShowRemainingReportAction extends Action {
 			return mapping.findForward("displayMessage");
 		}
 
-		String[] TypeList = new String[] { ScrumEnum.TASK_ISSUE_TYPE,
-				ScrumEnum.STORY_ISSUE_TYPE, ScrumEnum.ISSUE_ISSUE_TYPE,
-				ScrumEnum.BUG_ISSUE_TYPE, ScrumEnum.FEATURE_ISSUE_TYPE };
+		String[] TypeList = RemainingWorkReport.REPORT_TYPES;
 
 		request.setAttribute("TypeList", TypeList);
 		request.setAttribute("type", category); // set catetory combo

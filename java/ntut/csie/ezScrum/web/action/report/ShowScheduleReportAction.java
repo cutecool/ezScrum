@@ -1,6 +1,5 @@
 package ntut.csie.ezScrum.web.action.report;
 
-import java.util.Collections;
 import java.util.List;
 
 import javax.servlet.http.HttpServletRequest;
@@ -63,8 +62,7 @@ public class ShowScheduleReportAction extends Action {
 
 		SprintPlanHelper sprintPlanHelper = new SprintPlanHelper(project);
 		List<SprintObject> sprints = sprintPlanHelper.getSprints();
-		Collections.reverse(sprints); // 資料反轉、倒序
-		request.setAttribute("SprintPlans", sprints); // set sprint combo
+		request.setAttribute("SprintPlans", sprints); // newest sprint first (descending)
 
 		AccountObject account = session.getAccount();
 		ScrumRole scrumRole = new ScrumRoleLogic().getScrumRole(project,
