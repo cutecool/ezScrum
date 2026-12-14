@@ -27,11 +27,13 @@ public class ShowSprintBacklogListInfoAction extends Action {
 
 		ProjectObject projectObject = (ProjectObject) SessionManager.getProjectObject(request);
 		String sprintIdString = request.getParameter("sprintID");
-		long sprintId;
-		if (sprintIdString == null) {
-			sprintId = -1;
-		} else {
-			sprintId = Long.parseLong(sprintIdString);
+		long sprintId = -1;
+		if (sprintIdString != null && !sprintIdString.trim().isEmpty()) {
+			try {
+				sprintId = Long.parseLong(sprintIdString.trim());
+			} catch (NumberFormatException e) {
+				sprintId = -1;
+			}
 		}
 
 		SprintBacklogHelper sprintBacklogHelper = new SprintBacklogHelper(projectObject, sprintId);

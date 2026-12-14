@@ -83,7 +83,7 @@ public class UnplannedItemHelper {
 			unplanneds = getAllUnplanneds();
 		}
 		// Get current sprint unplanneds
-		else if (normalizedSprint.isEmpty()) {
+		else if (normalizedSprint.isEmpty() || "null".equalsIgnoreCase(normalizedSprint)) {
 			SprintPlanHelper sprintPlanHelper = new SprintPlanHelper(mProject);
 			// if there is not current sprint, then get latest sprint
 			SprintObject sprint = sprintPlanHelper.getCurrentSprint();

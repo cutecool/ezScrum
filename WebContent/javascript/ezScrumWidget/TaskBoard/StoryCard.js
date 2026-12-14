@@ -9,8 +9,8 @@ function renderStoryTitle(record) {
 function renderStoryHeader(record, edit, history, upload) {
 	return String.format(
 			'<table class="StoryCard_Header">' + 
-				'<td><h2>{0}</h2></td>'	+
-				'<td align="right">{1}{2}{3}</td>' + 
+				'<tr><td><h2>{0}</h2></td>'	+
+				'<td align="right" class="StoryCard_HeaderIcons">{1}{2}{3}</td></tr>' + 
 			'</table>',
 			renderStoryTitle(record), edit, history, upload);
 }
@@ -83,6 +83,8 @@ function createStoryCard(story) {
 		id			: 'Story:' + story.id,	// for front-end
 		stroyId		: story.id,  // for back-end
 		data		: story,
+		cls			: 'TaskBoard_Card',
+		autoHeight	: true,
 		bodyBorder	: false,
 		border		: false,
 		items		: [{

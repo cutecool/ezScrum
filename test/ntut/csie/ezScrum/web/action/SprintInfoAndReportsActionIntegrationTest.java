@@ -8,9 +8,11 @@ import ntut.csie.ezScrum.dao.enums.RoleEnum;
 import ntut.csie.ezScrum.dao.enums.UnplannedStatus;
 import ntut.csie.ezScrum.dao.vo.AccountObject;
 import ntut.csie.ezScrum.dao.vo.ProjectObject;
+import ntut.csie.ezScrum.dao.vo.RetrospectiveObject;
 import ntut.csie.ezScrum.dao.vo.SprintObject;
 import ntut.csie.ezScrum.dao.vo.StoryObject;
 import ntut.csie.ezScrum.dao.vo.UnplannedObject;
+import ntut.csie.ezScrum.iteration.core.ScrumEnum;
 import ntut.csie.ezScrum.web.control.RemainingWorkReport;
 
 /**
@@ -257,5 +259,153 @@ public class SprintInfoAndReportsActionIntegrationTest extends AbstractActionInt
 		assertEquals(sprintNewest.getId(), scheduleSprints.get(0).getId());
 		assertEquals(sprintMid.getId(), scheduleSprints.get(1).getId());
 		assertEquals(sprintOld.getId(), scheduleSprints.get(2).getId());
+	}
+
+	public void testDefaultLatestSprintOnBoundaryDayAndEmptyParamsAcrossAllPages() throws Exception {
+		ProjectObject project = createDbProject("BND_SPR_PROJ", "Boundary Sprint Project");
+		AccountObject sm = createProjectMember("sm_bnd", "Scrum Master", "Pass1234!", project, RoleEnum.ScrumMaster);
+
+		// Old sprint ends today (00:00:00); new sprint starts today (00:00:00) -> boundary day overlap!
+		SprintObject sprintOld = createSprint(project, "Old Ending Today Sprint", -13, 2);
+		SprintObject sprintNew = createSprint(project, "New Starting Today Sprint", 0, 2);
+
+		createStory(project, sprintOld.getId(), "Old Sprint Story", 3, 80, 40);
+		createStory(project, sprintNew.getId(), "New Sprint Story", 5, 90, 50);
+
+		RetrospectiveObject oldRetro = new RetrospectiveObject(project.getId());
+		oldRetro.setSprintId(sprintOld.getId()).setName("Old Sprint Retro").setDescription("Old retro").setType(ScrumEnum.GOOD_ISSUE_TYPE).save();
+		RetrospectiveObject newRetro = new RetrospectiveObject(project.getId());
+		newRetro.setSprintId(sprintNew.getId()).setName("New Sprint Retro").setDescription("New retro").setType(ScrumEnum.GOOD_ISSUE_TYPE).save();
+
+		new UnplannedObject().setProjectObjectId(project.getId()).setSprintObjectId(sprintOld.getId())
+				.setName("Old Sprint Unplanned").setNotes("Old").setEstimation(2).setActual(0).setStatus(UnplannedStatus.NEW).save();
+		new UnplannedObject().setProjectObjectId(project.getId()).setSprintObjectId(sprintNew.getId())
+				.setName("New Sprint Unplanned").setNotes("New").setEstimation(3).setActual(0).setStatus(UnplannedStatus.NEW).save();
+
+		loginSession(sm);
+
+		// 1. Summary (/GetTaskBoardDescription) -> must select sprintNew, not sprintOld
+		setRequestPathInfo("/GetTaskBoardDescription");
+		request.setHeader("Referer", "?PID=" + project.getName());
+		actionPerform();
+		verifyNoActionErrors();
+		JSONObject summaryDesc = new JSONObject(response.getWriterBuffer().toString());
+		assertEquals(String.valueOf(sprintNew.getId()), summaryDesc.getString("ID"));
+		assertEquals("New Starting Today Sprint", summaryDesc.getString("SprintGoal"));
+
+		// 2. Sprint Backlog (/GetSprintsComboInfo, /showSprintBacklog2 with missing/empty sprintID)
+		resetRequestForNextAction("/GetSprintsComboInfo");
+		request.setHeader("Referer", "?PID=" + project.getName());
+		addRequestParameter("SprintID", "");
+		actionPerform();
+		verifyNoActionErrors();
+		JSONObject sbCombo = new JSONObject(response.getWriterBuffer().toString());
+		assertEquals(String.valueOf(sprintNew.getId()), sbCombo.getJSONObject("CurrentSprint").getString("Id"));
+
+		resetRequestForNextAction("/showSprintBacklog2");
+		request.setHeader("Referer", "?PID=" + project.getName());
+		actionPerform();
+		verifyNoActionErrors();
+		JSONObject sbData = new JSONObject(response.getWriterBuffer().toString());
+		assertEquals(sprintNew.getId(), sbData.getJSONObject("Sprint").getLong("Id"));
+
+		resetRequestForNextAction("/showSprintBacklog2");
+		request.setHeader("Referer", "?PID=" + project.getName());
+		addRequestParameter("sprintID", "");
+		actionPerform();
+		verifyNoActionErrors();
+		JSONObject sbDataBlank = new JSONObject(response.getWriterBuffer().toString());
+		assertEquals(sprintNew.getId(), sbDataBlank.getJSONObject("Sprint").getLong("Id"));
+
+		// 3. TaskBoard (/GetSprintInfoForTaskBoard & /getTaskBoardStoryTaskList with empty SprintID)
+		resetRequestForNextAction("/GetSprintInfoForTaskBoard");
+		request.setHeader("Referer", "?PID=" + project.getName());
+		addRequestParameter("SprintID", "");
+		actionPerform();
+		verifyNoActionErrors();
+		JSONObject tbInfo = new JSONObject(response.getWriterBuffer().toString());
+		assertEquals("New Starting Today Sprint", tbInfo.getString("SprintGoal"));
+
+		resetRequestForNextAction("/getTaskBoardStoryTaskList");
+		request.setHeader("Referer", "?PID=" + project.getName());
+		addRequestParameter("sprintID", "");
+		addRequestParameter("UserID", "ALL");
+		actionPerform();
+		verifyNoActionErrors();
+		String tbCardsJson = response.getWriterBuffer().toString();
+		assertTrue("TaskBoard cards must include new sprint story", tbCardsJson.contains("New Sprint Story"));
+		assertFalse("TaskBoard cards must not return old sprint story", tbCardsJson.contains("Old Sprint Story"));
+
+		// 4. Retrospective (/GetSprintsComboInfoAll & /showRetrospective2 with missing / "null" sprintID)
+		resetRequestForNextAction("/GetSprintsComboInfoAll");
+		request.setHeader("Referer", "?PID=" + project.getName());
+		actionPerform();
+		verifyNoActionErrors();
+		JSONObject retroCombo = new JSONObject(response.getWriterBuffer().toString());
+		assertEquals(String.valueOf(sprintNew.getId()), retroCombo.getJSONObject("CurrentSprint").getString("Id"));
+
+		resetRequestForNextAction("/showRetrospective2");
+		request.setHeader("Referer", "?PID=" + project.getName());
+		addRequestParameter("sprintID", "null");
+		actionPerform();
+		verifyNoActionErrors();
+		String retroXml = response.getWriterBuffer().toString();
+		assertTrue("Retrospective must include new sprint item", retroXml.contains("New Sprint Retro"));
+		assertFalse("Retrospective must not include old sprint item", retroXml.contains("Old Sprint Retro"));
+
+		// 5. Unplanned (/GetUnplannedItems with missing / "null" SprintID)
+		resetRequestForNextAction("/GetUnplannedItems");
+		request.setHeader("Referer", "?PID=" + project.getName());
+		addRequestParameter("SprintID", "null");
+		actionPerform();
+		verifyNoActionErrors();
+		String unplannedXml = response.getWriterBuffer().toString();
+		assertTrue("Unplanned must default to new sprint id", unplannedXml.contains("<Id>" + sprintNew.getId() + "</Id>"));
+		assertTrue("Unplanned must include new sprint item", unplannedXml.contains("New Sprint Unplanned"));
+		assertFalse("Unplanned must not include old sprint item", unplannedXml.contains("Old Sprint Unplanned"));
+	}
+
+	public void testDefaultLatestSprintFallbackWhenAllSprintsAreInThePast() throws Exception {
+		ProjectObject project = createDbProject("PAST_DEF_PROJ", "Past Default Sprint Project");
+		AccountObject sm = createProjectMember("sm_past", "Scrum Master", "Pass1234!", project, RoleEnum.ScrumMaster);
+
+		SprintObject sprintOlder = createSprint(project, "Older Past Sprint", -42, 2);
+		SprintObject sprintLatest = createSprint(project, "Latest Past Sprint", -28, 2);
+
+		loginSession(sm);
+
+		// Summary
+		setRequestPathInfo("/GetTaskBoardDescription");
+		request.setHeader("Referer", "?PID=" + project.getName());
+		actionPerform();
+		verifyNoActionErrors();
+		JSONObject summaryDesc = new JSONObject(response.getWriterBuffer().toString());
+		assertEquals(String.valueOf(sprintLatest.getId()), summaryDesc.getString("ID"));
+		assertEquals("Latest Past Sprint", summaryDesc.getString("SprintGoal"));
+
+		// Sprint Backlog & TaskBoard Combo
+		resetRequestForNextAction("/GetSprintsComboInfo");
+		request.setHeader("Referer", "?PID=" + project.getName());
+		actionPerform();
+		verifyNoActionErrors();
+		JSONObject combo = new JSONObject(response.getWriterBuffer().toString());
+		assertEquals(String.valueOf(sprintLatest.getId()), combo.getJSONObject("CurrentSprint").getString("Id"));
+		assertFalse(String.valueOf(sprintOlder.getId()).equals(combo.getJSONObject("CurrentSprint").getString("Id")));
+
+		// TaskBoard Sprint Info
+		resetRequestForNextAction("/GetSprintInfoForTaskBoard");
+		request.setHeader("Referer", "?PID=" + project.getName());
+		actionPerform();
+		verifyNoActionErrors();
+		JSONObject tbInfo = new JSONObject(response.getWriterBuffer().toString());
+		assertEquals("Latest Past Sprint", tbInfo.getString("SprintGoal"));
+
+		// Retrospective / Unplanned Combo
+		resetRequestForNextAction("/GetSprintsComboInfoAll");
+		request.setHeader("Referer", "?PID=" + project.getName());
+		actionPerform();
+		verifyNoActionErrors();
+		JSONObject comboAll = new JSONObject(response.getWriterBuffer().toString());
+		assertEquals(String.valueOf(sprintLatest.getId()), comboAll.getJSONObject("CurrentSprint").getString("Id"));
 	}
 }

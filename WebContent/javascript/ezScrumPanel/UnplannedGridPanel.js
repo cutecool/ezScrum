@@ -20,7 +20,7 @@ ezScrum.UnplannedGrid = Ext.extend(Ext.grid.GridPanel, {
 		var obj = this;
 		Ext.Ajax.request({
 			url: obj.url,
-			params: {SprintID: sID},
+			params: sID ? {SprintID: sID} : {},
 			success : function(response) {
 				UnplannedItemStore.loadData(response.responseXML);
 				
@@ -35,7 +35,7 @@ ezScrum.UnplannedGrid = Ext.extend(Ext.grid.GridPanel, {
 		var obj = this;
 		Ext.Ajax.request({
 			url: obj.url,
-			params: {SprintID: sID},
+			params: sID ? {SprintID: sID} : {},
 			success : function(response) {
 				UnplannedItemStore.loadData(response.responseXML);
 				

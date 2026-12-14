@@ -23,7 +23,15 @@ public class GetSprintBurndownChartDataAction extends Action {
 		logger.info(" Get Sprint Burndown Chart Data. In Project Summary Page.");
 
 		ProjectObject project = SessionManager.getProjectObject(request);
-		long sprintId = Long.parseLong(request.getParameter("SprintID"));
+		String sprintIdString = request.getParameter("SprintID");
+		long sprintId = -1;
+		if (sprintIdString != null && !sprintIdString.trim().isEmpty()) {
+			try {
+				sprintId = Long.parseLong(sprintIdString.trim());
+			} catch (NumberFormatException e) {
+				sprintId = -1;
+			}
+		}
 		String type = request.getParameter("Type");
 		// 拿出 SprintBurndownChart 的資料
 		String responseText = new TaskBoardHelper(project, sprintId).getSprintBurndownChartDataResponseText(type);

@@ -138,7 +138,8 @@ public class SprintDao extends AbstractDao<SprintObject, SprintObject> {
 	public SprintObject getLatestSprintByProjectId(long projectId) throws DaoCheckException {
 		String sql = "SELECT * FROM `" + SprintFieldConsts.TABLE_NAME + "` WHERE `"
 				+ SprintFieldConsts.PROJECT_ID + "` = ? ORDER BY `"
-				+ SprintFieldConsts.SPRINT_ID + "` DESC LIMIT 1";
+				+ SprintFieldConsts.START_DATE + "` DESC, `"
+				+ SprintFieldConsts.ID + "` DESC LIMIT 1";
 		return executePreparedQuery(sql, ps -> ps.setLong(1, projectId), result -> {
 			if (result.next()) {
 				return convert(result);
@@ -148,15 +149,19 @@ public class SprintDao extends AbstractDao<SprintObject, SprintObject> {
 	}
 	
 	public SprintObject getCurrentSprintByProjectId(long projectId, Date currentDate) throws DaoCheckException {
-		String dateStr = DateUtil.dateToString(currentDate);
+		String dateStr = DateUtil.formatByDate(currentDate);
+		String endOfDay = dateStr + " 23:59:59";
+		String startOfDay = dateStr + " 00:00:00";
 		String sql = "SELECT * FROM `" + SprintFieldConsts.TABLE_NAME + "` WHERE `"
 				+ SprintFieldConsts.PROJECT_ID + "` = ? AND `"
 				+ SprintFieldConsts.START_DATE + "` <= ? AND `"
-				+ SprintFieldConsts.END_DATE + "` >= ?";
+				+ SprintFieldConsts.END_DATE + "` >= ? ORDER BY `"
+				+ SprintFieldConsts.START_DATE + "` DESC, `"
+				+ SprintFieldConsts.ID + "` DESC LIMIT 1";
 		return executePreparedQuery(sql, ps -> {
 			ps.setLong(1, projectId);
-			ps.setString(2, dateStr);
-			ps.setString(3, dateStr);
+			ps.setString(2, endOfDay);
+			ps.setString(3, startOfDay);
 		}, result -> {
 			if (result.next()) {
 				return convert(result);

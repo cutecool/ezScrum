@@ -43,20 +43,18 @@ ezScrum.TaskBoardPage = Ext.extend( Ext.Panel, {
 		ezScrum.TaskBoardPage.superclass.initComponent.apply(this, arguments);
 	},
 	listeners : {
-		// init all items
+		// init all items: 每次進入 TaskBoard 都重設為最新/目前 Sprint
 		'show' : function(){
 			// Sprint Info
+			this.TaskBoard_SprintDescForm_ID.setSprintID(undefined);
 			this.TaskBoard_SprintDescForm_ID.loadDataModel();
 			// Burndown Chart
+			this.TaskBoard_BurndownChartForm_ID.setSprintID('-1');
 			this.TaskBoard_BurndownChartForm_ID.loadDataModel();
 			
-			// Card Panel, 如果TaskBoard_SprintDescForm_ID.getSprintID()!=undefined表示之前已經有瀏覽記錄，取出後送reload的event
+			// Card Panel
 			if(this.plugins != ''){
-				if(this.TaskBoard_SprintDescForm_ID.getSprintID() == undefined) {
-					this.plugins[0].fireEvent('initloadData', this);
-				} else {
-					this.plugins[0].fireEvent('reloadData', this);
-				}
+				this.plugins[0].fireEvent('initloadData', this);
 			}
 		}
 	},

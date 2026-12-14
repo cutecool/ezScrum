@@ -31,7 +31,7 @@ ezScrum.TaskBoardSprintForm = Ext.extend(Ext.form.FormPanel, {
 		var obj = this;
 		Ext.Ajax.request({
 			url : obj.url,
-			params: {SprintID: obj.sprintID},
+			params: obj.sprintID ? {SprintID: obj.sprintID} : {},
 			success: function(response) {
 	    		// set sprint store info
 	    		TaskBoardSprintStore.loadData(Ext.decode(response.responseText));
@@ -74,8 +74,10 @@ ezScrum.TaskBoardSprintForm = Ext.extend(Ext.form.FormPanel, {
 		return this.TaskBoard_HandlerCombo.getValue();
 	},
 	getCombo_SprintID: function() {
+		var store = this.TaskBoard_SprintIDCombo.getStore();
 		var selectedIndex = this.TaskBoard_SprintIDCombo.selectedIndex;
-		return this.TaskBoard_SprintIDCombo.getStore().getAt(selectedIndex).get('Id');
+		var record = (selectedIndex !== undefined && selectedIndex >= 0) ? store.getAt(selectedIndex) : store.getAt(0);
+		return record ? record.get('Id') : '';
 	},
 	setComboListenerInit: function() {
 		var obj = this;
