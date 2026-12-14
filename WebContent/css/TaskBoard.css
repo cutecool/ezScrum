@@ -20,6 +20,10 @@
 	box-sizing: border-box;
 }
 
+.TaskBoard_StatusRow {
+	border-bottom: 1px solid #99bbe8;
+}
+
 .TaskBoard_HeaderRow > .x-panel-bwrap > .x-panel-body,
 .TaskBoard_StatusRow > .x-panel-bwrap > .x-panel-body {
 	display: flex;
@@ -61,7 +65,7 @@
 	height: auto !important;
 	min-height: 120px;
 	padding: 5px;
-	border: 1px solid #99bbe8 !important;
+	border: none !important;
 	background-color: #ffffff;
 	overflow: visible !important;
 	box-sizing: border-box;
