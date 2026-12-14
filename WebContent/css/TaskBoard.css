@@ -60,7 +60,9 @@
 	width: 100% !important;
 	height: auto !important;
 	min-height: 120px;
-	padding: 6px;
+	padding: 5px;
+	border: 1px solid #99bbe8 !important;
+	background-color: #ffffff;
 	overflow: visible !important;
 	box-sizing: border-box;
 }
@@ -75,6 +77,35 @@
 	height: auto !important;
 	overflow: visible !important;
 	box-sizing: border-box;
+}
+
+.ezScrum_BurndownChartForm .x-panel-mc > .x-panel-body {
+	display: flex !important;
+	flex-direction: row;
+	align-items: stretch;
+	gap: 10px;
+	width: 100% !important;
+	box-sizing: border-box;
+}
+
+.ezScrum_BurndownChartCard {
+	flex: 1 1 0;
+	min-width: 0;
+	width: auto !important;
+	float: none !important;
+	margin: 0 !important;
+	box-sizing: border-box;
+}
+
+.ezScrum_BurndownChartCard .x-panel-mc > .x-panel-body {
+	width: 100% !important;
+	height: 265px !important;
+	box-sizing: border-box;
+}
+
+.ezScrum_BurndownChartCard .x-panel-mc > .x-panel-body > div {
+	width: 100% !important;
+	height: 100% !important;
 }
 
 .TaskBoard_Non_Checkout_Header {
@@ -102,8 +133,8 @@
 	background-color: #EFA2A1;
 	border: solid 1px black;
 	padding: 5px;
+	height: 10px;
 	width: 100%;
-	border-collapse: collapse;
 }
 
 .StoryCard_HeaderIcons,
@@ -123,7 +154,7 @@
 	vertical-align: top;
 	padding: 10px;
 	word-wrap: break-word;
-	overflow-wrap: anywhere;
+	overflow-wrap: break-word;
 }
 
 .StroyCard_Notes {
@@ -131,43 +162,45 @@
 	padding: 10px;
 	border: solid 1px black;
 	word-wrap: break-word;
-	overflow-wrap: anywhere;
+	overflow-wrap: break-word;
 }
 
 .StoryCard_Value {
 	vertical-align: top;
 	padding: 10px;
 	font-family: impact;
-	width: 28%;
+	width: 25%;
 	text-align: right;
 	white-space: nowrap;
 }
 
 .StoryCard_Table {
-	margin: 5px auto;
+	margin-top: 5px;
+	margin-left: 5%;
+	margin-right: 5%;
+	margin-bottom: 5px;
 	border: solid 3px #191919;
-	width: 94%;
-	border-collapse: collapse;
-	table-layout: fixed;
-	word-wrap: break-word;
-	overflow-wrap: anywhere;
+	width: 90%;
+	border-collapse: separate;
+	border-spacing: 2px;
 }
 
 .TaskCard_Table {
-	margin: 5px auto;
+	margin-top: 5px;
+	margin-left: 5%;
+	margin-right: 5%;
+	margin-bottom: 5px;
 	border: solid 3px #191919;
-	width: 94%;
-	border-collapse: collapse;
-	table-layout: fixed;
-	word-wrap: break-word;
-	overflow-wrap: anywhere;
+	width: 90%;
+	border-collapse: separate;
+	border-spacing: 2px;
 }
 
 .TaskCard_Description {
 	vertical-align: top;
 	padding: 10px;
 	word-wrap: break-word;
-	overflow-wrap: anywhere;
+	overflow-wrap: break-word;
 }
 
 .TaskCard_Value {
@@ -175,7 +208,7 @@
 	padding: 10px;
 	font-size: 120%;
 	font-family: impact;
-	width: 72px;
+	width: 50px;
 	text-align: right;
 	white-space: nowrap;
 }
@@ -189,6 +222,6 @@
 	background-color: #BFBFFF;
 	border: solid 1px black;
 	padding: 5px;
+	height: 10px;
 	width: 100%;
-	border-collapse: collapse;
 }

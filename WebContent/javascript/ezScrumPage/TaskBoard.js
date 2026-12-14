@@ -5,7 +5,7 @@ Ext.ns('ezScrum.TaskBoard');
 // The extension point of TaskBoard only "Card Panel"
 ezScrum.TaskBoardPage = Ext.extend( Ext.Panel, {
 	id 			: 'TaskBoard_Page',
-	layout 		: 'anchor',
+	layout 		: 'auto',
 	autoScroll	: true,
 	initComponent : function(){
 		var boardPlugin = [{ptype: 'ezScrumInnerTaskBoard'}];
@@ -56,6 +56,38 @@ ezScrum.TaskBoardPage = Ext.extend( Ext.Panel, {
 			if(this.plugins != ''){
 				this.plugins[0].fireEvent('initloadData', this);
 			}
+			this.syncChildrenWidth.defer(50, this);
+		},
+		'bodyresize' : function(panel, width) {
+			this.syncChildrenWidth(width);
+		}
+	},
+	syncChildrenWidth: function(width) {
+		var w = (this.body && this.body.dom && this.body.dom.clientWidth > 0) ? this.body.dom.clientWidth : width;
+		if (!w || w <= 0) {
+			return;
+		}
+		if (this.TaskBoard_SprintDescForm_ID && this.TaskBoard_SprintDescForm_ID.rendered) {
+			this.TaskBoard_SprintDescForm_ID.setWidth(w);
+			this.TaskBoard_SprintDescForm_ID.doLayout(false, true);
+		}
+		if (this.TaskBoard_BurndownChartForm_ID && this.TaskBoard_BurndownChartForm_ID.rendered) {
+			this.TaskBoard_BurndownChartForm_ID.setWidth(w);
+			var renderCharts = function() {
+				if (this.TaskBoard_BurndownChartForm_ID.StoryChart && this.TaskBoard_BurndownChartForm_ID.StoryChart.items) {
+					var sc = this.TaskBoard_BurndownChartForm_ID.StoryChart.items.get(0);
+					if (sc && sc.renderChart) { sc.renderChart(); }
+				}
+				if (this.TaskBoard_BurndownChartForm_ID.TaskChart && this.TaskBoard_BurndownChartForm_ID.TaskChart.items) {
+					var tc = this.TaskBoard_BurndownChartForm_ID.TaskChart.items.get(0);
+					if (tc && tc.renderChart) { tc.renderChart(); }
+				}
+			};
+			renderCharts.defer(30, this);
+		}
+		var cardPanel = Ext.getCmp('TaskBoard_Card_Panel');
+		if (cardPanel && cardPanel.rendered) {
+			cardPanel.setWidth(w);
 		}
 	},
     reloadAllForm: function(sprintID, userID) {
