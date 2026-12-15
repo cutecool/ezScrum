@@ -4142,7 +4142,7 @@ Ext.Element.boxMarkup = '<div class="{0}-tl"><div class="{0}-tr"><div class="{0}
 
 Ext.Element.addMethods(function(){
     var INTERNAL = "_internal",
-        pxMatch = /(\d+)px/;
+        pxMatch = /^(\d+)(?:\.\d+)?px$/;
     return {
         
         applyStyles : function(style){

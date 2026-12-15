@@ -383,7 +383,10 @@ function UserManagementMainLoadMaskHide() {
 // 處理 Json 特殊字元，轉換成正常顯示給使用者觀看的字元
 // 原因是因為後端會處理特殊字元後再丟出來
 function replaceJsonSpecialChar(str) {
-	var replaced_str = str.replace(/&lt;/ig, "<");
+	if (str === null || str === undefined) {
+		return '';
+	}
+	var replaced_str = String(str).replace(/&lt;/ig, "<");
 	replaced_str = replaced_str.replace(/&gt;/ig, ">");
 	replaced_str = replaced_str.replace(/&apos;/ig, "'");
 	
