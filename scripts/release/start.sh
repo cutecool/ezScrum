@@ -13,6 +13,8 @@ JETTY_HOST="0.0.0.0"
 JETTY_PORT="8080"
 CFG_JAVA_HOME=""
 JVM_OPTS="-Xms256m -Xmx1024m"
+USE_OS_SERVICE="false"
+SERVICE_NAME="ezscrum"
 
 while IFS= read -r line || [[ -n "$line" ]]; do
   line="${line%$'\r'}"
@@ -24,8 +26,39 @@ while IFS= read -r line || [[ -n "$line" ]]; do
     JETTY_PORT) JETTY_PORT="$v" ;;
     JAVA_HOME) CFG_JAVA_HOME="$v" ;;
     JVM_OPTS) JVM_OPTS="$v" ;;
+    USE_OS_SERVICE) USE_OS_SERVICE="$v" ;;
+    SERVICE_NAME) SERVICE_NAME="$v" ;;
   esac
 done < "server.conf"
+
+FOREGROUND=0
+NO_SERVICE=0
+if [[ "${1:-}" == "--foreground" || "${1:-}" == "-f" ]]; then
+  FOREGROUND=1
+elif [[ "${1:-}" == "--no-service" ]]; then
+  NO_SERVICE=1
+fi
+
+if [[ "$FOREGROUND" -eq 0 && "$NO_SERVICE" -eq 0 && "$USE_OS_SERVICE" == "true" ]]; then
+  if command -v systemctl >/dev/null 2>&1 && [[ -f "/etc/systemd/system/${SERVICE_NAME}.service" ]]; then
+    SUDO_CMD=""
+    [[ "${EUID:-$(id -u)}" -ne 0 ]] && command -v sudo >/dev/null 2>&1 && SUDO_CMD="sudo"
+    if systemctl is-active --quiet "$SERVICE_NAME"; then
+      echo "[INFO] ezScrum systemd service '${SERVICE_NAME}' is already active."
+      echo "       URL : http://${JETTY_HOST}:${JETTY_PORT}/ezScrum"
+      exit 0
+    fi
+    echo "Starting ezScrum via systemd service '${SERVICE_NAME}'..."
+    $SUDO_CMD systemctl start "$SERVICE_NAME"
+    echo "[OK] ezScrum systemd service '${SERVICE_NAME}' started."
+    echo "     URL : http://${JETTY_HOST}:${JETTY_PORT}/ezScrum"
+    echo "     Logs: $APP_DIR/logs/service-stderr.log (or: journalctl -u ${SERVICE_NAME} -f)"
+    exit 0
+  else
+    echo "[WARN] Configured systemd service '${SERVICE_NAME}' is not installed. Falling back to background process."
+    echo "       Re-run './setup.sh --install-service' to register the systemd unit."
+  fi
+fi
 
 if [[ -n "$CFG_JAVA_HOME" ]]; then
   JAVA_HOME="$CFG_JAVA_HOME"
@@ -43,11 +76,6 @@ if [[ -n "${JAVA_HOME:-}" && -f "$JAVA_HOME/lib/tools.jar" ]]; then
 fi
 
 mkdir -p logs
-
-FOREGROUND=0
-if [[ "${1:-}" == "--foreground" || "${1:-}" == "-f" ]]; then
-  FOREGROUND=1
-fi
 
 if [[ "$FOREGROUND" -eq 1 ]]; then
   echo "Starting ezScrum v1.8.0 in foreground on http://${JETTY_HOST}:${JETTY_PORT}/ezScrum ..."
