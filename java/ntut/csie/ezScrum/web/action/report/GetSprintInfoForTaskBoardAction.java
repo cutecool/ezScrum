@@ -32,8 +32,12 @@ public class GetSprintInfoForTaskBoardAction extends PermissionAction {
 		// get parameter info
 		String sprintIdString = request.getParameter("SprintID");
 		long sprintId = -1;
-		if (sprintIdString != null && sprintIdString != "") {
-			sprintId = Long.parseLong(request.getParameter("SprintID"));
+		if (sprintIdString != null && !sprintIdString.trim().isEmpty()) {
+			try {
+				sprintId = Long.parseLong(sprintIdString.trim());
+			} catch (NumberFormatException e) {
+				sprintId = -1;
+			}
 		}
 		return new TaskBoardHelper(project, sprintId).getSprintInfoForTaskBoardText();
 	}

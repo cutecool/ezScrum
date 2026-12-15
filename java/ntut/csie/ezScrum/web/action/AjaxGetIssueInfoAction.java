@@ -151,8 +151,9 @@ public class AjaxGetIssueInfoAction extends Action {
 
 	private void appendTaskXml(StringBuilder xml, TaskObject task) {
 		xml.append("<Relationships>");
-		if (task.getStoryId() > 0) {
-			StoryObject parentStory = StoryObject.get(task.getStoryId());
+		Long storyId = task.getStoryId();
+		if (storyId != null && storyId > 0) {
+			StoryObject parentStory = StoryObject.get(storyId);
 			if (parentStory != null) {
 				xml.append("<Relationship>");
 				xml.append("<IssueID>").append(task.getId()).append("</IssueID>");

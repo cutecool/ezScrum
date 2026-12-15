@@ -2,6 +2,116 @@
 	
 }
 
+.TaskBoard_ContentContainer,
+.TaskBoard_ContentContainer > .x-panel-bwrap,
+.TaskBoard_ContentContainer > .x-panel-bwrap > .x-panel-body,
+.TaskBoard_CardContainer,
+.TaskBoard_CardContainer > .x-panel-bwrap,
+.TaskBoard_CardContainer > .x-panel-bwrap > .x-panel-body {
+	width: 100% !important;
+	height: auto !important;
+	box-sizing: border-box;
+}
+
+.TaskBoard_HeaderRow,
+.TaskBoard_StatusRow {
+	width: 100% !important;
+	height: auto !important;
+	box-sizing: border-box;
+}
+
+.TaskBoard_StatusRow {
+	border-bottom: 1px solid #99bbe8;
+}
+
+.TaskBoard_HeaderRow > .x-panel-bwrap > .x-panel-body,
+.TaskBoard_StatusRow > .x-panel-bwrap > .x-panel-body {
+	display: flex;
+	flex-direction: row;
+	align-items: stretch;
+	width: 100% !important;
+	height: auto !important;
+	box-sizing: border-box;
+}
+
+.TaskBoard_HeaderRow > .x-panel-bwrap > .x-panel-body > * {
+	flex: 1 1 0;
+	min-width: 0;
+	box-sizing: border-box;
+}
+
+.TaskBoard_StatusCol {
+	flex: 1 1 0;
+	min-width: 0;
+	width: auto !important;
+	height: auto !important;
+	box-sizing: border-box;
+	display: flex;
+	flex-direction: column;
+}
+
+.TaskBoard_StatusCol > .x-panel-bwrap {
+	flex: 1 1 auto;
+	display: flex;
+	flex-direction: column;
+	width: 100% !important;
+	height: auto !important;
+	box-sizing: border-box;
+}
+
+.TaskBoard_StatusCol > .x-panel-bwrap > .x-panel-body {
+	flex: 1 1 auto;
+	width: 100% !important;
+	height: auto !important;
+	min-height: 120px;
+	padding: 5px;
+	border: none !important;
+	background-color: #ffffff;
+	overflow: visible !important;
+	box-sizing: border-box;
+}
+
+.TaskBoard_Card,
+.TaskBoard_Card > .x-panel-bwrap,
+.TaskBoard_Card > .x-panel-bwrap > .x-panel-body,
+.TaskBoard_Card .x-panel,
+.TaskBoard_Card .x-panel-bwrap,
+.TaskBoard_Card .x-panel-body {
+	width: 100% !important;
+	height: auto !important;
+	overflow: visible !important;
+	box-sizing: border-box;
+}
+
+.ezScrum_BurndownChartForm .x-panel-mc > .x-panel-body {
+	display: flex !important;
+	flex-direction: row;
+	align-items: stretch;
+	gap: 10px;
+	width: 100% !important;
+	box-sizing: border-box;
+}
+
+.ezScrum_BurndownChartCard {
+	flex: 1 1 0;
+	min-width: 0;
+	width: auto !important;
+	float: none !important;
+	margin: 0 !important;
+	box-sizing: border-box;
+}
+
+.ezScrum_BurndownChartCard .x-panel-mc > .x-panel-body {
+	width: 100% !important;
+	height: 265px !important;
+	box-sizing: border-box;
+}
+
+.ezScrum_BurndownChartCard .x-panel-mc > .x-panel-body > div {
+	width: 100% !important;
+	height: 100% !important;
+}
+
 .TaskBoard_Non_Checkout_Header {
 	BORDER: 1px solid #222222;
 	font-weight: bolder;
@@ -31,6 +141,13 @@
 	width: 100%;
 }
 
+.StoryCard_HeaderIcons,
+.TaskCard_HeaderIcons {
+	white-space: nowrap;
+	text-align: right;
+	vertical-align: middle;
+}
+
 .StoryCard_ProgressBar {
 	background-color: #EFA2A1;
 	width: 100%;
@@ -38,23 +155,27 @@
 }
 
 .StroyCard_Description {
-	valign: top;
+	vertical-align: top;
 	padding: 10px;
+	word-wrap: break-word;
+	overflow-wrap: break-word;
 }
 
 .StroyCard_Notes {
-	valign: top;
+	vertical-align: top;
 	padding: 10px;
 	border: solid 1px black;
-	cellspacing: 1px;
+	word-wrap: break-word;
+	overflow-wrap: break-word;
 }
 
 .StoryCard_Value {
-	valign: top;
+	vertical-align: top;
 	padding: 10px;
 	font-family: impact;
-	width:25%;
-	align:right;
+	width: 25%;
+	text-align: right;
+	white-space: nowrap;
 }
 
 .StoryCard_Table {
@@ -64,9 +185,8 @@
 	margin-bottom: 5px;
 	border: solid 3px #191919;
 	width: 90%;
-	cellpadding: 10px;
-	cellspacing: 1px;
-	border-collpase: collpase;
+	border-collapse: separate;
+	border-spacing: 2px;
 }
 
 .TaskCard_Table {
@@ -76,29 +196,30 @@
 	margin-bottom: 5px;
 	border: solid 3px #191919;
 	width: 90%;
-	cellpadding: 10px;
-	cellspacing: 1px;
-	border-collpase: collpase;
+	border-collapse: separate;
+	border-spacing: 2px;
 }
 
 .TaskCard_Description {
-	valign: top;
+	vertical-align: top;
 	padding: 10px;
+	word-wrap: break-word;
+	overflow-wrap: break-word;
 }
 
-.TaskCard_Value{
-	valign: top;
+.TaskCard_Value {
+	vertical-align: top;
 	padding: 10px;
-	font-size:120%;
+	font-size: 120%;
 	font-family: impact;
-	width:50px;
-	align:right;
-	
+	width: 50px;
+	text-align: right;
+	white-space: nowrap;
 }
 
-.TaskCard_Handler{
+.TaskCard_Handler {
 	font-family: impact;
-	font-size:120%;
+	font-size: 120%;
 }
 
 .TaskCard_Header {

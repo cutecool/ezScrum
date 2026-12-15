@@ -10,8 +10,8 @@ function renderTaskTitle(record) {
 function renderTaskHeader(record, edit, history, upload) {
 	return String.format(
 			'<table class="TaskCard_Header">' +
-				'<td><td><h2>{0}</h2></td>' +
-				'<td align="right">{1}{2}{3}</td>' +
+				'<tr><td><h2>{0}</h2></td>' +
+				'<td align="right" class="TaskCard_HeaderIcons">{1}{2}{3}</td></tr>' +
 			'</table>',
 			renderTaskTitle(record), edit, history, upload);
 }
@@ -100,7 +100,9 @@ function createTaskCard(task, storyID) {
 		id				: 'Task:' + task.Id,	// for front-end
 		taskId			: task.Id, // for back-end
 		data			: task,
-		borderBorder	: false,
+		cls				: 'TaskBoard_Card',
+		autoHeight		: true,
+		bodyBorder		: false,
 		border			: false,
         setHandlerPartners:function(handler, partners) {//set handler and partners
             var data = this.data;

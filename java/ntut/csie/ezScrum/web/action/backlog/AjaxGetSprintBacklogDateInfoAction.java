@@ -28,8 +28,12 @@ public class AjaxGetSprintBacklogDateInfoAction extends Action {
 		
 		long sprintId = -1;
 
-		if (sprintIdString != null && sprintIdString.length() > 0) {
-			sprintId = Long.parseLong(request.getParameter("sprintID"));
+		if (sprintIdString != null && !sprintIdString.trim().isEmpty()) {
+			try {
+				sprintId = Long.parseLong(sprintIdString.trim());
+			} catch (NumberFormatException e) {
+				sprintId = -1;
+			}
 		}
 
 		String result = (new SprintBacklogHelper(project, sprintId)).getAjaxGetSprintBacklogDateInfo();

@@ -53,11 +53,21 @@ public class GetSprintPlanComboInfoAction extends PermissionAction {
 
 		SprintObject currentSprint = null;
 
-		if (currentSprintId == null) {
+		if (currentSprintId == null || currentSprintId.trim().isEmpty()) {
 			currentSprint = sprintPlanHelper.getCurrentSprint();
+			if (currentSprint == null) {
+				currentSprint = sprintPlanHelper.getLatestSprint();
+			}
 		} else {
-			currentSprint = sprintPlanHelper.getSprint(Long
-					.parseLong(currentSprintId));
+			try {
+				currentSprint = sprintPlanHelper.getSprint(Long
+						.parseLong(currentSprintId.trim()));
+			} catch (NumberFormatException e) {
+				currentSprint = sprintPlanHelper.getCurrentSprint();
+				if (currentSprint == null) {
+					currentSprint = sprintPlanHelper.getLatestSprint();
+				}
+			}
 		}
 
 		SprintPlanUI sprintPlanUI = new SprintPlanUI(sprints, currentSprint);

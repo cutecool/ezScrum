@@ -4,6 +4,10 @@ Ext.ns('ezScrum');
 ezScrum.StoryBurndownChart = Ext.extend(ezScrum.layout.Chart, {
 	url			: 'getSprintBurndownChartData.do',
 	title		: 'Story Burndown Chart',
+	cls			: 'ezScrum_BurndownChartCard',
+	anchor		: null,
+	style		: '',
+	height		: 300,
     sprintID	: '-1',
     initComponent : function() {
     	this.StoryStore = new Ext.data.JsonStore({
@@ -62,6 +66,10 @@ Ext.reg('StoryBurndownChart', ezScrum.StoryBurndownChart);
 ezScrum.TaskBurndownChart =  Ext.extend(ezScrum.layout.Chart, {
 	url			: 'getSprintBurndownChartData.do',
 	title		: 'Task Burndown Chart',
+	cls			: 'ezScrum_BurndownChartCard',
+	anchor		: null,
+	style		: '',
+	height		: 300,
     sprintID	: '-1',   
     initComponent : function() {
     	this.TaskStore = new Ext.data.JsonStore({
@@ -120,9 +128,10 @@ ezScrum.BurndownChartForm = Ext.extend(Ext.Panel, {
 	frame		: true,
 	border		: false,
 	title		: 'Burndown Chart',
+	cls			: 'ezScrum_BurndownChartForm',
 	sprintID	: '-1',
 	height		: 350,
-	layout		: 'anchor',
+	layout		: 'auto',
 	bodyStyle	: 'padding: 5px',
 	initComponent : function() {
 		var config = {

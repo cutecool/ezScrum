@@ -5,7 +5,7 @@ Ext.ns('ezScrum.TaskBoard');
 // The extension point of TaskBoard only "Card Panel"
 ezScrum.TaskBoardPage = Ext.extend( Ext.Panel, {
 	id 			: 'TaskBoard_Page',
-	layout 		: 'anchor',
+	layout 		: 'auto',
 	autoScroll	: true,
 	initComponent : function(){
 		var boardPlugin = [{ptype: 'ezScrumInnerTaskBoard'}];
@@ -43,21 +43,51 @@ ezScrum.TaskBoardPage = Ext.extend( Ext.Panel, {
 		ezScrum.TaskBoardPage.superclass.initComponent.apply(this, arguments);
 	},
 	listeners : {
-		// init all items
+		// init all items: 每次進入 TaskBoard 都重設為最新/目前 Sprint
 		'show' : function(){
 			// Sprint Info
+			this.TaskBoard_SprintDescForm_ID.setSprintID(undefined);
 			this.TaskBoard_SprintDescForm_ID.loadDataModel();
 			// Burndown Chart
+			this.TaskBoard_BurndownChartForm_ID.setSprintID('-1');
 			this.TaskBoard_BurndownChartForm_ID.loadDataModel();
 			
-			// Card Panel, 如果TaskBoard_SprintDescForm_ID.getSprintID()!=undefined表示之前已經有瀏覽記錄，取出後送reload的event
+			// Card Panel
 			if(this.plugins != ''){
-				if(this.TaskBoard_SprintDescForm_ID.getSprintID() == undefined) {
-					this.plugins[0].fireEvent('initloadData', this);
-				} else {
-					this.plugins[0].fireEvent('reloadData', this);
-				}
+				this.plugins[0].fireEvent('initloadData', this);
 			}
+			this.syncChildrenWidth.defer(50, this);
+		},
+		'bodyresize' : function(panel, width) {
+			this.syncChildrenWidth(width);
+		}
+	},
+	syncChildrenWidth: function(width) {
+		var w = (this.body && this.body.dom && this.body.dom.clientWidth > 0) ? this.body.dom.clientWidth : width;
+		if (!w || w <= 0) {
+			return;
+		}
+		if (this.TaskBoard_SprintDescForm_ID && this.TaskBoard_SprintDescForm_ID.rendered) {
+			this.TaskBoard_SprintDescForm_ID.setWidth(w);
+			this.TaskBoard_SprintDescForm_ID.doLayout(false, true);
+		}
+		if (this.TaskBoard_BurndownChartForm_ID && this.TaskBoard_BurndownChartForm_ID.rendered) {
+			this.TaskBoard_BurndownChartForm_ID.setWidth(w);
+			var renderCharts = function() {
+				if (this.TaskBoard_BurndownChartForm_ID.StoryChart && this.TaskBoard_BurndownChartForm_ID.StoryChart.items) {
+					var sc = this.TaskBoard_BurndownChartForm_ID.StoryChart.items.get(0);
+					if (sc && sc.renderChart) { sc.renderChart(); }
+				}
+				if (this.TaskBoard_BurndownChartForm_ID.TaskChart && this.TaskBoard_BurndownChartForm_ID.TaskChart.items) {
+					var tc = this.TaskBoard_BurndownChartForm_ID.TaskChart.items.get(0);
+					if (tc && tc.renderChart) { tc.renderChart(); }
+				}
+			};
+			renderCharts.defer(30, this);
+		}
+		var cardPanel = Ext.getCmp('TaskBoard_Card_Panel');
+		if (cardPanel && cardPanel.rendered) {
+			cardPanel.setWidth(w);
 		}
 	},
     reloadAllForm: function(sprintID, userID) {

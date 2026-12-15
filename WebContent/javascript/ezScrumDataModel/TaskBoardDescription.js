@@ -108,6 +108,7 @@ var tools = [ {
 // TaskBoard 頁面最上方的 Sprint 資訊的 Form 欄位
 var TaskBoard_SprintItem = [{
 		layout:'column',
+		anchor:'100%',
 		defaults:{
 			columnWidth: 1.0,
 			layout: 'form',
@@ -119,6 +120,7 @@ var TaskBoard_SprintItem = [{
 		}]
 	}, {
 		layout:'column',
+		anchor:'100%',
 		defaults:{
 			columnWidth: 0.33,
 			layout: 'form',
@@ -134,6 +136,7 @@ var TaskBoard_SprintItem = [{
 		}]
 	}, {
 		layout:'column',
+		anchor:'100%',
 		defaults:{
 			columnWidth: 0.33,
 			layout: 'form',

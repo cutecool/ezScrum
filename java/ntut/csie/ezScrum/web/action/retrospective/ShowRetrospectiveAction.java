@@ -40,7 +40,7 @@ public class ShowRetrospectiveAction extends PermissionAction {
 		SprintObject currentSprint = sprintPlanHelper.getCurrentSprint();
 
 		// 如果沒有指定 sprint 的 ID，則以目前的 sprint ID 為準，如果也沒有的話則以最後一個 sprint id 為準
-		if (sprintId == null || sprintId.trim().isEmpty()) {
+		if (sprintId == null || sprintId.trim().isEmpty() || "null".equalsIgnoreCase(sprintId.trim())) {
 			if (currentSprint != null) {
 				sprintId = Long.toString(currentSprint.getId());
 			} else {

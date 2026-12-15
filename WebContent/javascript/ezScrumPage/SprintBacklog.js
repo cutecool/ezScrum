@@ -217,16 +217,26 @@ SprintBacklogPageEvent = Ext.extend(SprintBacklogPageLayout, {
     },
     // 會寫這個函式是因為第一次讀取不見得都可以取的到 Sprint Combo 資料，所以特別寫這函式確保資料正確
     init_loadFirst: function() {
+    	this.reloadLatestSprint();
+    },
+    reloadLatestSprint: function() {
     	var obj = this;
     	Ext.Ajax.request({
 			url: 'GetSprintsComboInfo.do',
 			success : function(response) {
-				SprintBacklog_ThisSprintComboStore.loadData(Ext.decode(response.responseText));		// get this sprint info
+				var data = Ext.decode(response.responseText);
+				SprintBacklog_ThisSprintComboStore.loadData(data);		// get this sprint info
+				ThisSprintStore.loadData(data);
+				var combo = obj.SprintBacklog_SprintCombo;
+				combo.getStore().loadData(data);
+				combo.setCurrentSprintCombo(SprintBacklog_ThisSprintComboStore, combo.getStore(), data.CurrentSprint);
 				
-				var sprintID = SprintBacklog_ThisSprintComboStore.getAt(0).get('Id');
-				var edit = SprintBacklog_ThisSprintComboStore.getAt(0).get('Edit');
-				obj.updateTitle( sprintID );
+				var sprintID = data.CurrentSprint ? data.CurrentSprint.Id : (SprintBacklog_ThisSprintComboStore.getCount() > 0 ? SprintBacklog_ThisSprintComboStore.getAt(0).get('Id') : 0);
+				var edit = data.CurrentSprint ? data.CurrentSprint.Edit : (SprintBacklog_ThisSprintComboStore.getCount() > 0 ? SprintBacklog_ThisSprintComboStore.getAt(0).get('Edit') : false);
+				obj.isInit = true;
 				obj.checkPermission(sprintID, edit);
+				obj.updateTitle(sprintID);
+				obj.SprintBacklog_TreeGrid_ID.reloadData(sprintID);
 			},
 			failure : function() {
 				Ext.example.msg('Server Error', 'Sorry, the connection is failure.');
@@ -726,7 +736,7 @@ var SprintBacklogPage = new Ext.Panel({
 	],
 	listeners : {//這裡監聽的事件  大部份都是為了接收sprintBacklog發出的event
 		'show' : function() {
-			this.SprintBacklogPageEvent_ID.loadDataModel();
+			this.SprintBacklogPageEvent_ID.reloadLatestSprint();
 		},
 		'reloadComboData' : function() {//讓sprint plan在對sprint 做CRUD時更新sprintBacklog的combo
 			var combo = this.SprintBacklogPageEvent_ID.SprintBacklog_SprintCombo;

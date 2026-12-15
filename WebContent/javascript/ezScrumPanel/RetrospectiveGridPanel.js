@@ -26,7 +26,7 @@ ezScrum.RetrospectiveGrid = Ext.extend(Ext.grid.GridPanel, {
 		MainLoadMaskShow();
 		Ext.Ajax.request({
 			url: obj.url,
-			params: {sprintID: sID},
+			params: sID ? {sprintID: sID} : {},
 			success : function(response) {
 				RetrospectiveStore.loadData(response.responseXML);
 				

@@ -422,4 +422,82 @@ public class IssueLinksComboOrderAndRetrospectiveActionIntegrationTest extends A
 		assertTrue("Unplanned empty SprintID should fall back to latest sprint: " + unplannedFallbackXml,
 				unplannedFallbackXml.contains("Latest Past Unplanned"));
 	}
+
+	public void testOrphanTaskViewDetailAndAddDropExistingTaskWorkflow() throws Exception {
+		ProjectObject project = createDbProject("ORPHAN_PROJ", "Orphan Task Project");
+		AccountObject dev = createProjectMember("dev_orphan", "Orphan Dev", "Pass1234!", project, RoleEnum.ScrumTeam);
+		SprintObject sprint = createSprint(project, "Orphan Sprint", -1, 2);
+		StoryObject story = createStory(project, sprint.getId(), "Target Story", 5, 90, 50);
+
+		// Create a wild/orphan task with storyId = null (matching Add Existing Task items)
+		TaskObject orphanTask = new TaskObject(project.getId());
+		orphanTask.setName("Orphan Existing Task")
+				.setNotes("No parent story")
+				.setEstimate(3.0)
+				.setRemains(3.0)
+				.setActual(0.0)
+				.setStoryId(null)
+				.setHandlerId(dev.getId())
+				.save();
+		assertNull("Orphan task must persist with NULL story_id", TaskObject.get(orphanTask.getId()).getStoryId());
+
+		loginSession(dev);
+
+		// 1. /showAddExistedTask2 lists the orphan task with a valid showIssueInformation link
+		setRequestPathInfo("/showAddExistedTask2");
+		request.setHeader("Referer", "?PID=" + project.getName());
+		addRequestParameter("sprintID", String.valueOf(sprint.getId()));
+		addRequestParameter("issueID", String.valueOf(story.getId()));
+		actionPerform();
+		verifyNoActionErrors();
+		String existingXml = response.getWriterBuffer().toString();
+		assertTrue("Add Existing Task XML must include orphan task link: " + existingXml,
+				existingXml.contains("showIssueInformation.do?issueID=" + orphanTask.getId()
+						+ "&amp;issueType=Task&amp;projectName=" + project.getName()));
+
+		// 2. /viewIssueInfo for orphan task must NOT throw NPE on null storyId
+		resetRequestForNextAction("/viewIssueInfo");
+		addRequestParameter("projectName", project.getName());
+		addRequestParameter("issueID", String.valueOf(orphanTask.getId()));
+		addRequestParameter("issueType", "Task");
+		actionPerform();
+		verifyNoActionErrors();
+		verifyForward("scrumIssue");
+		IssueDetailView orphanView = (IssueDetailView) request.getAttribute("issue");
+		assertNotNull(orphanView);
+		assertEquals("Task", orphanView.getCategory());
+		assertEquals("Orphan Existing Task", orphanView.getSummary());
+		assertEquals("None", orphanView.getSprintID());
+		assertEquals("0", orphanView.getReleaseID());
+
+		// 3. /ajaxGetIssueInfo for orphan task must NOT throw NPE on null storyId
+		resetRequestForNextAction("/ajaxGetIssueInfo");
+		addRequestParameter("issueID", String.valueOf(orphanTask.getId()));
+		addRequestParameter("issueType", "Task");
+		actionPerform();
+		verifyNoActionErrors();
+		String ajaxXml = response.getWriterBuffer().toString();
+		assertTrue("ajaxGetIssueInfo must return Result=true for orphan task: " + ajaxXml,
+				ajaxXml.contains("<Result>true</Result>") && ajaxXml.contains("<Relationships></Relationships>"));
+
+		// 4. /addExistedTask attaches orphan task (null -> storyId) without NPE
+		resetRequestForNextAction("/addExistedTask");
+		request.setHeader("Referer", "?PID=" + project.getName());
+		addRequestParameter("sprintID", String.valueOf(sprint.getId()));
+		addRequestParameter("issueID", String.valueOf(story.getId()));
+		addRequestParameter("selected", new String[] { String.valueOf(orphanTask.getId()) });
+		actionPerform();
+		verifyNoActionErrors();
+		assertEquals(Long.valueOf(story.getId()), TaskObject.get(orphanTask.getId()).getStoryId());
+
+		// 5. /ajaxRemoveSprintTask drops task back to orphan (storyId -> null) without NPE
+		resetRequestForNextAction("/ajaxRemoveSprintTask");
+		request.setHeader("Referer", "?PID=" + project.getName());
+		addRequestParameter("sprintID", String.valueOf(sprint.getId()));
+		addRequestParameter("issueID", String.valueOf(orphanTask.getId()));
+		addRequestParameter("parentID", String.valueOf(story.getId()));
+		actionPerform();
+		verifyNoActionErrors();
+		assertNull("Dropped task must return to NULL story_id", TaskObject.get(orphanTask.getId()).getStoryId());
+	}
 }

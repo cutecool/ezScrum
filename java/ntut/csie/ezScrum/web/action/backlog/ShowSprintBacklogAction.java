@@ -32,7 +32,15 @@ public class ShowSprintBacklogAction extends PermissionAction {
 		log.info("Show Sprint Backlog in ShowSprintBacklogAction.");
 		ProjectObject project = (ProjectObject) SessionManager.getProjectObject(request);
 
-		long sprintId = Long.parseLong(request.getParameter("sprintID"));
+		String sprintIdString = request.getParameter("sprintID");
+		long sprintId = -1;
+		if (sprintIdString != null && !sprintIdString.trim().isEmpty()) {
+			try {
+				sprintId = Long.parseLong(sprintIdString.trim());
+			} catch (NumberFormatException e) {
+				sprintId = -1;
+			}
+		}
 		StringBuilder result = new StringBuilder(new SprintBacklogHelper(project, sprintId).getShowSprintBacklogText());
 		return result;
 	}

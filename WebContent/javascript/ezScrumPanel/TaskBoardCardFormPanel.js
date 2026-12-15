@@ -3,28 +3,27 @@ Ext.ns('ezScrum.window');
 Ext.ns('ezScrum.TaskBoard');
 
 ezScrum.TaskboardCardPanel = Ext.extend(Ext.Panel, {
-	layout : 'table',
+	layout : 'auto',
 	autoHeight: true,
+	cls : 'TaskBoard_CardContainer',
 	title : 'Task Board Card',
 	defaults : {
-		bodyStyle : 'padding:5px;'
-	},
-	layoutConfig : {
-		tableAttrs : {
-			style : {
-				width : '100%',
-				align : 'center',
-				cellpadding : 5,
-				cellspacing : 5,
-				'border-collapse' : 'collapse',
-				'table-layout' : 'fixed'
-			}
-		},
-		columns : 3
+		bodyStyle : 'padding:0;'
 	},
 	init_StatusPanel: function() {
 		this.removeAll();
-		this.add(TaskBoard_IssueStatus);
+		var headerItems = [];
+		for (var i = 0; i < TaskBoard_IssueStatus.length; i++) {
+			headerItems.push(Ext.apply({ cls: 'TaskBoard_HeaderCell' }, TaskBoard_IssueStatus[i]));
+		}
+		this.add({
+			xtype : 'panel',
+			border : false,
+			header : false,
+			autoHeight : true,
+			cls : 'TaskBoard_HeaderRow',
+			items : headerItems
+		});
 		this.doLayout();
 	}
 });
@@ -33,7 +32,10 @@ Ext.reg('ezScrum.TaskboardCardPanel', ezScrum.TaskboardCardPanel);
 ezScrum.Taskboard_Content_Panel = Ext.extend(Ext.Panel, {
 	id	   : 'TaskBoard_Card_Panel',
 	header : false,
-	layout : 'fit',
+	layout : 'auto',
+	autoHeight : true,
+	anchor : '100%',
+	cls    : 'TaskBoard_ContentContainer',
     initComponent : function() {
 		var config = {
 			items : [{ ref: 'TaskBoardCardPanel', xtype: 'ezScrum.TaskboardCardPanel' }]
@@ -67,6 +69,7 @@ ezScrum.Taskboard_Content_Panel = Ext.extend(Ext.Panel, {
 		// remove all items (for 選擇其它 sprint 時以 AJAX 的形式更新，取代切換頁面的形式) 
 		this.TaskBoardCardPanel.init_StatusPanel();
 		
+		var statusPanels = [];
 		for ( var i = 0; i < TaskBoard_StoriesStore.getCount(); i++) {
 			// Issue 的三種狀態 'new', 'assigned', 'closed';
 			var story = TaskBoard_StoriesStore.getAt(i);
@@ -76,6 +79,7 @@ ezScrum.Taskboard_Content_Panel = Ext.extend(Ext.Panel, {
 			// createStoryStatusPanel function 在  ezScrumWidget/TaskBoard/StatusPanel.js
 			var statusPanel = createStoryStatusPanel(story.id);
 			this.TaskBoardCardPanel.add(statusPanel);
+			statusPanels.push(statusPanel);
 
 			// createStoryCard function 在 ezScrumWidget/TaskBoard/StoryCard.js
 			var storyCard = createStoryCard(story);
@@ -91,11 +95,13 @@ ezScrum.Taskboard_Content_Panel = Ext.extend(Ext.Panel, {
 				var taskCard = createTaskCard(task, story.id);
 				statusPanel.get(story.id + '_' + task.Status).add(taskCard);
 			}
-			
-			// 讓 Taskboard 重新進行 Layout 以便可以計算 Story 或 Task 的高度，再去重設其他沒有放 Story 或 Task 的 Panel
-			this.TaskBoardCardPanel.doLayout();
-			statusPanel.resetCellHeight();
 		}
+		// 一次完成 Layout，再清除 ExtJS 固定高度讓 CSS Flexbox 依解析度自適應三欄等高
+		this.TaskBoardCardPanel.doLayout();
+		for (var j = 0; j < statusPanels.length; j++) {
+			statusPanels[j].resetCellHeight();
+		}
+		this.doLayout();
 	},
 	/**
 	 * 傳入的參數第一個為要執行的Function，後面為他的參數， 如果使用者按下確認要繼續執行，那麼才會執行這個參數

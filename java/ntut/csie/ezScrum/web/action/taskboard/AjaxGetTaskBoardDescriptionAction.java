@@ -45,6 +45,9 @@ public class AjaxGetTaskBoardDescriptionAction extends PermissionAction {
 		
 		try {
 			if (sprintBacklogMapper != null) {
+				if (sprintBacklogMapper.getSprint() != null) {
+					uiModel.setId(String.valueOf(sprintBacklogMapper.getSprint().getId()));
+				}
 				board = new TaskBoard(sprintBacklogLogic, sprintBacklogMapper);
 				uiModel.setGoal(board.getSprintGoal());
 				uiModel.setCurrentStoryUndoneTotalPoint(board.getStoryPoint());

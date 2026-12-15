@@ -10,7 +10,8 @@ Ext.ns('ezScrum')
 ezScrum.StatusColumn = Ext.extend(Ext.Panel, {
 	border : true,
 	bodyBorder : false,
-	columnWidth : .33,
+	autoHeight : true,
+	cls : 'TaskBoard_StatusCol',
 	listeners : {
 		render : function(panel) {
 			var dropTarget = new Ext.dd.DropTarget(panel.body, {
@@ -55,8 +56,11 @@ Ext.reg('ezScrumStatusColumn', ezScrum.StatusColumn);
 function createStoryStatusPanel(storyID) {
 	var statusPanel = new Ext.Panel( {
 		defaultType : 'ezScrumStatusColumn',
-		layout : 'column',
-		colspan : 3,
+		layout : 'auto',
+		autoHeight : true,
+		border : false,
+		header : false,
+		cls : 'TaskBoard_StatusRow',
 		items : [ {
 			id : storyID + '_new',
 			dragID : storyID,
@@ -70,17 +74,16 @@ function createStoryStatusPanel(storyID) {
 			dragID : storyID,
 			status : 'closed'
 		} ],
-		resetCellHeight : function(h) {
-			if('undefined' == typeof(h)){
-		        h=0;
-		    }
-			for ( var i = 0; i < this.items.length; i++) {
-				var h2 = this.get(i).getAllElementHeight();
-				if (h2 > h)
-					h = h2;
-			}
-			for ( var i = 0; i < 3; i++) {
-				this.get(i).setHeight(h * 1.1);
+		resetCellHeight : function() {
+			// 由 CSS Flexbox 自動維持三欄等高，避免不同解析度/縮放比例下 setHeight(0) 或裁切卡片
+			for (var i = 0; i < this.items.length; i++) {
+				var col = this.get(i);
+				if (col && col.el) {
+					col.el.setStyle({ height: 'auto', width: '' });
+				}
+				if (col && col.body) {
+					col.body.setStyle({ height: 'auto', width: '' });
+				}
 			}
 		}
 	});
