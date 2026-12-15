@@ -16,6 +16,8 @@ set "JETTY_HOST=0.0.0.0"
 set "JETTY_PORT=8080"
 set "CFG_JAVA_HOME="
 set "JVM_OPTS=-Xms256m -Xmx1024m"
+set "USE_OS_SERVICE=false"
+set "SERVICE_NAME=ezScrum"
 
 for /f "usebackq tokens=1,* delims==" %%A in ("server.conf") do (
     set "K=%%A"
@@ -24,6 +26,41 @@ for /f "usebackq tokens=1,* delims==" %%A in ("server.conf") do (
         if /i "!K!"=="JETTY_PORT" set "JETTY_PORT=%%B"
         if /i "!K!"=="JAVA_HOME" set "CFG_JAVA_HOME=%%B"
         if /i "!K!"=="JVM_OPTS" set "JVM_OPTS=%%B"
+        if /i "!K!"=="USE_OS_SERVICE" set "USE_OS_SERVICE=%%B"
+        if /i "!K!"=="SERVICE_NAME" set "SERVICE_NAME=%%B"
+    )
+)
+
+set "FOREGROUND=0"
+set "NO_SERVICE=0"
+if /i "%~1"=="--foreground" set "FOREGROUND=1"
+if /i "%~1"=="-f" set "FOREGROUND=1"
+if /i "%~1"=="--no-service" set "NO_SERVICE=1"
+
+if "%FOREGROUND%"=="0" if "%NO_SERVICE%"=="0" if /i "%USE_OS_SERVICE%"=="true" (
+    sc query "%SERVICE_NAME%" >nul 2>&1
+    if not errorlevel 1 (
+        sc query "%SERVICE_NAME%" | find /i "RUNNING" >nul
+        if not errorlevel 1 (
+            echo [INFO] ezScrum Windows Service "%SERVICE_NAME%" is already running.
+            echo        URL : http://%JETTY_HOST%:%JETTY_PORT%/ezScrum
+            exit /b 0
+        )
+        echo Starting ezScrum via Windows Service "%SERVICE_NAME%"...
+        net start "%SERVICE_NAME%"
+        if errorlevel 1 (
+            echo [ERROR] Failed to start Windows Service "%SERVICE_NAME%".
+            echo         Please run start.bat as Administrator, or check logs\service-stderr.log.
+            echo         (To launch directly without OS service, run: start.bat --no-service or start.bat --foreground)
+            exit /b 1
+        )
+        echo [OK] ezScrum Windows Service "%SERVICE_NAME%" started.
+        echo      URL : http://%JETTY_HOST%:%JETTY_PORT%/ezScrum
+        echo      Logs: logs\service-stderr.log
+        exit /b 0
+    ) else (
+        echo [WARN] Configured Windows Service "%SERVICE_NAME%" is not registered. Falling back to background process.
+        echo        Run setup.bat as Administrator to re-register the Windows Service.
     )
 )
 
@@ -38,10 +75,6 @@ set "CP=start.jar;lib\*;lib\Jetty\*;lib\tomcat5.5\*;WebContent\WEB-INF\lib\ant.j
 if exist "%JAVA_HOME%\lib\tools.jar" set "CP=%CP%;%JAVA_HOME%\lib\tools.jar"
 
 if not exist "logs" mkdir "logs"
-
-set "FOREGROUND=0"
-if /i "%~1"=="--foreground" set "FOREGROUND=1"
-if /i "%~1"=="-f" set "FOREGROUND=1"
 
 if "%FOREGROUND%"=="1" (
     echo Starting ezScrum v1.8.0 in foreground on http://%JETTY_HOST%:%JETTY_PORT%/ezScrum ...

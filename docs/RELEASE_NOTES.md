@@ -80,10 +80,12 @@
 - **Official Ant Release Build Script (`build.xml`)**:
   - Compiles `java/` sources into `WebContent/WEB-INF/lib/ezscrum-1.8.0.jar` (with zero loose `.class` files under `WEB-INF/classes/`) and excludes all test/development-only JARs.
   - Produces OS-specific release archives containing only scripts for the target platform:
-    - `ezScrum-1.8.0.zip` (Windows: `setup.bat`, `setup.ps1`, `start.bat`, `stop.bat` only)
-    - `ezScrum-1.8.0.tar.gz` (Linux / macOS: `setup.sh`, `start.sh`, `stop.sh` only, normalized to Unix LF with `755` executable permissions)
-- **Interactive & Non-Interactive Deployment Scripts**:
+    - `ezScrum-1.8.0.zip` (Windows: `setup.bat`, `setup.ps1`, `start.bat`, `stop.bat`, `status.bat`, `uninstall-service.bat`, and native `ezScrumService.exe` wrapper only)
+    - `ezScrum-1.8.0.tar.gz` (Linux / macOS: `setup.sh`, `start.sh`, `stop.sh`, `status.sh`, `uninstall-service.sh` only, normalized to Unix LF with `755` executable permissions)
+- **Interactive & Non-Interactive Deployment Scripts & OS Service Support**:
   - Supports interactive setup prompts as well as `--non-interactive` mode via CLI flags, environment variables, `--env-file`, and `--foreground` execution (see bundled `docs/DEPLOY.md`).
+  - Added native OS service registration and boot auto-start during `setup` (Windows Service via a lightweight built-in `ezScrumService.exe` wrapper compiled with `.NET Framework csc.exe` and `delayed-auto` startup with crash recovery; Linux `systemd` unit `/etc/systemd/system/<service>.service` with `Restart=on-failure`).
+  - Updated `start` / `stop` scripts to automatically manage the registered OS service (`net start`/`net stop` on Windows, `systemctl start`/`systemctl stop` on Linux, while retaining `--foreground` and `--no-service` modes), and added `status` and `uninstall-service` helper scripts.
   - Hardened Windows `start.bat` background argument passing to reliably support installation directories and `JAVA_HOME` paths containing spaces or special characters.
   - Bundles `README.md`, `RELEASE_NOTES.md`, and `DEPLOY.md` cleanly under the `docs/` directory in every release archive.
 

@@ -150,13 +150,23 @@
 			</manifest>
 		</jar>
 
-		<!-- 5. Copy server config, deploy scripts, and docs/ -->
-		<echo message="[5/5] Bundling JettyServer.xml, setup/start/stop scripts, and docs/..." />
+		<!-- 5. Copy server config, deploy scripts, Windows Service wrapper, and docs/ -->
+		<echo message="[5/5] Bundling JettyServer.xml, setup/start/stop/status scripts, Windows Service wrapper, and docs/..." />
 		<copy file="JettyServer.xml" todir="${stage.root}" />
 		<copy file="ezScrum_default.ini" todir="${stage.root}" />
 		<copy todir="${stage.root}">
 			<fileset dir="${release.scripts.dir}" />
 		</copy>
+		<condition property="csc.exe" value="C:/Windows/Microsoft.NET/Framework64/v4.0.30319/csc.exe">
+			<available file="C:/Windows/Microsoft.NET/Framework64/v4.0.30319/csc.exe" />
+		</condition>
+		<condition property="csc.exe" value="C:/Windows/Microsoft.NET/Framework/v4.0.30319/csc.exe">
+			<and>
+				<not><isset property="csc.exe" /></not>
+				<available file="C:/Windows/Microsoft.NET/Framework/v4.0.30319/csc.exe" />
+			</and>
+		</condition>
+		<antcall target="compile-windows-service" />
 		<mkdir dir="${stage.root}/docs" />
 		<copy todir="${stage.root}/docs">
 			<fileset dir="${docs.dir}" />
@@ -166,10 +176,22 @@
 		<mkdir dir="${stage.root}/logs" />
 	</target>
 
+	<target name="compile-windows-service" if="csc.exe" description="Compile native Windows Service wrapper (ezScrumService.exe)">
+		<echo message="Compiling ezScrumService.exe using ${csc.exe}..." />
+		<exec executable="${csc.exe}" failonerror="true">
+			<arg value="/nologo" />
+			<arg value="/target:exe" />
+			<arg value="/optimize+" />
+			<arg value="/reference:System.ServiceProcess.dll" />
+			<arg value="/out:${stage.root}/ezScrumService.exe" />
+			<arg file="${release.scripts.dir}/windows-service/EzScrumService.cs" />
+		</exec>
+	</target>
+
 	<!-- =================================================================== -->
 	<!-- Target: package-zip / package-tar-gz                                -->
 	<!-- =================================================================== -->
-	<target name="package-zip" depends="stage" description="Create Windows .zip release archive (Windows scripts only)">
+	<target name="package-zip" depends="stage" description="Create Windows .zip release archive (Windows scripts &amp; service wrapper only)">
 		<echo message="Creating ${zip.file}..." />
 		<zip destfile="${zip.file}">
 			<zipfileset dir="${stage.root}" prefix="${pkg.name}" excludes="*.sh" />
@@ -179,7 +201,7 @@
 	<target name="package-tar-gz" depends="stage" description="Create Linux/macOS .tar.gz release archive (Unix shell scripts only)">
 		<echo message="Creating ${targz.file}..." />
 		<tar destfile="${targz.file}" compression="gzip" longfile="gnu">
-			<tarfileset dir="${stage.root}" prefix="${pkg.name}" excludes="*.sh,*.bat,*.ps1" />
+			<tarfileset dir="${stage.root}" prefix="${pkg.name}" excludes="*.sh,*.bat,*.ps1,*.exe,windows-service/**" />
 			<tarfileset dir="${stage.root}" prefix="${pkg.name}" includes="*.sh" filemode="755" />
 		</tar>
 	</target>
