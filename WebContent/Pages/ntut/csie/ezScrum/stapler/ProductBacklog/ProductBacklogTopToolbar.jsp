@@ -7,21 +7,6 @@
 <title>Insert title here</title>
 </head>
 <body>
-<%@page import="ntut.csie.ezScrum.web.support.SessionManager"%>
-<%@page import="ntut.csie.ezScrum.dao.vo.ProjectObject"%>
-<%@ page import="ntut.csie.ezScrum.stapler.ProductBacklog" %>
-<%
-String projectID = request.getParameter("PID");
-
-ProjectObject project = SessionManager.getProjectObject(request);
-if( project != null ){
-	projectID = project.getName();
-}
-
-ProductBacklog p = new ProductBacklog( projectID );
-%>
-
-
 <script type="text/javascript">
 Ext.ns('ezScrum.productBacklog');
 //product backlog top bar will be a ui extension point,so separate it from productBacklog page
@@ -30,7 +15,7 @@ Ext.ns('ezScrum.productBacklog');
 ezScrum.productBacklog.TopToolbar = Ext.extend(Ext.Toolbar,{
 	id:'productBacklogToolbarId',
 	layout:'fit',
-	plugins:[<%=p.getToolbarPluginStringList()%>],
+	plugins:[],
 	initComponent : function(){
 		ezScrum.productBacklog.TopToolbar.superclass.initComponent.apply(this);
 	}

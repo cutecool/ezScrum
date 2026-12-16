@@ -66,7 +66,7 @@ public class LogonAndTopTitleActionIntegrationTest extends AbstractActionIntegra
 		String prevYear = System.getProperty("System_Copyright_Year");
 		try {
 			// 1. Dynamic properties loaded (as initialized by InitialPlugIn from SystemVersion.properties)
-			System.setProperty("System_Version", "ezScrum v1.8.0");
+			System.setProperty("System_Version", "ezScrum v1.9.0");
 			System.setProperty("System_Copyright_Year", "2009-2026");
 
 			loginSession(member);
@@ -76,7 +76,7 @@ public class LogonAndTopTitleActionIntegrationTest extends AbstractActionIntegra
 
 			verifyNoActionErrors();
 			JSONObject json = new JSONObject(response.getWriterBuffer().toString());
-			assertEquals("ezScrum v1.8.0", json.getString("SystemVersion"));
+			assertEquals("ezScrum v1.9.0", json.getString("SystemVersion"));
 			assertEquals("2009-2026", json.getString("SystemCopyrightYear"));
 			assertEquals("TITLE_PROJ", json.getString("ProjectName"));
 			assertEquals("allen(Allen Huang)", json.getString("UserName"));

@@ -1,6 +1,6 @@
 <#
 .SYNOPSIS
-    ezScrum v1.8.0 Deployment Configuration Script (Windows)
+    ezScrum v1.9.0 Deployment Configuration Script (Windows)
 .DESCRIPTION
     Configures ezScrum.ini and server.conf for standalone Jetty Web Service deployment.
     Supports interactive prompts as well as non-interactive automation via CLI flags,
@@ -18,7 +18,7 @@ $ConfPath = Join-Path $AppDir "server.conf"
 
 function Show-Usage {
     Write-Host @"
-ezScrum v1.8.0 Setup & Configuration Script
+ezScrum v1.9.0 Setup & Configuration Script
 
 Usage:
   setup.bat [options]
@@ -213,7 +213,7 @@ if ($nonInteractive) {
 } else {
     Write-Host ""
     Write-Host "==============================================" -ForegroundColor Cyan
-    Write-Host "  ezScrum v1.8.0 Web Service Setup" -ForegroundColor Cyan
+    Write-Host "  ezScrum v1.9.0 Web Service Setup" -ForegroundColor Cyan
     Write-Host "==============================================" -ForegroundColor Cyan
     Write-Host "Press Enter to accept the default value in [brackets]."
     Write-Host ""
@@ -352,7 +352,7 @@ if ($installService) {
 
         $quotedBinPath = "`"\`"$serviceExe\`" --service-name \`"$serviceName\`"`""
         $displayName = "ezScrum Web Service ($serviceName)"
-        $description = "ezScrum v1.8.0 Agile Project Management Web Service ($AppDir)"
+        $description = "ezScrum v1.9.0 Agile Project Management Web Service ($AppDir)"
 
         $existingSvc = Get-Service -Name $serviceName -ErrorAction SilentlyContinue
         if ($existingSvc) {
@@ -387,7 +387,7 @@ $useOsServiceVal = if ($serviceRegistered) { "true" } else { "false" }
 
 # Write server.conf
 $confContent = @"
-# ezScrum v1.8.0 Web Service Runtime Configuration
+# ezScrum v1.9.0 Web Service Runtime Configuration
 JETTY_HOST=$webHost
 JETTY_PORT=$webPort
 JAVA_HOME=$javaHome

@@ -7,7 +7,7 @@ CONF_PATH="$APP_DIR/server.conf"
 
 show_usage() {
   cat <<'EOF'
-ezScrum v1.8.0 Setup & Configuration Script (Linux / macOS)
+ezScrum v1.9.0 Setup & Configuration Script (Linux / macOS)
 
 Usage:
   ./setup.sh [options]
@@ -206,7 +206,7 @@ if [[ "$NON_INTERACTIVE" -eq 1 ]]; then
 else
   echo ""
   echo "=============================================="
-  echo "  ezScrum v1.8.0 Web Service Setup"
+  echo "  ezScrum v1.9.0 Web Service Setup"
   echo "=============================================="
   echo "Press Enter to accept the default value in [brackets]."
   echo ""
@@ -357,7 +357,7 @@ if [[ "$INSTALL_SERVICE" -eq 1 ]]; then
       TMP_UNIT="$(mktemp)"
       cat > "$TMP_UNIT" <<EOF
 [Unit]
-Description=ezScrum v1.8.0 Web Service (${SERVICE_NAME_VAL})
+Description=ezScrum v1.9.0 Web Service (${SERVICE_NAME_VAL})
 After=network.target mysql.service mysqld.service mariadb.service
 
 [Service]
@@ -399,7 +399,7 @@ USE_OS_SERVICE_VAL="false"
 [[ "$SERVICE_REGISTERED" -eq 1 ]] && USE_OS_SERVICE_VAL="true"
 
 cat > "$CONF_PATH" <<EOF
-# ezScrum v1.8.0 Web Service Runtime Configuration
+# ezScrum v1.9.0 Web Service Runtime Configuration
 JETTY_HOST=${WEB_HOST}
 JETTY_PORT=${WEB_PORT}
 JAVA_HOME=${JAVA_HOME_VAL}

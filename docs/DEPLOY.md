@@ -1,4 +1,4 @@
-# ezScrum v1.8.0 Web Service Deployment Guide
+# ezScrum v1.9.0 Web Service Deployment Guide
 
 ## System Requirements
 - **JDK 8** (full JDK required, including `lib/tools.jar` for Jetty Jasper JSP compilation)
@@ -6,7 +6,7 @@
 
 ## Directory Layout
 - `start.jar`: Jetty launcher
-- `WebContent/WEB-INF/lib/ezscrum-1.8.0.jar`: ezScrum application JAR (no loose `.class` files under `WEB-INF/classes/`)
+- `WebContent/WEB-INF/lib/ezscrum-1.9.0.jar`: ezScrum application JAR (no loose `.class` files under `WEB-INF/classes/`)
 - `setup.bat` / `setup.sh`: Initial deployment, configuration, and OS service registration script (supports both interactive and automated setups)
 - `start.bat` / `start.sh`: Starts the web service (delegates to the registered OS service automatically; supports `--foreground` and `--no-service`)
 - `stop.bat` / `stop.sh`: Stops the web service (delegates to the registered OS service automatically)

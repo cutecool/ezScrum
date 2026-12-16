@@ -1,5 +1,32 @@
 # ezScrum Release Notes
 
+## v1.9.0 (2026-12-16)
+
+`ezScrum v1.9.0` is an architectural slimming and build-system modernization release built directly on the stabilized `v1.8.0` MySQL 8 baseline (100% database-schema compatible with `v1.8.0`). It removes over 8,700 lines of obsolete legacy modules, replaces 186 manually committed JARs with declarative **Apache Maven (`pom.xml` + Maven Wrapper)** dependency management, and reduces standalone release package size by **~40%**.
+
+---
+
+### 1. Codebase Slimming & Dead Code Removal
+- **Legacy Plugin, Stapler & Updater Removal**:
+  - Removed obsolete `stapler/`, `plugin/`, `pluginLoader/`, `updater/`, `WebContent/pluginWorkspace/`, and unused Stapler servlet mappings and JSP imports.
+- **Dead Mantis / HSQL / JCIS & Build Wrapper Cleanup**:
+  - Removed `HSQLControl`, `MantisAccountManager`, `MantisAccountMapper`, `MantisProjectManager`, legacy `jcis.core.exception.*`, unused `tools/`, `ServiceWrapper/`, and legacy Ant build scripts (`build.xml`, `build_GAE.xml`, `build_jetty.xml`, `build_local.xml`, `build_RobotFramework.xml`, `launch.sh`).
+  - Removed dead JFreeChart REST wrappers (`ConvertRemainingWorkReport`, `IScrumReport`) and deprecated server-side chart image rendering ahead of the v2 REST API transition.
+  - Reorganized legacy `robotTesting/` into `e2e-tests/` and stopped tracking generated Eclipse IDE metadata (`.project`, `.classpath`, `.settings/`) in favor of Maven m2e import.
+
+### 2. Apache Maven Migration & Slim Release Packaging
+- **Declarative Dependency Management (`pom.xml` + Maven Wrapper 3.3.2)**:
+  - Removed **186 manually committed JARs** from `WebContent/WEB-INF/lib/` and `lib/` (~107.5 MB removed from Git) and eliminated duplicate/unused libraries (26 `ant-*.jar` files, GAE, SVNKit, docx4j, H2, duplicate `httpclient`/`jettison`, legacy `ezPatcher`).
+  - Standardized logging on `slf4j-reload4j` 1.7.36 and isolated the 5 remaining legacy non-Central JARs in `local-repo/` for the transitional JDK 8 build.
+  - Added the Maven `-Prelease` profile (`./mvnw clean package -Prelease -DskipTests`) replacing Ant `build.xml`, compiling `ezScrumService.exe` for Windows, bundling `docs/` cleanly, and generating OS-specific archives (~40 MB vs ~69 MB in v1.8.0):
+    - `dist/ezScrum-1.9.0.zip` (Windows scripts + native `ezScrumService.exe` wrapper only)
+    - `dist/ezScrum-1.9.0.tar.gz` (Linux / macOS shell scripts only, LF + `755` permissions)
+- **Test & Compatibility Verification**:
+  - Fixed `AttachFileDaoTest` expected `issueId` assertion and configured `maven-surefire-plugin` with `reuseForks=false` to isolate connection pools across test suites.
+  - Preserves 100% compatibility with existing `v1.8.0` MySQL 8 databases (zero schema changes required when upgrading from `v1.8.0` to `v1.9.0`).
+
+---
+
 ## v1.8.0 (2026-12-13)
 
 `ezScrum v1.8.0` is an official milestone release that fully decouples ezScrum from legacy Mantis / XML workspace storage with native **JDK 8 + MySQL 8** support. It delivers comprehensive data-access security hardening, major query performance optimizations, modern browser chart support, and a new cross-platform automated deployment and packaging pipeline.
