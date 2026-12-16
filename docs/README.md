@@ -9,7 +9,7 @@ ezScrum is a web-based agile project management tool for Scrum.
 - Open source
 
 ## Version
-**v1.8.0** — See [RELEASE_NOTES.md](RELEASE_NOTES.md) for full release details.
+**v1.9.0** — See [RELEASE_NOTES.md](RELEASE_NOTES.md) for full release details.
 
 ## License
 GPL v2
@@ -28,33 +28,37 @@ GPL v2
 ## Quick Start (Standalone Release Package)
 
 Download and extract the release archive for your OS:
-- **Windows**: `ezScrum-1.8.0.zip`
-- **Linux / macOS**: `ezScrum-1.8.0.tar.gz`
+- **Windows**: `ezScrum-1.9.0.zip`
+- **Linux / macOS**: `ezScrum-1.9.0.tar.gz`
 
-### 1. Interactive Setup & Start
+### 1. Interactive Setup, OS Service & Start
 
-- **Windows**:
+- **Windows** (run as **Administrator** to register Windows Service for boot auto-start):
   ```cmd
   setup.bat
   start.bat
+  status.bat
   ```
-  To stop the service:
+  To stop or remove the service:
   ```cmd
   stop.bat
+  uninstall-service.bat
   ```
 
-- **Linux / macOS**:
+- **Linux / macOS** (use `sudo` on Linux to register the `systemd` service for boot auto-start):
   ```bash
-  chmod +x setup.sh start.sh stop.sh
-  ./setup.sh
+  chmod +x setup.sh start.sh stop.sh status.sh uninstall-service.sh
+  sudo ./setup.sh
   ./start.sh
+  ./status.sh
   ```
-  To stop the service:
+  To stop or remove the service:
   ```bash
   ./stop.sh
+  ./uninstall-service.sh
   ```
 
-The `setup` script prompts for Web Host/Port, MySQL Host/Port/Database/Account/Password, and JDK 8 path, then generates `ezScrum.ini` and `server.conf`.
+The `setup` script prompts for Web Host/Port, MySQL Host/Port/Database/Account/Password, JDK 8 path, and OS Service registration, then generates `ezScrum.ini` and `server.conf`.
 
 ### 2. Non-Interactive / Automated Deployment
 
@@ -95,14 +99,20 @@ http://<HOST>:<PORT>/ezScrum/
 - Web server bind address, port, `JAVA_HOME`, and `JVM_OPTS` are stored in `server.conf`.
 - Displayed system version and copyright year are configured in `WebContent/configurations/SystemVersion.properties` (`System_Version` and `System_Copyright_Year`).
 
-## Upgrading from ezScrum v1.7.x
-v1.8.0 introduces a modernized MySQL 8 database schema (removing legacy Mantis tables and XML workspace storage). To migrate existing v1.7.x data (including multi-project workspaces, histories, attachments, and roles), use the companion **ezScrumMigrationTool** portable package (`ezscrum-migration-tool-windows.zip` / `ezscrum-migration-tool-linux.tar.gz`) before starting ezScrum v1.8.0.
+## Upgrading from ezScrum v1.7.x / v1.8.0
+- **From v1.8.0**: `v1.9.0` uses the exact same MySQL 8 database schema as `v1.8.0`. Simply deploy the `v1.9.0` archive and point `ezScrum.ini` to your existing `v1.8.0` database — no database migration is required.
+- **From v1.7.x**: To migrate legacy v1.7.x Mantis DB + XML workspace data (including multi-project workspaces, histories, attachments, and roles), run the companion **ezScrumMigrationTool** portable package (`ezscrum-migration-tool-windows.zip` / `ezscrum-migration-tool-linux.tar.gz`) before starting ezScrum v1.9.0.
 
 ## Building Release Packages from Source
-With JDK 8 installed, run Ant using the root `build.xml`:
-```bash
-ant -f build.xml release
-```
-This compiles `java/` into `WebContent/WEB-INF/lib/ezscrum-1.8.0.jar` (with zero loose `.class` files) and generates OS-specific archives in `dist/`:
-- `dist/ezScrum-1.8.0.zip` (Windows scripts only)
-- `dist/ezScrum-1.8.0.tar.gz` (Linux/macOS shell scripts only, with LF line endings and `755` permissions)
+With JDK 8 installed, use the included Maven Wrapper (`mvnw` / `mvnw.cmd`) with the `release` profile (no global Maven or Ant installation required):
+- **Windows**:
+  ```cmd
+  mvnw.cmd clean package -Prelease -DskipTests
+  ```
+- **Linux / macOS**:
+  ```bash
+  ./mvnw clean package -Prelease -DskipTests
+  ```
+This compiles `java/` into `WebContent/WEB-INF/lib/ezscrum-1.9.0.jar` (with zero loose `.class` files) and generates slimmed OS-specific archives in `dist/`:
+- `dist/ezScrum-1.9.0.zip` (Windows scripts and native `ezScrumService.exe` wrapper only)
+- `dist/ezScrum-1.9.0.tar.gz` (Linux/macOS shell scripts only, with LF line endings and `755` permissions)

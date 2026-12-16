@@ -78,7 +78,7 @@ fi
 mkdir -p logs
 
 if [[ "$FOREGROUND" -eq 1 ]]; then
-  echo "Starting ezScrum v1.8.0 in foreground on http://${JETTY_HOST}:${JETTY_PORT}/ezScrum ..."
+  echo "Starting ezScrum v1.9.0 in foreground on http://${JETTY_HOST}:${JETTY_PORT}/ezScrum ..."
   # shellcheck disable=SC2086
   exec "$JAVA_BIN" $JVM_OPTS -Djetty.host="$JETTY_HOST" -Djetty.port="$JETTY_PORT" -cp "$CP" ntut.csie.ezScrum.web.JettyServer
 fi
@@ -92,7 +92,7 @@ if [[ -f "ezscrum.pid" ]]; then
   rm -f ezscrum.pid
 fi
 
-echo "Starting ezScrum v1.8.0 in background on http://${JETTY_HOST}:${JETTY_PORT}/ezScrum ..."
+echo "Starting ezScrum v1.9.0 in background on http://${JETTY_HOST}:${JETTY_PORT}/ezScrum ..."
 # shellcheck disable=SC2086
 nohup "$JAVA_BIN" $JVM_OPTS -Djetty.host="$JETTY_HOST" -Djetty.port="$JETTY_PORT" -cp "$CP" ntut.csie.ezScrum.web.JettyServer \
   >> logs/jetty-console.log 2>&1 &

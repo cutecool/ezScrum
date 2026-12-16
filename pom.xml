@@ -6,11 +6,11 @@
 
     <groupId>ntut.csie</groupId>
     <artifactId>ezscrum</artifactId>
-    <version>1.8.0-SNAPSHOT</version>
+    <version>1.9.0</version>
     <packaging>jar</packaging>
 
     <name>ezScrum</name>
-    <description>ezScrum Agile Project Management Web Service (P2 Maven transitional build)</description>
+    <description>ezScrum Agile Project Management Web Service (Maven build)</description>
 
     <properties>
         <project.build.sourceEncoding>UTF-8</project.build.sourceEncoding>
@@ -23,7 +23,7 @@
         <slf4j.version>1.7.36</slf4j.version>
         <tomcat.jasper.version>5.5.23</tomcat.jasper.version>
         <httpclient.version>4.4.1</httpclient.version>
-        <release.version>1.8.0-develop</release.version>
+        <release.version>${project.version}</release.version>
     </properties>
 
     <!-- Transitional project-local repository for 5 legacy non-Central JARs (to be retired in P3/P4) -->
@@ -408,7 +408,7 @@
 
     <profiles>
         <!-- Standalone Jetty Web Service release packaging (replaces legacy build.xml):
-             ./mvnw clean package -Prelease -DskipTests -Drelease.version=1.8.0-develop -->
+             ./mvnw clean package -Prelease -DskipTests -->
         <profile>
             <id>release</id>
             <build>
@@ -498,12 +498,29 @@
                                             </manifest>
                                         </jar>
 
-                                        <!-- Copy config, deploy scripts, and docs/ -->
+                                        <!-- Copy config, deploy scripts, Windows Service wrapper, and docs/ -->
                                         <copy file="${project.basedir}/JettyServer.xml" todir="${stage.root}" />
                                         <copy file="${project.basedir}/ezScrum_default.ini" todir="${stage.root}" />
                                         <copy todir="${stage.root}">
                                             <fileset dir="${project.basedir}/scripts/release" />
                                         </copy>
+                                        <condition property="csc.exe" value="C:/Windows/Microsoft.NET/Framework64/v4.0.30319/csc.exe">
+                                            <available file="C:/Windows/Microsoft.NET/Framework64/v4.0.30319/csc.exe" />
+                                        </condition>
+                                        <condition property="csc.exe" value="C:/Windows/Microsoft.NET/Framework/v4.0.30319/csc.exe">
+                                            <and>
+                                                <not><isset property="csc.exe" /></not>
+                                                <available file="C:/Windows/Microsoft.NET/Framework/v4.0.30319/csc.exe" />
+                                            </and>
+                                        </condition>
+                                        <exec executable="${csc.exe}" failonerror="true" osfamily="windows">
+                                            <arg value="/nologo" />
+                                            <arg value="/target:exe" />
+                                            <arg value="/optimize+" />
+                                            <arg value="/reference:System.ServiceProcess.dll" />
+                                            <arg value="/out:${stage.root}/ezScrumService.exe" />
+                                            <arg file="${project.basedir}/scripts/release/windows-service/EzScrumService.cs" />
+                                        </exec>
                                         <mkdir dir="${stage.root}/docs" />
                                         <copy todir="${stage.root}/docs">
                                             <fileset dir="${project.basedir}/docs" />
@@ -511,7 +528,7 @@
                                         <fixcrlf srcdir="${stage.root}" includes="*.sh" eol="lf" eof="remove" encoding="UTF-8" />
                                         <mkdir dir="${stage.root}/logs" />
 
-                                        <!-- Windows .zip (Windows scripts only) -->
+                                        <!-- Windows .zip (Windows scripts & service wrapper only) -->
                                         <delete file="${dist.dir}/${pkg.name}.zip" />
                                         <zip destfile="${dist.dir}/${pkg.name}.zip">
                                             <zipfileset dir="${stage.root}" prefix="${pkg.name}" excludes="*.sh" />
@@ -520,7 +537,7 @@
                                         <!-- Linux/macOS .tar.gz (Unix scripts only with 755 permissions) -->
                                         <delete file="${dist.dir}/${pkg.name}.tar.gz" />
                                         <tar destfile="${dist.dir}/${pkg.name}.tar.gz" compression="gzip" longfile="gnu">
-                                            <tarfileset dir="${stage.root}" prefix="${pkg.name}" excludes="*.sh,*.bat,*.ps1" />
+                                            <tarfileset dir="${stage.root}" prefix="${pkg.name}" excludes="*.sh,*.bat,*.ps1,*.exe,windows-service/**" />
                                             <tarfileset dir="${stage.root}" prefix="${pkg.name}" includes="*.sh" filemode="755" />
                                         </tar>
 

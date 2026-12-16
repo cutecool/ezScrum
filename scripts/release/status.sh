@@ -25,7 +25,7 @@ if [[ -f "server.conf" ]]; then
 fi
 
 echo "=============================================="
-echo "  ezScrum v1.8.0 Service Status"
+echo "  ezScrum v1.9.0 Service Status"
 echo "=============================================="
 echo "Install Dir    : $APP_DIR"
 echo "Configured URL : http://${JETTY_HOST}:${JETTY_PORT}/ezScrum"
