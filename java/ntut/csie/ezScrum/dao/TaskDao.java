@@ -17,11 +17,15 @@ import ntut.csie.ezScrum.issue.sql.service.internal.MySQLQuerySet;
 
 public class TaskDao extends AbstractDao<TaskObject, TaskObject> {
 
-	private static TaskDao sInstance = null;
+	private static volatile TaskDao sInstance = null;
 
 	public static TaskDao getInstance() {
 		if (sInstance == null) {
-			sInstance = new TaskDao();
+			synchronized (TaskDao.class) {
+				if (sInstance == null) {
+					sInstance = new TaskDao();
+				}
+			}
 		}
 		return sInstance;
 	}

@@ -26,11 +26,15 @@ import ntut.csie.ezScrum.pic.core.ScrumRole;
 public class ProjectDao extends AbstractDao<ProjectObject, ProjectObject> {
 
 	private static Logger logger = LoggerFactory.getLogger(ProjectDao.class);
-	private static ProjectDao sInstance = null;
+	private static volatile ProjectDao sInstance = null;
 
 	public static ProjectDao getInstance() {
 		if (sInstance == null) {
-			sInstance = new ProjectDao();
+			synchronized (ProjectDao.class) {
+				if (sInstance == null) {
+					sInstance = new ProjectDao();
+				}
+			}
 		}
 		return sInstance;
 	}

@@ -25,6 +25,12 @@
   - Fixed `AttachFileDaoTest` expected `issueId` assertion and configured `maven-surefire-plugin` with `reuseForks=false` to isolate connection pools across test suites.
   - Preserves 100% compatibility with existing `v1.8.0` MySQL 8 databases (zero schema changes required when upgrading from `v1.8.0` to `v1.9.0`).
 
+### 3. Bug Fixes & Reliability Improvements
+- **Burndown Chart First-Login Load & Concurrency Reliability (Summary & TaskBoard)**:
+  - Removed the redundant `mDroppedStories` N+1 history-query storm in `TaskBoard.init()` (which queried history rows for every unassigned Product Backlog story only to discard them with NPE/exceptions, causing parallel first-login requests to stall or exceed `Ext.Ajax`'s 30s timeout), fixed `TaskBoard` to honor the requested sprint (`mSprintBacklogMapper.getSprint()`), initialized point maps safely up front, and guarded 1-day sprints against divide-by-zero (`NaN`).
+  - Made core DAO singletons (`SprintDao`, `StoryDao`, `TaskDao`, `HistoryDao`, `ProjectDao`, `AccountDao`) thread-safe with `volatile` double-checked locking, added one-shot pool recreation retry in `MySQLControl.getPooledConnection()`, and closed evicted c3p0 pools in `ConnectionPoolManager`.
+  - Added active-project session fallback and `#fragment` stripping in `SessionManager.getProjectObject()`, null/exception guards and `Cache-Control: no-store` in `GetSprintBurndownChartDataAction` / `TaskBoardHelper`, and hardened `BurndownChartFormPanel.js` + `ezScrum.BurndownSvgChart` (`ezScrumLayoutSupport.js`) with explicit `PID` forwarding, safe JSON parsing, request sequence tracking, one-shot retry on transient failure, and `ResizeObserver`-driven auto-redraw on initial CSS/card layout transitions.
+
 ---
 
 ## v1.8.0 (2026-12-13)

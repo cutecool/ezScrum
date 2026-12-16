@@ -15,11 +15,15 @@ import ntut.csie.ezScrum.issue.sql.service.internal.MySQLQuerySet;
 
 public class HistoryDao extends AbstractDao<HistoryObject, HistoryObject> {
 
-	private static HistoryDao sInstance = null;
+	private static volatile HistoryDao sInstance = null;
 	
 	public static HistoryDao getInstance() {
 		if (sInstance == null) {
-			sInstance = new HistoryDao();
+			synchronized (HistoryDao.class) {
+				if (sInstance == null) {
+					sInstance = new HistoryDao();
+				}
+			}
 		}
 		return sInstance;
 	}

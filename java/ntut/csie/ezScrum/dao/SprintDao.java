@@ -15,11 +15,15 @@ import ntut.csie.ezScrum.util.DateUtil;
 
 public class SprintDao extends AbstractDao<SprintObject, SprintObject> {
 
-	private static SprintDao sInstance = null;
+	private static volatile SprintDao sInstance = null;
 
 	public static SprintDao getInstance() {
 		if (sInstance == null) {
-			sInstance = new SprintDao();
+			synchronized (SprintDao.class) {
+				if (sInstance == null) {
+					sInstance = new SprintDao();
+				}
+			}
 		}
 		return sInstance;
 	}

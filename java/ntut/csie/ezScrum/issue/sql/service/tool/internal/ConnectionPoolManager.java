@@ -45,7 +45,14 @@ public class ConnectionPoolManager {
 	}
 
 	public void RemoveConnectionPool(String url) {
-		mPoolMap.remove(url);
+		DataSource removed = mPoolMap.remove(url);
+		if (removed instanceof ComboPooledDataSource) {
+			try {
+				((ComboPooledDataSource) removed).close();
+			} catch (Exception e) {
+				logger.warn("Failed to close removed c3p0 DataSource for url={}: {}", url, e.getMessage());
+			}
+		}
 	}
 
 	private DataSource createDataSource(String driverClass, String url, String account, String password) {
