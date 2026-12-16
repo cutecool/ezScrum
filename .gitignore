@@ -26,6 +26,8 @@ _UnitTest
 
 # Runtime logs
 *.log
+/backend/logs/
+/backend/target/
 
 # IDE metadata (generated from pom.xml)
 /.settings/
