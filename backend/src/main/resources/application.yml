@@ -1,0 +1,41 @@
+spring:
+  application:
+    name: ezscrum-backend
+  threads:
+    virtual:
+      enabled: true
+  config:
+    import: optional:file:./config/application.yml
+
+server:
+  address: ${EZSCRUM_HOST:0.0.0.0}
+  port: ${EZSCRUM_PORT:8080}
+  servlet:
+    context-path: ${EZSCRUM_CONTEXT_PATH:}
+
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health,info
+  endpoint:
+    health:
+      show-details: when_authorized
+      probes:
+        enabled: true
+  info:
+    env:
+      enabled: true
+
+info:
+  app:
+    name: ezScrum Backend
+    version: "@project.version@"
+    description: ezScrum v2 REST API Service (Java 25 + Spring Boot 4)
+
+logging:
+  level:
+    root: INFO
+    com.ezscrum: INFO
+  file:
+    name: ${EZSCRUM_LOG_FILE:logs/ezscrum-backend.log}
