@@ -1,4 +1,4 @@
-![logo](https://raw.githubusercontent.com/ezScrum/ezScrum/master/WebContent/images/readme/ezscrum_log_big.png) ezScrum
+![logo](../WebContent/images/readme/ezscrum_log_big.png) ezScrum
 =======
 
 ezScrum is a web-based agile project management tool for Scrum.
@@ -13,9 +13,6 @@ ezScrum is a web-based agile project management tool for Scrum.
 
 ## License
 GPL v2
-
-## Snapshot
-![Snapshot](https://raw.githubusercontent.com/ezScrum/ezScrum/master/WebContent/images/readme/snapshot.png)
 
 ---
 
