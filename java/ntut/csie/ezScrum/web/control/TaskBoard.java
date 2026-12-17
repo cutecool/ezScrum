@@ -76,75 +76,91 @@ public class TaskBoard {
 	
 	private Map<StoryObject, List<TaskObject>> getStoryTaskMap(List<StoryObject> stories) {
 		Map<StoryObject, List<TaskObject>> map = new HashMap<>();
-		mStories.forEach(story -> {
-			List<TaskObject> tasks = story.getTasksBySpecificStory();
-			map.put(story, tasks);
-		});
+		if (stories != null) {
+			stories.forEach(story -> {
+				List<TaskObject> tasks = story.getTasksBySpecificStory();
+				map.put(story, tasks);
+			});
+		}
 		return map;
 	}
 
 	private void init() {
-		SprintObject currentSprint = mSprintBacklogMapper.getCurrentSprint();
+		mDateToStoryIdealPoint = new LinkedHashMap<>();	// Story的理想線
+		mDateToTaskIdealPoint = new LinkedHashMap<>();	// Task的理想線
+		mDateToStoryPoint = new LinkedHashMap<>();		// Story的真實線
+		mDateToTaskRealPoint = new LinkedHashMap<>();	// Task的真實線
+		mStories = new java.util.ArrayList<>();
+		storyTaskMap = new HashMap<>();
+		mDroppedStories = new java.util.ArrayList<>();
+		dropStoryTaskMap = new HashMap<>();
+
+		if (mSprintBacklogMapper == null) {
+			return;
+		}
+		SprintObject currentSprint = mSprintBacklogMapper.getSprint();
+		if (currentSprint == null) {
+			currentSprint = mSprintBacklogMapper.getCurrentSprint();
+		}
+		if (currentSprint == null) {
+			return;
+		}
 		// 取得目前最新的Story與Task狀態
 		mStories = currentSprint.getStories();
 		storyTaskMap = getStoryTaskMap(mStories);
-		// 取得曾經被drop掉的Story與其底下的Task
-		mDroppedStories = mSprintBacklogMapper.getStoriesWithNoParent();
-		dropStoryTaskMap = getStoryTaskMap(mDroppedStories);
-		
-		if (currentSprint != null) {
-			// Sprint的起始與結束日期資訊
-			Date sprintStartWorkDate = currentSprint.getSprintStartWorkDate();
-			Date sprintEndWorkDate = currentSprint.getSprintEndWorkDate();
-			Date sprintEndDate = currentSprint.getEndDate();
-			
-			if (sprintStartWorkDate == null || sprintEndWorkDate == null || sprintEndDate == null) {
-				return;
-			}
 
-			Calendar cal = Calendar.getInstance();
-			cal.setTime(sprintStartWorkDate);
+		// Sprint的起始與結束日期資訊
+		Date sprintStartWorkDate = currentSprint.getSprintStartWorkDate();
+		Date sprintEndWorkDate = currentSprint.getSprintEndWorkDate();
+		Date sprintEndDate = currentSprint.getEndDate();
 
-			mDateToStoryIdealPoint = new LinkedHashMap<>();	// Story的理想線
-			mDateToTaskIdealPoint = new LinkedHashMap<>();	// Task的理想線
-			mDateToStoryPoint = new LinkedHashMap<>();		// Story的真實線
-			mDateToTaskRealPoint = new LinkedHashMap<>();	// Task的真實線
-			
-			double[] initPoint = getPointByDate(sprintStartWorkDate);	// 第一天Story與Task的點數
-			int dayOfSprint = mSprintBacklogLogic.getSprintWorkDays();	// 扣除假日後，Sprint的總天數W
-			long today = mCurrentDate.getTime();						// 今天的日期，如果今天已經在EndDate之後，那就設為EndDate
-			int sprintDayCount = 0;										// Sprint中第幾天的Counter
-			
-			if (mCurrentDate.after(sprintEndDate)) {
-				// end date 為當日的 00:00:00 ，所以還要加入OneDay，這樣時間才會是 00:00:00 - 23:59:59
-				today = sprintEndDate.getTime() + mOneDay;
-			}
-			
-			// 每一天的理想與真實點數
-			Date indexDate = cal.getTime();
-			while (indexDate.before(sprintEndWorkDate)) {
-				// 扣除假日
-				if (!DateUtil.isHoliday(indexDate)) {
-					// 記錄Story與Task理想線的點數
-					// 理想線直線方程式 y = - (起始點數 / 總天數) * 第幾天 + 起始點數
-					mDateToStoryIdealPoint.put(indexDate, (((-initPoint[0]) / (dayOfSprint - 1)) * sprintDayCount) + initPoint[0]);
-					mDateToTaskIdealPoint.put(indexDate, (((-initPoint[1]) / (dayOfSprint - 1)) * sprintDayCount) + initPoint[1]);
+		if (sprintStartWorkDate == null || sprintEndWorkDate == null || sprintEndDate == null) {
+			return;
+		}
 
-					// 記錄Story與Task實際線的點數
-					// 只取出今天以前的資料
-					if (cal.getTimeInMillis() < today) {
-						double point[] = getPointByDate(indexDate);
-						mDateToStoryPoint.put(indexDate, point[0]);
-						mDateToTaskRealPoint.put(indexDate, point[1]);
-					} else {
-						mDateToStoryPoint.put(indexDate, null);
-						mDateToTaskRealPoint.put(indexDate, null);
-					}
-					sprintDayCount++;
+		Calendar cal = Calendar.getInstance();
+		cal.setTime(sprintStartWorkDate);
+
+		double[] initPoint = getPointByDate(sprintStartWorkDate);	// 第一天Story與Task的點數
+		int dayOfSprint = mSprintBacklogLogic.getSprintWorkDays();	// 扣除假日後，Sprint的總天數W
+		long today = mCurrentDate.getTime();						// 今天的日期，如果今天已經在EndDate之後，那就設為EndDate
+		int sprintDayCount = 0;										// Sprint中第幾天的Counter
+
+		if (mCurrentDate.after(sprintEndDate)) {
+			// end date 為當日的 00:00:00 ，所以還要加入OneDay，這樣時間才會是 00:00:00 - 23:59:59
+			today = sprintEndDate.getTime() + mOneDay;
+		}
+
+		// 每一天的理想與真實點數
+		Date indexDate = cal.getTime();
+		while (indexDate.before(sprintEndWorkDate)) {
+			// 扣除假日
+			if (!DateUtil.isHoliday(indexDate)) {
+				// 記錄Story與Task理想線的點數
+				// 理想線直線方程式 y = - (起始點數 / 總天數) * 第幾天 + 起始點數
+				double idealStoryPoint = (dayOfSprint > 1)
+						? (((-initPoint[0]) / (dayOfSprint - 1)) * sprintDayCount) + initPoint[0]
+						: initPoint[0];
+				double idealTaskPoint = (dayOfSprint > 1)
+						? (((-initPoint[1]) / (dayOfSprint - 1)) * sprintDayCount) + initPoint[1]
+						: initPoint[1];
+				mDateToStoryIdealPoint.put(indexDate, idealStoryPoint);
+				mDateToTaskIdealPoint.put(indexDate, idealTaskPoint);
+
+				// 記錄Story與Task實際線的點數
+				// 只取出今天以前的資料
+				if (cal.getTimeInMillis() < today) {
+					double point[] = getPointByDate(indexDate);
+					mDateToStoryPoint.put(indexDate, point[0]);
+					mDateToTaskRealPoint.put(indexDate, point[1]);
+				} else {
+					mDateToStoryPoint.put(indexDate, null);
+					mDateToTaskRealPoint.put(indexDate, null);
 				}
-				cal.add(Calendar.DATE, 1);
-				indexDate = cal.getTime();
+				sprintDayCount++;
 			}
+			cal.add(Calendar.DATE, 1);
+			indexDate = cal.getTime();
 		}
 	}
 

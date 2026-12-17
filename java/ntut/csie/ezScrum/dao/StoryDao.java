@@ -14,11 +14,15 @@ import ntut.csie.ezScrum.issue.sql.service.internal.MySQLQuerySet;
 
 public class StoryDao extends AbstractDao<StoryObject, StoryObject> {
 	
-	private static StoryDao sInstance = null;
+	private static volatile StoryDao sInstance = null;
 
 	public static StoryDao getInstance() {
 		if (sInstance == null) {
-			sInstance = new StoryDao();
+			synchronized (StoryDao.class) {
+				if (sInstance == null) {
+					sInstance = new StoryDao();
+				}
+			}
 		}
 		return sInstance;
 	}

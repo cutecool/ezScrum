@@ -48,22 +48,21 @@ public class TaskBoardHelper {
 	 * 傳出Story或Task burndown chart的數值json
 	 */
 	public String getSprintBurndownChartDataResponseText(String type) {
-		String responseText = "";
+		String responseText = "{\"Points\":[],\"success\":true}";
+		if (mProject == null || mSprintBacklogMapper == null || type == null) {
+			return responseText;
+		}
 		int sprintCount = (new SprintPlanHelper(mProject).getSprints()).size();
 		// backlog = null 代表沒有Sprint資訊
 		if (sprintCount != 0) {
 			// Get TaskBoard Data
 			TaskBoard taskBoard = new TaskBoard(mSprintBacklogLogic, mSprintBacklogMapper);
 			// Get Sprint Data
-			if (taskBoard != null) {
-				if (type.equals("story")) {
-					responseText = Translation.translateBurndownChartDataToJson(taskBoard.getStoryIdealPointMap(), taskBoard.getStoryRealPointMap());
-				} else if (type.equals("task")) {
-					responseText = Translation.translateBurndownChartDataToJson(taskBoard.getTaskIdealPointMap(), taskBoard.getTaskRealPointMap());
-				}
+			if (type.equals("story")) {
+				responseText = Translation.translateBurndownChartDataToJson(taskBoard.getStoryIdealPointMap(), taskBoard.getStoryRealPointMap());
+			} else if (type.equals("task")) {
+				responseText = Translation.translateBurndownChartDataToJson(taskBoard.getTaskIdealPointMap(), taskBoard.getTaskRealPointMap());
 			}
-		} else {
-			responseText = "{\"Points\":[],\"success\":true}";
 		}
 		return responseText;
 	}

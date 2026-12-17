@@ -33,11 +33,23 @@ public class GetSprintBurndownChartDataAction extends Action {
 			}
 		}
 		String type = request.getParameter("Type");
-		// 拿出 SprintBurndownChart 的資料
-		String responseText = new TaskBoardHelper(project, sprintId).getSprintBurndownChartDataResponseText(type);
+		String responseText = "{\"Points\":[],\"success\":true}";
+		try {
+			if (project != null) {
+				// 拿出 SprintBurndownChart 的資料
+				responseText = new TaskBoardHelper(project, sprintId).getSprintBurndownChartDataResponseText(type);
+			} else {
+				logger.warn("ProjectObject is null in GetSprintBurndownChartDataAction (Referer={}, PID={})",
+						request.getHeader("Referer"), request.getParameter("PID"));
+			}
+		} catch (Exception e) {
+			logger.error("Failed to load Sprint Burndown Chart data (sprintId={}, type={}): {}",
+					sprintId, type, e.getMessage(), e);
+		}
 
 		try {
 			logger.debug("@@@@@@@@@@ response: {}", responseText);
+			response.setHeader("Cache-Control", "no-store, no-cache, must-revalidate");
 			response.setContentType("text/html; charset=utf-8");
 			response.getWriter().write(responseText);
 			response.getWriter().close();

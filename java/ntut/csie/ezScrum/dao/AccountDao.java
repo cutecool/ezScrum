@@ -26,11 +26,15 @@ import ntut.csie.ezScrum.util.EncryptUtil;
 public class AccountDao extends AbstractDao<AccountObject, AccountObject> {
 
 	private static Logger logger = LoggerFactory.getLogger(AccountDao.class);
-	private static AccountDao sInstance = null;
+	private static volatile AccountDao sInstance = null;
 
 	public static AccountDao getInstance() {
 		if (sInstance == null) {
-			sInstance = new AccountDao();
+			synchronized (AccountDao.class) {
+				if (sInstance == null) {
+					sInstance = new AccountDao();
+				}
+			}
 		}
 		return sInstance;
 	}

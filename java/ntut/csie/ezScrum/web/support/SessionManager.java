@@ -25,6 +25,7 @@ public class SessionManager {
 
 	private HttpSession mSession = null;
 	private final static String sessionAttributeNameForPermession = "Permession";
+	private final static String sessionAttributeNameForActiveProject = "ActiveProjectName_new";
 
 	public SessionManager(HttpServletRequest request) {
 		mSession = request.getSession();
@@ -99,7 +100,11 @@ public class SessionManager {
 		HttpSession session = request.getSession();
 		// 拿到 request header 的 URL parameter
 		String projectName = getURLParameter(request, "PID");
-		if (projectName != null) {
+		if (projectName == null || projectName.trim().isEmpty()) {
+			projectName = (String) session.getAttribute(sessionAttributeNameForActiveProject);
+		}
+		if (projectName != null && !projectName.trim().isEmpty()) {
+			projectName = projectName.trim();
 			// 拿 session 裡的 project 資料
 			ProjectObject project = (ProjectObject) session.getAttribute(projectName + "_new");	// 當IProject完全改完，把new拿掉
 			/**
@@ -114,6 +119,9 @@ public class SessionManager {
 					}
 					session.setAttribute(projectName + "_new", project);	// 當IProject完全改完，把new拿掉
 				}
+			}
+			if (project != null) {
+				session.setAttribute(sessionAttributeNameForActiveProject, projectName);
 			}
 			return project;
 		}
@@ -133,6 +141,7 @@ public class SessionManager {
 		HttpSession session = request.getSession();
 		session.removeAttribute(project.getName() + "_new");		// 當IProject完全改完，把new拿掉
 		session.setAttribute(project.getName() + "_new", project);	// 當IProject完全改完，把new拿掉
+		session.setAttribute(sessionAttributeNameForActiveProject, project.getName());
 	}
 
 	/**
@@ -150,6 +159,10 @@ public class SessionManager {
 			 */
 			String referer = request.getHeader("Referer");
 			if (referer != null) {
+				int hashIndex = referer.indexOf('#');
+				if (hashIndex >= 0) {
+					referer = referer.substring(0, hashIndex);
+				}
 				// 將URL轉換成沒有萬用字元符號
 				String url = URLDecoder.decode(referer, "UTF-8");
 

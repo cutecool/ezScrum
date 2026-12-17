@@ -85,9 +85,10 @@ public class MySQLControl implements ISQLControl {
 		try {
 			return getOrCreateDataSource().getConnection();
 		} catch (SQLException e) {
+			logger.warn("Pooled connection checkout failed, recreating pool and retrying once: {}", e.getMessage());
 			mDataSource = null;
 			ConnectionPoolManager.getInstance().RemoveConnectionPool(getURL());
-			throw e;
+			return getOrCreateDataSource().getConnection();
 		}
 	}
 

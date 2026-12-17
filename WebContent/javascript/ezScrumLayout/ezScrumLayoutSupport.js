@@ -58,13 +58,36 @@ ezScrum.BurndownSvgChart = Ext.extend(Ext.BoxComponent, {
 		ezScrum.BurndownSvgChart.superclass.afterRender.apply(this, arguments);
 		this._onWindowResize = this.renderChart.createDelegate(this);
 		Ext.EventManager.onWindowResize(this._onWindowResize, this);
+		this._lastRenderW = 0;
+		this._lastRenderH = 0;
+		if (typeof ResizeObserver !== 'undefined' && this.el && this.el.dom) {
+			var self = this;
+			this._resizeObserver = new ResizeObserver(function() {
+				if (!self.rendered || !self.el || !self.el.dom) {
+					return;
+				}
+				var cw = self.el.dom.clientWidth;
+				var ch = self.el.dom.clientHeight;
+				if (cw > 0 && ch > 0 && (cw !== self._lastRenderW || ch !== self._lastRenderH)) {
+					self.renderChart();
+				}
+			});
+			this._resizeObserver.observe(this.el.dom);
+		}
 		this.renderChart();
+		this.renderChart.defer(80, this);
 	},
 	onResize: function(adjWidth, adjHeight, rawWidth, rawHeight) {
 		ezScrum.BurndownSvgChart.superclass.onResize.apply(this, arguments);
 		this.renderChart();
 	},
 	beforeDestroy: function() {
+		if (this._resizeObserver) {
+			try {
+				this._resizeObserver.disconnect();
+			} catch (e) {}
+			this._resizeObserver = null;
+		}
 		if (this._onWindowResize) {
 			Ext.EventManager.removeResizeListener(this._onWindowResize, this);
 		}
@@ -127,6 +150,8 @@ ezScrum.BurndownSvgChart = Ext.extend(Ext.BoxComponent, {
 		var container = this.el.dom;
 		var width = container.clientWidth || (this.ownerCt && this.ownerCt.body ? this.ownerCt.body.getWidth(true) : 0) || 460;
 		var height = container.clientHeight || (this.ownerCt && this.ownerCt.body ? this.ownerCt.body.getHeight(true) : 0) || 260;
+		this._lastRenderW = container.clientWidth || 0;
+		this._lastRenderH = container.clientHeight || 0;
 		if (width < 120) { width = 460; }
 		if (height < 120) { height = 260; }
 
