@@ -1,0 +1,14 @@
+spring:
+  datasource:
+    url: ${EZSCRUM_TEST_DB_URL:jdbc:mysql://${EZSCRUM_TEST_DB_HOST:127.0.0.1}:${EZSCRUM_TEST_DB_PORT:3306}/${EZSCRUM_TEST_DB_NAME:unit_test}?createDatabaseIfNotExist=true&useUnicode=true&characterEncoding=utf8&useSSL=false&allowPublicKeyRetrieval=true}
+    username: ${EZSCRUM_TEST_DB_USER:root}
+    password: ${EZSCRUM_TEST_DB_PASSWORD:123456}
+    hikari:
+      pool-name: ezscrum-test-hikari
+      minimum-idle: 2
+      maximum-pool-size: 10
+
+management:
+  endpoint:
+    health:
+      show-details: always

@@ -10,8 +10,10 @@ import java.net.http.HttpResponse;
 import org.junit.jupiter.api.Test;
 import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.boot.test.web.server.LocalServerPort;
+import org.springframework.test.context.ActiveProfiles;
 
 @SpringBootTest(webEnvironment = SpringBootTest.WebEnvironment.RANDOM_PORT)
+@ActiveProfiles("test")
 class EzScrumApplicationTests {
 
     @LocalServerPort
@@ -30,6 +32,9 @@ class EzScrumApplicationTests {
 
         assertThat(response.statusCode()).isEqualTo(200);
         assertThat(response.body()).contains("\"status\":\"UP\"");
+        assertThat(response.body()).contains("\"db\":{");
+        assertThat(response.body()).contains("\"database\":\"MySQL\"");
+        assertThat(response.body()).contains("\"result\":1");
     }
 
     @Test
