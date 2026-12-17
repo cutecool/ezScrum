@@ -6,6 +6,19 @@ spring:
       enabled: true
   config:
     import: optional:file:./config/application.yml
+  datasource:
+    driver-class-name: com.mysql.cj.jdbc.Driver
+    url: ${EZSCRUM_DB_URL:jdbc:mysql://${EZSCRUM_DB_HOST:127.0.0.1}:${EZSCRUM_DB_PORT:3306}/${EZSCRUM_DB_NAME:ezscrum_new}?useUnicode=true&characterEncoding=utf8&useSSL=false&allowPublicKeyRetrieval=true}
+    username: ${EZSCRUM_DB_USER:root}
+    password: ${EZSCRUM_DB_PASSWORD:}
+    hikari:
+      pool-name: ezscrum-hikari
+      minimum-idle: ${EZSCRUM_DB_POOL_MIN:2}
+      maximum-pool-size: ${EZSCRUM_DB_POOL_MAX:20}
+      connection-timeout: 10000
+      idle-timeout: 300000
+      max-lifetime: 1800000
+      connection-test-query: SELECT 1
 
 server:
   address: ${EZSCRUM_HOST:0.0.0.0}
