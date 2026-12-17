@@ -45,6 +45,9 @@ ezScrum.TaskBoardPage = Ext.extend( Ext.Panel, {
 	listeners : {
 		// init all items: 每次進入 TaskBoard 都重設為最新/目前 Sprint
 		'show' : function(){
+			if (this.rendered) {
+				this.doLayout(false, true);
+			}
 			// Sprint Info
 			this.TaskBoard_SprintDescForm_ID.setSprintID(undefined);
 			this.TaskBoard_SprintDescForm_ID.loadDataModel();
@@ -73,6 +76,7 @@ ezScrum.TaskBoardPage = Ext.extend( Ext.Panel, {
 		}
 		if (this.TaskBoard_BurndownChartForm_ID && this.TaskBoard_BurndownChartForm_ID.rendered) {
 			this.TaskBoard_BurndownChartForm_ID.setWidth(w);
+			this.TaskBoard_BurndownChartForm_ID.doLayout(false, true);
 			var renderCharts = function() {
 				if (this.TaskBoard_BurndownChartForm_ID.StoryChart && this.TaskBoard_BurndownChartForm_ID.StoryChart.items) {
 					var sc = this.TaskBoard_BurndownChartForm_ID.StoryChart.items.get(0);

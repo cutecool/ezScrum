@@ -35,8 +35,14 @@ ezScrum._loadBurndownStore = function(chartPanel, store, type, attempt) {
 			}
 			if (decoded && Ext.isArray(decoded.Points)) {
 				store.loadData(decoded);
-				if (chartPanel.items && chartPanel.items.getCount() > 0) {
+				if (chartPanel.ownerCt && chartPanel.ownerCt.rendered && !chartPanel.rendered) {
+					chartPanel.ownerCt.doLayout(false, true);
+				}
+				if (chartPanel.rendered && chartPanel.items && chartPanel.items.getCount() > 0) {
 					var svgComp = chartPanel.items.get(0);
+					if (svgComp && !svgComp.rendered) {
+						chartPanel.doLayout(false, true);
+					}
 					if (svgComp && svgComp.rendered && svgComp.renderChart) {
 						svgComp.renderChart();
 					}
@@ -191,6 +197,9 @@ ezScrum.BurndownChartForm = Ext.extend(Ext.Panel, {
 		this.sprintID = ID;
 	},
 	loadDataModel: function() {
+		if (this.rendered && ((this.StoryChart && !this.StoryChart.rendered) || (this.TaskChart && !this.TaskChart.rendered))) {
+			this.doLayout(false, true);
+		}
 		this.StoryChart.setSprintID(this.sprintID);
 		this.StoryChart.loadDataModel();
 		
