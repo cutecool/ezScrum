@@ -1,21 +1,12 @@
 package com.ezscrum.dao;
 
-import java.io.IOException;
-import java.io.InputStream;
 import java.math.BigInteger;
-import java.nio.charset.StandardCharsets;
-import java.sql.Connection;
 import java.sql.ResultSet;
 import java.sql.SQLException;
-import java.sql.Statement;
 import java.util.List;
 
-import javax.sql.DataSource;
-
-import org.junit.jupiter.api.BeforeEach;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.SpringBootTest;
-import org.springframework.core.io.ClassPathResource;
 import org.springframework.jdbc.core.simple.JdbcClient;
 import org.springframework.test.context.ActiveProfiles;
 
@@ -62,42 +53,8 @@ import com.ezscrum.util.DateUtil;
 @ActiveProfiles("test")
 public abstract class BaseDaoTest {
 
-    private static volatile boolean schemaInitialized = false;
-
-    @Autowired
-    protected DataSource dataSource;
-
     @Autowired
     protected JdbcClient jdbcClient;
-
-    @BeforeEach
-    void ensureSchemaInitialized() throws IOException, SQLException {
-        if (!schemaInitialized) {
-            synchronized (BaseDaoTest.class) {
-                if (!schemaInitialized) {
-                    initializeSchema();
-                    schemaInitialized = true;
-                }
-            }
-        }
-    }
-
-    private void initializeSchema() throws IOException, SQLException {
-        ClassPathResource resource = new ClassPathResource("schema-test.sql");
-        String content;
-        try (InputStream is = resource.getInputStream()) {
-            content = new String(is.readAllBytes(), StandardCharsets.UTF_8);
-        }
-        try (Connection conn = dataSource.getConnection();
-             Statement stmt = conn.createStatement()) {
-            for (String line : content.split("\\R")) {
-                String trimmed = line.trim();
-                if (!trimmed.isEmpty()) {
-                    stmt.execute(trimmed);
-                }
-            }
-        }
-    }
 
     protected void clearAllData() {
         List<String> tables = List.of(

@@ -1,139 +1,138 @@
 package com.ezscrum.dao;
 
-import java.sql.PreparedStatement;
-import java.sql.ResultSet;
-
-import javax.sql.DataSource;
+import java.util.Optional;
+import java.util.function.Function;
 
 import org.springframework.stereotype.Repository;
 import org.springframework.transaction.annotation.Transactional;
 
-import com.ezscrum.dao.consts.SequenceFieldConsts;
 import com.ezscrum.dao.exception.DaoCheckException;
-import com.ezscrum.dao.support.MySQLQuerySet;
 import com.ezscrum.dao.vo.SequenceObject;
+import com.ezscrum.persistence.entity.SequenceEntity;
+import com.ezscrum.persistence.repository.SequenceJpaRepository;
 
 @Repository
-public class SequenceDao extends AbstractDao<SequenceObject, SequenceObject> {
+public class SequenceDao {
 
-    public SequenceDao(DataSource dataSource) {
-        super(dataSource);
+    private final SequenceJpaRepository sequenceJpaRepository;
+
+    public SequenceDao(SequenceJpaRepository sequenceJpaRepository) {
+        this.sequenceJpaRepository = sequenceJpaRepository;
     }
 
-    @Override
+    @Transactional(rollbackFor = DaoCheckException.class)
     public long create(SequenceObject infoObject) throws DaoCheckException {
-        MySQLQuerySet valueSet = new MySQLQuerySet();
-        valueSet.addTableName(SequenceFieldConsts.TABLE_NAME);
-        valueSet.addInsertValue(SequenceFieldConsts.PROJECT_ID, infoObject.getProjectId());
-        valueSet.addInsertValue(SequenceFieldConsts.RELEASE_ID, infoObject.getReleaseIndex());
-        valueSet.addInsertValue(SequenceFieldConsts.SPRINT_ID, infoObject.getSprintIndex());
-        valueSet.addInsertValue(SequenceFieldConsts.ISSUE_ID, infoObject.getIssueIndex());
-        valueSet.addInsertValue(SequenceFieldConsts.TAG_ID, infoObject.getTagIndex());
-        valueSet.addInsertValue(SequenceFieldConsts.INCREMENT, infoObject.getIncrement());
-        return executeInsert(valueSet.getPreparedInsertQuery());
+        SequenceEntity entity = new SequenceEntity();
+        entity.setProjectId(infoObject.getProjectId());
+        entity.setReleaseIdx(infoObject.getReleaseIndex());
+        entity.setSprintIdx(infoObject.getSprintIndex());
+        entity.setIssueIdx(infoObject.getIssueIndex());
+        entity.setTagIdx(infoObject.getTagIndex());
+        entity.setIncrement(infoObject.getIncrement());
+        return sequenceJpaRepository.saveAndFlush(entity).getProjectId();
     }
 
-    @Override
+    @Transactional(readOnly = true)
     public SequenceObject get(long projectId) throws DaoCheckException {
-        MySQLQuerySet valueSet = new MySQLQuerySet();
-        valueSet.addTableName(SequenceFieldConsts.TABLE_NAME);
-        valueSet.addEqualCondition(SequenceFieldConsts.PROJECT_ID, projectId);
-
-        return executeQuery(valueSet.getPreparedSelectQuery(), result -> {
-            if (result.next()) {
-                SequenceObject sequence = new SequenceObject();
-                sequence.setProjectId(result.getLong(SequenceFieldConsts.PROJECT_ID));
-                sequence.setReleaseIndex(result.getLong(SequenceFieldConsts.RELEASE_ID));
-                sequence.setSprintIndex(result.getLong(SequenceFieldConsts.SPRINT_ID));
-                sequence.setIssueIndex(result.getLong(SequenceFieldConsts.ISSUE_ID));
-                sequence.setTagIndex(result.getLong(SequenceFieldConsts.TAG_ID));
-                sequence.setIncrement(result.getLong(SequenceFieldConsts.INCREMENT));
-                return sequence;
-            }
-            return null;
-        });
+        return sequenceJpaRepository.findById(projectId)
+                .map(this::toDomain)
+                .orElse(null);
     }
 
-    private long getCurrentSequenceValue(long projectId, String columnName) throws DaoCheckException {
-        String sql = "SELECT `" + columnName + "` FROM `" + SequenceFieldConsts.TABLE_NAME
-                + "` WHERE `" + SequenceFieldConsts.PROJECT_ID + "` = ?";
-        return executePreparedQuery(sql, ps -> ps.setLong(1, projectId), result -> {
-            if (result.next()) {
-                return result.getLong(1);
-            }
-            return 0L;
-        });
-    }
-
-    private long increaseSequenceValue(long projectId, String columnName) throws DaoCheckException {
-        String selectSql = "SELECT `" + columnName + "`, `" + SequenceFieldConsts.INCREMENT
-                + "` FROM `" + SequenceFieldConsts.TABLE_NAME
-                + "` WHERE `" + SequenceFieldConsts.PROJECT_ID + "` = ? FOR UPDATE";
-        String updateSql = "UPDATE `" + SequenceFieldConsts.TABLE_NAME
-                + "` SET `" + columnName + "` = ? WHERE `" + SequenceFieldConsts.PROJECT_ID + "` = ?";
-        return executeWithConnection(conn -> {
-            long nextValue;
-            try (PreparedStatement selectPs = conn.prepareStatement(selectSql)) {
-                selectPs.setLong(1, projectId);
-                try (ResultSet rs = selectPs.executeQuery()) {
-                    if (!rs.next()) {
-                        return 0L;
-                    }
-                    nextValue = rs.getLong(1) + rs.getLong(2);
-                }
-            }
-            try (PreparedStatement updatePs = conn.prepareStatement(updateSql)) {
-                updatePs.setLong(1, nextValue);
-                updatePs.setLong(2, projectId);
-                updatePs.executeUpdate();
-            }
-            return nextValue;
-        });
-    }
-
+    @Transactional(readOnly = true)
     public long getCurrentReleaseId(long projectId) throws DaoCheckException {
-        return getCurrentSequenceValue(projectId, SequenceFieldConsts.RELEASE_ID);
+        return getCurrentSequenceValue(projectId, SequenceEntity::getReleaseIdx);
     }
 
     @Transactional(rollbackFor = DaoCheckException.class)
     public long increaseReleaseId(long projectId) throws DaoCheckException {
-        return increaseSequenceValue(projectId, SequenceFieldConsts.RELEASE_ID);
+        Optional<SequenceEntity> opt = sequenceJpaRepository.findByProjectIdForUpdate(projectId);
+        if (opt.isEmpty()) {
+            return 0L;
+        }
+        SequenceEntity entity = opt.get();
+        long next = entity.getReleaseIdx() + entity.getIncrement();
+        entity.setReleaseIdx(next);
+        sequenceJpaRepository.saveAndFlush(entity);
+        return next;
     }
 
+    @Transactional(readOnly = true)
     public long getCurrentSprintId(long projectId) throws DaoCheckException {
-        return getCurrentSequenceValue(projectId, SequenceFieldConsts.SPRINT_ID);
+        return getCurrentSequenceValue(projectId, SequenceEntity::getSprintIdx);
     }
 
     @Transactional(rollbackFor = DaoCheckException.class)
     public long increaseSprintId(long projectId) throws DaoCheckException {
-        return increaseSequenceValue(projectId, SequenceFieldConsts.SPRINT_ID);
+        Optional<SequenceEntity> opt = sequenceJpaRepository.findByProjectIdForUpdate(projectId);
+        if (opt.isEmpty()) {
+            return 0L;
+        }
+        SequenceEntity entity = opt.get();
+        long next = entity.getSprintIdx() + entity.getIncrement();
+        entity.setSprintIdx(next);
+        sequenceJpaRepository.saveAndFlush(entity);
+        return next;
     }
 
+    @Transactional(readOnly = true)
     public long getCurrentIssueId(long projectId) throws DaoCheckException {
-        return getCurrentSequenceValue(projectId, SequenceFieldConsts.ISSUE_ID);
+        return getCurrentSequenceValue(projectId, SequenceEntity::getIssueIdx);
     }
 
     @Transactional(rollbackFor = DaoCheckException.class)
     public long increaseIssueId(long projectId) throws DaoCheckException {
-        return increaseSequenceValue(projectId, SequenceFieldConsts.ISSUE_ID);
+        Optional<SequenceEntity> opt = sequenceJpaRepository.findByProjectIdForUpdate(projectId);
+        if (opt.isEmpty()) {
+            return 0L;
+        }
+        SequenceEntity entity = opt.get();
+        long next = entity.getIssueIdx() + entity.getIncrement();
+        entity.setIssueIdx(next);
+        sequenceJpaRepository.saveAndFlush(entity);
+        return next;
     }
 
+    @Transactional(readOnly = true)
     public long getCurrentTagId(long projectId) throws DaoCheckException {
-        return getCurrentSequenceValue(projectId, SequenceFieldConsts.TAG_ID);
+        return getCurrentSequenceValue(projectId, SequenceEntity::getTagIdx);
     }
 
     @Transactional(rollbackFor = DaoCheckException.class)
     public long increaseTagId(long projectId) throws DaoCheckException {
-        return increaseSequenceValue(projectId, SequenceFieldConsts.TAG_ID);
+        Optional<SequenceEntity> opt = sequenceJpaRepository.findByProjectIdForUpdate(projectId);
+        if (opt.isEmpty()) {
+            return 0L;
+        }
+        SequenceEntity entity = opt.get();
+        long next = entity.getTagIdx() + entity.getIncrement();
+        entity.setTagIdx(next);
+        sequenceJpaRepository.saveAndFlush(entity);
+        return next;
     }
 
-    @Override
     public boolean update(SequenceObject dataObject) throws DaoCheckException {
         throw new DaoCheckException("Function not support");
     }
 
-    @Override
     public boolean delete(long id) throws DaoCheckException {
         throw new DaoCheckException("Function not support");
+    }
+
+    private long getCurrentSequenceValue(long projectId, Function<SequenceEntity, Long> extractor) {
+        return sequenceJpaRepository.findById(projectId)
+                .map(extractor)
+                .orElse(0L);
+    }
+
+    private SequenceObject toDomain(SequenceEntity entity) {
+        SequenceObject sequence = new SequenceObject();
+        sequence.setProjectId(entity.getProjectId());
+        sequence.setReleaseIndex(entity.getReleaseIdx());
+        sequence.setSprintIndex(entity.getSprintIdx());
+        sequence.setIssueIndex(entity.getIssueIdx());
+        sequence.setTagIndex(entity.getTagIdx());
+        sequence.setIncrement(entity.getIncrement());
+        return sequence;
     }
 }

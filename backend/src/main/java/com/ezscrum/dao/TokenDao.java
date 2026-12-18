@@ -1,117 +1,93 @@
 package com.ezscrum.dao;
 
-import java.sql.ResultSet;
-import java.sql.SQLException;
-import java.util.ArrayList;
 import java.util.List;
-
-import javax.sql.DataSource;
+import java.util.Optional;
 
 import org.springframework.stereotype.Repository;
+import org.springframework.transaction.annotation.Transactional;
 
-import com.ezscrum.dao.consts.TokenFieldConsts;
 import com.ezscrum.dao.exception.DaoCheckException;
-import com.ezscrum.dao.support.MySQLQuerySet;
 import com.ezscrum.dao.vo.TokenObject;
+import com.ezscrum.persistence.entity.TokenEntity;
+import com.ezscrum.persistence.repository.TokenJpaRepository;
 
 @Repository
-public class TokenDao extends AbstractDao<TokenObject, TokenObject> {
+public class TokenDao {
 
-    public TokenDao(DataSource dataSource) {
-        super(dataSource);
+    private final TokenJpaRepository tokenJpaRepository;
+
+    public TokenDao(TokenJpaRepository tokenJpaRepository) {
+        this.tokenJpaRepository = tokenJpaRepository;
     }
 
-    @Override
+    @Transactional
     public long create(TokenObject token) {
         long currentTime = System.currentTimeMillis();
-
-        MySQLQuerySet valueSet = new MySQLQuerySet();
-        valueSet.addTableName(TokenFieldConsts.TABLE_NAME);
-        valueSet.addInsertValue(TokenFieldConsts.ACCOUNT_OBJECT_ID, token.getAccountObjectId());
-        valueSet.addInsertValue(TokenFieldConsts.PUBLIC_TOKEN, token.getPublicToken());
-        valueSet.addInsertValue(TokenFieldConsts.PRIVATE_TOKEN, token.getPrivateToken());
-        valueSet.addInsertValue(TokenFieldConsts.PLATFORM_TYPE, token.getPlatformType());
-        valueSet.addInsertValue(TokenFieldConsts.CREATE_TIME, currentTime);
-        valueSet.addInsertValue(TokenFieldConsts.UPDATE_TIME, currentTime);
-
-        return executeInsertSafe(valueSet.getPreparedInsertQuery());
+        TokenEntity entity = new TokenEntity();
+        entity.setAccountObjectId(token.getAccountObjectId());
+        entity.setPublicToken(token.getPublicToken());
+        entity.setPrivateToken(token.getPrivateToken());
+        entity.setPlatformType(token.getPlatformType());
+        entity.setCreateTime(currentTime);
+        entity.setUpdateTime(currentTime);
+        return tokenJpaRepository.saveAndFlush(entity).getObjectId();
     }
 
+    @Transactional(readOnly = true)
     public List<TokenObject> getByAccountId(long accountObjectId) throws DaoCheckException {
-        MySQLQuerySet valueSet = new MySQLQuerySet();
-        valueSet.addTableName(TokenFieldConsts.TABLE_NAME);
-        valueSet.addEqualCondition(TokenFieldConsts.ACCOUNT_OBJECT_ID, accountObjectId);
-
-        return executeQuery(valueSet.getPreparedSelectQuery(), result -> {
-            List<TokenObject> tokens = new ArrayList<>();
-            while (result.next()) {
-                tokens.add(convert(result));
-            }
-            return tokens;
-        });
+        return tokenJpaRepository.findByAccountObjectIdOrderByObjectIdAsc(accountObjectId).stream()
+                .map(this::toDomain)
+                .toList();
     }
 
+    @Transactional(readOnly = true)
     public TokenObject getByAccountWithPlatform(long accountObjectId, String platformType) throws DaoCheckException {
-        MySQLQuerySet valueSet = new MySQLQuerySet();
-        valueSet.addTableName(TokenFieldConsts.TABLE_NAME);
-        valueSet.addEqualCondition(TokenFieldConsts.ACCOUNT_OBJECT_ID, accountObjectId);
-        valueSet.addTextFieldEqualCondition(TokenFieldConsts.PLATFORM_TYPE, platformType);
-
-        return executeQuery(valueSet.getPreparedSelectQuery(), result -> {
-            if (result.next()) {
-                return convert(result);
-            }
-            return null;
-        });
+        return tokenJpaRepository.findByAccountObjectIdAndPlatformType(accountObjectId, platformType)
+                .map(this::toDomain)
+                .orElse(null);
     }
 
-    @Override
+    @Transactional(readOnly = true)
     public TokenObject get(long tokenObjectId) throws DaoCheckException {
-        MySQLQuerySet valueSet = new MySQLQuerySet();
-        valueSet.addTableName(TokenFieldConsts.TABLE_NAME);
-        valueSet.addEqualCondition(TokenFieldConsts.OBJECT_ID, tokenObjectId);
-
-        return executeQuery(valueSet.getPreparedSelectQuery(), result -> {
-            if (result.next()) {
-                return convert(result);
-            }
-            return null;
-        });
+        return tokenJpaRepository.findById(tokenObjectId)
+                .map(this::toDomain)
+                .orElse(null);
     }
 
-    @Override
+    @Transactional
     public boolean update(TokenObject token) {
-        long updateTime = System.currentTimeMillis();
-
-        MySQLQuerySet valueSet = new MySQLQuerySet();
-        valueSet.addTableName(TokenFieldConsts.TABLE_NAME);
-        valueSet.addEqualCondition(TokenFieldConsts.ACCOUNT_OBJECT_ID, token.getAccountObjectId());
-        valueSet.addTextFieldEqualCondition(TokenFieldConsts.PLATFORM_TYPE, token.getPlatformType());
-        valueSet.addInsertValue(TokenFieldConsts.PUBLIC_TOKEN, token.getPublicToken());
-        valueSet.addInsertValue(TokenFieldConsts.PRIVATE_TOKEN, token.getPrivateToken());
-        valueSet.addInsertValue(TokenFieldConsts.UPDATE_TIME, updateTime);
-
-        return executeUpdateSafe(valueSet.getPreparedUpdateQuery());
+        Optional<TokenEntity> opt = tokenJpaRepository.findByAccountObjectIdAndPlatformType(
+                token.getAccountObjectId(), token.getPlatformType());
+        if (opt.isEmpty()) {
+            return false;
+        }
+        TokenEntity entity = opt.get();
+        entity.setPublicToken(token.getPublicToken());
+        entity.setPrivateToken(token.getPrivateToken());
+        entity.setUpdateTime(System.currentTimeMillis());
+        tokenJpaRepository.saveAndFlush(entity);
+        return true;
     }
 
-    @Override
+    @Transactional
     public boolean delete(long objectId) {
-        MySQLQuerySet valueSet = new MySQLQuerySet();
-        valueSet.addTableName(TokenFieldConsts.TABLE_NAME);
-        valueSet.addEqualCondition(TokenFieldConsts.OBJECT_ID, objectId);
-
-        return executeUpdateSafe(valueSet.getPreparedDeleteQuery());
+        if (!tokenJpaRepository.existsById(objectId)) {
+            return false;
+        }
+        tokenJpaRepository.deleteById(objectId);
+        tokenJpaRepository.flush();
+        return true;
     }
 
-    private TokenObject convert(ResultSet result) throws SQLException {
+    private TokenObject toDomain(TokenEntity entity) {
         TokenObject token = new TokenObject();
-        token.setObjectId(result.getLong(TokenFieldConsts.OBJECT_ID));
-        token.setAccountObjectId(result.getLong(TokenFieldConsts.ACCOUNT_OBJECT_ID));
-        token.setPublicToken(result.getString(TokenFieldConsts.PUBLIC_TOKEN));
-        token.setPrivateToken(result.getString(TokenFieldConsts.PRIVATE_TOKEN));
-        token.setPlatformType(result.getString(TokenFieldConsts.PLATFORM_TYPE));
-        token.setCreateTime(result.getLong(TokenFieldConsts.CREATE_TIME));
-        token.setUpdateTime(result.getLong(TokenFieldConsts.UPDATE_TIME));
+        token.setObjectId(entity.getObjectId());
+        token.setAccountObjectId(entity.getAccountObjectId());
+        token.setPublicToken(entity.getPublicToken());
+        token.setPrivateToken(entity.getPrivateToken());
+        token.setPlatformType(entity.getPlatformType());
+        token.setCreateTime(entity.getCreateTime());
+        token.setUpdateTime(entity.getUpdateTime());
         return token;
     }
 }

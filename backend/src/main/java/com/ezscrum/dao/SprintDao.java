@@ -1,196 +1,167 @@
 package com.ezscrum.dao;
 
-import java.sql.ResultSet;
-import java.sql.SQLException;
-import java.util.ArrayList;
+import java.time.LocalDate;
+import java.time.LocalDateTime;
+import java.time.LocalTime;
+import java.time.ZoneId;
 import java.util.Date;
 import java.util.List;
-
-import javax.sql.DataSource;
+import java.util.Optional;
 
 import org.springframework.stereotype.Repository;
 import org.springframework.transaction.annotation.Transactional;
 
-import com.ezscrum.dao.consts.SprintFieldConsts;
 import com.ezscrum.dao.exception.DaoCheckException;
-import com.ezscrum.dao.support.MySQLQuerySet;
 import com.ezscrum.dao.vo.SprintObject;
+import com.ezscrum.persistence.entity.SprintEntity;
+import com.ezscrum.persistence.repository.SprintJpaRepository;
 import com.ezscrum.util.DateUtil;
 
 @Repository
-public class SprintDao extends AbstractDao<SprintObject, SprintObject> {
+public class SprintDao {
 
+    private final SprintJpaRepository sprintJpaRepository;
     private final SequenceDao sequenceDao;
 
-    public SprintDao(DataSource dataSource, SequenceDao sequenceDao) {
-        super(dataSource);
+    public SprintDao(SprintJpaRepository sprintJpaRepository, SequenceDao sequenceDao) {
+        this.sprintJpaRepository = sprintJpaRepository;
         this.sequenceDao = sequenceDao;
     }
 
-    @Override
     @Transactional(rollbackFor = DaoCheckException.class)
     public long create(SprintObject sprint) throws DaoCheckException {
         long currentTime = System.currentTimeMillis();
         long sprintId = sequenceDao.increaseSprintId(sprint.getProjectId());
 
-        MySQLQuerySet valueSet = new MySQLQuerySet();
-        valueSet.addTableName(SprintFieldConsts.TABLE_NAME);
-        valueSet.addInsertValue(SprintFieldConsts.SPRINT_ID, sprintId);
-        valueSet.addInsertValue(SprintFieldConsts.GOAL, sprint.getGoal());
-        valueSet.addInsertValue(SprintFieldConsts.INTERVAL, sprint.getInterval());
-        valueSet.addInsertValue(SprintFieldConsts.MEMBERS, sprint.getMembers());
-        valueSet.addInsertValue(SprintFieldConsts.AVAILABLE_HOURS, sprint.getAvailableHours());
-        valueSet.addInsertValue(SprintFieldConsts.FOCUS_FACTOR, sprint.getFocusFactor());
-        valueSet.addInsertValue(SprintFieldConsts.START_DATE, sprint.getStartDate());
-        valueSet.addInsertValue(SprintFieldConsts.END_DATE, sprint.getEndDate());
-        valueSet.addInsertValue(SprintFieldConsts.DEMO_DATE, sprint.getDemoDate());
-        valueSet.addInsertValue(SprintFieldConsts.DEMO_PLACE, sprint.getDemoPlace());
-        valueSet.addInsertValue(SprintFieldConsts.DAILY_INFO, sprint.getDailyInfo());
-        valueSet.addInsertValue(SprintFieldConsts.PROJECT_ID, sprint.getProjectId());
-        valueSet.addInsertValue(SprintFieldConsts.CREATE_TIME, currentTime);
-        valueSet.addInsertValue(SprintFieldConsts.UPDATE_TIME, currentTime);
+        SprintEntity entity = new SprintEntity();
+        entity.setSprintId(sprintId);
+        entity.setGoal(sprint.getGoal());
+        entity.setInterval(sprint.getInterval());
+        entity.setMembers(sprint.getMembers());
+        entity.setAvailableHours(sprint.getAvailableHours());
+        entity.setFocusFactor(sprint.getFocusFactor());
+        entity.setStartDate(toLocalDateTime(sprint.getStartDate()));
+        entity.setEndDate(toLocalDateTime(sprint.getEndDate()));
+        entity.setDemoDate(toLocalDateTime(sprint.getDemoDate()));
+        entity.setDemoPlace(sprint.getDemoPlace());
+        entity.setDailyInfo(sprint.getDailyInfo());
+        entity.setProjectId(sprint.getProjectId());
+        entity.setCreateTime(currentTime);
+        entity.setUpdateTime(currentTime);
 
-        return executeInsert(valueSet.getPreparedInsertQuery());
+        return sprintJpaRepository.saveAndFlush(entity).getId();
     }
 
-    @Override
+    @Transactional(readOnly = true)
     public SprintObject get(long id) throws DaoCheckException {
-        MySQLQuerySet valueSet = new MySQLQuerySet();
-        valueSet.addTableName(SprintFieldConsts.TABLE_NAME);
-        valueSet.addEqualCondition(SprintFieldConsts.ID, id);
-
-        return executeQuery(valueSet.getPreparedSelectQuery(), result -> {
-            if (result.next()) {
-                return convert(result);
-            }
-            return null;
-        });
+        return sprintJpaRepository.findById(id)
+                .map(this::toDomain)
+                .orElse(null);
     }
 
-    @Override
+    @Transactional
     public boolean update(SprintObject sprint) {
-        long updateTime = System.currentTimeMillis();
-
-        MySQLQuerySet valueSet = new MySQLQuerySet();
-        valueSet.addTableName(SprintFieldConsts.TABLE_NAME);
-        valueSet.addInsertValue(SprintFieldConsts.GOAL, sprint.getGoal());
-        valueSet.addInsertValue(SprintFieldConsts.INTERVAL, sprint.getInterval());
-        valueSet.addInsertValue(SprintFieldConsts.MEMBERS, sprint.getMembers());
-        valueSet.addInsertValue(SprintFieldConsts.AVAILABLE_HOURS, sprint.getAvailableHours());
-        valueSet.addInsertValue(SprintFieldConsts.FOCUS_FACTOR, sprint.getFocusFactor());
-        valueSet.addInsertValue(SprintFieldConsts.START_DATE, sprint.getStartDate());
-        valueSet.addInsertValue(SprintFieldConsts.END_DATE, sprint.getEndDate());
-        valueSet.addInsertValue(SprintFieldConsts.DEMO_DATE, sprint.getDemoDate());
-        valueSet.addInsertValue(SprintFieldConsts.DEMO_PLACE, sprint.getDemoPlace());
-        valueSet.addInsertValue(SprintFieldConsts.DAILY_INFO, sprint.getDailyInfo());
-        valueSet.addInsertValue(SprintFieldConsts.UPDATE_TIME, updateTime);
-        valueSet.addEqualCondition(SprintFieldConsts.ID, sprint.getId());
-
-        return executeUpdateSafe(valueSet.getPreparedUpdateQuery());
+        Optional<SprintEntity> opt = sprintJpaRepository.findById(sprint.getId());
+        if (opt.isEmpty()) {
+            return false;
+        }
+        SprintEntity entity = opt.get();
+        entity.setGoal(sprint.getGoal());
+        entity.setInterval(sprint.getInterval());
+        entity.setMembers(sprint.getMembers());
+        entity.setAvailableHours(sprint.getAvailableHours());
+        entity.setFocusFactor(sprint.getFocusFactor());
+        entity.setStartDate(toLocalDateTime(sprint.getStartDate()));
+        entity.setEndDate(toLocalDateTime(sprint.getEndDate()));
+        entity.setDemoDate(toLocalDateTime(sprint.getDemoDate()));
+        entity.setDemoPlace(sprint.getDemoPlace());
+        entity.setDailyInfo(sprint.getDailyInfo());
+        entity.setUpdateTime(System.currentTimeMillis());
+        sprintJpaRepository.saveAndFlush(entity);
+        return true;
     }
 
+    @Transactional
     public boolean updateSprintId(long sprintId, long newSprintId) {
-        MySQLQuerySet valueSet = new MySQLQuerySet();
-        valueSet.addTableName(SprintFieldConsts.TABLE_NAME);
-        valueSet.addInsertValue(SprintFieldConsts.SPRINT_ID, newSprintId);
-        valueSet.addEqualCondition(SprintFieldConsts.ID, sprintId);
-        return executeUpdateSafe(valueSet.getPreparedUpdateQuery());
+        Optional<SprintEntity> opt = sprintJpaRepository.findById(sprintId);
+        if (opt.isEmpty()) {
+            return false;
+        }
+        SprintEntity entity = opt.get();
+        entity.setSprintId(newSprintId);
+        sprintJpaRepository.saveAndFlush(entity);
+        return true;
     }
 
-    @Override
+    @Transactional
     public boolean delete(long id) {
-        MySQLQuerySet valueSet = new MySQLQuerySet();
-        valueSet.addTableName(SprintFieldConsts.TABLE_NAME);
-        valueSet.addEqualCondition(SprintFieldConsts.ID, id);
-        return executeUpdateSafe(valueSet.getPreparedDeleteQuery());
+        if (!sprintJpaRepository.existsById(id)) {
+            return false;
+        }
+        sprintJpaRepository.deleteById(id);
+        sprintJpaRepository.flush();
+        return true;
     }
 
+    @Transactional(readOnly = true)
     public List<SprintObject> getSprintsByProjectId(long projectId) throws DaoCheckException {
-        MySQLQuerySet valueSet = new MySQLQuerySet();
-        valueSet.addTableName(SprintFieldConsts.TABLE_NAME);
-        valueSet.addEqualCondition(SprintFieldConsts.PROJECT_ID, projectId);
-
-        return executeQuery(valueSet.getPreparedSelectQuery(), result -> {
-            List<SprintObject> sprints = new ArrayList<>();
-            while (result.next()) {
-                sprints.add(convert(result));
-            }
-            return sprints;
-        });
+        return sprintJpaRepository.findByProjectIdOrderByIdAsc(projectId).stream()
+                .map(this::toDomain)
+                .toList();
     }
 
+    @Transactional(readOnly = true)
     public List<SprintObject> getDurationSprints(long projectId, Date startDate, Date endDate) throws DaoCheckException {
-        String start = DateUtil.dateToString(startDate);
-        String end = DateUtil.dateToString(endDate);
-        String sql = "SELECT * FROM `" + SprintFieldConsts.TABLE_NAME + "` WHERE `"
-                + SprintFieldConsts.PROJECT_ID + "` = ? AND `"
-                + SprintFieldConsts.START_DATE + "` >= ? AND `"
-                + SprintFieldConsts.END_DATE + "` <= ?";
-        return executePreparedQuery(sql, ps -> {
-            ps.setLong(1, projectId);
-            ps.setString(2, start);
-            ps.setString(3, end);
-        }, result -> {
-            List<SprintObject> sprints = new ArrayList<>();
-            while (result.next()) {
-                sprints.add(convert(result));
-            }
-            return sprints;
-        });
+        LocalDateTime start = toLocalDateTime(DateUtil.dayFilter(startDate));
+        LocalDateTime end = toLocalDateTime(DateUtil.dayFilter(endDate));
+        return sprintJpaRepository.findDurationSprints(projectId, start, end).stream()
+                .map(this::toDomain)
+                .toList();
     }
 
+    @Transactional(readOnly = true)
     public SprintObject getLatestSprintByProjectId(long projectId) throws DaoCheckException {
-        String sql = "SELECT * FROM `" + SprintFieldConsts.TABLE_NAME + "` WHERE `"
-                + SprintFieldConsts.PROJECT_ID + "` = ? ORDER BY `"
-                + SprintFieldConsts.START_DATE + "` DESC, `"
-                + SprintFieldConsts.ID + "` DESC LIMIT 1";
-        return executePreparedQuery(sql, ps -> ps.setLong(1, projectId), result -> {
-            if (result.next()) {
-                return convert(result);
-            }
-            return null;
-        });
+        return sprintJpaRepository.findFirstByProjectIdOrderByStartDateDescIdDesc(projectId)
+                .map(this::toDomain)
+                .orElse(null);
     }
 
+    @Transactional(readOnly = true)
     public SprintObject getCurrentSprintByProjectId(long projectId, Date currentDate) throws DaoCheckException {
-        String dateStr = DateUtil.formatByDate(currentDate);
-        String endOfDay = dateStr + " 23:59:59";
-        String startOfDay = dateStr + " 00:00:00";
-        String sql = "SELECT * FROM `" + SprintFieldConsts.TABLE_NAME + "` WHERE `"
-                + SprintFieldConsts.PROJECT_ID + "` = ? AND `"
-                + SprintFieldConsts.START_DATE + "` <= ? AND `"
-                + SprintFieldConsts.END_DATE + "` >= ? ORDER BY `"
-                + SprintFieldConsts.START_DATE + "` DESC, `"
-                + SprintFieldConsts.ID + "` DESC LIMIT 1";
-        return executePreparedQuery(sql, ps -> {
-            ps.setLong(1, projectId);
-            ps.setString(2, endOfDay);
-            ps.setString(3, startOfDay);
-        }, result -> {
-            if (result.next()) {
-                return convert(result);
-            }
-            return null;
-        });
+        LocalDate localDate = currentDate.toInstant().atZone(ZoneId.systemDefault()).toLocalDate();
+        LocalDateTime startOfDay = localDate.atStartOfDay();
+        LocalDateTime endOfDay = localDate.atTime(LocalTime.of(23, 59, 59));
+        return sprintJpaRepository.findCurrentSprints(projectId, startOfDay, endOfDay)
+                .stream()
+                .findFirst()
+                .map(this::toDomain)
+                .orElse(null);
     }
 
-    private SprintObject convert(ResultSet result) throws SQLException {
-        SprintObject sprint = new SprintObject();
-        sprint.setId(result.getLong(SprintFieldConsts.ID))
-                .setProjectId(result.getLong(SprintFieldConsts.PROJECT_ID))
-                .setSprintId(result.getLong(SprintFieldConsts.SPRINT_ID))
-                .setGoal(result.getString(SprintFieldConsts.GOAL))
-                .setInterval(result.getInt(SprintFieldConsts.INTERVAL))
-                .setMembers(result.getInt(SprintFieldConsts.MEMBERS))
-                .setAvailableHours(result.getInt(SprintFieldConsts.AVAILABLE_HOURS))
-                .setFocusFactor(result.getInt(SprintFieldConsts.FOCUS_FACTOR))
-                .setStartDate(toDate(result.getTimestamp(SprintFieldConsts.START_DATE)))
-                .setEndDate(toDate(result.getTimestamp(SprintFieldConsts.END_DATE)))
-                .setDemoDate(toDate(result.getTimestamp(SprintFieldConsts.DEMO_DATE)))
-                .setDemoPlace(result.getString(SprintFieldConsts.DEMO_PLACE))
-                .setDailyInfo(result.getString(SprintFieldConsts.DAILY_INFO))
-                .setCreateTime(result.getLong(SprintFieldConsts.CREATE_TIME))
-                .setUpdateTime(result.getLong(SprintFieldConsts.UPDATE_TIME));
-        return sprint;
+    private SprintObject toDomain(SprintEntity entity) {
+        return new SprintObject()
+                .setId(entity.getId())
+                .setProjectId(entity.getProjectId())
+                .setSprintId(entity.getSprintId())
+                .setGoal(entity.getGoal())
+                .setInterval(entity.getInterval())
+                .setMembers(entity.getMembers())
+                .setAvailableHours(entity.getAvailableHours())
+                .setFocusFactor(entity.getFocusFactor())
+                .setStartDate(toDate(entity.getStartDate()))
+                .setEndDate(toDate(entity.getEndDate()))
+                .setDemoDate(toDate(entity.getDemoDate()))
+                .setDemoPlace(entity.getDemoPlace())
+                .setDailyInfo(entity.getDailyInfo())
+                .setCreateTime(entity.getCreateTime())
+                .setUpdateTime(entity.getUpdateTime());
+    }
+
+    private static LocalDateTime toLocalDateTime(Date date) {
+        return date == null ? null : LocalDateTime.ofInstant(date.toInstant(), ZoneId.systemDefault());
+    }
+
+    private static Date toDate(LocalDateTime ldt) {
+        return ldt == null ? null : Date.from(ldt.atZone(ZoneId.systemDefault()).toInstant());
     }
 }
