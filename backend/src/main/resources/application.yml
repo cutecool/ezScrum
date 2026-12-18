@@ -66,3 +66,9 @@ logging:
     com.ezscrum: INFO
   file:
     name: ${EZSCRUM_LOG_FILE:logs/ezscrum-backend.log}
+
+ezscrum:
+  security:
+    jwt:
+      secret: ${EZSCRUM_JWT_SECRET:ezscrum-dev-default-jwt-secret-key-please-override-in-production-2026}
+      expiration-seconds: ${EZSCRUM_JWT_EXPIRATION_SECONDS:86400}
