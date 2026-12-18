@@ -10,7 +10,7 @@ import org.springframework.data.repository.query.Param;
 
 import com.ezscrum.persistence.entity.SprintEntity;
 
-public interface SprintJpaRepository extends JpaRepository<SprintEntity, Long> {
+public interface SprintPoRepository extends JpaRepository<SprintEntity, Long> {
 
     List<SprintEntity> findByProjectIdOrderByIdAsc(long projectId);
 

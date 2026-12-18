@@ -9,15 +9,15 @@ import org.springframework.transaction.annotation.Transactional;
 import com.ezscrum.dao.exception.DaoCheckException;
 import com.ezscrum.dao.vo.TokenObject;
 import com.ezscrum.persistence.entity.TokenEntity;
-import com.ezscrum.persistence.repository.TokenJpaRepository;
+import com.ezscrum.persistence.repository.TokenPoRepository;
 
 @Repository
 public class TokenDao {
 
-    private final TokenJpaRepository tokenJpaRepository;
+    private final TokenPoRepository tokenPoRepository;
 
-    public TokenDao(TokenJpaRepository tokenJpaRepository) {
-        this.tokenJpaRepository = tokenJpaRepository;
+    public TokenDao(TokenPoRepository tokenPoRepository) {
+        this.tokenPoRepository = tokenPoRepository;
     }
 
     @Transactional
@@ -30,33 +30,33 @@ public class TokenDao {
         entity.setPlatformType(token.getPlatformType());
         entity.setCreateTime(currentTime);
         entity.setUpdateTime(currentTime);
-        return tokenJpaRepository.saveAndFlush(entity).getObjectId();
+        return tokenPoRepository.saveAndFlush(entity).getObjectId();
     }
 
     @Transactional(readOnly = true)
     public List<TokenObject> getByAccountId(long accountObjectId) throws DaoCheckException {
-        return tokenJpaRepository.findByAccountObjectIdOrderByObjectIdAsc(accountObjectId).stream()
+        return tokenPoRepository.findByAccountObjectIdOrderByObjectIdAsc(accountObjectId).stream()
                 .map(this::toDomain)
                 .toList();
     }
 
     @Transactional(readOnly = true)
     public TokenObject getByAccountWithPlatform(long accountObjectId, String platformType) throws DaoCheckException {
-        return tokenJpaRepository.findByAccountObjectIdAndPlatformType(accountObjectId, platformType)
+        return tokenPoRepository.findByAccountObjectIdAndPlatformType(accountObjectId, platformType)
                 .map(this::toDomain)
                 .orElse(null);
     }
 
     @Transactional(readOnly = true)
     public TokenObject get(long tokenObjectId) throws DaoCheckException {
-        return tokenJpaRepository.findById(tokenObjectId)
+        return tokenPoRepository.findById(tokenObjectId)
                 .map(this::toDomain)
                 .orElse(null);
     }
 
     @Transactional
     public boolean update(TokenObject token) {
-        Optional<TokenEntity> opt = tokenJpaRepository.findByAccountObjectIdAndPlatformType(
+        Optional<TokenEntity> opt = tokenPoRepository.findByAccountObjectIdAndPlatformType(
                 token.getAccountObjectId(), token.getPlatformType());
         if (opt.isEmpty()) {
             return false;
@@ -65,17 +65,17 @@ public class TokenDao {
         entity.setPublicToken(token.getPublicToken());
         entity.setPrivateToken(token.getPrivateToken());
         entity.setUpdateTime(System.currentTimeMillis());
-        tokenJpaRepository.saveAndFlush(entity);
+        tokenPoRepository.saveAndFlush(entity);
         return true;
     }
 
     @Transactional
     public boolean delete(long objectId) {
-        if (!tokenJpaRepository.existsById(objectId)) {
+        if (!tokenPoRepository.existsById(objectId)) {
             return false;
         }
-        tokenJpaRepository.deleteById(objectId);
-        tokenJpaRepository.flush();
+        tokenPoRepository.deleteById(objectId);
+        tokenPoRepository.flush();
         return true;
     }
 

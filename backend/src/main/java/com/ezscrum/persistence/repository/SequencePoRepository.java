@@ -8,7 +8,7 @@ import org.springframework.data.repository.query.Param;
 
 import com.ezscrum.persistence.entity.SequenceEntity;
 
-public interface SequenceJpaRepository extends JpaRepository<SequenceEntity, Long> {
+public interface SequencePoRepository extends JpaRepository<SequenceEntity, Long> {
 
     @Query(value = "SELECT * FROM `sequence` WHERE `project_id` = :projectId FOR UPDATE", nativeQuery = true)
     Optional<SequenceEntity> findByProjectIdForUpdate(@Param("projectId") long projectId);

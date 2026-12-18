@@ -19,7 +19,7 @@ import com.ezscrum.dao.exception.DaoCheckException;
 import com.ezscrum.dao.vo.AttachFileObject;
 import com.ezscrum.persistence.entity.AttachFileEntity;
 import com.ezscrum.persistence.repository.AttachFileContentProjection;
-import com.ezscrum.persistence.repository.AttachFileJpaRepository;
+import com.ezscrum.persistence.repository.AttachFilePoRepository;
 import com.ezscrum.persistence.repository.AttachFileMetadataProjection;
 
 @Repository
@@ -27,10 +27,10 @@ public class AttachFileDao {
 
     private static final Logger logger = LoggerFactory.getLogger(AttachFileDao.class);
 
-    private final AttachFileJpaRepository attachFileJpaRepository;
+    private final AttachFilePoRepository attachFilePoRepository;
 
-    public AttachFileDao(AttachFileJpaRepository attachFileJpaRepository) {
-        this.attachFileJpaRepository = attachFileJpaRepository;
+    public AttachFileDao(AttachFilePoRepository attachFilePoRepository) {
+        this.attachFilePoRepository = attachFilePoRepository;
     }
 
     @Transactional(rollbackFor = DaoCheckException.class)
@@ -59,19 +59,19 @@ public class AttachFileDao {
         entity.setContent(fileContent);
         entity.setCreateTime(System.currentTimeMillis());
 
-        return attachFileJpaRepository.saveAndFlush(entity).getId();
+        return attachFilePoRepository.saveAndFlush(entity).getId();
     }
 
     @Transactional(readOnly = true)
     public AttachFileObject get(long id) throws DaoCheckException {
-        return attachFileJpaRepository.findProjectedById(id)
+        return attachFilePoRepository.findProjectedById(id)
                 .map(this::toDomain)
                 .orElse(null);
     }
 
     @Transactional(readOnly = true)
     public List<AttachFileObject> getAttachFilesByStoryId(long storyUniqueId) throws DaoCheckException {
-        return attachFileJpaRepository
+        return attachFilePoRepository
                 .findProjectedByIssueIdAndIssueTypeOrderByCreateTimeAsc(storyUniqueId, IssueType.STORY.getIndex())
                 .stream()
                 .map(this::toDomain)
@@ -80,7 +80,7 @@ public class AttachFileDao {
 
     @Transactional(readOnly = true)
     public Map<Long, List<AttachFileObject>> getStoryAttachFilesGroupedByStoryId(long projectId) throws DaoCheckException {
-        List<AttachFileMetadataProjection> rows = attachFileJpaRepository
+        List<AttachFileMetadataProjection> rows = attachFilePoRepository
                 .findProjectedByProjectIdAndIssueTypeOrderByIssueIdAscCreateTimeAsc(projectId, IssueType.STORY.getIndex());
         Map<Long, List<AttachFileObject>> attachFilesByStoryId = new HashMap<>();
         for (AttachFileMetadataProjection row : rows) {
@@ -92,7 +92,7 @@ public class AttachFileDao {
 
     @Transactional(readOnly = true)
     public List<AttachFileObject> getAttachFilesByTaskId(long taskUniqueId) throws DaoCheckException {
-        return attachFileJpaRepository
+        return attachFilePoRepository
                 .findProjectedByIssueIdAndIssueTypeOrderByCreateTimeAsc(taskUniqueId, IssueType.TASK.getIndex())
                 .stream()
                 .map(this::toDomain)
@@ -104,7 +104,7 @@ public class AttachFileDao {
         if (attachFileId <= 0) {
             return null;
         }
-        return attachFileJpaRepository.findContentProjectedById(attachFileId)
+        return attachFilePoRepository.findContentProjectedById(attachFileId)
                 .map(AttachFileContentProjection::getContent)
                 .orElse(null);
     }
@@ -115,11 +115,11 @@ public class AttachFileDao {
 
     @Transactional
     public boolean delete(long id) {
-        if (!attachFileJpaRepository.existsById(id)) {
+        if (!attachFilePoRepository.existsById(id)) {
             return false;
         }
-        attachFileJpaRepository.deleteById(id);
-        attachFileJpaRepository.flush();
+        attachFilePoRepository.deleteById(id);
+        attachFilePoRepository.flush();
         return true;
     }
 
@@ -128,7 +128,7 @@ public class AttachFileDao {
         if (attachFile == null || attachFile.getId() <= 0) {
             return null;
         }
-        Optional<AttachFileContentProjection> opt = attachFileJpaRepository.findContentProjectedById(attachFile.getId());
+        Optional<AttachFileContentProjection> opt = attachFilePoRepository.findContentProjectedById(attachFile.getId());
         if (opt.isEmpty() || opt.get().getContent() == null) {
             return null;
         }

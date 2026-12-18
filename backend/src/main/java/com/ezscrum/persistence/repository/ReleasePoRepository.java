@@ -6,7 +6,7 @@ import org.springframework.data.jpa.repository.JpaRepository;
 
 import com.ezscrum.persistence.entity.ReleaseEntity;
 
-public interface ReleaseJpaRepository extends JpaRepository<ReleaseEntity, Long> {
+public interface ReleasePoRepository extends JpaRepository<ReleaseEntity, Long> {
 
     List<ReleaseEntity> findByProjectIdOrderByIdAsc(long projectId);
 }

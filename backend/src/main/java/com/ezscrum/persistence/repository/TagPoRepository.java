@@ -9,7 +9,7 @@ import org.springframework.data.repository.query.Param;
 
 import com.ezscrum.persistence.entity.TagEntity;
 
-public interface TagJpaRepository extends JpaRepository<TagEntity, Long> {
+public interface TagPoRepository extends JpaRepository<TagEntity, Long> {
 
     Optional<TagEntity> findByProjectIdAndName(long projectId, String name);
 

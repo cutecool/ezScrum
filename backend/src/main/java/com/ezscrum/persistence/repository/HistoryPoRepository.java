@@ -6,7 +6,7 @@ import org.springframework.data.jpa.repository.JpaRepository;
 
 import com.ezscrum.persistence.entity.HistoryEntity;
 
-public interface HistoryJpaRepository extends JpaRepository<HistoryEntity, Long> {
+public interface HistoryPoRepository extends JpaRepository<HistoryEntity, Long> {
 
     List<HistoryEntity> findByIssueObjectIdAndIssueTypeOrderByCreateTimeAsc(long issueObjectId, int issueType);
 

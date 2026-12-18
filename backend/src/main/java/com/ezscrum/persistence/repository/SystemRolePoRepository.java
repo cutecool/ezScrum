@@ -6,7 +6,7 @@ import org.springframework.data.jpa.repository.JpaRepository;
 
 import com.ezscrum.persistence.entity.SystemRoleEntity;
 
-public interface SystemRoleJpaRepository extends JpaRepository<SystemRoleEntity, Long> {
+public interface SystemRolePoRepository extends JpaRepository<SystemRoleEntity, Long> {
 
     Optional<SystemRoleEntity> findByAccountId(long accountId);
 

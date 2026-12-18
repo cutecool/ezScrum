@@ -9,16 +9,16 @@ import org.springframework.transaction.annotation.Transactional;
 import com.ezscrum.dao.exception.DaoCheckException;
 import com.ezscrum.dao.vo.RetrospectiveObject;
 import com.ezscrum.persistence.entity.RetrospectiveEntity;
-import com.ezscrum.persistence.repository.RetrospectiveJpaRepository;
+import com.ezscrum.persistence.repository.RetrospectivePoRepository;
 
 @Repository
 public class RetrospectiveDao {
 
-    private final RetrospectiveJpaRepository retrospectiveJpaRepository;
+    private final RetrospectivePoRepository retrospectivePoRepository;
     private final SequenceDao sequenceDao;
 
-    public RetrospectiveDao(RetrospectiveJpaRepository retrospectiveJpaRepository, SequenceDao sequenceDao) {
-        this.retrospectiveJpaRepository = retrospectiveJpaRepository;
+    public RetrospectiveDao(RetrospectivePoRepository retrospectivePoRepository, SequenceDao sequenceDao) {
+        this.retrospectivePoRepository = retrospectivePoRepository;
         this.sequenceDao = sequenceDao;
     }
 
@@ -38,19 +38,19 @@ public class RetrospectiveDao {
         entity.setCreateTime(currentTime);
         entity.setUpdateTime(currentTime);
 
-        return retrospectiveJpaRepository.saveAndFlush(entity).getId();
+        return retrospectivePoRepository.saveAndFlush(entity).getId();
     }
 
     @Transactional(readOnly = true)
     public RetrospectiveObject get(long id) throws DaoCheckException {
-        return retrospectiveJpaRepository.findById(id)
+        return retrospectivePoRepository.findById(id)
                 .map(this::toDomain)
                 .orElse(null);
     }
 
     @Transactional
     public boolean update(RetrospectiveObject retrospective) {
-        Optional<RetrospectiveEntity> opt = retrospectiveJpaRepository.findById(retrospective.getId());
+        Optional<RetrospectiveEntity> opt = retrospectivePoRepository.findById(retrospective.getId());
         if (opt.isEmpty()) {
             return false;
         }
@@ -61,30 +61,30 @@ public class RetrospectiveDao {
         entity.setSprintId(retrospective.getSprintId());
         entity.setStatus(retrospective.getStatus());
         entity.setUpdateTime(System.currentTimeMillis());
-        retrospectiveJpaRepository.saveAndFlush(entity);
+        retrospectivePoRepository.saveAndFlush(entity);
         return true;
     }
 
     @Transactional
     public boolean delete(long id) {
-        if (!retrospectiveJpaRepository.existsById(id)) {
+        if (!retrospectivePoRepository.existsById(id)) {
             return false;
         }
-        retrospectiveJpaRepository.deleteById(id);
-        retrospectiveJpaRepository.flush();
+        retrospectivePoRepository.deleteById(id);
+        retrospectivePoRepository.flush();
         return true;
     }
 
     @Transactional(readOnly = true)
     public List<RetrospectiveObject> getRetrospectivesBySprintId(long sprintId) throws DaoCheckException {
-        return retrospectiveJpaRepository.findBySprintIdOrderByIdAsc(sprintId).stream()
+        return retrospectivePoRepository.findBySprintIdOrderByIdAsc(sprintId).stream()
                 .map(this::toDomain)
                 .toList();
     }
 
     @Transactional(readOnly = true)
     public List<RetrospectiveObject> getRetrospectivesByProjectId(long projectId) throws DaoCheckException {
-        return retrospectiveJpaRepository.findByProjectIdOrderBySprintIdDesc(projectId).stream()
+        return retrospectivePoRepository.findByProjectIdOrderBySprintIdDesc(projectId).stream()
                 .map(this::toDomain)
                 .toList();
     }

@@ -13,21 +13,21 @@ import com.ezscrum.dao.exception.DaoCheckException;
 import com.ezscrum.dao.vo.TagObject;
 import com.ezscrum.persistence.entity.StoryTagRelationEntity;
 import com.ezscrum.persistence.entity.TagEntity;
-import com.ezscrum.persistence.repository.StoryTagRelationJpaRepository;
-import com.ezscrum.persistence.repository.TagJpaRepository;
+import com.ezscrum.persistence.repository.StoryTagRelationPoRepository;
+import com.ezscrum.persistence.repository.TagPoRepository;
 
 @Repository
 public class TagDao {
 
-    private final TagJpaRepository tagJpaRepository;
-    private final StoryTagRelationJpaRepository storyTagRelationJpaRepository;
+    private final TagPoRepository tagPoRepository;
+    private final StoryTagRelationPoRepository storyTagRelationPoRepository;
     private final SequenceDao sequenceDao;
 
-    public TagDao(TagJpaRepository tagJpaRepository,
-                  StoryTagRelationJpaRepository storyTagRelationJpaRepository,
+    public TagDao(TagPoRepository tagPoRepository,
+                  StoryTagRelationPoRepository storyTagRelationPoRepository,
                   SequenceDao sequenceDao) {
-        this.tagJpaRepository = tagJpaRepository;
-        this.storyTagRelationJpaRepository = storyTagRelationJpaRepository;
+        this.tagPoRepository = tagPoRepository;
+        this.storyTagRelationPoRepository = storyTagRelationPoRepository;
         this.sequenceDao = sequenceDao;
     }
 
@@ -43,56 +43,56 @@ public class TagDao {
         entity.setCreateTime(currentTime);
         entity.setUpdateTime(currentTime);
 
-        return tagJpaRepository.saveAndFlush(entity).getObjectId();
+        return tagPoRepository.saveAndFlush(entity).getObjectId();
     }
 
     @Transactional(readOnly = true)
     public TagObject get(long id) throws DaoCheckException {
-        return tagJpaRepository.findById(id)
+        return tagPoRepository.findById(id)
                 .map(this::toDomain)
                 .orElse(null);
     }
 
     @Transactional
     public boolean update(TagObject tag) {
-        Optional<TagEntity> opt = tagJpaRepository.findById(tag.getObjectId());
+        Optional<TagEntity> opt = tagPoRepository.findById(tag.getObjectId());
         if (opt.isEmpty()) {
             return false;
         }
         TagEntity entity = opt.get();
         entity.setName(tag.getName());
         entity.setUpdateTime(System.currentTimeMillis());
-        tagJpaRepository.saveAndFlush(entity);
+        tagPoRepository.saveAndFlush(entity);
         return true;
     }
 
     @Transactional
     public boolean delete(long id) {
-        if (!tagJpaRepository.existsById(id)) {
+        if (!tagPoRepository.existsById(id)) {
             return false;
         }
-        tagJpaRepository.deleteById(id);
-        tagJpaRepository.flush();
+        tagPoRepository.deleteById(id);
+        tagPoRepository.flush();
         return true;
     }
 
     @Transactional(readOnly = true)
     public TagObject getTagByNameInSpecificProject(long projectId, String name) throws DaoCheckException {
-        return tagJpaRepository.findByProjectIdAndName(projectId, name)
+        return tagPoRepository.findByProjectIdAndName(projectId, name)
                 .map(this::toDomain)
                 .orElse(null);
     }
 
     @Transactional(readOnly = true)
     public List<TagObject> getTagsOfProject(long projectId) throws DaoCheckException {
-        return tagJpaRepository.findByProjectIdOrderByObjectIdAsc(projectId).stream()
+        return tagPoRepository.findByProjectIdOrderByObjectIdAsc(projectId).stream()
                 .map(this::toDomain)
                 .toList();
     }
 
     @Transactional(readOnly = true)
     public List<TagObject> getTagsOfStory(long storyUniqueId) throws DaoCheckException {
-        return tagJpaRepository.findTagsByStoryObjectId(storyUniqueId).stream()
+        return tagPoRepository.findTagsByStoryObjectId(storyUniqueId).stream()
                 .map(this::toDomain)
                 .toList();
     }
@@ -100,7 +100,7 @@ public class TagDao {
     @Transactional(readOnly = true)
     public Map<Long, List<TagObject>> getTagsGroupedByStoryId(long projectId) throws DaoCheckException {
         Map<Long, List<TagObject>> tagsByStoryId = new HashMap<>();
-        for (Object[] row : tagJpaRepository.findTagsGroupedByStoryId(projectId)) {
+        for (Object[] row : tagPoRepository.findTagsGroupedByStoryId(projectId)) {
             Long storyObjectId = (Long) row[0];
             TagEntity tagEntity = (TagEntity) row[1];
             tagsByStoryId.computeIfAbsent(storyObjectId, k -> new ArrayList<>()).add(toDomain(tagEntity));
@@ -114,12 +114,12 @@ public class TagDao {
         relation.setStoryObjectId(storyObjectId);
         relation.setTagObjectId(tagObjectId);
         relation.setProjectObjectId(projectObjectId);
-        storyTagRelationJpaRepository.saveAndFlush(relation);
+        storyTagRelationPoRepository.saveAndFlush(relation);
     }
 
     @Transactional
     public boolean removeTagFromStory(long storyObjectId, long tagObjectId) {
-        return storyTagRelationJpaRepository.deleteByStoryObjectIdAndTagObjectId(storyObjectId, tagObjectId) > 0;
+        return storyTagRelationPoRepository.deleteByStoryObjectIdAndTagObjectId(storyObjectId, tagObjectId) > 0;
     }
 
     private TagObject toDomain(TagEntity entity) {

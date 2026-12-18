@@ -6,7 +6,7 @@ import org.springframework.data.jpa.repository.JpaRepository;
 
 import com.ezscrum.persistence.entity.StoryEntity;
 
-public interface StoryJpaRepository extends JpaRepository<StoryEntity, Long> {
+public interface StoryPoRepository extends JpaRepository<StoryEntity, Long> {
 
     List<StoryEntity> findBySprintIdOrderByIdAsc(long sprintId);
 

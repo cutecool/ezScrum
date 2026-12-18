@@ -10,15 +10,15 @@ import com.ezscrum.dao.enums.IssueType;
 import com.ezscrum.dao.exception.DaoCheckException;
 import com.ezscrum.dao.vo.HistoryObject;
 import com.ezscrum.persistence.entity.HistoryEntity;
-import com.ezscrum.persistence.repository.HistoryJpaRepository;
+import com.ezscrum.persistence.repository.HistoryPoRepository;
 
 @Repository
 public class HistoryDao {
 
-    private final HistoryJpaRepository historyJpaRepository;
+    private final HistoryPoRepository historyPoRepository;
 
-    public HistoryDao(HistoryJpaRepository historyJpaRepository) {
-        this.historyJpaRepository = historyJpaRepository;
+    public HistoryDao(HistoryPoRepository historyPoRepository) {
+        this.historyPoRepository = historyPoRepository;
     }
 
     @Transactional
@@ -36,12 +36,12 @@ public class HistoryDao {
         entity.setAccountObjectId(historyInfo.getAccountObjectId());
         entity.setCreateTime(currentTime);
 
-        return historyJpaRepository.saveAndFlush(entity).getObjectId();
+        return historyPoRepository.saveAndFlush(entity).getObjectId();
     }
 
     @Transactional(readOnly = true)
     public HistoryObject get(long historyObjectId) throws DaoCheckException {
-        return historyJpaRepository.findById(historyObjectId)
+        return historyPoRepository.findById(historyObjectId)
                 .map(this::toDomain)
                 .orElse(null);
     }
@@ -52,17 +52,17 @@ public class HistoryDao {
 
     @Transactional
     public boolean delete(long historyObjectId) {
-        if (!historyJpaRepository.existsById(historyObjectId)) {
+        if (!historyPoRepository.existsById(historyObjectId)) {
             return false;
         }
-        historyJpaRepository.deleteById(historyObjectId);
-        historyJpaRepository.flush();
+        historyPoRepository.deleteById(historyObjectId);
+        historyPoRepository.flush();
         return true;
     }
 
     @Transactional(readOnly = true)
     public List<HistoryObject> getByIssue(long issueObjectId, IssueType issueType) throws DaoCheckException {
-        return historyJpaRepository
+        return historyPoRepository
                 .findByIssueObjectIdAndIssueTypeOrderByCreateTimeAsc(issueObjectId, issueType.getIndex())
                 .stream()
                 .map(this::toDomain)
@@ -71,7 +71,7 @@ public class HistoryDao {
 
     @Transactional
     public boolean deleteByIssue(long issueObjectId, IssueType issueType) {
-        return historyJpaRepository.deleteByIssueObjectIdAndIssueType(issueObjectId, issueType.getIndex()) > 0;
+        return historyPoRepository.deleteByIssueObjectIdAndIssueType(issueObjectId, issueType.getIndex()) > 0;
     }
 
     private HistoryObject toDomain(HistoryEntity entity) {

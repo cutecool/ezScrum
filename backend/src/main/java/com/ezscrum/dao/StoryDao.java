@@ -9,16 +9,16 @@ import org.springframework.transaction.annotation.Transactional;
 import com.ezscrum.dao.exception.DaoCheckException;
 import com.ezscrum.dao.vo.StoryObject;
 import com.ezscrum.persistence.entity.StoryEntity;
-import com.ezscrum.persistence.repository.StoryJpaRepository;
+import com.ezscrum.persistence.repository.StoryPoRepository;
 
 @Repository
 public class StoryDao {
 
-    private final StoryJpaRepository storyJpaRepository;
+    private final StoryPoRepository storyPoRepository;
     private final SequenceDao sequenceDao;
 
-    public StoryDao(StoryJpaRepository storyJpaRepository, SequenceDao sequenceDao) {
-        this.storyJpaRepository = storyJpaRepository;
+    public StoryDao(StoryPoRepository storyPoRepository, SequenceDao sequenceDao) {
+        this.storyPoRepository = storyPoRepository;
         this.sequenceDao = sequenceDao;
     }
 
@@ -41,19 +41,19 @@ public class StoryDao {
         entity.setCreateTime(currentTime);
         entity.setUpdateTime(currentTime);
 
-        return storyJpaRepository.saveAndFlush(entity).getId();
+        return storyPoRepository.saveAndFlush(entity).getId();
     }
 
     @Transactional(readOnly = true)
     public StoryObject get(long id) throws DaoCheckException {
-        return storyJpaRepository.findById(id)
+        return storyPoRepository.findById(id)
                 .map(this::toDomain)
                 .orElse(null);
     }
 
     @Transactional
     public boolean update(StoryObject story) {
-        Optional<StoryEntity> opt = storyJpaRepository.findById(story.getId());
+        Optional<StoryEntity> opt = storyPoRepository.findById(story.getId());
         if (opt.isEmpty()) {
             return false;
         }
@@ -67,37 +67,37 @@ public class StoryDao {
         entity.setHowToDemo(story.getHowToDemo());
         entity.setSprintId(normalizeSprintId(story.getSprintId()));
         entity.setUpdateTime(System.currentTimeMillis());
-        storyJpaRepository.saveAndFlush(entity);
+        storyPoRepository.saveAndFlush(entity);
         return true;
     }
 
     @Transactional
     public boolean delete(long id) {
-        if (!storyJpaRepository.existsById(id)) {
+        if (!storyPoRepository.existsById(id)) {
             return false;
         }
-        storyJpaRepository.deleteById(id);
-        storyJpaRepository.flush();
+        storyPoRepository.deleteById(id);
+        storyPoRepository.flush();
         return true;
     }
 
     @Transactional(readOnly = true)
     public List<StoryObject> getStoriesBySprintId(long sprintId) throws DaoCheckException {
-        return storyJpaRepository.findBySprintIdOrderByIdAsc(sprintId).stream()
+        return storyPoRepository.findBySprintIdOrderByIdAsc(sprintId).stream()
                 .map(this::toDomain)
                 .toList();
     }
 
     @Transactional(readOnly = true)
     public List<StoryObject> getStoriesWithoutSprint(long projectId) throws DaoCheckException {
-        return storyJpaRepository.findByProjectIdAndSprintIdIsNullOrderByIdAsc(projectId).stream()
+        return storyPoRepository.findByProjectIdAndSprintIdIsNullOrderByIdAsc(projectId).stream()
                 .map(this::toDomain)
                 .toList();
     }
 
     @Transactional(readOnly = true)
     public List<StoryObject> getStoriesByProjectId(long projectId) throws DaoCheckException {
-        return storyJpaRepository.findByProjectIdOrderByIdAsc(projectId).stream()
+        return storyPoRepository.findByProjectIdOrderByIdAsc(projectId).stream()
                 .map(this::toDomain)
                 .toList();
     }
