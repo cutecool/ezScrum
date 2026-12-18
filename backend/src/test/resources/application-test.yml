@@ -12,3 +12,9 @@ management:
   endpoint:
     health:
       show-details: always
+
+ezscrum:
+  security:
+    jwt:
+      secret: test-jwt-secret-key-for-ezscrum-v2-integration-tests-only-2026
+      expiration-seconds: 3600
