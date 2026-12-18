@@ -1,132 +1,105 @@
 package com.ezscrum.dao;
 
-import java.sql.ResultSet;
-import java.sql.SQLException;
-import java.util.ArrayList;
 import java.util.List;
-
-import javax.sql.DataSource;
+import java.util.Optional;
 
 import org.springframework.stereotype.Repository;
 import org.springframework.transaction.annotation.Transactional;
 
-import com.ezscrum.dao.consts.RetrospectiveFieldConsts;
 import com.ezscrum.dao.exception.DaoCheckException;
-import com.ezscrum.dao.support.MySQLQuerySet;
 import com.ezscrum.dao.vo.RetrospectiveObject;
+import com.ezscrum.persistence.entity.RetrospectiveEntity;
+import com.ezscrum.persistence.repository.RetrospectiveJpaRepository;
 
 @Repository
-public class RetrospectiveDao extends AbstractDao<RetrospectiveObject, RetrospectiveObject> {
+public class RetrospectiveDao {
 
+    private final RetrospectiveJpaRepository retrospectiveJpaRepository;
     private final SequenceDao sequenceDao;
 
-    public RetrospectiveDao(DataSource dataSource, SequenceDao sequenceDao) {
-        super(dataSource);
+    public RetrospectiveDao(RetrospectiveJpaRepository retrospectiveJpaRepository, SequenceDao sequenceDao) {
+        this.retrospectiveJpaRepository = retrospectiveJpaRepository;
         this.sequenceDao = sequenceDao;
     }
 
-    @Override
     @Transactional(rollbackFor = DaoCheckException.class)
     public long create(RetrospectiveObject retrospective) throws DaoCheckException {
         long currentTime = System.currentTimeMillis();
         long viewId = sequenceDao.increaseIssueId(retrospective.getProjectId());
 
-        MySQLQuerySet valueSet = new MySQLQuerySet();
-        valueSet.addTableName(RetrospectiveFieldConsts.TABLE_NAME);
-        valueSet.addInsertValue(RetrospectiveFieldConsts.RETROSPECTIVE_ID, viewId);
-        valueSet.addInsertValue(RetrospectiveFieldConsts.NAME, retrospective.getName());
-        valueSet.addInsertValue(RetrospectiveFieldConsts.DESCRIPTION, retrospective.getDescription());
-        valueSet.addInsertValue(RetrospectiveFieldConsts.TYPE, retrospective.getType());
-        valueSet.addInsertValue(RetrospectiveFieldConsts.STATUS, retrospective.getStatus());
-        valueSet.addInsertValue(RetrospectiveFieldConsts.SPRINT_ID, retrospective.getSprintId());
-        valueSet.addInsertValue(RetrospectiveFieldConsts.PROJECT_ID, retrospective.getProjectId());
-        valueSet.addInsertValue(RetrospectiveFieldConsts.CREATE_TIME, currentTime);
-        valueSet.addInsertValue(RetrospectiveFieldConsts.UPDATE_TIME, currentTime);
+        RetrospectiveEntity entity = new RetrospectiveEntity();
+        entity.setRetrospectiveId(viewId);
+        entity.setName(retrospective.getName());
+        entity.setDescription(retrospective.getDescription());
+        entity.setType(retrospective.getType());
+        entity.setStatus(retrospective.getStatus());
+        entity.setSprintId(retrospective.getSprintId());
+        entity.setProjectId(retrospective.getProjectId());
+        entity.setCreateTime(currentTime);
+        entity.setUpdateTime(currentTime);
 
-        return executeInsert(valueSet.getPreparedInsertQuery());
+        return retrospectiveJpaRepository.saveAndFlush(entity).getId();
     }
 
-    @Override
+    @Transactional(readOnly = true)
     public RetrospectiveObject get(long id) throws DaoCheckException {
-        MySQLQuerySet valueSet = new MySQLQuerySet();
-        valueSet.addTableName(RetrospectiveFieldConsts.TABLE_NAME);
-        valueSet.addEqualCondition(RetrospectiveFieldConsts.ID, id);
-
-        return executeQuery(valueSet.getPreparedSelectQuery(), result -> {
-            if (result.next()) {
-                return convert(result);
-            }
-            return null;
-        });
+        return retrospectiveJpaRepository.findById(id)
+                .map(this::toDomain)
+                .orElse(null);
     }
 
-    @Override
+    @Transactional
     public boolean update(RetrospectiveObject retrospective) {
-        long updateTime = System.currentTimeMillis();
-
-        MySQLQuerySet valueSet = new MySQLQuerySet();
-        valueSet.addTableName(RetrospectiveFieldConsts.TABLE_NAME);
-        valueSet.addInsertValue(RetrospectiveFieldConsts.NAME, retrospective.getName());
-        valueSet.addInsertValue(RetrospectiveFieldConsts.DESCRIPTION, retrospective.getDescription());
-        valueSet.addInsertValue(RetrospectiveFieldConsts.TYPE, retrospective.getType());
-        valueSet.addInsertValue(RetrospectiveFieldConsts.SPRINT_ID, retrospective.getSprintId());
-        valueSet.addInsertValue(RetrospectiveFieldConsts.STATUS, retrospective.getStatus());
-        valueSet.addInsertValue(RetrospectiveFieldConsts.UPDATE_TIME, updateTime);
-        valueSet.addEqualCondition(RetrospectiveFieldConsts.ID, retrospective.getId());
-
-        return executeUpdateSafe(valueSet.getPreparedUpdateQuery());
+        Optional<RetrospectiveEntity> opt = retrospectiveJpaRepository.findById(retrospective.getId());
+        if (opt.isEmpty()) {
+            return false;
+        }
+        RetrospectiveEntity entity = opt.get();
+        entity.setName(retrospective.getName());
+        entity.setDescription(retrospective.getDescription());
+        entity.setType(retrospective.getType());
+        entity.setSprintId(retrospective.getSprintId());
+        entity.setStatus(retrospective.getStatus());
+        entity.setUpdateTime(System.currentTimeMillis());
+        retrospectiveJpaRepository.saveAndFlush(entity);
+        return true;
     }
 
-    @Override
+    @Transactional
     public boolean delete(long id) {
-        MySQLQuerySet valueSet = new MySQLQuerySet();
-        valueSet.addTableName(RetrospectiveFieldConsts.TABLE_NAME);
-        valueSet.addEqualCondition(RetrospectiveFieldConsts.ID, id);
-
-        return executeUpdateSafe(valueSet.getPreparedDeleteQuery());
+        if (!retrospectiveJpaRepository.existsById(id)) {
+            return false;
+        }
+        retrospectiveJpaRepository.deleteById(id);
+        retrospectiveJpaRepository.flush();
+        return true;
     }
 
+    @Transactional(readOnly = true)
     public List<RetrospectiveObject> getRetrospectivesBySprintId(long sprintId) throws DaoCheckException {
-        MySQLQuerySet valueSet = new MySQLQuerySet();
-        valueSet.addTableName(RetrospectiveFieldConsts.TABLE_NAME);
-        valueSet.addEqualCondition(RetrospectiveFieldConsts.SPRINT_ID, sprintId);
-
-        return executeQuery(valueSet.getPreparedSelectQuery(), result -> {
-            List<RetrospectiveObject> retrospectives = new ArrayList<>();
-            while (result.next()) {
-                retrospectives.add(convert(result));
-            }
-            return retrospectives;
-        });
+        return retrospectiveJpaRepository.findBySprintIdOrderByIdAsc(sprintId).stream()
+                .map(this::toDomain)
+                .toList();
     }
 
+    @Transactional(readOnly = true)
     public List<RetrospectiveObject> getRetrospectivesByProjectId(long projectId) throws DaoCheckException {
-        MySQLQuerySet valueSet = new MySQLQuerySet();
-        valueSet.addTableName(RetrospectiveFieldConsts.TABLE_NAME);
-        valueSet.addEqualCondition(RetrospectiveFieldConsts.PROJECT_ID, projectId);
-        valueSet.setOrderBy(RetrospectiveFieldConsts.SPRINT_ID, MySQLQuerySet.DESC_ORDER);
-
-        return executeQuery(valueSet.getPreparedSelectQuery(), result -> {
-            List<RetrospectiveObject> retrospectives = new ArrayList<>();
-            while (result.next()) {
-                retrospectives.add(convert(result));
-            }
-            return retrospectives;
-        });
+        return retrospectiveJpaRepository.findByProjectIdOrderBySprintIdDesc(projectId).stream()
+                .map(this::toDomain)
+                .toList();
     }
 
-    private RetrospectiveObject convert(ResultSet result) throws SQLException {
-        RetrospectiveObject retrospective = new RetrospectiveObject();
-        retrospective.setId(result.getLong(RetrospectiveFieldConsts.ID))
-                .setRetrospectiveId(result.getLong(RetrospectiveFieldConsts.RETROSPECTIVE_ID))
-                .setProjectId(result.getLong(RetrospectiveFieldConsts.PROJECT_ID))
-                .setName(result.getString(RetrospectiveFieldConsts.NAME))
-                .setDescription(result.getString(RetrospectiveFieldConsts.DESCRIPTION))
-                .setType(result.getString(RetrospectiveFieldConsts.TYPE))
-                .setStatus(result.getString(RetrospectiveFieldConsts.STATUS))
-                .setSprintId(result.getLong(RetrospectiveFieldConsts.SPRINT_ID))
-                .setCreateTime(result.getLong(RetrospectiveFieldConsts.CREATE_TIME))
-                .setUpdateTime(result.getLong(RetrospectiveFieldConsts.UPDATE_TIME));
-        return retrospective;
+    private RetrospectiveObject toDomain(RetrospectiveEntity entity) {
+        return new RetrospectiveObject()
+                .setId(entity.getId())
+                .setRetrospectiveId(entity.getRetrospectiveId())
+                .setProjectId(entity.getProjectId())
+                .setName(entity.getName())
+                .setDescription(entity.getDescription())
+                .setType(entity.getType())
+                .setStatus(entity.getStatus())
+                .setSprintId(entity.getSprintId())
+                .setCreateTime(entity.getCreateTime())
+                .setUpdateTime(entity.getUpdateTime());
     }
 }

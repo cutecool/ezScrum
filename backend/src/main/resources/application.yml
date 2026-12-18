@@ -19,6 +19,20 @@ spring:
       idle-timeout: 300000
       max-lifetime: 1800000
       connection-test-query: SELECT 1
+  jpa:
+    open-in-view: false
+    hibernate:
+      ddl-auto: none
+      naming:
+        physical-strategy: org.hibernate.boot.model.naming.PhysicalNamingStrategyStandardImpl
+    properties:
+      hibernate:
+        globally_quoted_identifiers: true
+        jdbc:
+          time_zone: ${EZSCRUM_TIMEZONE:Asia/Taipei}
+  liquibase:
+    enabled: ${EZSCRUM_LIQUIBASE_ENABLED:true}
+    change-log: classpath:db/changelog/db.changelog-master.xml
 
 server:
   address: ${EZSCRUM_HOST:0.0.0.0}

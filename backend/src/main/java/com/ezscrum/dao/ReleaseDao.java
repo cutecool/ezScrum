@@ -1,114 +1,107 @@
 package com.ezscrum.dao;
 
-import java.sql.ResultSet;
-import java.sql.SQLException;
-import java.util.ArrayList;
+import java.time.LocalDateTime;
+import java.time.ZoneId;
+import java.util.Date;
 import java.util.List;
-
-import javax.sql.DataSource;
+import java.util.Optional;
 
 import org.springframework.stereotype.Repository;
 import org.springframework.transaction.annotation.Transactional;
 
-import com.ezscrum.dao.consts.ReleaseFieldConsts;
 import com.ezscrum.dao.exception.DaoCheckException;
-import com.ezscrum.dao.support.MySQLQuerySet;
 import com.ezscrum.dao.vo.ReleaseObject;
+import com.ezscrum.persistence.entity.ReleaseEntity;
+import com.ezscrum.persistence.repository.ReleaseJpaRepository;
+import com.ezscrum.util.DateUtil;
 
 @Repository
-public class ReleaseDao extends AbstractDao<ReleaseObject, ReleaseObject> {
+public class ReleaseDao {
 
+    private final ReleaseJpaRepository releaseJpaRepository;
     private final SequenceDao sequenceDao;
 
-    public ReleaseDao(DataSource dataSource, SequenceDao sequenceDao) {
-        super(dataSource);
+    public ReleaseDao(ReleaseJpaRepository releaseJpaRepository, SequenceDao sequenceDao) {
+        this.releaseJpaRepository = releaseJpaRepository;
         this.sequenceDao = sequenceDao;
     }
 
-    @Override
     @Transactional(rollbackFor = DaoCheckException.class)
     public long create(ReleaseObject release) throws DaoCheckException {
         long currentTime = System.currentTimeMillis();
         long releaseId = sequenceDao.increaseReleaseId(release.getProjectId());
 
-        MySQLQuerySet valueSet = new MySQLQuerySet();
-        valueSet.addTableName(ReleaseFieldConsts.TABLE_NAME);
-        valueSet.addInsertValue(ReleaseFieldConsts.RELEASE_ID, releaseId);
-        valueSet.addInsertValue(ReleaseFieldConsts.NAME, release.getName());
-        valueSet.addInsertValue(ReleaseFieldConsts.DESCRIPTION, release.getDescription());
-        valueSet.addInsertValue(ReleaseFieldConsts.START_DATE, release.getStartDateString());
-        valueSet.addInsertValue(ReleaseFieldConsts.END_DATE, release.getEndDateString());
-        valueSet.addInsertValue(ReleaseFieldConsts.PROJECT_ID, release.getProjectId());
-        valueSet.addInsertValue(ReleaseFieldConsts.CREATE_TIME, currentTime);
-        valueSet.addInsertValue(ReleaseFieldConsts.UPDATE_TIME, currentTime);
+        ReleaseEntity entity = new ReleaseEntity();
+        entity.setReleaseId(releaseId);
+        entity.setName(release.getName());
+        entity.setDescription(release.getDescription());
+        entity.setStartDate(toLocalDateTime(DateUtil.dayFilter(release.getStartDateString())));
+        entity.setEndDate(toLocalDateTime(DateUtil.dayFilter(release.getEndDateString())));
+        entity.setProjectId(release.getProjectId());
+        entity.setCreateTime(currentTime);
+        entity.setUpdateTime(currentTime);
 
-        return executeInsert(valueSet.getPreparedInsertQuery());
+        return releaseJpaRepository.saveAndFlush(entity).getId();
     }
 
-    @Override
+    @Transactional(readOnly = true)
     public ReleaseObject get(long id) throws DaoCheckException {
-        MySQLQuerySet valueSet = new MySQLQuerySet();
-        valueSet.addTableName(ReleaseFieldConsts.TABLE_NAME);
-        valueSet.addEqualCondition(ReleaseFieldConsts.ID, id);
-
-        return executeQuery(valueSet.getPreparedSelectQuery(), result -> {
-            if (result.next()) {
-                return convert(result);
-            }
-            return null;
-        });
+        return releaseJpaRepository.findById(id)
+                .map(this::toDomain)
+                .orElse(null);
     }
 
-    @Override
+    @Transactional
     public boolean update(ReleaseObject release) {
-        long updateTime = System.currentTimeMillis();
-
-        MySQLQuerySet valueSet = new MySQLQuerySet();
-        valueSet.addTableName(ReleaseFieldConsts.TABLE_NAME);
-        valueSet.addInsertValue(ReleaseFieldConsts.NAME, release.getName());
-        valueSet.addInsertValue(ReleaseFieldConsts.DESCRIPTION, release.getDescription());
-        valueSet.addInsertValue(ReleaseFieldConsts.START_DATE, release.getStartDateString());
-        valueSet.addInsertValue(ReleaseFieldConsts.END_DATE, release.getEndDateString());
-        valueSet.addInsertValue(ReleaseFieldConsts.UPDATE_TIME, updateTime);
-        valueSet.addEqualCondition(ReleaseFieldConsts.ID, release.getId());
-
-        return executeUpdateSafe(valueSet.getPreparedUpdateQuery());
+        Optional<ReleaseEntity> opt = releaseJpaRepository.findById(release.getId());
+        if (opt.isEmpty()) {
+            return false;
+        }
+        ReleaseEntity entity = opt.get();
+        entity.setName(release.getName());
+        entity.setDescription(release.getDescription());
+        entity.setStartDate(toLocalDateTime(DateUtil.dayFilter(release.getStartDateString())));
+        entity.setEndDate(toLocalDateTime(DateUtil.dayFilter(release.getEndDateString())));
+        entity.setUpdateTime(System.currentTimeMillis());
+        releaseJpaRepository.saveAndFlush(entity);
+        return true;
     }
 
-    @Override
+    @Transactional
     public boolean delete(long id) {
-        MySQLQuerySet valueSet = new MySQLQuerySet();
-        valueSet.addTableName(ReleaseFieldConsts.TABLE_NAME);
-        valueSet.addEqualCondition(ReleaseFieldConsts.ID, id);
-
-        return executeUpdateSafe(valueSet.getPreparedDeleteQuery());
+        if (!releaseJpaRepository.existsById(id)) {
+            return false;
+        }
+        releaseJpaRepository.deleteById(id);
+        releaseJpaRepository.flush();
+        return true;
     }
 
+    @Transactional(readOnly = true)
     public List<ReleaseObject> getReleasesByProjectId(long projectId) throws DaoCheckException {
-        MySQLQuerySet valueSet = new MySQLQuerySet();
-        valueSet.addTableName(ReleaseFieldConsts.TABLE_NAME);
-        valueSet.addEqualCondition(ReleaseFieldConsts.PROJECT_ID, projectId);
-
-        return executeQuery(valueSet.getPreparedSelectQuery(), result -> {
-            List<ReleaseObject> releases = new ArrayList<>();
-            while (result.next()) {
-                releases.add(convert(result));
-            }
-            return releases;
-        });
+        return releaseJpaRepository.findByProjectIdOrderByIdAsc(projectId).stream()
+                .map(this::toDomain)
+                .toList();
     }
 
-    private ReleaseObject convert(ResultSet result) throws SQLException {
-        ReleaseObject release = new ReleaseObject();
-        release.setId(result.getLong(ReleaseFieldConsts.ID))
-                .setReleaseId(result.getLong(ReleaseFieldConsts.RELEASE_ID))
-                .setProjectId(result.getLong(ReleaseFieldConsts.PROJECT_ID))
-                .setName(result.getString(ReleaseFieldConsts.NAME))
-                .setDescription(result.getString(ReleaseFieldConsts.DESCRIPTION))
-                .setStartDate(toDateString(result.getTimestamp(ReleaseFieldConsts.START_DATE)))
-                .setDueDate(toDateString(result.getTimestamp(ReleaseFieldConsts.END_DATE)))
-                .setCreateTime(result.getLong(ReleaseFieldConsts.CREATE_TIME))
-                .setUpdateTime(result.getLong(ReleaseFieldConsts.UPDATE_TIME));
-        return release;
+    private ReleaseObject toDomain(ReleaseEntity entity) {
+        return new ReleaseObject()
+                .setId(entity.getId())
+                .setReleaseId(entity.getReleaseId())
+                .setProjectId(entity.getProjectId())
+                .setName(entity.getName())
+                .setDescription(entity.getDescription())
+                .setStartDate(DateUtil.dateToString(toDate(entity.getStartDate())))
+                .setDueDate(DateUtil.dateToString(toDate(entity.getEndDate())))
+                .setCreateTime(entity.getCreateTime())
+                .setUpdateTime(entity.getUpdateTime());
+    }
+
+    private static LocalDateTime toLocalDateTime(Date date) {
+        return date == null ? null : LocalDateTime.ofInstant(date.toInstant(), ZoneId.systemDefault());
+    }
+
+    private static Date toDate(LocalDateTime ldt) {
+        return ldt == null ? null : Date.from(ldt.atZone(ZoneId.systemDefault()).toInstant());
     }
 }
