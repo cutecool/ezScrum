@@ -13,27 +13,27 @@ import com.ezscrum.dao.vo.ScrumRole;
 import com.ezscrum.persistence.entity.ProjectEntity;
 import com.ezscrum.persistence.entity.ScrumRoleEntity;
 import com.ezscrum.persistence.entity.SequenceEntity;
-import com.ezscrum.persistence.repository.ProjectJpaRepository;
-import com.ezscrum.persistence.repository.ProjectRoleJpaRepository;
-import com.ezscrum.persistence.repository.ScrumRoleJpaRepository;
-import com.ezscrum.persistence.repository.SequenceJpaRepository;
+import com.ezscrum.persistence.repository.ProjectPoRepository;
+import com.ezscrum.persistence.repository.ProjectRolePoRepository;
+import com.ezscrum.persistence.repository.ScrumRolePoRepository;
+import com.ezscrum.persistence.repository.SequencePoRepository;
 
 @Repository
 public class ProjectDao {
 
-    private final ProjectJpaRepository projectJpaRepository;
-    private final ScrumRoleJpaRepository scrumRoleJpaRepository;
-    private final ProjectRoleJpaRepository projectRoleJpaRepository;
-    private final SequenceJpaRepository sequenceJpaRepository;
+    private final ProjectPoRepository projectPoRepository;
+    private final ScrumRolePoRepository scrumRolePoRepository;
+    private final ProjectRolePoRepository projectRolePoRepository;
+    private final SequencePoRepository sequencePoRepository;
 
-    public ProjectDao(ProjectJpaRepository projectJpaRepository,
-                      ScrumRoleJpaRepository scrumRoleJpaRepository,
-                      ProjectRoleJpaRepository projectRoleJpaRepository,
-                      SequenceJpaRepository sequenceJpaRepository) {
-        this.projectJpaRepository = projectJpaRepository;
-        this.scrumRoleJpaRepository = scrumRoleJpaRepository;
-        this.projectRoleJpaRepository = projectRoleJpaRepository;
-        this.sequenceJpaRepository = sequenceJpaRepository;
+    public ProjectDao(ProjectPoRepository projectPoRepository,
+                      ScrumRolePoRepository scrumRolePoRepository,
+                      ProjectRolePoRepository projectRolePoRepository,
+                      SequencePoRepository sequencePoRepository) {
+        this.projectPoRepository = projectPoRepository;
+        this.scrumRolePoRepository = scrumRolePoRepository;
+        this.projectRolePoRepository = projectRolePoRepository;
+        this.sequencePoRepository = sequencePoRepository;
     }
 
     @Transactional(rollbackFor = DaoCheckException.class)
@@ -48,14 +48,14 @@ public class ProjectDao {
         entity.setCreateTime(createTime);
         entity.setUpdateTime(createTime);
 
-        Long pid = projectJpaRepository.saveAndFlush(entity).getId();
+        Long pid = projectPoRepository.saveAndFlush(entity).getId();
         if (pid == null || pid <= 0) {
             throw new DaoCheckException("Failed to create project record for name=" + project.getName());
         }
 
         for (RoleEnum role : RoleEnum.values()) {
             ScrumRole defaultRole = new ScrumRole(role);
-            scrumRoleJpaRepository.save(toScrumRoleEntity(pid, role, defaultRole, createTime));
+            scrumRolePoRepository.save(toScrumRoleEntity(pid, role, defaultRole, createTime));
         }
 
         SequenceEntity sequence = new SequenceEntity();
@@ -65,7 +65,7 @@ public class ProjectDao {
         sequence.setIssueIdx(0L);
         sequence.setTagIdx(0L);
         sequence.setIncrement(1L);
-        sequenceJpaRepository.saveAndFlush(sequence);
+        sequencePoRepository.saveAndFlush(sequence);
 
         return pid;
     }
@@ -74,19 +74,19 @@ public class ProjectDao {
     public long createScrumRole(long projectId, RoleEnum role, ScrumRole scrumRole) {
         long createTime = System.currentTimeMillis();
         ScrumRoleEntity entity = toScrumRoleEntity(projectId, role, scrumRole, createTime);
-        return scrumRoleJpaRepository.saveAndFlush(entity).getId();
+        return scrumRolePoRepository.saveAndFlush(entity).getId();
     }
 
     @Transactional(readOnly = true)
     public ScrumRole getScrumRole(long projectId, String projectName, RoleEnum role) {
-        return scrumRoleJpaRepository.findByProjectIdAndRole(projectId, role.getIndex())
+        return scrumRolePoRepository.findByProjectIdAndRole(projectId, role.getIndex())
                 .map(entity -> toScrumRoleDomain(entity, projectName, role))
                 .orElse(null);
     }
 
     @Transactional
     public boolean updateScrumRole(long projectId, RoleEnum role, ScrumRole scrumRole) {
-        Optional<ScrumRoleEntity> opt = scrumRoleJpaRepository.findByProjectIdAndRole(projectId, role.getIndex());
+        Optional<ScrumRoleEntity> opt = scrumRolePoRepository.findByProjectIdAndRole(projectId, role.getIndex());
         if (opt.isEmpty()) {
             return false;
         }
@@ -101,27 +101,27 @@ public class ProjectDao {
         entity.setAccessTaskboard(Boolean.TRUE.equals(scrumRole.getAccessTaskBoard()));
         entity.setAccessEditProject(Boolean.TRUE.equals(scrumRole.getEditProject()));
         entity.setUpdateTime(System.currentTimeMillis());
-        scrumRoleJpaRepository.saveAndFlush(entity);
+        scrumRolePoRepository.saveAndFlush(entity);
         return true;
     }
 
     @Transactional(readOnly = true)
     public ProjectObject get(long id) {
-        return projectJpaRepository.findById(id)
+        return projectPoRepository.findById(id)
                 .map(this::toDomain)
                 .orElse(null);
     }
 
     @Transactional(readOnly = true)
     public ProjectObject get(String name) {
-        return projectJpaRepository.findByName(name)
+        return projectPoRepository.findByName(name)
                 .map(this::toDomain)
                 .orElse(null);
     }
 
     @Transactional(readOnly = true)
     public List<ProjectObject> getAllProjects() {
-        return projectJpaRepository.findAll().stream()
+        return projectPoRepository.findAll().stream()
                 .filter(p -> !"system".equalsIgnoreCase(p.getName()))
                 .map(this::toDomain)
                 .toList();
@@ -129,7 +129,7 @@ public class ProjectDao {
 
     @Transactional
     public boolean update(ProjectObject project) {
-        Optional<ProjectEntity> opt = projectJpaRepository.findById(project.getId());
+        Optional<ProjectEntity> opt = projectPoRepository.findById(project.getId());
         if (opt.isEmpty()) {
             return false;
         }
@@ -138,20 +138,20 @@ public class ProjectDao {
         entity.setProductOwner(project.getManager() != null ? project.getManager() : "");
         entity.setAttachMaxSize(project.getAttachFileSize());
         entity.setUpdateTime(System.currentTimeMillis());
-        projectJpaRepository.saveAndFlush(entity);
+        projectPoRepository.saveAndFlush(entity);
         return true;
     }
 
     @Transactional
     public boolean delete(long id) {
-        scrumRoleJpaRepository.deleteByProjectId(id);
-        projectRoleJpaRepository.deleteByProjectId(id);
-        sequenceJpaRepository.deleteByProjectId(id);
-        if (!projectJpaRepository.existsById(id)) {
+        scrumRolePoRepository.deleteByProjectId(id);
+        projectRolePoRepository.deleteByProjectId(id);
+        sequencePoRepository.deleteByProjectId(id);
+        if (!projectPoRepository.existsById(id)) {
             return false;
         }
-        projectJpaRepository.deleteById(id);
-        projectJpaRepository.flush();
+        projectPoRepository.deleteById(id);
+        projectPoRepository.flush();
         return true;
     }
 

@@ -12,21 +12,21 @@ import com.ezscrum.dao.exception.DaoCheckException;
 import com.ezscrum.dao.vo.TaskObject;
 import com.ezscrum.persistence.entity.IssuePartnerRelationEntity;
 import com.ezscrum.persistence.entity.TaskEntity;
-import com.ezscrum.persistence.repository.IssuePartnerRelationJpaRepository;
-import com.ezscrum.persistence.repository.TaskJpaRepository;
+import com.ezscrum.persistence.repository.IssuePartnerRelationPoRepository;
+import com.ezscrum.persistence.repository.TaskPoRepository;
 
 @Repository
 public class TaskDao {
 
-    private final TaskJpaRepository taskJpaRepository;
-    private final IssuePartnerRelationJpaRepository partnerJpaRepository;
+    private final TaskPoRepository taskPoRepository;
+    private final IssuePartnerRelationPoRepository partnerPoRepository;
     private final SequenceDao sequenceDao;
 
-    public TaskDao(TaskJpaRepository taskJpaRepository,
-                   IssuePartnerRelationJpaRepository partnerJpaRepository,
+    public TaskDao(TaskPoRepository taskPoRepository,
+                   IssuePartnerRelationPoRepository partnerPoRepository,
                    SequenceDao sequenceDao) {
-        this.taskJpaRepository = taskJpaRepository;
-        this.partnerJpaRepository = partnerJpaRepository;
+        this.taskPoRepository = taskPoRepository;
+        this.partnerPoRepository = partnerPoRepository;
         this.sequenceDao = sequenceDao;
     }
 
@@ -50,19 +50,19 @@ public class TaskDao {
         entity.setCreateTime(currentTime);
         entity.setUpdateTime(currentTime);
 
-        return taskJpaRepository.saveAndFlush(entity).getId();
+        return taskPoRepository.saveAndFlush(entity).getId();
     }
 
     @Transactional(readOnly = true)
     public TaskObject get(long id) throws DaoCheckException {
-        return taskJpaRepository.findById(id)
+        return taskPoRepository.findById(id)
                 .map(this::toDomain)
                 .orElse(null);
     }
 
     @Transactional
     public boolean update(TaskObject task) {
-        Optional<TaskEntity> opt = taskJpaRepository.findById(task.getId());
+        Optional<TaskEntity> opt = taskPoRepository.findById(task.getId());
         if (opt.isEmpty()) {
             return false;
         }
@@ -77,37 +77,37 @@ public class TaskDao {
         entity.setStatus(status.getName());
         entity.setStoryId(normalizeStoryId(task.getStoryId()));
         entity.setUpdateTime(System.currentTimeMillis());
-        taskJpaRepository.saveAndFlush(entity);
+        taskPoRepository.saveAndFlush(entity);
         return true;
     }
 
     @Transactional
     public boolean delete(long id) {
-        if (!taskJpaRepository.existsById(id)) {
+        if (!taskPoRepository.existsById(id)) {
             return false;
         }
-        taskJpaRepository.deleteById(id);
-        taskJpaRepository.flush();
+        taskPoRepository.deleteById(id);
+        taskPoRepository.flush();
         return true;
     }
 
     @Transactional(readOnly = true)
     public List<TaskObject> getTasksByStoryId(long id) throws DaoCheckException {
-        return taskJpaRepository.findByStoryIdOrderByIdAsc(id).stream()
+        return taskPoRepository.findByStoryIdOrderByIdAsc(id).stream()
                 .map(this::toDomain)
                 .toList();
     }
 
     @Transactional(readOnly = true)
     public List<TaskObject> getTasksWithoutStory(long projectId) throws DaoCheckException {
-        return taskJpaRepository.findByProjectIdAndStoryIdIsNullOrderByIdAsc(projectId).stream()
+        return taskPoRepository.findByProjectIdAndStoryIdIsNullOrderByIdAsc(projectId).stream()
                 .map(this::toDomain)
                 .toList();
     }
 
     @Transactional(readOnly = true)
     public List<Long> getPartnersIdOfTask(long id) throws DaoCheckException {
-        return partnerJpaRepository.findByIssueIdAndIssueTypeOrderByIdAsc(id, IssueType.TASK.getIndex()).stream()
+        return partnerPoRepository.findByIssueIdAndIssueTypeOrderByIdAsc(id, IssueType.TASK.getIndex()).stream()
                 .map(IssuePartnerRelationEntity::getAccountId)
                 .toList();
     }
@@ -122,18 +122,18 @@ public class TaskDao {
         entity.setAccountId(partnerId);
         entity.setProjectId(projectId);
         entity.setIssueType(IssueType.TASK.getIndex());
-        return partnerJpaRepository.saveAndFlush(entity).getId();
+        return partnerPoRepository.saveAndFlush(entity).getId();
     }
 
     @Transactional
     public boolean removePartner(long taskId, long partnerId) {
-        return partnerJpaRepository.deleteByIssueIdAndAccountIdAndIssueType(
+        return partnerPoRepository.deleteByIssueIdAndAccountIdAndIssueType(
                 taskId, partnerId, IssueType.TASK.getIndex()) > 0;
     }
 
     @Transactional(readOnly = true)
     public boolean partnerExists(long taskId, long partnerId, long projectId) throws DaoCheckException {
-        return partnerJpaRepository.existsByIssueTypeAndIssueIdAndAccountIdAndProjectId(
+        return partnerPoRepository.existsByIssueTypeAndIssueIdAndAccountIdAndProjectId(
                 IssueType.TASK.getIndex(), taskId, partnerId, projectId);
     }
 

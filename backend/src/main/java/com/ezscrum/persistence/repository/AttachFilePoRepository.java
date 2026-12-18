@@ -7,7 +7,7 @@ import org.springframework.data.jpa.repository.JpaRepository;
 
 import com.ezscrum.persistence.entity.AttachFileEntity;
 
-public interface AttachFileJpaRepository extends JpaRepository<AttachFileEntity, Long> {
+public interface AttachFilePoRepository extends JpaRepository<AttachFileEntity, Long> {
 
     Optional<AttachFileMetadataProjection> findProjectedById(long id);
 

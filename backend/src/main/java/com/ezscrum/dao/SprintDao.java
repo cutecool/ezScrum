@@ -14,17 +14,17 @@ import org.springframework.transaction.annotation.Transactional;
 import com.ezscrum.dao.exception.DaoCheckException;
 import com.ezscrum.dao.vo.SprintObject;
 import com.ezscrum.persistence.entity.SprintEntity;
-import com.ezscrum.persistence.repository.SprintJpaRepository;
+import com.ezscrum.persistence.repository.SprintPoRepository;
 import com.ezscrum.util.DateUtil;
 
 @Repository
 public class SprintDao {
 
-    private final SprintJpaRepository sprintJpaRepository;
+    private final SprintPoRepository sprintPoRepository;
     private final SequenceDao sequenceDao;
 
-    public SprintDao(SprintJpaRepository sprintJpaRepository, SequenceDao sequenceDao) {
-        this.sprintJpaRepository = sprintJpaRepository;
+    public SprintDao(SprintPoRepository sprintPoRepository, SequenceDao sequenceDao) {
+        this.sprintPoRepository = sprintPoRepository;
         this.sequenceDao = sequenceDao;
     }
 
@@ -49,19 +49,19 @@ public class SprintDao {
         entity.setCreateTime(currentTime);
         entity.setUpdateTime(currentTime);
 
-        return sprintJpaRepository.saveAndFlush(entity).getId();
+        return sprintPoRepository.saveAndFlush(entity).getId();
     }
 
     @Transactional(readOnly = true)
     public SprintObject get(long id) throws DaoCheckException {
-        return sprintJpaRepository.findById(id)
+        return sprintPoRepository.findById(id)
                 .map(this::toDomain)
                 .orElse(null);
     }
 
     @Transactional
     public boolean update(SprintObject sprint) {
-        Optional<SprintEntity> opt = sprintJpaRepository.findById(sprint.getId());
+        Optional<SprintEntity> opt = sprintPoRepository.findById(sprint.getId());
         if (opt.isEmpty()) {
             return false;
         }
@@ -77,35 +77,35 @@ public class SprintDao {
         entity.setDemoPlace(sprint.getDemoPlace());
         entity.setDailyInfo(sprint.getDailyInfo());
         entity.setUpdateTime(System.currentTimeMillis());
-        sprintJpaRepository.saveAndFlush(entity);
+        sprintPoRepository.saveAndFlush(entity);
         return true;
     }
 
     @Transactional
     public boolean updateSprintId(long sprintId, long newSprintId) {
-        Optional<SprintEntity> opt = sprintJpaRepository.findById(sprintId);
+        Optional<SprintEntity> opt = sprintPoRepository.findById(sprintId);
         if (opt.isEmpty()) {
             return false;
         }
         SprintEntity entity = opt.get();
         entity.setSprintId(newSprintId);
-        sprintJpaRepository.saveAndFlush(entity);
+        sprintPoRepository.saveAndFlush(entity);
         return true;
     }
 
     @Transactional
     public boolean delete(long id) {
-        if (!sprintJpaRepository.existsById(id)) {
+        if (!sprintPoRepository.existsById(id)) {
             return false;
         }
-        sprintJpaRepository.deleteById(id);
-        sprintJpaRepository.flush();
+        sprintPoRepository.deleteById(id);
+        sprintPoRepository.flush();
         return true;
     }
 
     @Transactional(readOnly = true)
     public List<SprintObject> getSprintsByProjectId(long projectId) throws DaoCheckException {
-        return sprintJpaRepository.findByProjectIdOrderByIdAsc(projectId).stream()
+        return sprintPoRepository.findByProjectIdOrderByIdAsc(projectId).stream()
                 .map(this::toDomain)
                 .toList();
     }
@@ -114,14 +114,14 @@ public class SprintDao {
     public List<SprintObject> getDurationSprints(long projectId, Date startDate, Date endDate) throws DaoCheckException {
         LocalDateTime start = toLocalDateTime(DateUtil.dayFilter(startDate));
         LocalDateTime end = toLocalDateTime(DateUtil.dayFilter(endDate));
-        return sprintJpaRepository.findDurationSprints(projectId, start, end).stream()
+        return sprintPoRepository.findDurationSprints(projectId, start, end).stream()
                 .map(this::toDomain)
                 .toList();
     }
 
     @Transactional(readOnly = true)
     public SprintObject getLatestSprintByProjectId(long projectId) throws DaoCheckException {
-        return sprintJpaRepository.findFirstByProjectIdOrderByStartDateDescIdDesc(projectId)
+        return sprintPoRepository.findFirstByProjectIdOrderByStartDateDescIdDesc(projectId)
                 .map(this::toDomain)
                 .orElse(null);
     }
@@ -131,7 +131,7 @@ public class SprintDao {
         LocalDate localDate = currentDate.toInstant().atZone(ZoneId.systemDefault()).toLocalDate();
         LocalDateTime startOfDay = localDate.atStartOfDay();
         LocalDateTime endOfDay = localDate.atTime(LocalTime.of(23, 59, 59));
-        return sprintJpaRepository.findCurrentSprints(projectId, startOfDay, endOfDay)
+        return sprintPoRepository.findCurrentSprints(projectId, startOfDay, endOfDay)
                 .stream()
                 .findFirst()
                 .map(this::toDomain)

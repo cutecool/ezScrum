@@ -6,7 +6,7 @@ import org.springframework.data.jpa.repository.JpaRepository;
 
 import com.ezscrum.persistence.entity.ProjectRoleEntity;
 
-public interface ProjectRoleJpaRepository extends JpaRepository<ProjectRoleEntity, Long> {
+public interface ProjectRolePoRepository extends JpaRepository<ProjectRoleEntity, Long> {
 
     List<ProjectRoleEntity> findByAccountIdOrderByIdAsc(long accountId);
 
