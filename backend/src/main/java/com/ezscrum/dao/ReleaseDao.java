@@ -12,17 +12,17 @@ import org.springframework.transaction.annotation.Transactional;
 import com.ezscrum.dao.exception.DaoCheckException;
 import com.ezscrum.dao.vo.ReleaseObject;
 import com.ezscrum.persistence.entity.ReleaseEntity;
-import com.ezscrum.persistence.repository.ReleaseJpaRepository;
+import com.ezscrum.persistence.repository.ReleasePoRepository;
 import com.ezscrum.util.DateUtil;
 
 @Repository
 public class ReleaseDao {
 
-    private final ReleaseJpaRepository releaseJpaRepository;
+    private final ReleasePoRepository releasePoRepository;
     private final SequenceDao sequenceDao;
 
-    public ReleaseDao(ReleaseJpaRepository releaseJpaRepository, SequenceDao sequenceDao) {
-        this.releaseJpaRepository = releaseJpaRepository;
+    public ReleaseDao(ReleasePoRepository releasePoRepository, SequenceDao sequenceDao) {
+        this.releasePoRepository = releasePoRepository;
         this.sequenceDao = sequenceDao;
     }
 
@@ -41,19 +41,19 @@ public class ReleaseDao {
         entity.setCreateTime(currentTime);
         entity.setUpdateTime(currentTime);
 
-        return releaseJpaRepository.saveAndFlush(entity).getId();
+        return releasePoRepository.saveAndFlush(entity).getId();
     }
 
     @Transactional(readOnly = true)
     public ReleaseObject get(long id) throws DaoCheckException {
-        return releaseJpaRepository.findById(id)
+        return releasePoRepository.findById(id)
                 .map(this::toDomain)
                 .orElse(null);
     }
 
     @Transactional
     public boolean update(ReleaseObject release) {
-        Optional<ReleaseEntity> opt = releaseJpaRepository.findById(release.getId());
+        Optional<ReleaseEntity> opt = releasePoRepository.findById(release.getId());
         if (opt.isEmpty()) {
             return false;
         }
@@ -63,23 +63,23 @@ public class ReleaseDao {
         entity.setStartDate(toLocalDateTime(DateUtil.dayFilter(release.getStartDateString())));
         entity.setEndDate(toLocalDateTime(DateUtil.dayFilter(release.getEndDateString())));
         entity.setUpdateTime(System.currentTimeMillis());
-        releaseJpaRepository.saveAndFlush(entity);
+        releasePoRepository.saveAndFlush(entity);
         return true;
     }
 
     @Transactional
     public boolean delete(long id) {
-        if (!releaseJpaRepository.existsById(id)) {
+        if (!releasePoRepository.existsById(id)) {
             return false;
         }
-        releaseJpaRepository.deleteById(id);
-        releaseJpaRepository.flush();
+        releasePoRepository.deleteById(id);
+        releasePoRepository.flush();
         return true;
     }
 
     @Transactional(readOnly = true)
     public List<ReleaseObject> getReleasesByProjectId(long projectId) throws DaoCheckException {
-        return releaseJpaRepository.findByProjectIdOrderByIdAsc(projectId).stream()
+        return releasePoRepository.findByProjectIdOrderByIdAsc(projectId).stream()
                 .map(this::toDomain)
                 .toList();
     }

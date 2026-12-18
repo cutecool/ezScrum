@@ -12,21 +12,21 @@ import com.ezscrum.dao.exception.DaoCheckException;
 import com.ezscrum.dao.vo.UnplannedObject;
 import com.ezscrum.persistence.entity.IssuePartnerRelationEntity;
 import com.ezscrum.persistence.entity.UnplannedEntity;
-import com.ezscrum.persistence.repository.IssuePartnerRelationJpaRepository;
-import com.ezscrum.persistence.repository.UnplannedJpaRepository;
+import com.ezscrum.persistence.repository.IssuePartnerRelationPoRepository;
+import com.ezscrum.persistence.repository.UnplannedPoRepository;
 
 @Repository
 public class UnplannedDao {
 
-    private final UnplannedJpaRepository unplannedJpaRepository;
-    private final IssuePartnerRelationJpaRepository partnerJpaRepository;
+    private final UnplannedPoRepository unplannedPoRepository;
+    private final IssuePartnerRelationPoRepository partnerPoRepository;
     private final SequenceDao sequenceDao;
 
-    public UnplannedDao(UnplannedJpaRepository unplannedJpaRepository,
-                        IssuePartnerRelationJpaRepository partnerJpaRepository,
+    public UnplannedDao(UnplannedPoRepository unplannedPoRepository,
+                        IssuePartnerRelationPoRepository partnerPoRepository,
                         SequenceDao sequenceDao) {
-        this.unplannedJpaRepository = unplannedJpaRepository;
-        this.partnerJpaRepository = partnerJpaRepository;
+        this.unplannedPoRepository = unplannedPoRepository;
+        this.partnerPoRepository = partnerPoRepository;
         this.sequenceDao = sequenceDao;
     }
 
@@ -49,19 +49,19 @@ public class UnplannedDao {
         entity.setCreateTime(currentTime);
         entity.setUpdateTime(currentTime);
 
-        return unplannedJpaRepository.saveAndFlush(entity).getId();
+        return unplannedPoRepository.saveAndFlush(entity).getId();
     }
 
     @Transactional(readOnly = true)
     public UnplannedObject get(long id) throws DaoCheckException {
-        return unplannedJpaRepository.findById(id)
+        return unplannedPoRepository.findById(id)
                 .map(this::toDomain)
                 .orElse(null);
     }
 
     @Transactional
     public boolean update(UnplannedObject unplanned) {
-        Optional<UnplannedEntity> opt = unplannedJpaRepository.findById(unplanned.getObjectId());
+        Optional<UnplannedEntity> opt = unplannedPoRepository.findById(unplanned.getObjectId());
         if (opt.isEmpty()) {
             return false;
         }
@@ -75,37 +75,37 @@ public class UnplannedDao {
         entity.setStatus(status.getName());
         entity.setSprintId(Math.max(0L, unplanned.getSprintObjectId()));
         entity.setUpdateTime(System.currentTimeMillis());
-        unplannedJpaRepository.saveAndFlush(entity);
+        unplannedPoRepository.saveAndFlush(entity);
         return true;
     }
 
     @Transactional
     public boolean delete(long id) {
-        if (!unplannedJpaRepository.existsById(id)) {
+        if (!unplannedPoRepository.existsById(id)) {
             return false;
         }
-        unplannedJpaRepository.deleteById(id);
-        unplannedJpaRepository.flush();
+        unplannedPoRepository.deleteById(id);
+        unplannedPoRepository.flush();
         return true;
     }
 
     @Transactional(readOnly = true)
     public List<UnplannedObject> getUnplannedBySprintId(long sprintUniqueId) throws DaoCheckException {
-        return unplannedJpaRepository.findBySprintIdOrderByIdAsc(sprintUniqueId).stream()
+        return unplannedPoRepository.findBySprintIdOrderByIdAsc(sprintUniqueId).stream()
                 .map(this::toDomain)
                 .toList();
     }
 
     @Transactional(readOnly = true)
     public List<UnplannedObject> getUnplannedsInProject(long projectId) throws DaoCheckException {
-        return unplannedJpaRepository.findByProjectIdOrderByIdAsc(projectId).stream()
+        return unplannedPoRepository.findByProjectIdOrderByIdAsc(projectId).stream()
                 .map(this::toDomain)
                 .toList();
     }
 
     @Transactional(readOnly = true)
     public List<Long> getPartnersIdOfUnplanned(long id) throws DaoCheckException {
-        return partnerJpaRepository.findByIssueIdAndIssueTypeOrderByIdAsc(id, IssueType.UNPLANNED.getIndex()).stream()
+        return partnerPoRepository.findByIssueIdAndIssueTypeOrderByIdAsc(id, IssueType.UNPLANNED.getIndex()).stream()
                 .map(IssuePartnerRelationEntity::getAccountId)
                 .toList();
     }
@@ -120,18 +120,18 @@ public class UnplannedDao {
         entity.setAccountId(partnerId);
         entity.setProjectId(projectId);
         entity.setIssueType(IssueType.UNPLANNED.getIndex());
-        return partnerJpaRepository.saveAndFlush(entity).getId();
+        return partnerPoRepository.saveAndFlush(entity).getId();
     }
 
     @Transactional
     public boolean removePartner(long unplannedId, long partnerId) {
-        return partnerJpaRepository.deleteByIssueIdAndAccountIdAndIssueType(
+        return partnerPoRepository.deleteByIssueIdAndAccountIdAndIssueType(
                 unplannedId, partnerId, IssueType.UNPLANNED.getIndex()) > 0;
     }
 
     @Transactional(readOnly = true)
     public boolean partnerExists(long unplannedId, long partnerId, long projectId) throws DaoCheckException {
-        return partnerJpaRepository.existsByIssueTypeAndIssueIdAndAccountIdAndProjectId(
+        return partnerPoRepository.existsByIssueTypeAndIssueIdAndAccountIdAndProjectId(
                 IssueType.UNPLANNED.getIndex(), unplannedId, partnerId, projectId);
     }
 

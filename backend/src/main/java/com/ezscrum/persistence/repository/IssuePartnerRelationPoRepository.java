@@ -6,7 +6,7 @@ import org.springframework.data.jpa.repository.JpaRepository;
 
 import com.ezscrum.persistence.entity.IssuePartnerRelationEntity;
 
-public interface IssuePartnerRelationJpaRepository extends JpaRepository<IssuePartnerRelationEntity, Long> {
+public interface IssuePartnerRelationPoRepository extends JpaRepository<IssuePartnerRelationEntity, Long> {
 
     List<IssuePartnerRelationEntity> findByIssueIdAndIssueTypeOrderByIdAsc(long issueId, int issueType);
 

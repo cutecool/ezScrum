@@ -10,7 +10,7 @@ import org.springframework.data.repository.query.Param;
 
 import com.ezscrum.persistence.entity.AccountEntity;
 
-public interface AccountJpaRepository extends JpaRepository<AccountEntity, Long> {
+public interface AccountPoRepository extends JpaRepository<AccountEntity, Long> {
 
     Optional<AccountEntity> findByAccount(String account);
 

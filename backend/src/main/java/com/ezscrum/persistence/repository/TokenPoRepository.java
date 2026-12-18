@@ -7,7 +7,7 @@ import org.springframework.data.jpa.repository.JpaRepository;
 
 import com.ezscrum.persistence.entity.TokenEntity;
 
-public interface TokenJpaRepository extends JpaRepository<TokenEntity, Long> {
+public interface TokenPoRepository extends JpaRepository<TokenEntity, Long> {
 
     List<TokenEntity> findByAccountObjectIdOrderByObjectIdAsc(long accountObjectId);
 

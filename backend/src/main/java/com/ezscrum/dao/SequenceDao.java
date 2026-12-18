@@ -9,15 +9,15 @@ import org.springframework.transaction.annotation.Transactional;
 import com.ezscrum.dao.exception.DaoCheckException;
 import com.ezscrum.dao.vo.SequenceObject;
 import com.ezscrum.persistence.entity.SequenceEntity;
-import com.ezscrum.persistence.repository.SequenceJpaRepository;
+import com.ezscrum.persistence.repository.SequencePoRepository;
 
 @Repository
 public class SequenceDao {
 
-    private final SequenceJpaRepository sequenceJpaRepository;
+    private final SequencePoRepository sequencePoRepository;
 
-    public SequenceDao(SequenceJpaRepository sequenceJpaRepository) {
-        this.sequenceJpaRepository = sequenceJpaRepository;
+    public SequenceDao(SequencePoRepository sequencePoRepository) {
+        this.sequencePoRepository = sequencePoRepository;
     }
 
     @Transactional(rollbackFor = DaoCheckException.class)
@@ -29,12 +29,12 @@ public class SequenceDao {
         entity.setIssueIdx(infoObject.getIssueIndex());
         entity.setTagIdx(infoObject.getTagIndex());
         entity.setIncrement(infoObject.getIncrement());
-        return sequenceJpaRepository.saveAndFlush(entity).getProjectId();
+        return sequencePoRepository.saveAndFlush(entity).getProjectId();
     }
 
     @Transactional(readOnly = true)
     public SequenceObject get(long projectId) throws DaoCheckException {
-        return sequenceJpaRepository.findById(projectId)
+        return sequencePoRepository.findById(projectId)
                 .map(this::toDomain)
                 .orElse(null);
     }
@@ -46,14 +46,14 @@ public class SequenceDao {
 
     @Transactional(rollbackFor = DaoCheckException.class)
     public long increaseReleaseId(long projectId) throws DaoCheckException {
-        Optional<SequenceEntity> opt = sequenceJpaRepository.findByProjectIdForUpdate(projectId);
+        Optional<SequenceEntity> opt = sequencePoRepository.findByProjectIdForUpdate(projectId);
         if (opt.isEmpty()) {
             return 0L;
         }
         SequenceEntity entity = opt.get();
         long next = entity.getReleaseIdx() + entity.getIncrement();
         entity.setReleaseIdx(next);
-        sequenceJpaRepository.saveAndFlush(entity);
+        sequencePoRepository.saveAndFlush(entity);
         return next;
     }
 
@@ -64,14 +64,14 @@ public class SequenceDao {
 
     @Transactional(rollbackFor = DaoCheckException.class)
     public long increaseSprintId(long projectId) throws DaoCheckException {
-        Optional<SequenceEntity> opt = sequenceJpaRepository.findByProjectIdForUpdate(projectId);
+        Optional<SequenceEntity> opt = sequencePoRepository.findByProjectIdForUpdate(projectId);
         if (opt.isEmpty()) {
             return 0L;
         }
         SequenceEntity entity = opt.get();
         long next = entity.getSprintIdx() + entity.getIncrement();
         entity.setSprintIdx(next);
-        sequenceJpaRepository.saveAndFlush(entity);
+        sequencePoRepository.saveAndFlush(entity);
         return next;
     }
 
@@ -82,14 +82,14 @@ public class SequenceDao {
 
     @Transactional(rollbackFor = DaoCheckException.class)
     public long increaseIssueId(long projectId) throws DaoCheckException {
-        Optional<SequenceEntity> opt = sequenceJpaRepository.findByProjectIdForUpdate(projectId);
+        Optional<SequenceEntity> opt = sequencePoRepository.findByProjectIdForUpdate(projectId);
         if (opt.isEmpty()) {
             return 0L;
         }
         SequenceEntity entity = opt.get();
         long next = entity.getIssueIdx() + entity.getIncrement();
         entity.setIssueIdx(next);
-        sequenceJpaRepository.saveAndFlush(entity);
+        sequencePoRepository.saveAndFlush(entity);
         return next;
     }
 
@@ -100,14 +100,14 @@ public class SequenceDao {
 
     @Transactional(rollbackFor = DaoCheckException.class)
     public long increaseTagId(long projectId) throws DaoCheckException {
-        Optional<SequenceEntity> opt = sequenceJpaRepository.findByProjectIdForUpdate(projectId);
+        Optional<SequenceEntity> opt = sequencePoRepository.findByProjectIdForUpdate(projectId);
         if (opt.isEmpty()) {
             return 0L;
         }
         SequenceEntity entity = opt.get();
         long next = entity.getTagIdx() + entity.getIncrement();
         entity.setTagIdx(next);
-        sequenceJpaRepository.saveAndFlush(entity);
+        sequencePoRepository.saveAndFlush(entity);
         return next;
     }
 
@@ -120,7 +120,7 @@ public class SequenceDao {
     }
 
     private long getCurrentSequenceValue(long projectId, Function<SequenceEntity, Long> extractor) {
-        return sequenceJpaRepository.findById(projectId)
+        return sequencePoRepository.findById(projectId)
                 .map(extractor)
                 .orElse(0L);
     }

@@ -6,7 +6,7 @@ import org.springframework.data.jpa.repository.JpaRepository;
 
 import com.ezscrum.persistence.entity.UnplannedEntity;
 
-public interface UnplannedJpaRepository extends JpaRepository<UnplannedEntity, Long> {
+public interface UnplannedPoRepository extends JpaRepository<UnplannedEntity, Long> {
 
     List<UnplannedEntity> findBySprintIdOrderByIdAsc(long sprintId);
 

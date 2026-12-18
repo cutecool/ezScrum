@@ -6,7 +6,7 @@ import org.springframework.data.jpa.repository.JpaRepository;
 
 import com.ezscrum.persistence.entity.RetrospectiveEntity;
 
-public interface RetrospectiveJpaRepository extends JpaRepository<RetrospectiveEntity, Long> {
+public interface RetrospectivePoRepository extends JpaRepository<RetrospectiveEntity, Long> {
 
     List<RetrospectiveEntity> findBySprintIdOrderByIdAsc(long sprintId);
 

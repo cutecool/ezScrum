@@ -15,10 +15,10 @@ import com.ezscrum.dao.vo.SystemRole;
 import com.ezscrum.persistence.entity.AccountEntity;
 import com.ezscrum.persistence.entity.ProjectRoleEntity;
 import com.ezscrum.persistence.entity.SystemRoleEntity;
-import com.ezscrum.persistence.repository.AccountJpaRepository;
-import com.ezscrum.persistence.repository.ProjectRoleJpaRepository;
-import com.ezscrum.persistence.repository.SystemRoleJpaRepository;
-import com.ezscrum.persistence.repository.TokenJpaRepository;
+import com.ezscrum.persistence.repository.AccountPoRepository;
+import com.ezscrum.persistence.repository.ProjectRolePoRepository;
+import com.ezscrum.persistence.repository.SystemRolePoRepository;
+import com.ezscrum.persistence.repository.TokenPoRepository;
 import com.ezscrum.util.EncryptUtil;
 
 @Repository
@@ -26,19 +26,19 @@ public class AccountDao {
 
     private static final Logger logger = LoggerFactory.getLogger(AccountDao.class);
 
-    private final AccountJpaRepository accountJpaRepository;
-    private final ProjectRoleJpaRepository projectRoleJpaRepository;
-    private final SystemRoleJpaRepository systemRoleJpaRepository;
-    private final TokenJpaRepository tokenJpaRepository;
+    private final AccountPoRepository accountPoRepository;
+    private final ProjectRolePoRepository projectRolePoRepository;
+    private final SystemRolePoRepository systemRolePoRepository;
+    private final TokenPoRepository tokenPoRepository;
 
-    public AccountDao(AccountJpaRepository accountJpaRepository,
-                      ProjectRoleJpaRepository projectRoleJpaRepository,
-                      SystemRoleJpaRepository systemRoleJpaRepository,
-                      TokenJpaRepository tokenJpaRepository) {
-        this.accountJpaRepository = accountJpaRepository;
-        this.projectRoleJpaRepository = projectRoleJpaRepository;
-        this.systemRoleJpaRepository = systemRoleJpaRepository;
-        this.tokenJpaRepository = tokenJpaRepository;
+    public AccountDao(AccountPoRepository accountPoRepository,
+                      ProjectRolePoRepository projectRolePoRepository,
+                      SystemRolePoRepository systemRolePoRepository,
+                      TokenPoRepository tokenPoRepository) {
+        this.accountPoRepository = accountPoRepository;
+        this.projectRolePoRepository = projectRolePoRepository;
+        this.systemRolePoRepository = systemRolePoRepository;
+        this.tokenPoRepository = tokenPoRepository;
     }
 
     @Transactional
@@ -52,40 +52,40 @@ public class AccountDao {
         entity.setEnable(account.getEnable());
         entity.setCreateTime(createTime);
         entity.setUpdateTime(createTime);
-        return accountJpaRepository.saveAndFlush(entity).getId();
+        return accountPoRepository.saveAndFlush(entity).getId();
     }
 
     @Transactional(readOnly = true)
     public AccountObject get(long id) {
-        return accountJpaRepository.findById(id)
+        return accountPoRepository.findById(id)
                 .map(this::toDomain)
                 .orElse(null);
     }
 
     @Transactional(readOnly = true)
     public AccountObject get(String username) {
-        return accountJpaRepository.findByAccount(username)
+        return accountPoRepository.findByAccount(username)
                 .map(this::toDomain)
                 .orElse(null);
     }
 
     @Transactional(readOnly = true)
     public AccountObject getByNickName(String nickName) {
-        return accountJpaRepository.findByNickName(nickName)
+        return accountPoRepository.findByNickName(nickName)
                 .map(this::toDomain)
                 .orElse(null);
     }
 
     @Transactional(readOnly = true)
     public List<AccountObject> getAllAccounts() {
-        return accountJpaRepository.findAll().stream()
+        return accountPoRepository.findAll().stream()
                 .map(this::toDomain)
                 .toList();
     }
 
     @Transactional
     public boolean update(AccountObject account) {
-        Optional<AccountEntity> opt = accountJpaRepository.findById(account.getId());
+        Optional<AccountEntity> opt = accountPoRepository.findById(account.getId());
         if (opt.isEmpty()) {
             return false;
         }
@@ -97,26 +97,26 @@ public class AccountDao {
         }
         entity.setEnable(account.getEnable());
         entity.setUpdateTime(System.currentTimeMillis());
-        accountJpaRepository.saveAndFlush(entity);
+        accountPoRepository.saveAndFlush(entity);
         return true;
     }
 
     @Transactional
     public boolean delete(long id) {
-        projectRoleJpaRepository.deleteByAccountId(id);
-        systemRoleJpaRepository.deleteByAccountId(id);
-        tokenJpaRepository.deleteByAccountObjectId(id);
-        if (!accountJpaRepository.existsById(id)) {
+        projectRolePoRepository.deleteByAccountId(id);
+        systemRolePoRepository.deleteByAccountId(id);
+        tokenPoRepository.deleteByAccountObjectId(id);
+        if (!accountPoRepository.existsById(id)) {
             return false;
         }
-        accountJpaRepository.deleteById(id);
-        accountJpaRepository.flush();
+        accountPoRepository.deleteById(id);
+        accountPoRepository.flush();
         return true;
     }
 
     @Transactional
     public AccountObject confirmAccount(String username, String password) {
-        Optional<AccountEntity> opt = accountJpaRepository.findByAccountAndEnableTrue(username);
+        Optional<AccountEntity> opt = accountPoRepository.findByAccountAndEnableTrue(username);
         if (opt.isEmpty()) {
             return null;
         }
@@ -131,7 +131,7 @@ public class AccountDao {
                 String upgradedHash = EncryptUtil.hashPassword(password);
                 entity.setPassword(upgradedHash);
                 entity.setUpdateTime(System.currentTimeMillis());
-                accountJpaRepository.saveAndFlush(entity);
+                accountPoRepository.saveAndFlush(entity);
             } catch (RuntimeException upgradeEx) {
                 logger.warn("Failed to upgrade password hash for user={}: {}", username, upgradeEx.getMessage());
             }
@@ -148,19 +148,19 @@ public class AccountDao {
         entity.setRole(role.getIndex());
         entity.setCreateTime(createTime);
         entity.setUpdateTime(createTime);
-        return projectRoleJpaRepository.saveAndFlush(entity).getId();
+        return projectRolePoRepository.saveAndFlush(entity).getId();
     }
 
     @Transactional(readOnly = true)
     public List<ProjectRole> getProjectRoles(long accountId) {
-        return projectRoleJpaRepository.findByAccountIdOrderByIdAsc(accountId).stream()
+        return projectRolePoRepository.findByAccountIdOrderByIdAsc(accountId).stream()
                 .map(this::toProjectRoleDomain)
                 .toList();
     }
 
     @Transactional
     public boolean deleteProjectRole(long projectId, long accountId, RoleEnum role) {
-        return projectRoleJpaRepository.deleteByProjectIdAndAccountIdAndRole(projectId, accountId, role.getIndex()) > 0;
+        return projectRolePoRepository.deleteByProjectIdAndAccountIdAndRole(projectId, accountId, role.getIndex()) > 0;
     }
 
     @Transactional
@@ -168,24 +168,24 @@ public class AccountDao {
         SystemRoleEntity entity = new SystemRoleEntity();
         entity.setAccountId(accountId);
         entity.setRole(isAdmin ? "admin,user" : "user");
-        return systemRoleJpaRepository.saveAndFlush(entity).getId();
+        return systemRolePoRepository.saveAndFlush(entity).getId();
     }
 
     @Transactional(readOnly = true)
     public SystemRole getSystemRole(long accountId) {
-        return systemRoleJpaRepository.findByAccountId(accountId)
+        return systemRolePoRepository.findByAccountId(accountId)
                 .map(this::toSystemRoleDomain)
                 .orElse(null);
     }
 
     @Transactional
     public boolean deleteSystemRole(long accountId) {
-        return systemRoleJpaRepository.deleteByAccountId(accountId) > 0;
+        return systemRolePoRepository.deleteByAccountId(accountId) > 0;
     }
 
     @Transactional(readOnly = true)
     public List<AccountObject> getProjectMembers(long projectId) {
-        return accountJpaRepository.findEnabledProjectMembers(projectId).stream()
+        return accountPoRepository.findEnabledProjectMembers(projectId).stream()
                 .map(this::toDomain)
                 .toList();
     }
@@ -193,7 +193,7 @@ public class AccountDao {
     @Transactional(readOnly = true)
     public List<AccountObject> getProjectWorkers(long projectId) {
         List<Integer> workerRoles = List.of(RoleEnum.ScrumMaster.getIndex(), RoleEnum.ScrumTeam.getIndex());
-        return accountJpaRepository.findProjectWorkers(projectId, workerRoles).stream()
+        return accountPoRepository.findProjectWorkers(projectId, workerRoles).stream()
                 .map(this::toDomain)
                 .toList();
     }
