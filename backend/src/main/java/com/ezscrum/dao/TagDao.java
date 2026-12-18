@@ -1,177 +1,134 @@
 package com.ezscrum.dao;
 
-import java.sql.ResultSet;
-import java.sql.SQLException;
 import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
-
-import javax.sql.DataSource;
+import java.util.Optional;
 
 import org.springframework.stereotype.Repository;
 import org.springframework.transaction.annotation.Transactional;
 
-import com.ezscrum.dao.consts.StoryTagRelationFieldConsts;
-import com.ezscrum.dao.consts.TagFieldConsts;
 import com.ezscrum.dao.exception.DaoCheckException;
-import com.ezscrum.dao.support.MySQLQuerySet;
 import com.ezscrum.dao.vo.TagObject;
+import com.ezscrum.persistence.entity.StoryTagRelationEntity;
+import com.ezscrum.persistence.entity.TagEntity;
+import com.ezscrum.persistence.repository.StoryTagRelationJpaRepository;
+import com.ezscrum.persistence.repository.TagJpaRepository;
 
 @Repository
-public class TagDao extends AbstractDao<TagObject, TagObject> {
+public class TagDao {
 
+    private final TagJpaRepository tagJpaRepository;
+    private final StoryTagRelationJpaRepository storyTagRelationJpaRepository;
     private final SequenceDao sequenceDao;
 
-    public TagDao(DataSource dataSource, SequenceDao sequenceDao) {
-        super(dataSource);
+    public TagDao(TagJpaRepository tagJpaRepository,
+                  StoryTagRelationJpaRepository storyTagRelationJpaRepository,
+                  SequenceDao sequenceDao) {
+        this.tagJpaRepository = tagJpaRepository;
+        this.storyTagRelationJpaRepository = storyTagRelationJpaRepository;
         this.sequenceDao = sequenceDao;
     }
 
-    @Override
     @Transactional(rollbackFor = DaoCheckException.class)
     public long create(TagObject tag) throws DaoCheckException {
         long currentTime = System.currentTimeMillis();
         long tagId = sequenceDao.increaseTagId(tag.getProjectId());
 
-        MySQLQuerySet valueSet = new MySQLQuerySet();
-        valueSet.addTableName(TagFieldConsts.TABLE_NAME);
-        valueSet.addInsertValue(TagFieldConsts.VIEW_ID, tagId);
-        valueSet.addInsertValue(TagFieldConsts.NAME, tag.getName());
-        valueSet.addInsertValue(TagFieldConsts.PROJECT_ID, tag.getProjectId());
-        valueSet.addInsertValue(TagFieldConsts.CREATE_TIME, currentTime);
-        valueSet.addInsertValue(TagFieldConsts.UPDATE_TIME, currentTime);
+        TagEntity entity = new TagEntity();
+        entity.setViewId(tagId);
+        entity.setName(tag.getName());
+        entity.setProjectId(tag.getProjectId());
+        entity.setCreateTime(currentTime);
+        entity.setUpdateTime(currentTime);
 
-        return executeInsert(valueSet.getPreparedInsertQuery());
+        return tagJpaRepository.saveAndFlush(entity).getObjectId();
     }
 
-    @Override
+    @Transactional(readOnly = true)
     public TagObject get(long id) throws DaoCheckException {
-        MySQLQuerySet valueSet = new MySQLQuerySet();
-        valueSet.addTableName(TagFieldConsts.TABLE_NAME);
-        valueSet.addEqualCondition(TagFieldConsts.OBJECT_ID, id);
-
-        return executeQuery(valueSet.getPreparedSelectQuery(), result -> {
-            if (result.next()) {
-                return convert(result);
-            }
-            return null;
-        });
+        return tagJpaRepository.findById(id)
+                .map(this::toDomain)
+                .orElse(null);
     }
 
-    @Override
+    @Transactional
     public boolean update(TagObject tag) {
-        long updateTime = System.currentTimeMillis();
-
-        MySQLQuerySet valueSet = new MySQLQuerySet();
-        valueSet.addTableName(TagFieldConsts.TABLE_NAME);
-        valueSet.addEqualCondition(TagFieldConsts.OBJECT_ID, tag.getObjectId());
-        valueSet.addInsertValue(TagFieldConsts.NAME, tag.getName());
-        valueSet.addInsertValue(TagFieldConsts.UPDATE_TIME, updateTime);
-
-        return executeUpdateSafe(valueSet.getPreparedUpdateQuery());
+        Optional<TagEntity> opt = tagJpaRepository.findById(tag.getObjectId());
+        if (opt.isEmpty()) {
+            return false;
+        }
+        TagEntity entity = opt.get();
+        entity.setName(tag.getName());
+        entity.setUpdateTime(System.currentTimeMillis());
+        tagJpaRepository.saveAndFlush(entity);
+        return true;
     }
 
-    @Override
+    @Transactional
     public boolean delete(long id) {
-        MySQLQuerySet valueSet = new MySQLQuerySet();
-        valueSet.addTableName(TagFieldConsts.TABLE_NAME);
-        valueSet.addEqualCondition(TagFieldConsts.OBJECT_ID, id);
-
-        return executeUpdateSafe(valueSet.getPreparedDeleteQuery());
+        if (!tagJpaRepository.existsById(id)) {
+            return false;
+        }
+        tagJpaRepository.deleteById(id);
+        tagJpaRepository.flush();
+        return true;
     }
 
+    @Transactional(readOnly = true)
     public TagObject getTagByNameInSpecificProject(long projectId, String name) throws DaoCheckException {
-        MySQLQuerySet valueSet = new MySQLQuerySet();
-        valueSet.addTableName(TagFieldConsts.TABLE_NAME);
-        valueSet.addEqualCondition(TagFieldConsts.PROJECT_ID, projectId);
-        valueSet.addTextFieldEqualCondition(TagFieldConsts.NAME, name);
-
-        return executeQuery(valueSet.getPreparedSelectQuery(), result -> {
-            if (result.next()) {
-                return convert(result);
-            }
-            return null;
-        });
+        return tagJpaRepository.findByProjectIdAndName(projectId, name)
+                .map(this::toDomain)
+                .orElse(null);
     }
 
+    @Transactional(readOnly = true)
     public List<TagObject> getTagsOfProject(long projectId) throws DaoCheckException {
-        MySQLQuerySet valueSet = new MySQLQuerySet();
-        valueSet.addTableName(TagFieldConsts.TABLE_NAME);
-        valueSet.addEqualCondition(TagFieldConsts.PROJECT_ID, projectId);
-
-        return executeQuery(valueSet.getPreparedSelectQuery(), result -> {
-            List<TagObject> tags = new ArrayList<>();
-            while (result.next()) {
-                tags.add(convert(result));
-            }
-            return tags;
-        });
+        return tagJpaRepository.findByProjectIdOrderByObjectIdAsc(projectId).stream()
+                .map(this::toDomain)
+                .toList();
     }
 
+    @Transactional(readOnly = true)
     public List<TagObject> getTagsOfStory(long storyUniqueId) throws DaoCheckException {
-        String sql = "SELECT A.* FROM `" + TagFieldConsts.TABLE_NAME + "` AS A INNER JOIN `"
-                + StoryTagRelationFieldConsts.TABLE_NAME + "` AS B ON B.`"
-                + StoryTagRelationFieldConsts.STORY_OBJECT_ID + "` = ? AND B.`"
-                + StoryTagRelationFieldConsts.TAG_OBJECT_ID + "` = A.`"
-                + TagFieldConsts.OBJECT_ID + "` ORDER BY A.`" + TagFieldConsts.OBJECT_ID + "` ASC";
-
-        return executePreparedQuery(sql, ps -> ps.setLong(1, storyUniqueId), result -> {
-            List<TagObject> tags = new ArrayList<>();
-            while (result.next()) {
-                tags.add(convert(result));
-            }
-            return tags;
-        });
+        return tagJpaRepository.findTagsByStoryObjectId(storyUniqueId).stream()
+                .map(this::toDomain)
+                .toList();
     }
 
+    @Transactional(readOnly = true)
     public Map<Long, List<TagObject>> getTagsGroupedByStoryId(long projectId) throws DaoCheckException {
-        String sql = "SELECT B.`" + StoryTagRelationFieldConsts.STORY_OBJECT_ID + "`, A.* FROM `"
-                + TagFieldConsts.TABLE_NAME + "` AS A INNER JOIN `"
-                + StoryTagRelationFieldConsts.TABLE_NAME + "` AS B ON B.`"
-                + StoryTagRelationFieldConsts.TAG_OBJECT_ID + "` = A.`"
-                + TagFieldConsts.OBJECT_ID + "` WHERE A.`"
-                + TagFieldConsts.PROJECT_ID + "` = ? ORDER BY B.`"
-                + StoryTagRelationFieldConsts.STORY_OBJECT_ID + "` ASC, A.`"
-                + TagFieldConsts.OBJECT_ID + "` ASC";
-
-        return executePreparedQuery(sql, ps -> ps.setLong(1, projectId), result -> {
-            Map<Long, List<TagObject>> tagsByStoryId = new HashMap<>();
-            while (result.next()) {
-                long storyObjectId = result.getLong(StoryTagRelationFieldConsts.STORY_OBJECT_ID);
-                tagsByStoryId.computeIfAbsent(storyObjectId, k -> new ArrayList<>()).add(convert(result));
-            }
-            return tagsByStoryId;
-        });
+        Map<Long, List<TagObject>> tagsByStoryId = new HashMap<>();
+        for (Object[] row : tagJpaRepository.findTagsGroupedByStoryId(projectId)) {
+            Long storyObjectId = (Long) row[0];
+            TagEntity tagEntity = (TagEntity) row[1];
+            tagsByStoryId.computeIfAbsent(storyObjectId, k -> new ArrayList<>()).add(toDomain(tagEntity));
+        }
+        return tagsByStoryId;
     }
 
+    @Transactional
     public void addTagToStory(long storyObjectId, long tagObjectId, long projectObjectId) {
-        MySQLQuerySet valueSet = new MySQLQuerySet();
-        valueSet.addTableName(StoryTagRelationFieldConsts.TABLE_NAME);
-        valueSet.addInsertValue(StoryTagRelationFieldConsts.STORY_OBJECT_ID, storyObjectId);
-        valueSet.addInsertValue(StoryTagRelationFieldConsts.TAG_OBJECT_ID, tagObjectId);
-        valueSet.addInsertValue(StoryTagRelationFieldConsts.PROJECT_OBJECT_ID, projectObjectId);
-
-        executeInsertSafe(valueSet.getPreparedInsertQuery());
+        StoryTagRelationEntity relation = new StoryTagRelationEntity();
+        relation.setStoryObjectId(storyObjectId);
+        relation.setTagObjectId(tagObjectId);
+        relation.setProjectObjectId(projectObjectId);
+        storyTagRelationJpaRepository.saveAndFlush(relation);
     }
 
+    @Transactional
     public boolean removeTagFromStory(long storyObjectId, long tagObjectId) {
-        MySQLQuerySet valueSet = new MySQLQuerySet();
-        valueSet.addTableName(StoryTagRelationFieldConsts.TABLE_NAME);
-        valueSet.addEqualCondition(StoryTagRelationFieldConsts.STORY_OBJECT_ID, storyObjectId);
-        valueSet.addEqualCondition(StoryTagRelationFieldConsts.TAG_OBJECT_ID, tagObjectId);
-
-        return executeUpdateSafe(valueSet.getPreparedDeleteQuery());
+        return storyTagRelationJpaRepository.deleteByStoryObjectIdAndTagObjectId(storyObjectId, tagObjectId) > 0;
     }
 
-    private TagObject convert(ResultSet result) throws SQLException {
-        TagObject tag = new TagObject();
-        tag.setObjectId(result.getLong(TagFieldConsts.OBJECT_ID))
-                .setViewId(result.getLong(TagFieldConsts.VIEW_ID))
-                .setProjectId(result.getLong(TagFieldConsts.PROJECT_ID))
-                .setName(result.getString(TagFieldConsts.NAME))
-                .setCreateTime(result.getLong(TagFieldConsts.CREATE_TIME))
-                .setUpdateTime(result.getLong(TagFieldConsts.UPDATE_TIME));
-        return tag;
+    private TagObject toDomain(TagEntity entity) {
+        return new TagObject()
+                .setObjectId(entity.getObjectId())
+                .setViewId(entity.getViewId())
+                .setProjectId(entity.getProjectId())
+                .setName(entity.getName())
+                .setCreateTime(entity.getCreateTime())
+                .setUpdateTime(entity.getUpdateTime());
     }
 }

@@ -1,0 +1,174 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<databaseChangeLog
+        xmlns="http://www.liquibase.org/xml/ns/dbchangelog"
+        xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+        xsi:schemaLocation="http://www.liquibase.org/xml/ns/dbchangelog
+            https://www.liquibase.org/xml/ns/dbchangelog/dbchangelog-latest.xsd">
+
+    <!-- v1.8.0 Baseline Indexes (23 unique/performance indexes aligned with ezScrumMigrationTool).
+         Each changeset checks indexExists with onFail="MARK_RAN" for idempotent upgrades. -->
+
+    <changeSet id="v1.8.0-idx-project-name" author="ezscrum">
+        <preConditions onFail="MARK_RAN">
+            <not><indexExists tableName="project" indexName="uk_project_name"/></not>
+            <not><indexExists tableName="project" indexName="name_UNIQUE"/></not>
+        </preConditions>
+        <sql>CREATE UNIQUE INDEX `uk_project_name` ON `project` (`name`);</sql>
+    </changeSet>
+
+    <changeSet id="v1.8.0-idx-history-issue" author="ezscrum">
+        <preConditions onFail="MARK_RAN">
+            <not><indexExists tableName="history" indexName="idx_history_issue"/></not>
+        </preConditions>
+        <sql>CREATE INDEX `idx_history_issue` ON `history` (`issue_object_id`, `issue_type`, `create_time`);</sql>
+    </changeSet>
+
+    <changeSet id="v1.8.0-idx-task-story" author="ezscrum">
+        <preConditions onFail="MARK_RAN">
+            <not><indexExists tableName="task" indexName="idx_task_story"/></not>
+        </preConditions>
+        <sql>CREATE INDEX `idx_task_story` ON `task` (`story_id`);</sql>
+    </changeSet>
+
+    <changeSet id="v1.8.0-idx-task-project-story" author="ezscrum">
+        <preConditions onFail="MARK_RAN">
+            <not><indexExists tableName="task" indexName="idx_task_project_story"/></not>
+        </preConditions>
+        <sql>CREATE INDEX `idx_task_project_story` ON `task` (`project_id`, `story_id`);</sql>
+    </changeSet>
+
+    <changeSet id="v1.8.0-idx-partner-issue-type" author="ezscrum">
+        <preConditions onFail="MARK_RAN">
+            <not><indexExists tableName="issue_partner_relation" indexName="idx_partner_issue_type"/></not>
+        </preConditions>
+        <sql>CREATE INDEX `idx_partner_issue_type` ON `issue_partner_relation` (`issue_id`, `issue_type`);</sql>
+    </changeSet>
+
+    <changeSet id="v1.8.0-idx-story-sprint" author="ezscrum">
+        <preConditions onFail="MARK_RAN">
+            <not><indexExists tableName="story" indexName="idx_story_sprint"/></not>
+        </preConditions>
+        <sql>CREATE INDEX `idx_story_sprint` ON `story` (`sprint_id`);</sql>
+    </changeSet>
+
+    <changeSet id="v1.8.0-idx-story-project-sprint" author="ezscrum">
+        <preConditions onFail="MARK_RAN">
+            <not><indexExists tableName="story" indexName="idx_story_project_sprint"/></not>
+        </preConditions>
+        <sql>CREATE INDEX `idx_story_project_sprint` ON `story` (`project_id`, `sprint_id`);</sql>
+    </changeSet>
+
+    <changeSet id="v1.8.0-idx-story-tag-story-tag" author="ezscrum">
+        <preConditions onFail="MARK_RAN">
+            <not><indexExists tableName="story_tag_relation" indexName="idx_story_tag_story_tag"/></not>
+        </preConditions>
+        <sql>CREATE INDEX `idx_story_tag_story_tag` ON `story_tag_relation` (`story_object_id`, `tag_object_id`);</sql>
+    </changeSet>
+
+    <changeSet id="v1.8.0-idx-sprint-project-sprint-id" author="ezscrum">
+        <preConditions onFail="MARK_RAN">
+            <not><indexExists tableName="sprint" indexName="idx_sprint_project_sprint_id"/></not>
+        </preConditions>
+        <sql>CREATE INDEX `idx_sprint_project_sprint_id` ON `sprint` (`project_id`, `sprint_id`);</sql>
+    </changeSet>
+
+    <changeSet id="v1.8.0-idx-sprint-project-dates" author="ezscrum">
+        <preConditions onFail="MARK_RAN">
+            <not><indexExists tableName="sprint" indexName="idx_sprint_project_dates"/></not>
+        </preConditions>
+        <sql>CREATE INDEX `idx_sprint_project_dates` ON `sprint` (`project_id`, `start_date`, `end_date`);</sql>
+    </changeSet>
+
+    <changeSet id="v1.8.0-idx-project-role-account" author="ezscrum">
+        <preConditions onFail="MARK_RAN">
+            <not><indexExists tableName="project_role" indexName="idx_project_role_account"/></not>
+        </preConditions>
+        <sql>CREATE INDEX `idx_project_role_account` ON `project_role` (`account_id`);</sql>
+    </changeSet>
+
+    <changeSet id="v1.8.0-idx-project-role-project-account-role" author="ezscrum">
+        <preConditions onFail="MARK_RAN">
+            <not><indexExists tableName="project_role" indexName="idx_project_role_project_account_role"/></not>
+        </preConditions>
+        <sql>CREATE INDEX `idx_project_role_project_account_role` ON `project_role` (`project_id`, `account_id`, `role`);</sql>
+    </changeSet>
+
+    <changeSet id="v1.8.0-idx-scrum-role-project-role" author="ezscrum">
+        <preConditions onFail="MARK_RAN">
+            <not><indexExists tableName="scrum_role" indexName="uk_scrum_role_project_role"/></not>
+        </preConditions>
+        <sql>CREATE UNIQUE INDEX `uk_scrum_role_project_role` ON `scrum_role` (`project_id`, `role`);</sql>
+    </changeSet>
+
+    <changeSet id="v1.8.0-idx-system-account" author="ezscrum">
+        <preConditions onFail="MARK_RAN">
+            <not><indexExists tableName="system" indexName="uk_system_account"/></not>
+            <not><indexExists tableName="system" indexName="account_id_UNIQUE"/></not>
+        </preConditions>
+        <sql>CREATE UNIQUE INDEX `uk_system_account` ON `system` (`account_id`);</sql>
+    </changeSet>
+
+    <changeSet id="v1.8.0-idx-attach-file-issue" author="ezscrum">
+        <preConditions onFail="MARK_RAN">
+            <not><indexExists tableName="attach_file" indexName="idx_attach_file_issue"/></not>
+        </preConditions>
+        <sql>CREATE INDEX `idx_attach_file_issue` ON `attach_file` (`issue_id`, `issue_type`, `create_time`);</sql>
+    </changeSet>
+
+    <changeSet id="v1.8.0-idx-retrospective-sprint" author="ezscrum">
+        <preConditions onFail="MARK_RAN">
+            <not><indexExists tableName="retrospective" indexName="idx_retrospective_sprint"/></not>
+        </preConditions>
+        <sql>CREATE INDEX `idx_retrospective_sprint` ON `retrospective` (`sprint_id`);</sql>
+    </changeSet>
+
+    <changeSet id="v1.8.0-idx-tag-project-name" author="ezscrum">
+        <preConditions onFail="MARK_RAN">
+            <not><indexExists tableName="tag" indexName="idx_tag_project_name"/></not>
+        </preConditions>
+        <sql>CREATE INDEX `idx_tag_project_name` ON `tag` (`project_id`, `name`);</sql>
+    </changeSet>
+
+    <changeSet id="v1.8.0-idx-unplanned-sprint" author="ezscrum">
+        <preConditions onFail="MARK_RAN">
+            <not><indexExists tableName="unplanned" indexName="idx_unplanned_sprint"/></not>
+        </preConditions>
+        <sql>CREATE INDEX `idx_unplanned_sprint` ON `unplanned` (`sprint_id`);</sql>
+    </changeSet>
+
+    <changeSet id="v1.8.0-idx-unplanned-project" author="ezscrum">
+        <preConditions onFail="MARK_RAN">
+            <not><indexExists tableName="unplanned" indexName="idx_unplanned_project"/></not>
+        </preConditions>
+        <sql>CREATE INDEX `idx_unplanned_project` ON `unplanned` (`project_id`);</sql>
+    </changeSet>
+
+    <changeSet id="v1.8.0-idx-release-project" author="ezscrum">
+        <preConditions onFail="MARK_RAN">
+            <not><indexExists tableName="release" indexName="idx_release_project"/></not>
+        </preConditions>
+        <sql>CREATE INDEX `idx_release_project` ON `release` (`project_id`);</sql>
+    </changeSet>
+
+    <changeSet id="v1.8.0-idx-release-tl-sprint-release" author="ezscrum">
+        <preConditions onFail="MARK_RAN">
+            <not><indexExists tableName="release_tl_sprint" indexName="idx_release_tl_sprint_release"/></not>
+        </preConditions>
+        <sql>CREATE INDEX `idx_release_tl_sprint_release` ON `release_tl_sprint` (`release_id`, `sprint_id`);</sql>
+    </changeSet>
+
+    <changeSet id="v1.8.0-idx-release-tl-sprint-project" author="ezscrum">
+        <preConditions onFail="MARK_RAN">
+            <not><indexExists tableName="release_tl_sprint" indexName="idx_release_tl_sprint_project"/></not>
+        </preConditions>
+        <sql>CREATE INDEX `idx_release_tl_sprint_project` ON `release_tl_sprint` (`project_id`);</sql>
+    </changeSet>
+
+    <changeSet id="v1.8.0-idx-token-account" author="ezscrum">
+        <preConditions onFail="MARK_RAN">
+            <not><indexExists tableName="token" indexName="idx_token_account"/></not>
+        </preConditions>
+        <sql>CREATE INDEX `idx_token_account` ON `token` (`account_object_id`);</sql>
+    </changeSet>
+
+</databaseChangeLog>
