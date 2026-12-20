@@ -6,7 +6,7 @@ import org.springframework.boot.context.properties.ConfigurationProperties;
 public class SystemProperties {
 
     private String name = "ezScrum";
-    private String version = "2.0.0-alpha.1";
+    private String version = "2.0.0-beta.1";
     private String copyrightYear = "2009-2026";
 
     public String getName() {
