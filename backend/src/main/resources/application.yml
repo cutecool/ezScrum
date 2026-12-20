@@ -33,6 +33,17 @@ spring:
   liquibase:
     enabled: ${EZSCRUM_LIQUIBASE_ENABLED:true}
     change-log: classpath:db/changelog/db.changelog-master.xml
+  jackson:
+    deserialization:
+      fail-on-unknown-properties: false
+
+springdoc:
+  api-docs:
+    path: /v3/api-docs
+  swagger-ui:
+    path: /swagger-ui.html
+    operations-sorter: method
+    tags-sorter: alpha
 
 server:
   address: ${EZSCRUM_HOST:0.0.0.0}
@@ -68,6 +79,12 @@ logging:
     name: ${EZSCRUM_LOG_FILE:logs/ezscrum-backend.log}
 
 ezscrum:
+  system:
+    name: ezScrum
+    version: "@project.version@"
+    copyright-year: ${EZSCRUM_COPYRIGHT_YEAR:2009-2026}
+  cors:
+    allowed-origins: ${EZSCRUM_CORS_ALLOWED_ORIGINS:http://localhost:5173,http://localhost:3000}
   security:
     jwt:
       secret: ${EZSCRUM_JWT_SECRET:ezscrum-dev-default-jwt-secret-key-please-override-in-production-2026}

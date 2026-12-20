@@ -1,8 +1,11 @@
 package com.ezscrum.web;
 
+import java.net.URI;
 import java.util.Map;
 
 import org.springframework.http.HttpStatus;
+import org.springframework.http.MediaType;
+import org.springframework.http.ProblemDetail;
 import org.springframework.http.ResponseEntity;
 import org.springframework.security.core.annotation.AuthenticationPrincipal;
 import org.springframework.web.bind.annotation.GetMapping;
@@ -18,8 +21,16 @@ import com.ezscrum.security.EzScrumUserPrincipal;
 import com.ezscrum.security.JwtTokenProvider;
 import com.ezscrum.security.ProjectPermission;
 
+import io.swagger.v3.oas.annotations.Operation;
+import io.swagger.v3.oas.annotations.security.SecurityRequirements;
+import io.swagger.v3.oas.annotations.tags.Tag;
+import jakarta.servlet.http.HttpServletRequest;
+import jakarta.validation.Valid;
+import jakarta.validation.constraints.NotBlank;
+
 @RestController
 @RequestMapping("/api/v1/auth")
+@Tag(name = "Authentication", description = "JWT login and current user identity endpoints")
 public class AuthController {
 
     private final AccountDao accountDao;
@@ -34,7 +45,10 @@ public class AuthController {
         this.jwtTokenProvider = jwtTokenProvider;
     }
 
-    public record LoginRequest(String username, String password) {
+    public record LoginRequest(
+            @NotBlank(message = "username is required") String username,
+            @NotBlank(message = "password is required") String password
+    ) {
     }
 
     public record UserInfo(
@@ -66,17 +80,19 @@ public class AuthController {
     }
 
     @PostMapping("/login")
-    public ResponseEntity<?> login(@RequestBody LoginRequest request) {
-        if (request == null || request.username() == null || request.username().isBlank()
-                || request.password() == null || request.password().isEmpty()) {
-            return ResponseEntity.status(HttpStatus.UNAUTHORIZED)
-                    .body(Map.of("status", 401, "error", "Unauthorized", "message", "Invalid username or password"));
-        }
-
+    @SecurityRequirements
+    @Operation(summary = "Authenticate and issue a Bearer JWT",
+            description = "Verifies PBKDF2-HMAC-SHA256 or legacy MD5 credentials (transparently upgrading MD5 on login).")
+    public ResponseEntity<?> login(@Valid @RequestBody LoginRequest request, HttpServletRequest httpRequest) {
         AccountObject account = accountDao.confirmAccount(request.username().trim(), request.password());
         if (account == null) {
+            ProblemDetail problem = ProblemDetail.forStatusAndDetail(
+                    HttpStatus.UNAUTHORIZED, "Invalid username or password");
+            problem.setTitle("Unauthorized");
+            problem.setInstance(URI.create(httpRequest.getRequestURI()));
             return ResponseEntity.status(HttpStatus.UNAUTHORIZED)
-                    .body(Map.of("status", 401, "error", "Unauthorized", "message", "Invalid username or password"));
+                    .contentType(MediaType.APPLICATION_PROBLEM_JSON)
+                    .body(problem);
         }
 
         EzScrumUserPrincipal principal = userDetailsService.buildPrincipal(account);
@@ -90,6 +106,7 @@ public class AuthController {
     }
 
     @GetMapping("/me")
+    @Operation(summary = "Get authenticated user profile and project permissions")
     public ResponseEntity<UserInfo> me(@AuthenticationPrincipal EzScrumUserPrincipal principal) {
         return ResponseEntity.ok(UserInfo.from(principal));
     }
