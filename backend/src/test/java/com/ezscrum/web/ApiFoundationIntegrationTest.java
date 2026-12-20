@@ -34,7 +34,7 @@ class ApiFoundationIntegrationTest extends BaseDaoTest {
                 .andExpect(status().isOk())
                 .andExpect(content().contentTypeCompatibleWith(MediaType.APPLICATION_JSON))
                 .andExpect(jsonPath("$.name").value("ezScrum"))
-                .andExpect(jsonPath("$.version").value("2.0.0-alpha.1"))
+                .andExpect(jsonPath("$.version").value("2.0.0-beta.1"))
                 .andExpect(jsonPath("$.copyrightYear").value("2009-2026"));
     }
 
@@ -44,7 +44,7 @@ class ApiFoundationIntegrationTest extends BaseDaoTest {
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.openapi").value(containsString("3.")))
                 .andExpect(jsonPath("$.info.title").value("ezScrum REST API"))
-                .andExpect(jsonPath("$.info.version").value("2.0.0-alpha.1"))
+                .andExpect(jsonPath("$.info.version").value("2.0.0-beta.1"))
                 .andExpect(jsonPath("$.components.securitySchemes.bearerAuth.scheme").value("bearer"))
                 .andExpect(jsonPath("$.paths['/api/v1/system/version'].get").exists())
                 .andExpect(jsonPath("$.paths['/api/v1/auth/login'].post").exists());
