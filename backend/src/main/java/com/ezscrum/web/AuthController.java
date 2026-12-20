@@ -10,6 +10,7 @@ import org.springframework.http.ResponseEntity;
 import org.springframework.security.core.annotation.AuthenticationPrincipal;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PostMapping;
+import org.springframework.web.bind.annotation.PutMapping;
 import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
@@ -20,6 +21,7 @@ import com.ezscrum.security.EzScrumUserDetailsService;
 import com.ezscrum.security.EzScrumUserPrincipal;
 import com.ezscrum.security.JwtTokenProvider;
 import com.ezscrum.security.ProjectPermission;
+import com.ezscrum.service.AccountService;
 
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.security.SecurityRequirements;
@@ -34,13 +36,16 @@ import jakarta.validation.constraints.NotBlank;
 public class AuthController {
 
     private final AccountDao accountDao;
+    private final AccountService accountService;
     private final EzScrumUserDetailsService userDetailsService;
     private final JwtTokenProvider jwtTokenProvider;
 
     public AuthController(AccountDao accountDao,
+                          AccountService accountService,
                           EzScrumUserDetailsService userDetailsService,
                           JwtTokenProvider jwtTokenProvider) {
         this.accountDao = accountDao;
+        this.accountService = accountService;
         this.userDetailsService = userDetailsService;
         this.jwtTokenProvider = jwtTokenProvider;
     }
@@ -48,6 +53,12 @@ public class AuthController {
     public record LoginRequest(
             @NotBlank(message = "username is required") String username,
             @NotBlank(message = "password is required") String password
+    ) {
+    }
+
+    public record ChangePasswordRequest(
+            @NotBlank(message = "currentPassword is required") String currentPassword,
+            @NotBlank(message = "newPassword is required") String newPassword
     ) {
     }
 
@@ -109,5 +120,29 @@ public class AuthController {
     @Operation(summary = "Get authenticated user profile and project permissions")
     public ResponseEntity<UserInfo> me(@AuthenticationPrincipal EzScrumUserPrincipal principal) {
         return ResponseEntity.ok(UserInfo.from(principal));
+    }
+
+    @PostMapping("/refresh")
+    @Operation(summary = "Refresh JWT token with latest account permissions")
+    public ResponseEntity<LoginResponse> refresh(@AuthenticationPrincipal EzScrumUserPrincipal principal) {
+        EzScrumUserPrincipal fresh = userDetailsService.loadPrincipalByAccountId(principal.getAccountId());
+        if (fresh == null || !fresh.isEnabled()) {
+            return ResponseEntity.status(HttpStatus.UNAUTHORIZED).build();
+        }
+        String token = jwtTokenProvider.generateToken(fresh);
+        return ResponseEntity.ok(new LoginResponse(
+                token,
+                "Bearer",
+                jwtTokenProvider.getExpirationSeconds(),
+                UserInfo.from(fresh)
+        ));
+    }
+
+    @PutMapping("/password")
+    @Operation(summary = "Change the authenticated user's own password")
+    public ResponseEntity<Void> changePassword(@AuthenticationPrincipal EzScrumUserPrincipal principal,
+                                               @Valid @RequestBody ChangePasswordRequest request) {
+        accountService.changeOwnPassword(principal.getAccountId(), request.currentPassword(), request.newPassword());
+        return ResponseEntity.noContent().build();
     }
 }

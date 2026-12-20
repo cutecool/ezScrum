@@ -62,6 +62,23 @@ public class AttachFileDao {
         return attachFilePoRepository.saveAndFlush(entity).getId();
     }
 
+    @Transactional
+    public long createFromBytes(long projectId, long issueId, IssueType issueType,
+                                String fileName, String contentType, byte[] content) {
+        byte[] safeBytes = content != null ? content : new byte[0];
+        AttachFileEntity entity = new AttachFileEntity();
+        entity.setProjectId(projectId);
+        entity.setIssueId(issueId);
+        entity.setIssueType((issueType != null ? issueType : IssueType.UNKNOWN).getIndex());
+        entity.setFileName(fileName != null ? fileName : "");
+        entity.setDiskFile("");
+        entity.setFileSize(safeBytes.length);
+        entity.setContentType(contentType != null ? contentType : "application/octet-stream");
+        entity.setContent(safeBytes);
+        entity.setCreateTime(System.currentTimeMillis());
+        return attachFilePoRepository.saveAndFlush(entity).getId();
+    }
+
     @Transactional(readOnly = true)
     public AttachFileObject get(long id) throws DaoCheckException {
         return attachFilePoRepository.findProjectedById(id)
