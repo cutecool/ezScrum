@@ -1,0 +1,371 @@
+package com.ezscrum.web;
+
+import static org.hamcrest.Matchers.containsString;
+import static org.hamcrest.Matchers.hasSize;
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.delete;
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.multipart;
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.put;
+import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.content;
+import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.header;
+import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
+import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
+
+import java.nio.charset.StandardCharsets;
+
+import org.junit.jupiter.api.BeforeEach;
+import org.junit.jupiter.api.Test;
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.boot.webmvc.test.autoconfigure.AutoConfigureMockMvc;
+import org.springframework.http.HttpHeaders;
+import org.springframework.http.MediaType;
+import org.springframework.mock.web.MockMultipartFile;
+import org.springframework.test.web.servlet.MockMvc;
+import org.springframework.test.web.servlet.MvcResult;
+
+import com.ezscrum.dao.AccountDao;
+import com.ezscrum.dao.BaseDaoTest;
+import com.ezscrum.dao.vo.AccountObject;
+
+import tools.jackson.databind.JsonNode;
+import tools.jackson.databind.ObjectMapper;
+
+@AutoConfigureMockMvc
+class RestApiModulesIntegrationTest extends BaseDaoTest {
+
+    @Autowired
+    private MockMvc mockMvc;
+
+    @Autowired
+    private AccountDao accountDao;
+
+    @Autowired
+    private ObjectMapper objectMapper;
+
+    private String adminToken;
+
+    @BeforeEach
+    void setUpAdmin() throws Exception {
+        clearAllData();
+        AccountObject admin = new AccountObject("p4admin")
+                .setNickName("P4 Admin")
+                .setEmail("p4admin@example.com")
+                .setPassword("secret123")
+                .setEnable(true);
+        long adminId = accountDao.create(admin);
+        accountDao.createSystemRole(adminId, true);
+        adminToken = loginAndGetToken("p4admin", "secret123");
+    }
+
+    @Test
+    void p41AuthAndAccountCrudAndRoleAuthorization() throws Exception {
+        // Refresh token
+        mockMvc.perform(post("/api/v1/auth/refresh")
+                        .header(HttpHeaders.AUTHORIZATION, bearer(adminToken)))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.accessToken").isNotEmpty())
+                .andExpect(jsonPath("$.user.admin").value(true));
+
+        // Create regular user via AccountController
+        MvcResult createRes = mockMvc.perform(post("/api/v1/accounts")
+                        .header(HttpHeaders.AUTHORIZATION, bearer(adminToken))
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content("{\"username\":\"alice\",\"nickName\":\"Alice\",\"email\":\"alice@test.com\",\"password\":\"pass123\",\"enable\":true,\"admin\":false}"))
+                .andExpect(status().isCreated())
+                .andExpect(jsonPath("$.username").value("alice"))
+                .andExpect(jsonPath("$.admin").value(false))
+                .andReturn();
+        long aliceId = objectMapper.readTree(createRes.getResponse().getContentAsString()).get("id").asLong();
+
+        // Duplicate username -> 409 Conflict
+        mockMvc.perform(post("/api/v1/accounts")
+                        .header(HttpHeaders.AUTHORIZATION, bearer(adminToken))
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content("{\"username\":\"alice\",\"password\":\"pass123\"}"))
+                .andExpect(status().isConflict());
+
+        // Non-admin cannot access /api/v1/accounts
+        String aliceToken = loginAndGetToken("alice", "pass123");
+        mockMvc.perform(get("/api/v1/accounts")
+                        .header(HttpHeaders.AUTHORIZATION, bearer(aliceToken)))
+                .andExpect(status().isForbidden());
+
+        // Alice changes own password and logs in with new password
+        mockMvc.perform(put("/api/v1/auth/password")
+                        .header(HttpHeaders.AUTHORIZATION, bearer(aliceToken))
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content("{\"currentPassword\":\"pass123\",\"newPassword\":\"newpass456\"}"))
+                .andExpect(status().isNoContent());
+        loginAndGetToken("alice", "newpass456");
+
+        // Admin updates & deletes alice
+        mockMvc.perform(put("/api/v1/accounts/" + aliceId)
+                        .header(HttpHeaders.AUTHORIZATION, bearer(adminToken))
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content("{\"nickName\":\"Alice Updated\",\"enable\":true}"))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.nickName").value("Alice Updated"));
+
+        mockMvc.perform(delete("/api/v1/accounts/" + aliceId)
+                        .header(HttpHeaders.AUTHORIZATION, bearer(adminToken)))
+                .andExpect(status().isNoContent());
+    }
+
+    @Test
+    void p42ProjectMembersAndScrumRolesFlow() throws Exception {
+        long projectId = createProject("DemoProject");
+
+        // Create two team users (unsorted order)
+        long zoeId = createUser("zoe", "Zoe", "pass123");
+        long bobId = createUser("bob", "Bob", "pass123");
+
+        // Non-member sees empty project list
+        String bobToken = loginAndGetToken("bob", "pass123");
+        mockMvc.perform(get("/api/v1/projects")
+                        .header(HttpHeaders.AUTHORIZATION, bearer(bobToken)))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$", hasSize(0)));
+
+        // Assign zoe & bob as ScrumTeam
+        mockMvc.perform(post("/api/v1/projects/" + projectId + "/members")
+                        .header(HttpHeaders.AUTHORIZATION, bearer(adminToken))
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content("{\"accountId\":" + zoeId + ",\"role\":\"ScrumTeam\"}"))
+                .andExpect(status().isOk());
+        mockMvc.perform(post("/api/v1/projects/" + projectId + "/members")
+                        .header(HttpHeaders.AUTHORIZATION, bearer(adminToken))
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content("{\"accountId\":" + bobId + ",\"role\":\"ScrumTeam\"}"))
+                .andExpect(status().isOk());
+
+        // Workers list sorted alphabetically by displayName (bob before zoe)
+        mockMvc.perform(get("/api/v1/projects/" + projectId + "/workers")
+                        .header(HttpHeaders.AUTHORIZATION, bearer(adminToken)))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$", hasSize(2)))
+                .andExpect(jsonPath("$[0].username").value("bob"))
+                .andExpect(jsonPath("$[1].username").value("zoe"));
+
+        // ScrumRoles list & update
+        mockMvc.perform(get("/api/v1/projects/" + projectId + "/scrum-roles")
+                        .header(HttpHeaders.AUTHORIZATION, bearer(adminToken)))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$[0].role").isNotEmpty());
+    }
+
+    @Test
+    void p43StoryTagAndAttachFileStreamingFlow() throws Exception {
+        long projectId = createProject("BacklogProject");
+
+        // Create tag
+        MvcResult tagRes = mockMvc.perform(post("/api/v1/projects/" + projectId + "/tags")
+                        .header(HttpHeaders.AUTHORIZATION, bearer(adminToken))
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content("{\"name\":\"Backend\"}"))
+                .andExpect(status().isCreated())
+                .andExpect(jsonPath("$.name").value("Backend"))
+                .andReturn();
+        long tagId = objectMapper.readTree(tagRes.getResponse().getContentAsString()).get("id").asLong();
+
+        // Create story with tag
+        MvcResult storyRes = mockMvc.perform(post("/api/v1/projects/" + projectId + "/stories")
+                        .header(HttpHeaders.AUTHORIZATION, bearer(adminToken))
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content("{\"name\":\"As a user I want REST API\",\"estimate\":8,\"importance\":100,\"value\":90,\"tagIds\":[" + tagId + "]}"))
+                .andExpect(status().isCreated())
+                .andExpect(jsonPath("$.name").value("As a user I want REST API"))
+                .andExpect(jsonPath("$.tags", hasSize(1)))
+                .andExpect(jsonPath("$.tags[0].name").value("Backend"))
+                .andReturn();
+        long storyId = objectMapper.readTree(storyRes.getResponse().getContentAsString()).get("id").asLong();
+
+        // Upload attachment & download stream
+        MockMultipartFile file = new MockMultipartFile(
+                "file", "spec.txt", MediaType.TEXT_PLAIN_VALUE, "hello ezScrum v2".getBytes(StandardCharsets.UTF_8));
+        MvcResult uploadRes = mockMvc.perform(multipart("/api/v1/projects/" + projectId + "/attach-files")
+                        .file(file)
+                        .param("issueType", "STORY")
+                        .param("issueId", String.valueOf(storyId))
+                        .header(HttpHeaders.AUTHORIZATION, bearer(adminToken)))
+                .andExpect(status().isCreated())
+                .andExpect(jsonPath("$.fileName").value("spec.txt"))
+                .andReturn();
+        long attachId = objectMapper.readTree(uploadRes.getResponse().getContentAsString()).get("id").asLong();
+
+        mockMvc.perform(get("/api/v1/projects/" + projectId + "/attach-files/" + attachId + "/download")
+                        .header(HttpHeaders.AUTHORIZATION, bearer(adminToken)))
+                .andExpect(status().isOk())
+                .andExpect(header().string(HttpHeaders.CONTENT_DISPOSITION, containsString("spec.txt")))
+                .andExpect(content().bytes("hello ezScrum v2".getBytes(StandardCharsets.UTF_8)));
+
+        // Product backlog batch list includes tag & attachFile metadata
+        mockMvc.perform(get("/api/v1/projects/" + projectId + "/stories")
+                        .header(HttpHeaders.AUTHORIZATION, bearer(adminToken)))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$", hasSize(1)))
+                .andExpect(jsonPath("$[0].tags", hasSize(1)))
+                .andExpect(jsonPath("$[0].attachFiles", hasSize(1)));
+    }
+
+    @Test
+    void p44P45P46SprintTaskBoardReleaseUnplannedRetroAndReportsFlow() throws Exception {
+        long projectId = createProject("FullScrumProject");
+        long devId = createUser("dev1", "Dev One", "pass123");
+        mockMvc.perform(post("/api/v1/projects/" + projectId + "/members")
+                        .header(HttpHeaders.AUTHORIZATION, bearer(adminToken))
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content("{\"accountId\":" + devId + ",\"role\":\"ScrumTeam\"}"))
+                .andExpect(status().isOk());
+
+        // Create sprint
+        MvcResult sprintRes = mockMvc.perform(post("/api/v1/projects/" + projectId + "/sprints")
+                        .header(HttpHeaders.AUTHORIZATION, bearer(adminToken))
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content("{\"goal\":\"Deliver P4 REST API\",\"interval\":2,\"members\":3,\"availableHours\":80,\"focusFactor\":80,\"startDate\":\"2026-12-15\",\"endDate\":\"2026-12-28\"}"))
+                .andExpect(status().isCreated())
+                .andExpect(jsonPath("$.releaseId").value(0))
+                .andReturn();
+        long sprintId = objectMapper.readTree(sprintRes.getResponse().getContentAsString()).get("id").asLong();
+
+        // Create story & assign to sprint
+        MvcResult storyRes = mockMvc.perform(post("/api/v1/projects/" + projectId + "/stories")
+                        .header(HttpHeaders.AUTHORIZATION, bearer(adminToken))
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content("{\"name\":\"Implement TaskBoard API\",\"estimate\":5,\"sprintId\":" + sprintId + "}"))
+                .andExpect(status().isCreated())
+                .andReturn();
+        long storyId = objectMapper.readTree(storyRes.getResponse().getContentAsString()).get("id").asLong();
+
+        // Create task -> checkout -> done
+        MvcResult taskRes = mockMvc.perform(post("/api/v1/projects/" + projectId + "/tasks")
+                        .header(HttpHeaders.AUTHORIZATION, bearer(adminToken))
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content("{\"storyId\":" + storyId + ",\"name\":\"Build controller\",\"estimate\":6}"))
+                .andExpect(status().isCreated())
+                .andExpect(jsonPath("$.remains").value(6.0))
+                .andReturn();
+        long taskId = objectMapper.readTree(taskRes.getResponse().getContentAsString()).get("id").asLong();
+
+        mockMvc.perform(post("/api/v1/projects/" + projectId + "/tasks/" + taskId + "/checkout")
+                        .header(HttpHeaders.AUTHORIZATION, bearer(adminToken))
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content("{\"handlerId\":" + devId + ",\"notes\":\"Starting work\"}"))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.status").value("CHECKOUT"))
+                .andExpect(jsonPath("$.handlerName").value("dev1"));
+
+        // TaskBoard returns story row with task in checkedOut column
+        mockMvc.perform(get("/api/v1/projects/" + projectId + "/taskboard")
+                        .param("sprintId", String.valueOf(sprintId))
+                        .header(HttpHeaders.AUTHORIZATION, bearer(adminToken)))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.sprint.releaseId").value(0))
+                .andExpect(jsonPath("$.rows", hasSize(1)))
+                .andExpect(jsonPath("$.rows[0].checkedOut", hasSize(1)));
+
+        // Task history contains formatted entries
+        mockMvc.perform(get("/api/v1/projects/" + projectId + "/histories")
+                        .param("issueType", "TASK")
+                        .param("issueId", String.valueOf(taskId))
+                        .header(HttpHeaders.AUTHORIZATION, bearer(adminToken)))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$[0].description", containsString("Create Task #")));
+
+        // Release, Unplanned, Retrospective CRUD
+        mockMvc.perform(post("/api/v1/projects/" + projectId + "/releases")
+                        .header(HttpHeaders.AUTHORIZATION, bearer(adminToken))
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content("{\"name\":\"v2.0.0-beta.1\",\"description\":\"P4 Release\",\"startDate\":\"2026-12-01\",\"dueDate\":\"2026-12-31\"}"))
+                .andExpect(status().isCreated())
+                .andExpect(jsonPath("$.sprintIds", hasSize(1)));
+
+        mockMvc.perform(post("/api/v1/projects/" + projectId + "/unplanned")
+                        .header(HttpHeaders.AUTHORIZATION, bearer(adminToken))
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content("{\"sprintId\":" + sprintId + ",\"name\":\"Fix prod alert\",\"handlerId\":" + devId + ",\"estimation\":2}"))
+                .andExpect(status().isCreated())
+                .andExpect(jsonPath("$.handlerName").value("dev1"));
+
+        mockMvc.perform(post("/api/v1/projects/" + projectId + "/retrospectives")
+                        .header(HttpHeaders.AUTHORIZATION, bearer(adminToken))
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content("{\"sprintId\":" + sprintId + ",\"name\":\"Clean JPA layers\",\"type\":\"Good\"}"))
+                .andExpect(status().isCreated())
+                .andExpect(jsonPath("$.type").value("Good"));
+
+        // Reports: Burndown (story & task), Remaining Work, Schedule
+        mockMvc.perform(get("/api/v1/projects/" + projectId + "/reports/burndown")
+                        .param("sprintId", String.valueOf(sprintId))
+                        .param("type", "task")
+                        .header(HttpHeaders.AUTHORIZATION, bearer(adminToken)))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.totalInitialPoints").value(6.0))
+                .andExpect(jsonPath("$.points").isArray());
+
+        mockMvc.perform(get("/api/v1/projects/" + projectId + "/reports/remaining-work")
+                        .param("sprintId", String.valueOf(sprintId))
+                        .param("category", "task")
+                        .header(HttpHeaders.AUTHORIZATION, bearer(adminToken)))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.assignedCount").value(1))
+                .andExpect(jsonPath("$.remainingWork").value(6.0));
+
+        mockMvc.perform(get("/api/v1/projects/" + projectId + "/reports/schedule")
+                        .param("sprintId", String.valueOf(sprintId))
+                        .header(HttpHeaders.AUTHORIZATION, bearer(adminToken)))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.items", hasSize(2)));
+
+        // Story CSV export & import
+        mockMvc.perform(get("/api/v1/projects/" + projectId + "/reports/stories/export")
+                        .header(HttpHeaders.AUTHORIZATION, bearer(adminToken)))
+                .andExpect(status().isOk())
+                .andExpect(content().string(containsString("Implement TaskBoard API")));
+
+        MockMultipartFile csvFile = new MockMultipartFile(
+                "file", "import.csv", "text/csv",
+                "Name,Estimate,Importance,Value,Notes,HowToDemo\nImported Story,3,80,70,note1,demo1\n"
+                        .getBytes(StandardCharsets.UTF_8));
+        mockMvc.perform(multipart("/api/v1/projects/" + projectId + "/reports/stories/import")
+                        .file(csvFile)
+                        .header(HttpHeaders.AUTHORIZATION, bearer(adminToken)))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.importedCount").value(1))
+                .andExpect(jsonPath("$.stories[0].name").value("Imported Story"));
+    }
+
+    private long createProject(String name) throws Exception {
+        MvcResult res = mockMvc.perform(post("/api/v1/projects")
+                        .header(HttpHeaders.AUTHORIZATION, bearer(adminToken))
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content("{\"name\":\"" + name + "\",\"comment\":\"Test project\",\"manager\":\"PO\",\"attachFileSize\":5}"))
+                .andExpect(status().isCreated())
+                .andReturn();
+        return objectMapper.readTree(res.getResponse().getContentAsString()).get("id").asLong();
+    }
+
+    private long createUser(String username, String nickName, String password) throws Exception {
+        MvcResult res = mockMvc.perform(post("/api/v1/accounts")
+                        .header(HttpHeaders.AUTHORIZATION, bearer(adminToken))
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content("{\"username\":\"" + username + "\",\"nickName\":\"" + nickName + "\",\"password\":\"" + password + "\",\"enable\":true,\"admin\":false}"))
+                .andExpect(status().isCreated())
+                .andReturn();
+        return objectMapper.readTree(res.getResponse().getContentAsString()).get("id").asLong();
+    }
+
+    private String loginAndGetToken(String username, String password) throws Exception {
+        MvcResult res = mockMvc.perform(post("/api/v1/auth/login")
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content("{\"username\":\"" + username + "\",\"password\":\"" + password + "\"}"))
+                .andExpect(status().isOk())
+                .andReturn();
+        JsonNode json = objectMapper.readTree(res.getResponse().getContentAsString());
+        return json.get("accessToken").asString();
+    }
+
+    private static String bearer(String token) {
+        return "Bearer " + token;
+    }
+}

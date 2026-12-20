@@ -90,6 +90,14 @@ public class ReleaseObject {
         return description;
     }
 
+    public Date getStartDate() {
+        return startDate;
+    }
+
+    public Date getDueDate() {
+        return endDate;
+    }
+
     public String getStartDateString() {
         return DateUtil.dateToString(startDate);
     }
