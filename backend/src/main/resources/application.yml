@@ -52,6 +52,9 @@ server:
     context-path: ${EZSCRUM_CONTEXT_PATH:}
 
 management:
+  health:
+    diskspace:
+      enabled: false
   endpoints:
     web:
       exposure:
