@@ -18,17 +18,26 @@ var PartnerMenu = new Ext.menu.Menu({
      */
     onCheckItemClick : function(item, checked) {
         var tagRaw = PartnerTriggerField_CheckOut.getValue();
-        if (tagRaw.length != 0) {
-            tags = tagRaw.split(";");
-        } else {
-            tags = [];
+        var tags = [];
+        if (tagRaw && tagRaw.length != 0) {
+            var rawParts = tagRaw.split(";");
+            for (var i = 0; i < rawParts.length; i++) {
+                var part = rawParts[i].trim();
+                if (part.length > 0) {
+                    tags.push(part);
+                }
+            }
         }
         
         if (checked) {
-            tags.push(item.text);
+            if (tags.indexOf(item.text) < 0) {
+                tags.push(item.text);
+            }
         } else {
             var index = tags.indexOf(item.text);
-            tags.splice(index, 1);
+            if (index >= 0) {
+                tags.splice(index, 1);
+            }
         }
         
         PartnerTriggerField_CheckOut.setValue(tags.join(";"));
@@ -61,6 +70,22 @@ PartnerStore_ForCheckOut.on('load', function(store, records, options) {
 });
 
 PartnerTriggerField_CheckOut.onTriggerClick = function() {
+	var checkedItem = PartnerMenu.findByType('menucheckitem');
+	var rawValue = PartnerTriggerField_CheckOut.getValue();
+	var partnerMenuList = rawValue ? rawValue.split(';') : [];
+
+	for (var i = 0; i < checkedItem.length; i++) {
+		checkedItem[i].setChecked(false, true);
+	}
+	for (var i = 0; i < partnerMenuList.length; i++) {
+		var partnerName = partnerMenuList[i].trim();
+		for (var j = 0; j < checkedItem.length; j++) {
+			if (partnerName == checkedItem[j].text) {
+				checkedItem[j].setChecked(true, true);
+			}
+		}
+	}
+
 	PartnerMenu.showAt(PartnerTriggerField_CheckOut.getPosition());
 };
 
@@ -214,6 +239,9 @@ ezScrum.CheckOutForm = Ext.extend(ezScrum.layout.TaskBoardCardWindowForm, {
 			failure: function(response) { obj.onLoadFailure(response); }
 		});
 		
+		if (this.HandlerCombo && this.HandlerCombo.reloadStore) {
+			this.HandlerCombo.reloadStore();
+		}
 		Ext.Ajax.request({
 			url: 'AjaxGetPartnerList.do',
 			success: function(response) { PartnerStore_ForCheckOut.loadData(response.responseXML); }

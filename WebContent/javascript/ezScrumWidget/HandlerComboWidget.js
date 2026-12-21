@@ -4,7 +4,7 @@ ezScrum.HandlerComboWidget = Ext.extend(Ext.form.ComboBox, {
 	editable		: false,
 	triggerAction	: 'all',
 	url				: 'AjaxGetHandlerList.do',
-	forceSelection	: true,
+	forceSelection	: false,
 	mode			: 'local',
 	store			: HandlerComboStore,
 	valueField		: 'Name',
@@ -30,6 +30,10 @@ ezScrum.HandlerComboWidget = Ext.extend(Ext.form.ComboBox, {
 		var obj = this;
 		obj.selectedIndex = 0 ;
 		obj.reset();
+		this.reloadStore();
+	},
+	reloadStore: function() {
+		var obj = this;
 		Ext.Ajax.request({
 			url: obj.url,
 			success:function(response){

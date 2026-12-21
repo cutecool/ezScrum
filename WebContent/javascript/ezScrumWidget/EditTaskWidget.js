@@ -18,21 +18,27 @@ var PartnerMenuForEditTask = new Ext.menu.Menu({
 	id: 'PartnerMenu',
     onCheckItemClick : function(item, checked) {
         var tagRaw = PartnerTriggerField_EditTask.getValue();
-        var tags;
-        if (tagRaw.length != 0) {
-            tags = tagRaw.split(";");
-        } else {
-            tags = [];
+        var tags = [];
+        if (tagRaw && tagRaw.length != 0) {
+            var rawParts = tagRaw.split(";");
+            for (var i = 0; i < rawParts.length; i++) {
+                var part = rawParts[i].trim();
+                if (part.length > 0) {
+                    tags.push(part);
+                }
+            }
         }
         
         if (checked) {
-        	if(tagRaw.search(item.text)<0) {
-        		// 若field中已經存在該text, 不將該對應item 勾選
+        	if (tags.indexOf(item.text) < 0) {
+        		// 若field中已經存在該text, 不重複加入
             	tags.push(item.text);
         	}
         } else {
             var index = tags.indexOf(item.text);
-            tags.splice(index, 1);
+            if (index >= 0) {
+                tags.splice(index, 1);
+            }
         }
         PartnerTriggerField_EditTask.setValue(tags.join(";"));
     },
@@ -63,7 +69,6 @@ PartnerStore_ForEditTask.on('load', function(store, records, options) {
 		var info = record.get('Name');
 			
 		PartnerMenuForEditTask.add({
-			id		: info,
 			tagId 	: info,
 			text	: info,
 			xtype	: 'menucheckitem',
@@ -78,19 +83,21 @@ PartnerTriggerField_EditTask.onTriggerClick = function() {
 	// A array of items of the menu
 	var checkedItem = Ext.getCmp('PartnerMenu').findByType('menucheckitem');
 	
-	// the name list of the project team
-	var partnerMenuList = PartnerTriggerField_EditTask.getValue().split(';');
+	// the name list currently in the field (may include previously assigned disabled accounts)
+	var rawValue = PartnerTriggerField_EditTask.getValue();
+	var partnerMenuList = rawValue ? rawValue.split(';') : [];
 
-	// initial the checked items
+	// initial the checked items without firing checkchange events
 	for(var i=0; i<checkedItem.length; i++) {
-		Ext.getCmp('PartnerMenu').get(checkedItem[i].text).setChecked(false);
+		checkedItem[i].setChecked(false, true);
 	}
 	
 	// 將 field 欄位中的有的 partner, 在其對應的 menu item 打勾
-	for(var i=0; i<checkedItem.length; i++) {
+	for(var i=0; i<partnerMenuList.length; i++) {
+		var partnerName = partnerMenuList[i].trim();
 		for(var j=0; j<checkedItem.length; j++) {
-			if(partnerMenuList[i] == checkedItem[j].text) {
-				Ext.getCmp('PartnerMenu').get(checkedItem[j].text).setChecked(true);
+			if(partnerName == checkedItem[j].text) {
+				checkedItem[j].setChecked(true, true);
 			}
 		}
 	}
@@ -287,6 +294,9 @@ ezScrum.EditTaskForm = Ext.extend(ezScrum.layout.TaskBoardCardWindowForm, {
 			}
 		});
 		
+		if (this.HandlerCombo && this.HandlerCombo.reloadStore) {
+			this.HandlerCombo.reloadStore();
+		}
 		PartnerMenuForEditTask.loadPartnerList();
 	},
 	reset:function() {

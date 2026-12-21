@@ -47,7 +47,9 @@ public class GetAddSprintTaskInfoAction extends Action {
 			List<String> actors = new ArrayList<>();
 			actors.add("");
 			for (AccountObject worker : projectWorkers) {
-				actors.add(worker.getUsername());
+				if (worker != null && worker.getEnable()) {
+					actors.add(worker.getUsername());
+				}
 			}
 			String defaultActor = "";
 			if (actors != null) {
