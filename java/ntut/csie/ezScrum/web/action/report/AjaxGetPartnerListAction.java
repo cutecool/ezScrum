@@ -41,6 +41,7 @@ public class AjaxGetPartnerListAction extends PermissionAction {
 		IUserSession userSession = (IUserSession) request.getSession().getAttribute("UserSession");
 
 		List<AccountObject> users = new ArrayList<>(new ProjectHelper().getProjectScrumWorkersForDb(userSession, project));
+		users.removeIf(a -> a == null || !a.getEnable());
 		users.sort(Comparator.comparing(
 				(AccountObject a) -> a.getDisplayName() == null ? "" : a.getDisplayName(),
 				String.CASE_INSENSITIVE_ORDER)

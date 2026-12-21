@@ -31,6 +31,9 @@
   - Made core DAO singletons (`SprintDao`, `StoryDao`, `TaskDao`, `HistoryDao`, `ProjectDao`, `AccountDao`) thread-safe with `volatile` double-checked locking, added one-shot pool recreation retry in `MySQLControl.getPooledConnection()`, and closed evicted c3p0 pools in `ConnectionPoolManager`.
   - Added active-project session fallback and `#fragment` stripping in `SessionManager.getProjectObject()`, null/exception guards and `Cache-Control: no-store` in `GetSprintBurndownChartDataAction` / `TaskBoardHelper`, and hardened `BurndownChartFormPanel.js` + `ezScrum.BurndownSvgChart` (`ezScrumLayoutSupport.js`) with explicit `PID` forwarding, safe JSON parsing, request sequence tracking, one-shot retry on transient failure, and `ResizeObserver`-driven auto-redraw on initial CSS/card layout transitions.
   - Fixed ExtJS 3 `CardLayout` shallow `onShow` (`doLayout(true)`) + `layout: 'auto'` (`monitorResize: false`) leaving `TaskBoard`'s `BurndownChartForm` child charts (`StoryChart`, `TaskChart`, `BurndownSvgChart`) unrendered when switching to TaskBoard for the first time (`TaskBoard.js` and `BurndownChartFormPanel.js`).
+- **Task Handler & Partner Dropdown Disabled-Account Filtering**:
+  - Filtered disabled accounts (`enable = 0`) out of Task Handler and Partner dropdown endpoints (`AjaxGetHandlerListAction`, `AjaxGetPartnerListAction`, and `GetAddSprintTaskInfoAction`).
+  - Preserved previously assigned disabled accounts on existing tasks without clearing or corrupting them when viewing or editing a task (`HandlerComboWidget.js`, `EditTaskWidget.js`, and `CheckOutTaskWidget.js`), including refreshing handler options on dialog open, avoiding `forceSelection` blur-clearing, and suppressing `checkchange` events during Partner menu initialization.
 
 ---
 

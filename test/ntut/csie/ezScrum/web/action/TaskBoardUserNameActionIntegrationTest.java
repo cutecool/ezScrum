@@ -257,4 +257,98 @@ public class TaskBoardUserNameActionIntegrationTest extends AbstractActionIntegr
 		JSONArray otherStories = byOther.getJSONArray("Stories");
 		assertEquals(0, otherStories.length());
 	}
+
+	public void testDisabledAccountsExcludedFromDropdownsButPreservedOnExistingTask() throws Exception {
+		ProjectObject project = createDbProject("TB_DISABLE_PROJ", "TaskBoard Disabled Account Project");
+		AccountObject activeAlice = createProjectMember("u_active_alice", "Alice Active", "Pass1234!", project, RoleEnum.ScrumTeam);
+		AccountObject activeBob = createProjectMember("u_active_bob", "Bob Active", "Pass1234!", project, RoleEnum.ScrumMaster);
+		AccountObject disabledHandler = createProjectMember("u_disabled_h", "Disabled Handler", "Pass1234!", project, RoleEnum.ScrumTeam);
+		AccountObject disabledPartner = createProjectMember("u_disabled_p", "Disabled Partner", "Pass1234!", project, RoleEnum.ScrumTeam);
+
+		SprintObject sprint = createSprint(project, "Sprint Disabled Test", -1, 2);
+		StoryObject story = createStory(project, sprint.getId(), "Disabled Account Story", 5, 90, 50);
+		TaskObject task = createTask(project, story, "Legacy Assigned Task", 4.0, 2.0, 2.0);
+		task.setHandlerId(disabledHandler.getId())
+				.addPartner(disabledPartner.getId());
+		task.save();
+
+		// Disable the previously assigned accounts
+		disabledHandler.setEnable(false).save();
+		disabledPartner.setEnable(false).save();
+
+		loginSession(activeAlice);
+
+		// 1. /AjaxGetHandlerList must exclude disabled accounts
+		setRequestPathInfo("/AjaxGetHandlerList");
+		request.setHeader("Referer", "?PID=" + project.getName());
+		actionPerform();
+		verifyNoActionErrors();
+		String handlerXml = response.getWriterBuffer().toString();
+		String expectedHandlers = "<Handlers><Result>success</Result>"
+				+ "<Handler><Name>Alice Active</Name></Handler>"
+				+ "<Handler><Name>Bob Active</Name></Handler>"
+				+ "</Handlers>";
+		assertEquals(expectedHandlers, handlerXml);
+
+		// 2. /AjaxGetPartnerList must exclude disabled accounts
+		resetRequestForNextAction("/AjaxGetPartnerList");
+		request.setHeader("Referer", "?PID=" + project.getName());
+		actionPerform();
+		verifyNoActionErrors();
+		String partnerXml = response.getWriterBuffer().toString();
+		String expectedPartners = "<Partners><Result>success</Result>"
+				+ "<Partner><Name>Alice Active</Name></Partner>"
+				+ "<Partner><Name>Bob Active</Name></Partner>"
+				+ "</Partners>";
+		assertEquals(expectedPartners, partnerXml);
+
+		// 3. /AjaxGetHandlerListAll must also exclude disabled accounts
+		resetRequestForNextAction("/AjaxGetHandlerListAll");
+		request.setHeader("Referer", "?PID=" + project.getName());
+		actionPerform();
+		verifyNoActionErrors();
+		String handlerAllXml = response.getWriterBuffer().toString();
+		assertFalse(handlerAllXml.contains("Disabled Handler"));
+		assertFalse(handlerAllXml.contains("Disabled Partner"));
+		assertTrue(handlerAllXml.contains("<Handler><Name>Alice Active</Name></Handler>"));
+		assertTrue(handlerAllXml.contains("<Handler><Name>Bob Active</Name></Handler>"));
+
+		// 4. /getEditTaskInfo still returns previously assigned disabled Handler & Partner
+		resetRequestForNextAction("/getEditTaskInfo");
+		request.setHeader("Referer", "?PID=" + project.getName());
+		addRequestParameter("sprintID", String.valueOf(sprint.getId()));
+		addRequestParameter("issueID", String.valueOf(task.getId()));
+		actionPerform();
+		verifyNoActionErrors();
+		String editInfoXml = response.getWriterBuffer().toString();
+		assertTrue("Existing disabled Handler must remain visible: " + editInfoXml,
+				editInfoXml.contains("<Handler>Disabled Handler</Handler>"));
+		assertTrue("Existing disabled Partner must remain visible: " + editInfoXml,
+				editInfoXml.contains("<Partners>Disabled Partner</Partners>"));
+
+		// 5. /ajaxEditTask editing task notes & adding an active partner preserves disabled Handler & disabled Partner
+		resetRequestForNextAction("/ajaxEditTask");
+		request.setHeader("Referer", "?PID=" + project.getName());
+		addRequestParameter("sprintID", String.valueOf(sprint.getId()));
+		addRequestParameter("issueID", String.valueOf(task.getId()));
+		addRequestParameter("Name", "Legacy Assigned Task Updated");
+		addRequestParameter("HandlerComboBox_ForEditTask", "Disabled Handler");
+		addRequestParameter("Partners", "Disabled Partner;Bob Active");
+		addRequestParameter("Estimate", "4.0");
+		addRequestParameter("Remains", "1.5");
+		addRequestParameter("Actual", "2.5");
+		addRequestParameter("Notes", "Keep legacy disabled assignments");
+		actionPerform();
+		verifyNoActionErrors();
+		String editResultXml = response.getWriterBuffer().toString();
+		assertTrue(editResultXml.contains("<Handler>Disabled Handler</Handler>"));
+		assertTrue(editResultXml.contains("<Partners>Disabled Partner;Bob Active</Partners>"));
+
+		TaskObject reloaded = TaskObject.get(task.getId());
+		assertEquals(disabledHandler.getId(), reloaded.getHandlerId());
+		List<AccountObject> partners = reloaded.getPartners();
+		assertEquals(2, partners.size());
+		assertTrue(partners.stream().anyMatch(p -> p.getId() == disabledPartner.getId()));
+		assertTrue(partners.stream().anyMatch(p -> p.getId() == activeBob.getId()));
+	}
 }
