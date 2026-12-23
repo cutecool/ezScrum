@@ -48,6 +48,6 @@ class EzScrumApplicationTests {
 
         assertThat(response.statusCode()).isEqualTo(200);
         assertThat(response.body()).contains("ezScrum Backend");
-        assertThat(response.body()).contains("2.0.0-alpha.1");
+        assertThat(response.body()).contains("2.0.0-beta.1");
     }
 }

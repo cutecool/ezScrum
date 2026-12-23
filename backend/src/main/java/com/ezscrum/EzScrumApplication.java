@@ -3,7 +3,7 @@ package com.ezscrum;
 import org.springframework.boot.SpringApplication;
 import org.springframework.boot.autoconfigure.SpringBootApplication;
 
-import com.ezscrum.config.ConfigEncryptionUtil;
+import com.ezscrum.infrastructure.config.ConfigEncryptionUtil;
 
 @SpringBootApplication
 public class EzScrumApplication {
