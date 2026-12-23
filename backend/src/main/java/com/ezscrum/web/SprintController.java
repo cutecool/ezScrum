@@ -49,6 +49,9 @@ public class SprintController {
     ) {
     }
 
+    public record MoveSprintRequest(long oldSprintId, long newSprintId) {
+    }
+
     @GetMapping
     @PreAuthorize("@ezAuth.canAccessProject(#projectId)")
     @Operation(summary = "List all sprints in a project ordered newest first")
@@ -102,6 +105,14 @@ public class SprintController {
     public ResponseEntity<Void> deleteSprint(@PathVariable long projectId, @PathVariable long sprintId) {
         sprintService.deleteSprint(projectId, sprintId);
         return ResponseEntity.noContent().build();
+    }
+
+    @PutMapping("/move")
+    @PreAuthorize("@ezAuth.hasProjectPermission(#projectId, 'sprintPlan')")
+    @Operation(summary = "Move a sprint from oldSprintId to newSprintId and shift intermediate sprint numbers")
+    public List<SprintDto> moveSprint(@PathVariable long projectId,
+                                      @Valid @RequestBody MoveSprintRequest req) {
+        return sprintService.moveSprint(projectId, req.oldSprintId(), req.newSprintId());
     }
 
     @PostMapping("/{sprintId}/stories/{storyId}")

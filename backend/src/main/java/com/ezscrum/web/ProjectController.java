@@ -125,6 +125,13 @@ public class ProjectController {
         return projectService.listWorkers(projectId);
     }
 
+    @GetMapping("/{projectId}/members/available")
+    @PreAuthorize("@ezAuth.hasProjectPermission(#projectId, 'editProject')")
+    @Operation(summary = "List enabled accounts not yet assigned to the project, sorted alphabetically")
+    public List<ProjectMemberDto> listAvailableAccounts(@PathVariable long projectId) {
+        return projectService.listAvailableAccounts(projectId);
+    }
+
     @PostMapping("/{projectId}/members")
     @PreAuthorize("@ezAuth.hasProjectPermission(#projectId, 'editProject')")
     @Operation(summary = "Assign a role to an account in the project")

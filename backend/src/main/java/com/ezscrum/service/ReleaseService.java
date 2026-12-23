@@ -20,11 +20,16 @@ public class ReleaseService {
     private final ReleaseDao releaseDao;
     private final SprintDao sprintDao;
     private final ProjectService projectService;
+    private final StoryService storyService;
 
-    public ReleaseService(ReleaseDao releaseDao, SprintDao sprintDao, ProjectService projectService) {
+    public ReleaseService(ReleaseDao releaseDao,
+                          SprintDao sprintDao,
+                          ProjectService projectService,
+                          StoryService storyService) {
         this.releaseDao = releaseDao;
         this.sprintDao = sprintDao;
         this.projectService = projectService;
+        this.storyService = storyService;
     }
 
     public record ReleaseDto(
@@ -64,6 +69,18 @@ public class ReleaseService {
         } catch (DaoCheckException e) {
             throw new IllegalStateException("Failed to load release: " + e.getMessage(), e);
         }
+    }
+
+    @Transactional(readOnly = true)
+    public List<StoryService.StoryDto> listReleaseStories(long projectId, long releaseId) {
+        ReleaseDto release = getRelease(projectId, releaseId);
+        java.util.Set<Long> sprintIdSet = java.util.Set.copyOf(release.sprintIds());
+        if (sprintIdSet.isEmpty()) {
+            return List.of();
+        }
+        return storyService.listStories(projectId, null, false).stream()
+                .filter(s -> s.sprintId() != null && sprintIdSet.contains(s.sprintId()))
+                .toList();
     }
 
     @Transactional

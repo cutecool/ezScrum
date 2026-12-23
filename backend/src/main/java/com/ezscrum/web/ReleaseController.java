@@ -16,6 +16,7 @@ import org.springframework.web.bind.annotation.RestController;
 
 import com.ezscrum.service.ReleaseService;
 import com.ezscrum.service.ReleaseService.ReleaseDto;
+import com.ezscrum.service.StoryService.StoryDto;
 
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.tags.Tag;
@@ -61,6 +62,13 @@ public class ReleaseController {
     @Operation(summary = "Get release details including matching sprint IDs")
     public ReleaseDto getRelease(@PathVariable long projectId, @PathVariable long releaseId) {
         return releaseService.getRelease(projectId, releaseId);
+    }
+
+    @GetMapping("/{releaseId}/stories")
+    @PreAuthorize("@ezAuth.hasProjectPermission(#projectId, 'releasePlan') or @ezAuth.canAccessProject(#projectId)")
+    @Operation(summary = "List all stories belonging to sprints within this release")
+    public List<StoryDto> listReleaseStories(@PathVariable long projectId, @PathVariable long releaseId) {
+        return releaseService.listReleaseStories(projectId, releaseId);
     }
 
     @PostMapping

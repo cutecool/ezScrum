@@ -175,6 +175,28 @@ public class ProjectService {
                 .toList();
     }
 
+    @Transactional(readOnly = true)
+    public List<ProjectMemberDto> listAvailableAccounts(long projectId) {
+        requireProject(projectId);
+        Set<Long> memberIds = accountDao.getProjectMembers(projectId).stream()
+                .map(AccountObject::getId)
+                .collect(java.util.stream.Collectors.toSet());
+        return accountDao.getAllAccounts().stream()
+                .filter(AccountObject::getEnable)
+                .filter(acc -> !memberIds.contains(acc.getId()))
+                .sorted(Comparator.comparing(AccountObject::getDisplayName, String.CASE_INSENSITIVE_ORDER))
+                .map(acc -> new ProjectMemberDto(
+                        acc.getId(),
+                        acc.getUsername(),
+                        acc.getNickName(),
+                        acc.getDisplayName(),
+                        acc.getEmail(),
+                        acc.getEnable(),
+                        List.of()
+                ))
+                .toList();
+    }
+
     @Transactional
     public List<ProjectMemberDto> addMemberRole(long projectId, long accountId, RoleEnum role) {
         requireProject(projectId);

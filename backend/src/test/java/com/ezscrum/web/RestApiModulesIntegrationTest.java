@@ -335,6 +335,93 @@ class RestApiModulesIntegrationTest extends BaseDaoTest {
                 .andExpect(jsonPath("$.stories[0].name").value("Imported Story"));
     }
 
+    @Test
+    void p4GapApisReleaseBurndownReleaseStoriesSprintMoveAndAvailableMembers() throws Exception {
+        long projectId = createProject("GapApisProject");
+        long assignedUserId = createUser("assigned1", "Assigned", "pass123");
+        createUser("freeA", "Free A", "pass123");
+        createUser("freeB", "Free B", "pass123");
+
+        mockMvc.perform(post("/api/v1/projects/" + projectId + "/members")
+                        .header(HttpHeaders.AUTHORIZATION, bearer(adminToken))
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content("{\"accountId\":" + assignedUserId + ",\"role\":\"ScrumTeam\"}"))
+                .andExpect(status().isOk());
+
+        // 1. Available members excludes assigned1, includes freeA, freeB, p4admin sorted alphabetically
+        mockMvc.perform(get("/api/v1/projects/" + projectId + "/members/available")
+                        .header(HttpHeaders.AUTHORIZATION, bearer(adminToken)))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$", hasSize(3)))
+                .andExpect(jsonPath("$[0].username").value("freeA"))
+                .andExpect(jsonPath("$[1].username").value("freeB"))
+                .andExpect(jsonPath("$[2].username").value("p4admin"));
+
+        // 2. Create 2 sprints and move sprint #1 -> #2
+        MvcResult sp1Res = mockMvc.perform(post("/api/v1/projects/" + projectId + "/sprints")
+                        .header(HttpHeaders.AUTHORIZATION, bearer(adminToken))
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content("{\"goal\":\"Sprint One\",\"startDate\":\"2026-12-01\",\"endDate\":\"2026-12-10\"}"))
+                .andExpect(status().isCreated())
+                .andReturn();
+        long sp1Id = objectMapper.readTree(sp1Res.getResponse().getContentAsString()).get("id").asLong();
+
+        MvcResult sp2Res = mockMvc.perform(post("/api/v1/projects/" + projectId + "/sprints")
+                        .header(HttpHeaders.AUTHORIZATION, bearer(adminToken))
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content("{\"goal\":\"Sprint Two\",\"startDate\":\"2026-12-11\",\"endDate\":\"2026-12-20\"}"))
+                .andExpect(status().isCreated())
+                .andReturn();
+        long sp2Id = objectMapper.readTree(sp2Res.getResponse().getContentAsString()).get("id").asLong();
+
+        mockMvc.perform(put("/api/v1/projects/" + projectId + "/sprints/move")
+                        .header(HttpHeaders.AUTHORIZATION, bearer(adminToken))
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content("{\"oldSprintId\":1,\"newSprintId\":2}"))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$[0].id").value(sp1Id))
+                .andExpect(jsonPath("$[0].sprintId").value(2))
+                .andExpect(jsonPath("$[1].id").value(sp2Id))
+                .andExpect(jsonPath("$[1].sprintId").value(1));
+
+        // 3. Create stories in both sprints & a release spanning Dec 1..31
+        mockMvc.perform(post("/api/v1/projects/" + projectId + "/stories")
+                        .header(HttpHeaders.AUTHORIZATION, bearer(adminToken))
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content("{\"name\":\"Release Story A\",\"estimate\":5,\"sprintId\":" + sp1Id + "}"))
+                .andExpect(status().isCreated());
+        mockMvc.perform(post("/api/v1/projects/" + projectId + "/stories")
+                        .header(HttpHeaders.AUTHORIZATION, bearer(adminToken))
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content("{\"name\":\"Release Story B\",\"estimate\":8,\"sprintId\":" + sp2Id + "}"))
+                .andExpect(status().isCreated());
+
+        MvcResult relRes = mockMvc.perform(post("/api/v1/projects/" + projectId + "/releases")
+                        .header(HttpHeaders.AUTHORIZATION, bearer(adminToken))
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content("{\"name\":\"Rel 2.0\",\"startDate\":\"2026-12-01\",\"dueDate\":\"2026-12-31\"}"))
+                .andExpect(status().isCreated())
+                .andReturn();
+        long releaseId = objectMapper.readTree(relRes.getResponse().getContentAsString()).get("id").asLong();
+
+        // Release stories endpoint returns both stories
+        mockMvc.perform(get("/api/v1/projects/" + projectId + "/releases/" + releaseId + "/stories")
+                        .header(HttpHeaders.AUTHORIZATION, bearer(adminToken)))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$", hasSize(2)));
+
+        // 4. Release burndown returns Start + 2 sprint points with totalStoryPoints = 13.0
+        mockMvc.perform(get("/api/v1/projects/" + projectId + "/reports/release-burndown")
+                        .param("releaseId", String.valueOf(releaseId))
+                        .header(HttpHeaders.AUTHORIZATION, bearer(adminToken)))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.totalStoryPoints").value(13.0))
+                .andExpect(jsonPath("$.points", hasSize(3)))
+                .andExpect(jsonPath("$.points[0].label").value("Start"))
+                .andExpect(jsonPath("$.points[0].idealPoint").value(13.0))
+                .andExpect(jsonPath("$.points[2].idealPoint").value(0.0));
+    }
+
     private long createProject(String name) throws Exception {
         MvcResult res = mockMvc.perform(post("/api/v1/projects")
                         .header(HttpHeaders.AUTHORIZATION, bearer(adminToken))

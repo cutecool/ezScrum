@@ -177,6 +177,45 @@ public class SprintService {
     }
 
     @Transactional
+    public List<SprintDto> moveSprint(long projectId, long oldSprintId, long newSprintId) {
+        projectService.requireProject(projectId);
+        if (oldSprintId == newSprintId) {
+            return listSprints(projectId);
+        }
+        try {
+            List<SprintObject> sprints = sprintDao.getSprintsByProjectId(projectId).stream()
+                    .sorted(Comparator.comparingLong(SprintObject::getSprintId))
+                    .toList();
+            SprintObject moving = sprints.stream()
+                    .filter(s -> s.getSprintId() == oldSprintId)
+                    .findFirst()
+                    .orElseThrow(() -> new ResourceNotFoundException("Sprint number not found: " + oldSprintId));
+            boolean targetExists = sprints.stream().anyMatch(s -> s.getSprintId() == newSprintId);
+            if (!targetExists) {
+                throw new ResourceNotFoundException("Target sprint number not found: " + newSprintId);
+            }
+
+            if (oldSprintId < newSprintId) {
+                for (SprintObject s : sprints) {
+                    if (s.getSprintId() > oldSprintId && s.getSprintId() <= newSprintId) {
+                        sprintDao.updateSprintId(s.getId(), s.getSprintId() - 1);
+                    }
+                }
+            } else {
+                for (SprintObject s : sprints) {
+                    if (s.getSprintId() >= newSprintId && s.getSprintId() < oldSprintId) {
+                        sprintDao.updateSprintId(s.getId(), s.getSprintId() + 1);
+                    }
+                }
+            }
+            sprintDao.updateSprintId(moving.getId(), newSprintId);
+            return listSprints(projectId);
+        } catch (DaoCheckException e) {
+            throw new IllegalStateException("Failed to move sprint: " + e.getMessage(), e);
+        }
+    }
+
+    @Transactional
     public StoryService.StoryDto assignStory(long projectId, long sprintId, long storyId, long actingAccountId) {
         requireSprint(projectId, sprintId);
         return storyService.updateStory(projectId, storyId, null, null, null, null, null,

@@ -14,6 +14,7 @@ import org.springframework.transaction.annotation.Transactional;
 
 import com.ezscrum.dao.AccountDao;
 import com.ezscrum.dao.HistoryDao;
+import com.ezscrum.dao.SprintDao;
 import com.ezscrum.dao.StoryDao;
 import com.ezscrum.dao.TaskDao;
 import com.ezscrum.dao.UnplannedDao;
@@ -24,6 +25,7 @@ import com.ezscrum.dao.enums.UnplannedStatus;
 import com.ezscrum.dao.exception.DaoCheckException;
 import com.ezscrum.dao.vo.AccountObject;
 import com.ezscrum.dao.vo.HistoryObject;
+import com.ezscrum.dao.vo.ReleaseObject;
 import com.ezscrum.dao.vo.SprintObject;
 import com.ezscrum.dao.vo.StoryObject;
 import com.ezscrum.dao.vo.TaskObject;
@@ -36,6 +38,8 @@ public class ReportService {
     private static final DateTimeFormatter DATE_FMT = DateTimeFormatter.ofPattern("yyyy/MM/dd");
 
     private final SprintService sprintService;
+    private final ReleaseService releaseService;
+    private final SprintDao sprintDao;
     private final StoryDao storyDao;
     private final TaskDao taskDao;
     private final UnplannedDao unplannedDao;
@@ -43,12 +47,16 @@ public class ReportService {
     private final AccountDao accountDao;
 
     public ReportService(SprintService sprintService,
+                         ReleaseService releaseService,
+                         SprintDao sprintDao,
                          StoryDao storyDao,
                          TaskDao taskDao,
                          UnplannedDao unplannedDao,
                          HistoryDao historyDao,
                          AccountDao accountDao) {
         this.sprintService = sprintService;
+        this.releaseService = releaseService;
+        this.sprintDao = sprintDao;
         this.storyDao = storyDao;
         this.taskDao = taskDao;
         this.unplannedDao = unplannedDao;
@@ -57,6 +65,20 @@ public class ReportService {
     }
 
     public record BurndownPoint(String date, double idealPoint, Double realPoint) {
+    }
+
+    public record ReleaseBurndownPoint(String label, long sprintId, double idealPoint, Double realPoint) {
+    }
+
+    public record ReleaseBurndownReportDto(
+            long releaseId,
+            long releaseViewId,
+            String releaseName,
+            String startDate,
+            String dueDate,
+            double totalStoryPoints,
+            List<ReleaseBurndownPoint> points
+    ) {
     }
 
     public record BurndownReportDto(
@@ -176,6 +198,63 @@ public class ReportService {
             );
         } catch (DaoCheckException e) {
             throw new IllegalStateException("Failed to build burndown report: " + e.getMessage(), e);
+        }
+    }
+
+    @Transactional(readOnly = true)
+    public ReleaseBurndownReportDto getReleaseBurndownReport(long projectId, long releaseId) {
+        ReleaseObject release = releaseService.requireRelease(projectId, releaseId);
+        try {
+            long rStart = release.getStartDate() != null ? release.getStartDate().getTime() : 0L;
+            long rDue = release.getDueDate() != null ? release.getDueDate().getTime() : Long.MAX_VALUE;
+            List<SprintObject> releaseSprints = sprintDao.getSprintsByProjectId(projectId).stream()
+                    .filter(s -> s.getStartDate() != null && s.getEndDate() != null
+                            && s.getStartDate().getTime() >= rStart
+                            && s.getEndDate().getTime() <= rDue)
+                    .sorted(java.util.Comparator.comparingLong(SprintObject::getSprintId))
+                    .toList();
+
+            List<StoryObject> allStories = new ArrayList<>();
+            Map<Long, List<HistoryObject>> historyMap = new HashMap<>();
+            for (SprintObject sp : releaseSprints) {
+                for (StoryObject st : storyDao.getStoriesBySprintId(sp.getId())) {
+                    allStories.add(st);
+                    historyMap.put(st.getId(), historyDao.getByIssue(st.getId(), IssueType.STORY));
+                }
+            }
+
+            double totalPoints = allStories.stream().mapToDouble(StoryObject::getEstimate).sum();
+            int sprintCount = releaseSprints.size();
+            LocalDate today = LocalDate.now();
+            List<ReleaseBurndownPoint> points = new ArrayList<>();
+
+            // Point 0: Release Start
+            points.add(new ReleaseBurndownPoint("Start", 0L, round1(totalPoints), round1(totalPoints)));
+
+            for (int i = 0; i < sprintCount; i++) {
+                SprintObject sp = releaseSprints.get(i);
+                double ideal = round1(totalPoints * (1.0 - (double) (i + 1) / sprintCount));
+                LocalDate sprintEnd = toLocalDate(sp.getEndDate());
+                Double real = null;
+                if (!sprintEnd.isAfter(today) || !toLocalDate(sp.getStartDate()).isAfter(today)) {
+                    LocalDate cutoffDate = sprintEnd.isAfter(today) ? today : sprintEnd;
+                    long cutoffMillis = cutoffDate.plusDays(1).atStartOfDay(ZoneId.systemDefault()).toInstant().toEpochMilli() - 1;
+                    real = round1(computeStoryRemainingAt(allStories, historyMap, cutoffMillis));
+                }
+                points.add(new ReleaseBurndownPoint("Sprint #" + sp.getSprintId(), sp.getId(), ideal, real));
+            }
+
+            return new ReleaseBurndownReportDto(
+                    release.getId(),
+                    release.getReleaseId(),
+                    release.getName(),
+                    release.getStartDateString(),
+                    release.getEndDateString(),
+                    round1(totalPoints),
+                    points
+            );
+        } catch (DaoCheckException e) {
+            throw new IllegalStateException("Failed to build release burndown report: " + e.getMessage(), e);
         }
     }
 

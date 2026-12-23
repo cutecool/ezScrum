@@ -22,6 +22,7 @@ import org.springframework.web.multipart.MultipartFile;
 import com.ezscrum.security.EzScrumUserPrincipal;
 import com.ezscrum.service.ReportService;
 import com.ezscrum.service.ReportService.BurndownReportDto;
+import com.ezscrum.service.ReportService.ReleaseBurndownReportDto;
 import com.ezscrum.service.ReportService.RemainingWorkSummaryDto;
 import com.ezscrum.service.ReportService.ScheduleReportDto;
 import com.ezscrum.service.StoryService;
@@ -53,6 +54,14 @@ public class ReportController {
                                          @RequestParam(required = false) Long sprintId,
                                          @RequestParam(defaultValue = "story") String type) {
         return reportService.getBurndownReport(projectId, sprintId, type);
+    }
+
+    @GetMapping("/release-burndown")
+    @PreAuthorize("@ezAuth.hasProjectPermission(#projectId, 'report') or @ezAuth.hasProjectPermission(#projectId, 'releasePlan')")
+    @Operation(summary = "Get release-level ideal vs. real story points burndown chart data across sprints")
+    public ReleaseBurndownReportDto getReleaseBurndown(@PathVariable long projectId,
+                                                       @RequestParam long releaseId) {
+        return reportService.getReleaseBurndownReport(projectId, releaseId);
     }
 
     @GetMapping("/remaining-work")
