@@ -15,7 +15,6 @@ import com.ezscrum.application.service.HistoryService.HistoryDto;
 import com.ezscrum.application.service.StoryService;
 import com.ezscrum.application.service.TaskService;
 
-import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.tags.Tag;
 
 @RestController
@@ -37,7 +36,6 @@ public class HistoryController {
 
     @GetMapping
     @PreAuthorize("@ezAuth.canAccessProject(#projectId)")
-    @Operation(summary = "Get formatted history records for a story or task")
     public List<HistoryDto> getHistories(@PathVariable long projectId,
                                          @RequestParam IssueType issueType,
                                          @RequestParam long issueId) {

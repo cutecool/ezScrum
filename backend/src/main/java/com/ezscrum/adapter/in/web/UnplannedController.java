@@ -19,7 +19,6 @@ import com.ezscrum.domain.enums.UnplannedStatus;
 import com.ezscrum.application.service.UnplannedService;
 import com.ezscrum.application.service.UnplannedService.UnplannedDto;
 
-import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.tags.Tag;
 import jakarta.validation.Valid;
 import jakarta.validation.constraints.NotBlank;
@@ -61,7 +60,6 @@ public class UnplannedController {
 
     @GetMapping
     @PreAuthorize("@ezAuth.hasProjectPermission(#projectId, 'unplanned')")
-    @Operation(summary = "List unplanned items (all sprints or filtered by sprintId)")
     public List<UnplannedDto> listUnplanned(@PathVariable long projectId,
                                             @RequestParam(required = false) Long sprintId) {
         return unplannedService.listUnplanned(projectId, sprintId);
@@ -69,14 +67,12 @@ public class UnplannedController {
 
     @GetMapping("/{unplannedId}")
     @PreAuthorize("@ezAuth.hasProjectPermission(#projectId, 'unplanned')")
-    @Operation(summary = "Get unplanned item details")
     public UnplannedDto getUnplanned(@PathVariable long projectId, @PathVariable long unplannedId) {
         return unplannedService.getUnplanned(projectId, unplannedId);
     }
 
     @PostMapping
     @PreAuthorize("@ezAuth.hasProjectPermission(#projectId, 'unplanned')")
-    @Operation(summary = "Create an unplanned item")
     public ResponseEntity<UnplannedDto> createUnplanned(@PathVariable long projectId,
                                                         @Valid @RequestBody CreateUnplannedRequest req) {
         UnplannedDto created = unplannedService.createUnplanned(
@@ -87,7 +83,6 @@ public class UnplannedController {
 
     @PutMapping("/{unplannedId}")
     @PreAuthorize("@ezAuth.hasProjectPermission(#projectId, 'unplanned')")
-    @Operation(summary = "Update an unplanned item")
     public UnplannedDto updateUnplanned(@PathVariable long projectId,
                                         @PathVariable long unplannedId,
                                         @Valid @RequestBody UpdateUnplannedRequest req) {
@@ -98,7 +93,6 @@ public class UnplannedController {
 
     @DeleteMapping("/{unplannedId}")
     @PreAuthorize("@ezAuth.hasProjectPermission(#projectId, 'unplanned')")
-    @Operation(summary = "Delete an unplanned item")
     public ResponseEntity<Void> deleteUnplanned(@PathVariable long projectId, @PathVariable long unplannedId) {
         unplannedService.deleteUnplanned(projectId, unplannedId);
         return ResponseEntity.noContent().build();

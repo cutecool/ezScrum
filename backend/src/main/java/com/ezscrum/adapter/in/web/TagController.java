@@ -17,7 +17,6 @@ import org.springframework.web.bind.annotation.RestController;
 import com.ezscrum.application.service.TagService;
 import com.ezscrum.application.service.TagService.TagDto;
 
-import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.tags.Tag;
 import jakarta.validation.Valid;
 import jakarta.validation.constraints.NotBlank;
@@ -38,21 +37,18 @@ public class TagController {
 
     @GetMapping
     @PreAuthorize("@ezAuth.hasProjectPermission(#projectId, 'productBacklog')")
-    @Operation(summary = "List all tags in a project")
     public List<TagDto> listTags(@PathVariable long projectId) {
         return tagService.listTags(projectId);
     }
 
     @PostMapping
     @PreAuthorize("@ezAuth.hasProjectPermission(#projectId, 'productBacklog')")
-    @Operation(summary = "Create a new tag in a project")
     public ResponseEntity<TagDto> createTag(@PathVariable long projectId, @Valid @RequestBody TagRequest req) {
         return ResponseEntity.status(HttpStatus.CREATED).body(tagService.createTag(projectId, req.name()));
     }
 
     @PutMapping("/{tagId}")
     @PreAuthorize("@ezAuth.hasProjectPermission(#projectId, 'productBacklog')")
-    @Operation(summary = "Rename a tag")
     public TagDto updateTag(@PathVariable long projectId,
                             @PathVariable long tagId,
                             @Valid @RequestBody TagRequest req) {
@@ -61,7 +57,6 @@ public class TagController {
 
     @DeleteMapping("/{tagId}")
     @PreAuthorize("@ezAuth.hasProjectPermission(#projectId, 'productBacklog')")
-    @Operation(summary = "Delete a tag")
     public ResponseEntity<Void> deleteTag(@PathVariable long projectId, @PathVariable long tagId) {
         tagService.deleteTag(projectId, tagId);
         return ResponseEntity.noContent().build();

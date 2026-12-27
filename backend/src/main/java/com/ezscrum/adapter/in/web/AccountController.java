@@ -21,7 +21,6 @@ import com.ezscrum.infrastructure.security.EzScrumUserPrincipal;
 import com.ezscrum.application.service.AccountService;
 import com.ezscrum.application.service.AccountService.AccountDto;
 
-import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.tags.Tag;
 import jakarta.validation.Valid;
 import jakarta.validation.constraints.NotBlank;
@@ -69,19 +68,16 @@ public class AccountController {
     }
 
     @GetMapping
-    @Operation(summary = "List all user accounts")
     public List<AccountDto> listAccounts() {
         return accountService.listAccounts();
     }
 
     @GetMapping("/{accountId}")
-    @Operation(summary = "Get account details by ID")
     public AccountDto getAccount(@PathVariable long accountId) {
         return accountService.getAccount(accountId);
     }
 
     @PostMapping
-    @Operation(summary = "Create a new user account")
     public ResponseEntity<AccountDto> createAccount(@Valid @RequestBody CreateAccountRequest req) {
         AccountDto created = accountService.createAccount(
                 req.username(),
@@ -95,7 +91,6 @@ public class AccountController {
     }
 
     @PutMapping("/{accountId}")
-    @Operation(summary = "Update an existing user account")
     public AccountDto updateAccount(@PathVariable long accountId, @Valid @RequestBody UpdateAccountRequest req) {
         return accountService.updateAccount(
                 accountId,
@@ -108,7 +103,6 @@ public class AccountController {
     }
 
     @DeleteMapping("/{accountId}")
-    @Operation(summary = "Delete a user account")
     public ResponseEntity<Void> deleteAccount(@PathVariable long accountId,
                                               @AuthenticationPrincipal EzScrumUserPrincipal principal) {
         accountService.deleteAccount(accountId, principal.getAccountId());
@@ -116,20 +110,17 @@ public class AccountController {
     }
 
     @PutMapping("/{accountId}/system-role")
-    @Operation(summary = "Grant or revoke system administrator role")
     public AccountDto setSystemAdmin(@PathVariable long accountId, @Valid @RequestBody SystemRoleRequest req) {
         return accountService.setSystemAdmin(accountId, req.admin());
     }
 
     @PostMapping("/{accountId}/project-roles")
-    @Operation(summary = "Assign a project role to an account")
     public AccountDto assignProjectRole(@PathVariable long accountId,
                                         @Valid @RequestBody AssignProjectRoleRequest req) {
         return accountService.assignProjectRole(accountId, req.projectId(), req.role());
     }
 
     @DeleteMapping("/{accountId}/project-roles")
-    @Operation(summary = "Remove a project role from an account")
     public AccountDto removeProjectRole(@PathVariable long accountId,
                                         @RequestParam long projectId,
                                         @RequestParam RoleEnum role) {

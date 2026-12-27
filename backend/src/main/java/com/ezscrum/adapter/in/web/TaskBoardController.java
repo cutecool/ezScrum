@@ -26,7 +26,6 @@ import com.ezscrum.application.service.StoryService.StoryDto;
 import com.ezscrum.application.service.TaskService;
 import com.ezscrum.application.service.TaskService.TaskDto;
 
-import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.tags.Tag;
 
 @RestController
@@ -69,7 +68,6 @@ public class TaskBoardController {
 
     @GetMapping
     @PreAuthorize("@ezAuth.hasProjectPermission(#projectId, 'taskboard')")
-    @Operation(summary = "Get TaskBoard for a sprint (defaults to current/latest sprint, optional handlerId filter)")
     public TaskBoardResponse getTaskBoard(@PathVariable long projectId,
                                           @RequestParam(required = false) Long sprintId,
                                           @RequestParam(required = false) Long handlerId) {

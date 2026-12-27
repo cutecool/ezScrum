@@ -22,7 +22,6 @@ import com.ezscrum.application.service.ProjectService.ProjectDto;
 import com.ezscrum.application.service.ProjectService.ProjectMemberDto;
 import com.ezscrum.application.service.ProjectService.ScrumRoleDto;
 
-import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.tags.Tag;
 import jakarta.validation.Valid;
 import jakarta.validation.constraints.NotBlank;
@@ -75,7 +74,6 @@ public class ProjectController {
     }
 
     @GetMapping
-    @Operation(summary = "List projects visible to the authenticated user (admins see all)")
     public List<ProjectDto> listProjects(@AuthenticationPrincipal EzScrumUserPrincipal principal) {
         return projectService.listVisibleProjects(
                 principal.isSystemAdmin(),
@@ -84,14 +82,12 @@ public class ProjectController {
 
     @GetMapping("/{projectId}")
     @PreAuthorize("@ezAuth.canAccessProject(#projectId)")
-    @Operation(summary = "Get project details by ID")
     public ProjectDto getProject(@PathVariable long projectId) {
         return projectService.getProject(projectId);
     }
 
     @PostMapping
     @PreAuthorize("@ezAuth.isAdmin()")
-    @Operation(summary = "Create a new project (admin only)")
     public ResponseEntity<ProjectDto> createProject(@Valid @RequestBody CreateProjectRequest req) {
         ProjectDto created = projectService.createProject(
                 req.name(), req.comment(), req.manager(), req.attachFileSize());
@@ -100,14 +96,12 @@ public class ProjectController {
 
     @PutMapping("/{projectId}")
     @PreAuthorize("@ezAuth.hasProjectPermission(#projectId, 'editProject')")
-    @Operation(summary = "Update project metadata")
     public ProjectDto updateProject(@PathVariable long projectId, @Valid @RequestBody UpdateProjectRequest req) {
         return projectService.updateProject(projectId, req.comment(), req.manager(), req.attachFileSize());
     }
 
     @DeleteMapping("/{projectId}")
     @PreAuthorize("@ezAuth.isAdmin()")
-    @Operation(summary = "Delete a project (admin only)")
     public ResponseEntity<Void> deleteProject(@PathVariable long projectId) {
         projectService.deleteProject(projectId);
         return ResponseEntity.noContent().build();
@@ -115,35 +109,30 @@ public class ProjectController {
 
     @GetMapping("/{projectId}/members")
     @PreAuthorize("@ezAuth.canAccessProject(#projectId)")
-    @Operation(summary = "List project members sorted alphabetically by display name")
     public List<ProjectMemberDto> listMembers(@PathVariable long projectId) {
         return projectService.listMembers(projectId);
     }
 
     @GetMapping("/{projectId}/workers")
     @PreAuthorize("@ezAuth.canAccessProject(#projectId)")
-    @Operation(summary = "List project workers (ScrumMaster / ScrumTeam) sorted alphabetically by display name")
     public List<ProjectMemberDto> listWorkers(@PathVariable long projectId) {
         return projectService.listWorkers(projectId);
     }
 
     @GetMapping("/{projectId}/members/available")
     @PreAuthorize("@ezAuth.hasProjectPermission(#projectId, 'editProject')")
-    @Operation(summary = "List enabled accounts not yet assigned to the project, sorted alphabetically")
     public List<ProjectMemberDto> listAvailableAccounts(@PathVariable long projectId) {
         return projectService.listAvailableAccounts(projectId);
     }
 
     @PostMapping("/{projectId}/members")
     @PreAuthorize("@ezAuth.hasProjectPermission(#projectId, 'editProject')")
-    @Operation(summary = "Assign a role to an account in the project")
     public List<ProjectMemberDto> addMember(@PathVariable long projectId, @Valid @RequestBody AddMemberRequest req) {
         return projectService.addMemberRole(projectId, req.accountId(), req.role());
     }
 
     @DeleteMapping("/{projectId}/members/{accountId}/roles/{role}")
     @PreAuthorize("@ezAuth.hasProjectPermission(#projectId, 'editProject')")
-    @Operation(summary = "Remove a role from an account in the project")
     public ResponseEntity<Void> removeMember(@PathVariable long projectId,
                                              @PathVariable long accountId,
                                              @PathVariable RoleEnum role) {
@@ -153,14 +142,12 @@ public class ProjectController {
 
     @GetMapping("/{projectId}/scrum-roles")
     @PreAuthorize("@ezAuth.canAccessProject(#projectId)")
-    @Operation(summary = "List ScrumRole permission configurations for the project")
     public List<ScrumRoleDto> listScrumRoles(@PathVariable long projectId) {
         return projectService.listScrumRoles(projectId);
     }
 
     @PutMapping("/{projectId}/scrum-roles/{role}")
     @PreAuthorize("@ezAuth.hasProjectPermission(#projectId, 'editProject')")
-    @Operation(summary = "Update a ScrumRole permission configuration")
     public ScrumRoleDto updateScrumRole(@PathVariable long projectId,
                                         @PathVariable RoleEnum role,
                                         @Valid @RequestBody UpdateScrumRoleRequest req) {

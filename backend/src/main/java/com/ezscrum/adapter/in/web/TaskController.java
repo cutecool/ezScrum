@@ -21,7 +21,6 @@ import com.ezscrum.infrastructure.security.EzScrumUserPrincipal;
 import com.ezscrum.application.service.TaskService;
 import com.ezscrum.application.service.TaskService.TaskDto;
 
-import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.tags.Tag;
 import jakarta.validation.Valid;
 import jakarta.validation.constraints.NotBlank;
@@ -80,7 +79,6 @@ public class TaskController {
 
     @GetMapping
     @PreAuthorize("@ezAuth.hasProjectPermission(#projectId, 'sprintBacklog') or @ezAuth.hasProjectPermission(#projectId, 'taskboard')")
-    @Operation(summary = "List tasks by storyId or unassigned tasks (unassignedOnly=true)")
     public List<TaskDto> listTasks(@PathVariable long projectId,
                                    @RequestParam(required = false) Long storyId,
                                    @RequestParam(required = false) Boolean unassignedOnly) {
@@ -89,14 +87,12 @@ public class TaskController {
 
     @GetMapping("/{taskId}")
     @PreAuthorize("@ezAuth.hasProjectPermission(#projectId, 'sprintBacklog') or @ezAuth.hasProjectPermission(#projectId, 'taskboard')")
-    @Operation(summary = "Get task details with resolved handler/partner usernames and effective remains")
     public TaskDto getTask(@PathVariable long projectId, @PathVariable long taskId) {
         return taskService.getTask(projectId, taskId);
     }
 
     @PostMapping
     @PreAuthorize("@ezAuth.hasProjectPermission(#projectId, 'sprintBacklog') or @ezAuth.hasProjectPermission(#projectId, 'taskboard')")
-    @Operation(summary = "Create a new task")
     public ResponseEntity<TaskDto> createTask(@PathVariable long projectId,
                                               @Valid @RequestBody CreateTaskRequest req,
                                               @AuthenticationPrincipal EzScrumUserPrincipal principal) {
@@ -108,7 +104,6 @@ public class TaskController {
 
     @PutMapping("/{taskId}")
     @PreAuthorize("@ezAuth.hasProjectPermission(#projectId, 'sprintBacklog') or @ezAuth.hasProjectPermission(#projectId, 'taskboard')")
-    @Operation(summary = "Update a task and record change history")
     public TaskDto updateTask(@PathVariable long projectId,
                               @PathVariable long taskId,
                               @Valid @RequestBody UpdateTaskRequest req,
@@ -123,7 +118,6 @@ public class TaskController {
 
     @PostMapping("/{taskId}/checkout")
     @PreAuthorize("@ezAuth.hasProjectPermission(#projectId, 'taskboard')")
-    @Operation(summary = "Check out a task on the TaskBoard")
     public TaskDto checkOutTask(@PathVariable long projectId,
                                 @PathVariable long taskId,
                                 @Valid @RequestBody CheckOutTaskRequest req,
@@ -134,7 +128,6 @@ public class TaskController {
 
     @PostMapping("/{taskId}/done")
     @PreAuthorize("@ezAuth.hasProjectPermission(#projectId, 'taskboard')")
-    @Operation(summary = "Mark a task as Done (sets remains to 0)")
     public TaskDto doneTask(@PathVariable long projectId,
                             @PathVariable long taskId,
                             @RequestBody(required = false) DoneTaskRequest req,
@@ -148,7 +141,6 @@ public class TaskController {
 
     @PostMapping("/{taskId}/reopen")
     @PreAuthorize("@ezAuth.hasProjectPermission(#projectId, 'taskboard')")
-    @Operation(summary = "Reopen a Done task back to Checked Out")
     public TaskDto reopenTask(@PathVariable long projectId,
                               @PathVariable long taskId,
                               @RequestBody(required = false) ReopenTaskRequest req,
@@ -162,7 +154,6 @@ public class TaskController {
 
     @PostMapping("/{taskId}/reset")
     @PreAuthorize("@ezAuth.hasProjectPermission(#projectId, 'taskboard')")
-    @Operation(summary = "Reset a Checked Out task back to Not Checked Out")
     public TaskDto resetTask(@PathVariable long projectId,
                              @PathVariable long taskId,
                              @RequestBody(required = false) ResetTaskRequest req,
@@ -175,7 +166,6 @@ public class TaskController {
 
     @DeleteMapping("/{taskId}")
     @PreAuthorize("@ezAuth.hasProjectPermission(#projectId, 'sprintBacklog') or @ezAuth.hasProjectPermission(#projectId, 'taskboard')")
-    @Operation(summary = "Delete a task")
     public ResponseEntity<Void> deleteTask(@PathVariable long projectId, @PathVariable long taskId) {
         taskService.deleteTask(projectId, taskId);
         return ResponseEntity.noContent().build();

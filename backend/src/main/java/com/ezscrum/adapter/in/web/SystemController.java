@@ -6,7 +6,6 @@ import org.springframework.web.bind.annotation.RestController;
 
 import com.ezscrum.infrastructure.config.SystemProperties;
 
-import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.security.SecurityRequirements;
 import io.swagger.v3.oas.annotations.tags.Tag;
 
@@ -30,8 +29,6 @@ public class SystemController {
 
     @GetMapping("/version")
     @SecurityRequirements
-    @Operation(summary = "Get system version and copyright metadata",
-            description = "Returns dynamic application version and copyright year without requiring authentication.")
     public SystemVersionResponse getVersion() {
         return new SystemVersionResponse(
                 systemProperties.getName(),

@@ -18,7 +18,6 @@ import org.springframework.web.bind.annotation.RestController;
 import com.ezscrum.application.service.RetrospectiveService;
 import com.ezscrum.application.service.RetrospectiveService.RetrospectiveDto;
 
-import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.tags.Tag;
 import jakarta.validation.Valid;
 import jakarta.validation.constraints.NotBlank;
@@ -54,7 +53,6 @@ public class RetrospectiveController {
 
     @GetMapping
     @PreAuthorize("@ezAuth.hasProjectPermission(#projectId, 'retrospective')")
-    @Operation(summary = "List retrospectives across all sprints (newest sprint first) or filtered by sprintId")
     public List<RetrospectiveDto> listRetrospectives(@PathVariable long projectId,
                                                      @RequestParam(required = false) Long sprintId) {
         return retrospectiveService.listRetrospectives(projectId, sprintId);
@@ -62,14 +60,12 @@ public class RetrospectiveController {
 
     @GetMapping("/{retroId}")
     @PreAuthorize("@ezAuth.hasProjectPermission(#projectId, 'retrospective')")
-    @Operation(summary = "Get retrospective details")
     public RetrospectiveDto getRetrospective(@PathVariable long projectId, @PathVariable long retroId) {
         return retrospectiveService.getRetrospective(projectId, retroId);
     }
 
     @PostMapping
     @PreAuthorize("@ezAuth.hasProjectPermission(#projectId, 'retrospective')")
-    @Operation(summary = "Create a retrospective item")
     public ResponseEntity<RetrospectiveDto> createRetrospective(@PathVariable long projectId,
                                                                 @Valid @RequestBody CreateRetrospectiveRequest req) {
         RetrospectiveDto created = retrospectiveService.createRetrospective(
@@ -79,7 +75,6 @@ public class RetrospectiveController {
 
     @PutMapping("/{retroId}")
     @PreAuthorize("@ezAuth.hasProjectPermission(#projectId, 'retrospective')")
-    @Operation(summary = "Update a retrospective item")
     public RetrospectiveDto updateRetrospective(@PathVariable long projectId,
                                                 @PathVariable long retroId,
                                                 @Valid @RequestBody UpdateRetrospectiveRequest req) {
@@ -89,7 +84,6 @@ public class RetrospectiveController {
 
     @DeleteMapping("/{retroId}")
     @PreAuthorize("@ezAuth.hasProjectPermission(#projectId, 'retrospective')")
-    @Operation(summary = "Delete a retrospective item")
     public ResponseEntity<Void> deleteRetrospective(@PathVariable long projectId, @PathVariable long retroId) {
         retrospectiveService.deleteRetrospective(projectId, retroId);
         return ResponseEntity.noContent().build();

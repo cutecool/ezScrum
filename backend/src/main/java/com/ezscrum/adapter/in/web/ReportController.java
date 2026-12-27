@@ -28,7 +28,6 @@ import com.ezscrum.application.service.ReportService.ScheduleReportDto;
 import com.ezscrum.application.service.StoryService;
 import com.ezscrum.application.service.StoryService.StoryDto;
 
-import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.tags.Tag;
 
 @RestController
@@ -49,7 +48,6 @@ public class ReportController {
 
     @GetMapping("/burndown")
     @PreAuthorize("@ezAuth.hasProjectPermission(#projectId, 'report') or @ezAuth.hasProjectPermission(#projectId, 'taskboard')")
-    @Operation(summary = "Get daily ideal vs. real burndown chart data for a sprint (type=story|task)")
     public BurndownReportDto getBurndown(@PathVariable long projectId,
                                          @RequestParam(required = false) Long sprintId,
                                          @RequestParam(defaultValue = "story") String type) {
@@ -58,7 +56,6 @@ public class ReportController {
 
     @GetMapping("/release-burndown")
     @PreAuthorize("@ezAuth.hasProjectPermission(#projectId, 'report') or @ezAuth.hasProjectPermission(#projectId, 'releasePlan')")
-    @Operation(summary = "Get release-level ideal vs. real story points burndown chart data across sprints")
     public ReleaseBurndownReportDto getReleaseBurndown(@PathVariable long projectId,
                                                        @RequestParam long releaseId) {
         return reportService.getReleaseBurndownReport(projectId, releaseId);
@@ -66,7 +63,6 @@ public class ReportController {
 
     @GetMapping("/remaining-work")
     @PreAuthorize("@ezAuth.hasProjectPermission(#projectId, 'report')")
-    @Operation(summary = "Get Remaining Work report summary (category=story|task|unplanned)")
     public RemainingWorkSummaryDto getRemainingWork(@PathVariable long projectId,
                                                     @RequestParam(required = false) Long sprintId,
                                                     @RequestParam(defaultValue = "story") String category) {
@@ -75,7 +71,6 @@ public class ReportController {
 
     @GetMapping("/schedule")
     @PreAuthorize("@ezAuth.hasProjectPermission(#projectId, 'report')")
-    @Operation(summary = "Get Schedule report for a sprint")
     public ScheduleReportDto getSchedule(@PathVariable long projectId,
                                          @RequestParam(required = false) Long sprintId) {
         return reportService.getScheduleReport(projectId, sprintId);
@@ -83,7 +78,6 @@ public class ReportController {
 
     @GetMapping(value = "/stories/export", produces = "text/csv;charset=UTF-8")
     @PreAuthorize("@ezAuth.hasProjectPermission(#projectId, 'productBacklog') or @ezAuth.hasProjectPermission(#projectId, 'report')")
-    @Operation(summary = "Export project stories as UTF-8 CSV (Excel compatible)")
     public ResponseEntity<byte[]> exportStoriesCsv(@PathVariable long projectId) {
         List<StoryDto> stories = storyService.listStories(projectId, null, false);
         StringBuilder sb = new StringBuilder();
@@ -113,7 +107,6 @@ public class ReportController {
 
     @PostMapping(value = "/stories/import", consumes = MediaType.MULTIPART_FORM_DATA_VALUE)
     @PreAuthorize("@ezAuth.hasProjectPermission(#projectId, 'productBacklog')")
-    @Operation(summary = "Import stories from a UTF-8 CSV file (columns: Name,Estimate,Importance,Value,Notes,HowToDemo)")
     public ImportStoriesResponse importStoriesCsv(@PathVariable long projectId,
                                                   @RequestPart("file") MultipartFile file,
                                                   @AuthenticationPrincipal EzScrumUserPrincipal principal) {

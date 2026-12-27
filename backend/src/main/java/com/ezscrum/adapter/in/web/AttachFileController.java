@@ -26,7 +26,6 @@ import com.ezscrum.application.service.AttachFileService;
 import com.ezscrum.application.service.AttachFileService.AttachFileDownload;
 import com.ezscrum.application.service.AttachFileService.AttachFileDto;
 
-import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.tags.Tag;
 
 @RestController
@@ -42,7 +41,6 @@ public class AttachFileController {
 
     @GetMapping
     @PreAuthorize("@ezAuth.canAccessProject(#projectId)")
-    @Operation(summary = "List attachment metadata for a story or task (excludes BLOB content)")
     public List<AttachFileDto> listByIssue(@PathVariable long projectId,
                                            @RequestParam IssueType issueType,
                                            @RequestParam long issueId) {
@@ -51,7 +49,6 @@ public class AttachFileController {
 
     @PostMapping(consumes = MediaType.MULTIPART_FORM_DATA_VALUE)
     @PreAuthorize("@ezAuth.hasProjectPermission(#projectId, 'productBacklog') or @ezAuth.hasProjectPermission(#projectId, 'sprintBacklog')")
-    @Operation(summary = "Upload an attachment to a story or task")
     public ResponseEntity<AttachFileDto> upload(@PathVariable long projectId,
                                                 @RequestParam IssueType issueType,
                                                 @RequestParam long issueId,
@@ -75,7 +72,6 @@ public class AttachFileController {
 
     @GetMapping("/{attachFileId}/download")
     @PreAuthorize("@ezAuth.canAccessProject(#projectId)")
-    @Operation(summary = "Stream download an attachment directly from MySQL LONGBLOB")
     public ResponseEntity<byte[]> download(@PathVariable long projectId, @PathVariable long attachFileId) {
         AttachFileDownload payload = attachFileService.download(projectId, attachFileId);
         MediaType mediaType;
@@ -96,7 +92,6 @@ public class AttachFileController {
 
     @DeleteMapping("/{attachFileId}")
     @PreAuthorize("@ezAuth.hasProjectPermission(#projectId, 'productBacklog') or @ezAuth.hasProjectPermission(#projectId, 'sprintBacklog')")
-    @Operation(summary = "Delete an attachment")
     public ResponseEntity<Void> delete(@PathVariable long projectId, @PathVariable long attachFileId) {
         attachFileService.delete(projectId, attachFileId);
         return ResponseEntity.noContent().build();

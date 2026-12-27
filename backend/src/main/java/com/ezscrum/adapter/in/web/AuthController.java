@@ -23,7 +23,6 @@ import com.ezscrum.infrastructure.security.JwtTokenProvider;
 import com.ezscrum.infrastructure.security.ProjectPermission;
 import com.ezscrum.application.service.AccountService;
 
-import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.security.SecurityRequirements;
 import io.swagger.v3.oas.annotations.tags.Tag;
 import jakarta.servlet.http.HttpServletRequest;
@@ -92,8 +91,6 @@ public class AuthController {
 
     @PostMapping("/login")
     @SecurityRequirements
-    @Operation(summary = "Authenticate and issue a Bearer JWT",
-            description = "Verifies PBKDF2-HMAC-SHA256 or legacy MD5 credentials (transparently upgrading MD5 on login).")
     public ResponseEntity<?> login(@Valid @RequestBody LoginRequest request, HttpServletRequest httpRequest) {
         AccountObject account = accountDao.confirmAccount(request.username().trim(), request.password());
         if (account == null) {
@@ -117,13 +114,11 @@ public class AuthController {
     }
 
     @GetMapping("/me")
-    @Operation(summary = "Get authenticated user profile and project permissions")
     public ResponseEntity<UserInfo> me(@AuthenticationPrincipal EzScrumUserPrincipal principal) {
         return ResponseEntity.ok(UserInfo.from(principal));
     }
 
     @PostMapping("/refresh")
-    @Operation(summary = "Refresh JWT token with latest account permissions")
     public ResponseEntity<LoginResponse> refresh(@AuthenticationPrincipal EzScrumUserPrincipal principal) {
         EzScrumUserPrincipal fresh = userDetailsService.loadPrincipalByAccountId(principal.getAccountId());
         if (fresh == null || !fresh.isEnabled()) {
@@ -139,7 +134,6 @@ public class AuthController {
     }
 
     @PutMapping("/password")
-    @Operation(summary = "Change the authenticated user's own password")
     public ResponseEntity<Void> changePassword(@AuthenticationPrincipal EzScrumUserPrincipal principal,
                                                @Valid @RequestBody ChangePasswordRequest request) {
         accountService.changeOwnPassword(principal.getAccountId(), request.currentPassword(), request.newPassword());

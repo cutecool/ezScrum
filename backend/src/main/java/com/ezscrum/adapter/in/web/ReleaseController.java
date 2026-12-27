@@ -18,7 +18,6 @@ import com.ezscrum.application.service.ReleaseService;
 import com.ezscrum.application.service.ReleaseService.ReleaseDto;
 import com.ezscrum.application.service.StoryService.StoryDto;
 
-import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.tags.Tag;
 import jakarta.validation.Valid;
 import jakarta.validation.constraints.NotBlank;
@@ -52,28 +51,24 @@ public class ReleaseController {
 
     @GetMapping
     @PreAuthorize("@ezAuth.hasProjectPermission(#projectId, 'releasePlan') or @ezAuth.canAccessProject(#projectId)")
-    @Operation(summary = "List all releases in a project ordered newest first")
     public List<ReleaseDto> listReleases(@PathVariable long projectId) {
         return releaseService.listReleases(projectId);
     }
 
     @GetMapping("/{releaseId}")
     @PreAuthorize("@ezAuth.hasProjectPermission(#projectId, 'releasePlan') or @ezAuth.canAccessProject(#projectId)")
-    @Operation(summary = "Get release details including matching sprint IDs")
     public ReleaseDto getRelease(@PathVariable long projectId, @PathVariable long releaseId) {
         return releaseService.getRelease(projectId, releaseId);
     }
 
     @GetMapping("/{releaseId}/stories")
     @PreAuthorize("@ezAuth.hasProjectPermission(#projectId, 'releasePlan') or @ezAuth.canAccessProject(#projectId)")
-    @Operation(summary = "List all stories belonging to sprints within this release")
     public List<StoryDto> listReleaseStories(@PathVariable long projectId, @PathVariable long releaseId) {
         return releaseService.listReleaseStories(projectId, releaseId);
     }
 
     @PostMapping
     @PreAuthorize("@ezAuth.hasProjectPermission(#projectId, 'releasePlan')")
-    @Operation(summary = "Create a new release")
     public ResponseEntity<ReleaseDto> createRelease(@PathVariable long projectId,
                                                     @Valid @RequestBody CreateReleaseRequest req) {
         ReleaseDto created = releaseService.createRelease(
@@ -83,7 +78,6 @@ public class ReleaseController {
 
     @PutMapping("/{releaseId}")
     @PreAuthorize("@ezAuth.hasProjectPermission(#projectId, 'releasePlan')")
-    @Operation(summary = "Update a release")
     public ReleaseDto updateRelease(@PathVariable long projectId,
                                     @PathVariable long releaseId,
                                     @Valid @RequestBody UpdateReleaseRequest req) {
@@ -93,7 +87,6 @@ public class ReleaseController {
 
     @DeleteMapping("/{releaseId}")
     @PreAuthorize("@ezAuth.hasProjectPermission(#projectId, 'releasePlan')")
-    @Operation(summary = "Delete a release")
     public ResponseEntity<Void> deleteRelease(@PathVariable long projectId, @PathVariable long releaseId) {
         releaseService.deleteRelease(projectId, releaseId);
         return ResponseEntity.noContent().build();

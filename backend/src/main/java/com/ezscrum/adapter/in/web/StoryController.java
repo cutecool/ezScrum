@@ -20,7 +20,6 @@ import com.ezscrum.infrastructure.security.EzScrumUserPrincipal;
 import com.ezscrum.application.service.StoryService;
 import com.ezscrum.application.service.StoryService.StoryDto;
 
-import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.tags.Tag;
 import jakarta.validation.Valid;
 import jakarta.validation.constraints.NotBlank;
@@ -63,7 +62,6 @@ public class StoryController {
 
     @GetMapping
     @PreAuthorize("@ezAuth.hasProjectPermission(#projectId, 'productBacklog') or @ezAuth.hasProjectPermission(#projectId, 'sprintBacklog')")
-    @Operation(summary = "List stories in a project (optionally filtered by sprintId or unassignedOnly)")
     public List<StoryDto> listStories(@PathVariable long projectId,
                                       @RequestParam(required = false) Long sprintId,
                                       @RequestParam(required = false) Boolean unassignedOnly) {
@@ -72,14 +70,12 @@ public class StoryController {
 
     @GetMapping("/{storyId}")
     @PreAuthorize("@ezAuth.hasProjectPermission(#projectId, 'productBacklog') or @ezAuth.hasProjectPermission(#projectId, 'sprintBacklog')")
-    @Operation(summary = "Get a single story with its tags and attachment metadata")
     public StoryDto getStory(@PathVariable long projectId, @PathVariable long storyId) {
         return storyService.getStory(projectId, storyId);
     }
 
     @PostMapping
     @PreAuthorize("@ezAuth.hasProjectPermission(#projectId, 'productBacklog')")
-    @Operation(summary = "Create a new story in the product backlog")
     public ResponseEntity<StoryDto> createStory(@PathVariable long projectId,
                                                 @Valid @RequestBody CreateStoryRequest req,
                                                 @AuthenticationPrincipal EzScrumUserPrincipal principal) {
@@ -100,7 +96,6 @@ public class StoryController {
 
     @PutMapping("/{storyId}")
     @PreAuthorize("@ezAuth.hasProjectPermission(#projectId, 'productBacklog') or @ezAuth.hasProjectPermission(#projectId, 'sprintBacklog')")
-    @Operation(summary = "Update an existing story and record change history")
     public StoryDto updateStory(@PathVariable long projectId,
                                 @PathVariable long storyId,
                                 @Valid @RequestBody UpdateStoryRequest req,
@@ -124,7 +119,6 @@ public class StoryController {
 
     @DeleteMapping("/{storyId}")
     @PreAuthorize("@ezAuth.hasProjectPermission(#projectId, 'productBacklog')")
-    @Operation(summary = "Delete a story")
     public ResponseEntity<Void> deleteStory(@PathVariable long projectId, @PathVariable long storyId) {
         storyService.deleteStory(projectId, storyId);
         return ResponseEntity.noContent().build();
@@ -132,14 +126,12 @@ public class StoryController {
 
     @PostMapping("/{storyId}/tags/{tagId}")
     @PreAuthorize("@ezAuth.hasProjectPermission(#projectId, 'productBacklog')")
-    @Operation(summary = "Attach a tag to a story")
     public StoryDto addTag(@PathVariable long projectId, @PathVariable long storyId, @PathVariable long tagId) {
         return storyService.addTag(projectId, storyId, tagId);
     }
 
     @DeleteMapping("/{storyId}/tags/{tagId}")
     @PreAuthorize("@ezAuth.hasProjectPermission(#projectId, 'productBacklog')")
-    @Operation(summary = "Detach a tag from a story")
     public StoryDto removeTag(@PathVariable long projectId, @PathVariable long storyId, @PathVariable long tagId) {
         return storyService.removeTag(projectId, storyId, tagId);
     }
