@@ -15,12 +15,12 @@ import org.springframework.http.MediaType;
 import org.springframework.test.web.servlet.MockMvc;
 import org.springframework.test.web.servlet.MvcResult;
 
-import com.ezscrum.adapter.out.persistence.AccountDao;
-import com.ezscrum.adapter.out.persistence.BaseDaoTest;
-import com.ezscrum.adapter.out.persistence.ProjectDao;
-import com.ezscrum.domain.enums.RoleEnum;
-import com.ezscrum.domain.model.AccountObject;
-import com.ezscrum.domain.model.ProjectObject;
+import com.ezscrum.account.adapter.out.persistence.AccountDao;
+import com.ezscrum.shared.adapter.out.persistence.BaseDaoTest;
+import com.ezscrum.project.adapter.out.persistence.ProjectDao;
+import com.ezscrum.account.domain.enums.RoleEnum;
+import com.ezscrum.account.domain.model.AccountObject;
+import com.ezscrum.project.domain.model.ProjectObject;
 import com.ezscrum.infrastructure.util.EncryptUtil;
 
 import tools.jackson.databind.JsonNode;

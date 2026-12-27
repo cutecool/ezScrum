@@ -2,8 +2,8 @@ package com.ezscrum.infrastructure.security;
 
 import java.util.Set;
 
-import com.ezscrum.domain.enums.RoleEnum;
-import com.ezscrum.domain.model.ScrumRole;
+import com.ezscrum.account.domain.enums.RoleEnum;
+import com.ezscrum.project.domain.model.ScrumRole;
 
 public record ProjectPermission(
         long projectId,

@@ -17,9 +17,9 @@ import org.springframework.http.MediaType;
 import org.springframework.test.context.TestPropertySource;
 import org.springframework.test.web.servlet.MockMvc;
 
-import com.ezscrum.adapter.out.persistence.AccountDao;
-import com.ezscrum.adapter.out.persistence.BaseDaoTest;
-import com.ezscrum.domain.model.AccountObject;
+import com.ezscrum.account.adapter.out.persistence.AccountDao;
+import com.ezscrum.shared.adapter.out.persistence.BaseDaoTest;
+import com.ezscrum.account.domain.model.AccountObject;
 
 @AutoConfigureMockMvc
 @TestPropertySource(properties = "ezscrum.security.basic-auth-enabled=true")

@@ -10,14 +10,14 @@ import org.springframework.security.core.userdetails.UsernameNotFoundException;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
-import com.ezscrum.adapter.out.persistence.AccountDao;
-import com.ezscrum.adapter.out.persistence.ProjectDao;
-import com.ezscrum.domain.enums.RoleEnum;
-import com.ezscrum.domain.model.AccountObject;
-import com.ezscrum.domain.model.ProjectObject;
-import com.ezscrum.domain.model.ProjectRole;
-import com.ezscrum.domain.model.ScrumRole;
-import com.ezscrum.domain.model.SystemRole;
+import com.ezscrum.account.adapter.out.persistence.AccountDao;
+import com.ezscrum.project.adapter.out.persistence.ProjectDao;
+import com.ezscrum.account.domain.enums.RoleEnum;
+import com.ezscrum.account.domain.model.AccountObject;
+import com.ezscrum.project.domain.model.ProjectObject;
+import com.ezscrum.account.domain.model.ProjectRole;
+import com.ezscrum.project.domain.model.ScrumRole;
+import com.ezscrum.account.domain.model.SystemRole;
 
 /**
  * Loads {@link EzScrumUserPrincipal} by aggregating {@code account}, {@code system},

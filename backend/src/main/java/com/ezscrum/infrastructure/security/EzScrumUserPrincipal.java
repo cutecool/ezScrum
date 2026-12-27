@@ -10,7 +10,7 @@ import org.springframework.security.core.GrantedAuthority;
 import org.springframework.security.core.authority.SimpleGrantedAuthority;
 import org.springframework.security.core.userdetails.UserDetails;
 
-import com.ezscrum.domain.enums.RoleEnum;
+import com.ezscrum.account.domain.enums.RoleEnum;
 
 public class EzScrumUserPrincipal implements UserDetails {
 
