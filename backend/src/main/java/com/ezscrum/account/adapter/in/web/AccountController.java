@@ -16,10 +16,21 @@ import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RestController;
 
+import com.ezscrum.account.application.service.AccountService.AccountDto;
+import com.ezscrum.account.application.usecase.AssignAccountProjectRoleUseCase;
+import com.ezscrum.account.application.usecase.CreateAccountUseCase;
+import com.ezscrum.account.application.usecase.DeleteAccountUseCase;
+import com.ezscrum.account.application.usecase.GetAccountUseCase;
+import com.ezscrum.account.application.usecase.ListAccountsUseCase;
+import com.ezscrum.account.application.usecase.RemoveAccountProjectRoleUseCase;
+import com.ezscrum.account.application.usecase.SetSystemAdminUseCase;
+import com.ezscrum.account.application.usecase.UpdateAccountUseCase;
 import com.ezscrum.account.domain.enums.RoleEnum;
 import com.ezscrum.infrastructure.security.EzScrumUserPrincipal;
-import com.ezscrum.account.application.service.AccountService;
-import com.ezscrum.account.application.service.AccountService.AccountDto;
+import com.ezscrum.shared.application.usecase.EmptyInput;
+import com.ezscrum.shared.application.usecase.ResultOutput;
+import com.ezscrum.shared.application.usecase.UsecaseException;
+import com.ezscrum.shared.application.usecase.VoidOutput;
 
 import io.swagger.v3.oas.annotations.tags.Tag;
 import jakarta.validation.Valid;
@@ -33,10 +44,31 @@ import jakarta.validation.constraints.Positive;
 @Tag(name = "Accounts", description = "System administrator account and role management")
 public class AccountController {
 
-    private final AccountService accountService;
+    private final ListAccountsUseCase listAccountsUseCase;
+    private final GetAccountUseCase getAccountUseCase;
+    private final CreateAccountUseCase createAccountUseCase;
+    private final UpdateAccountUseCase updateAccountUseCase;
+    private final DeleteAccountUseCase deleteAccountUseCase;
+    private final SetSystemAdminUseCase setSystemAdminUseCase;
+    private final AssignAccountProjectRoleUseCase assignAccountProjectRoleUseCase;
+    private final RemoveAccountProjectRoleUseCase removeAccountProjectRoleUseCase;
 
-    public AccountController(AccountService accountService) {
-        this.accountService = accountService;
+    public AccountController(ListAccountsUseCase listAccountsUseCase,
+                             GetAccountUseCase getAccountUseCase,
+                             CreateAccountUseCase createAccountUseCase,
+                             UpdateAccountUseCase updateAccountUseCase,
+                             DeleteAccountUseCase deleteAccountUseCase,
+                             SetSystemAdminUseCase setSystemAdminUseCase,
+                             AssignAccountProjectRoleUseCase assignAccountProjectRoleUseCase,
+                             RemoveAccountProjectRoleUseCase removeAccountProjectRoleUseCase) {
+        this.listAccountsUseCase = listAccountsUseCase;
+        this.getAccountUseCase = getAccountUseCase;
+        this.createAccountUseCase = createAccountUseCase;
+        this.updateAccountUseCase = updateAccountUseCase;
+        this.deleteAccountUseCase = deleteAccountUseCase;
+        this.setSystemAdminUseCase = setSystemAdminUseCase;
+        this.assignAccountProjectRoleUseCase = assignAccountProjectRoleUseCase;
+        this.removeAccountProjectRoleUseCase = removeAccountProjectRoleUseCase;
     }
 
     public record CreateAccountRequest(
@@ -68,62 +100,74 @@ public class AccountController {
     }
 
     @GetMapping
-    public List<AccountDto> listAccounts() {
-        return accountService.listAccounts();
+    public List<AccountDto> listAccounts() throws UsecaseException {
+        ResultOutput<List<AccountDto>> output = new ResultOutput<>();
+        listAccountsUseCase.execute(EmptyInput.INSTANCE, output);
+        return output.getResult();
     }
 
     @GetMapping("/{accountId}")
-    public AccountDto getAccount(@PathVariable long accountId) {
-        return accountService.getAccount(accountId);
+    public AccountDto getAccount(@PathVariable long accountId) throws UsecaseException {
+        ResultOutput<AccountDto> output = new ResultOutput<>();
+        getAccountUseCase.execute(new GetAccountUseCase.Input(accountId), output);
+        return output.getResult();
     }
 
     @PostMapping
-    public ResponseEntity<AccountDto> createAccount(@Valid @RequestBody CreateAccountRequest req) {
-        AccountDto created = accountService.createAccount(
+    public ResponseEntity<AccountDto> createAccount(@Valid @RequestBody CreateAccountRequest req) throws UsecaseException {
+        ResultOutput<AccountDto> output = new ResultOutput<>();
+        createAccountUseCase.execute(new CreateAccountUseCase.Input(
                 req.username(),
                 req.nickName(),
                 req.email(),
                 req.password(),
                 req.enable() == null || req.enable(),
                 Boolean.TRUE.equals(req.admin())
-        );
-        return ResponseEntity.status(HttpStatus.CREATED).body(created);
+        ), output);
+        return ResponseEntity.status(HttpStatus.CREATED).body(output.getResult());
     }
 
     @PutMapping("/{accountId}")
-    public AccountDto updateAccount(@PathVariable long accountId, @Valid @RequestBody UpdateAccountRequest req) {
-        return accountService.updateAccount(
-                accountId,
-                req.nickName(),
-                req.email(),
-                req.enable(),
-                req.password(),
-                req.admin()
-        );
+    public AccountDto updateAccount(@PathVariable long accountId,
+                                    @Valid @RequestBody UpdateAccountRequest req) throws UsecaseException {
+        ResultOutput<AccountDto> output = new ResultOutput<>();
+        updateAccountUseCase.execute(new UpdateAccountUseCase.Input(
+                accountId, req.nickName(), req.email(), req.enable(), req.password(), req.admin()
+        ), output);
+        return output.getResult();
     }
 
     @DeleteMapping("/{accountId}")
     public ResponseEntity<Void> deleteAccount(@PathVariable long accountId,
-                                              @AuthenticationPrincipal EzScrumUserPrincipal principal) {
-        accountService.deleteAccount(accountId, principal.getAccountId());
+                                              @AuthenticationPrincipal EzScrumUserPrincipal principal) throws UsecaseException {
+        deleteAccountUseCase.execute(new DeleteAccountUseCase.Input(accountId, principal.getAccountId()), VoidOutput.INSTANCE);
         return ResponseEntity.noContent().build();
     }
 
     @PutMapping("/{accountId}/system-role")
-    public AccountDto setSystemAdmin(@PathVariable long accountId, @Valid @RequestBody SystemRoleRequest req) {
-        return accountService.setSystemAdmin(accountId, req.admin());
+    public AccountDto setSystemAdmin(@PathVariable long accountId,
+                                     @Valid @RequestBody SystemRoleRequest req) throws UsecaseException {
+        ResultOutput<AccountDto> output = new ResultOutput<>();
+        setSystemAdminUseCase.execute(new SetSystemAdminUseCase.Input(accountId, req.admin()), output);
+        return output.getResult();
     }
 
     @PostMapping("/{accountId}/project-roles")
     public AccountDto assignProjectRole(@PathVariable long accountId,
-                                        @Valid @RequestBody AssignProjectRoleRequest req) {
-        return accountService.assignProjectRole(accountId, req.projectId(), req.role());
+                                        @Valid @RequestBody AssignProjectRoleRequest req) throws UsecaseException {
+        ResultOutput<AccountDto> output = new ResultOutput<>();
+        assignAccountProjectRoleUseCase.execute(
+                new AssignAccountProjectRoleUseCase.Input(accountId, req.projectId(), req.role()), output);
+        return output.getResult();
     }
 
     @DeleteMapping("/{accountId}/project-roles")
     public AccountDto removeProjectRole(@PathVariable long accountId,
                                         @RequestParam long projectId,
-                                        @RequestParam RoleEnum role) {
-        return accountService.removeProjectRole(accountId, projectId, role);
+                                        @RequestParam RoleEnum role) throws UsecaseException {
+        ResultOutput<AccountDto> output = new ResultOutput<>();
+        removeAccountProjectRoleUseCase.execute(
+                new RemoveAccountProjectRoleUseCase.Input(accountId, projectId, role), output);
+        return output.getResult();
     }
 }

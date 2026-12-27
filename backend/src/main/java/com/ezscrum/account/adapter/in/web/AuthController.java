@@ -16,12 +16,14 @@ import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
 
 import com.ezscrum.account.adapter.out.persistence.AccountDao;
+import com.ezscrum.account.application.usecase.ChangeOwnPasswordUseCase;
 import com.ezscrum.account.domain.model.AccountObject;
 import com.ezscrum.infrastructure.security.EzScrumUserDetailsService;
 import com.ezscrum.infrastructure.security.EzScrumUserPrincipal;
 import com.ezscrum.infrastructure.security.JwtTokenProvider;
 import com.ezscrum.infrastructure.security.ProjectPermission;
-import com.ezscrum.account.application.service.AccountService;
+import com.ezscrum.shared.application.usecase.UsecaseException;
+import com.ezscrum.shared.application.usecase.VoidOutput;
 
 import io.swagger.v3.oas.annotations.security.SecurityRequirements;
 import io.swagger.v3.oas.annotations.tags.Tag;
@@ -35,16 +37,16 @@ import jakarta.validation.constraints.NotBlank;
 public class AuthController {
 
     private final AccountDao accountDao;
-    private final AccountService accountService;
+    private final ChangeOwnPasswordUseCase changeOwnPasswordUseCase;
     private final EzScrumUserDetailsService userDetailsService;
     private final JwtTokenProvider jwtTokenProvider;
 
     public AuthController(AccountDao accountDao,
-                          AccountService accountService,
+                          ChangeOwnPasswordUseCase changeOwnPasswordUseCase,
                           EzScrumUserDetailsService userDetailsService,
                           JwtTokenProvider jwtTokenProvider) {
         this.accountDao = accountDao;
-        this.accountService = accountService;
+        this.changeOwnPasswordUseCase = changeOwnPasswordUseCase;
         this.userDetailsService = userDetailsService;
         this.jwtTokenProvider = jwtTokenProvider;
     }
@@ -135,8 +137,10 @@ public class AuthController {
 
     @PutMapping("/password")
     public ResponseEntity<Void> changePassword(@AuthenticationPrincipal EzScrumUserPrincipal principal,
-                                               @Valid @RequestBody ChangePasswordRequest request) {
-        accountService.changeOwnPassword(principal.getAccountId(), request.currentPassword(), request.newPassword());
+                                               @Valid @RequestBody ChangePasswordRequest request) throws UsecaseException {
+        changeOwnPasswordUseCase.execute(
+                new ChangeOwnPasswordUseCase.Input(principal.getAccountId(), request.currentPassword(), request.newPassword()),
+                VoidOutput.INSTANCE);
         return ResponseEntity.noContent().build();
     }
 }

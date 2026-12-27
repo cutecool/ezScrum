@@ -18,6 +18,8 @@ import org.springframework.web.bind.annotation.ExceptionHandler;
 import org.springframework.web.bind.annotation.RestControllerAdvice;
 import org.springframework.web.method.annotation.MethodArgumentTypeMismatchException;
 
+import com.ezscrum.shared.application.usecase.UsecaseException;
+import com.ezscrum.shared.application.usecase.exception.InvalidInputException;
 import com.ezscrum.shared.domain.exception.ConflictException;
 import com.ezscrum.shared.domain.exception.ResourceNotFoundException;
 
@@ -88,6 +90,24 @@ public class GlobalExceptionHandler {
         problem.setTitle("Forbidden");
         problem.setInstance(URI.create(request.getRequestURI()));
         return problem;
+    }
+
+    @ExceptionHandler(UsecaseException.class)
+    public ProblemDetail handleUsecaseException(UsecaseException ex, HttpServletRequest request) {
+        if (ex instanceof InvalidInputException) {
+            return handleBadRequest(ex, request);
+        }
+        Throwable cause = ex.getCause();
+        if (cause instanceof ResourceNotFoundException notFound) {
+            return handleNotFound(notFound, request);
+        }
+        if (cause instanceof ConflictException conflict) {
+            return handleConflict(conflict, request);
+        }
+        if (cause instanceof IllegalArgumentException badArg) {
+            return handleBadRequest(badArg, request);
+        }
+        return handleUnexpected(ex, request);
     }
 
     @ExceptionHandler(Exception.class)

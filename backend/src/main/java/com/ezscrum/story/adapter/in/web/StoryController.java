@@ -17,8 +17,17 @@ import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RestController;
 
 import com.ezscrum.infrastructure.security.EzScrumUserPrincipal;
-import com.ezscrum.story.application.service.StoryService;
+import com.ezscrum.shared.application.usecase.ResultOutput;
+import com.ezscrum.shared.application.usecase.UsecaseException;
+import com.ezscrum.shared.application.usecase.VoidOutput;
 import com.ezscrum.story.application.service.StoryService.StoryDto;
+import com.ezscrum.story.application.usecase.AddStoryTagUseCase;
+import com.ezscrum.story.application.usecase.CreateStoryUseCase;
+import com.ezscrum.story.application.usecase.DeleteStoryUseCase;
+import com.ezscrum.story.application.usecase.GetStoryUseCase;
+import com.ezscrum.story.application.usecase.ListStoriesUseCase;
+import com.ezscrum.story.application.usecase.RemoveStoryTagUseCase;
+import com.ezscrum.story.application.usecase.UpdateStoryUseCase;
 
 import io.swagger.v3.oas.annotations.tags.Tag;
 import jakarta.validation.Valid;
@@ -29,110 +38,86 @@ import jakarta.validation.constraints.NotBlank;
 @Tag(name = "Product Backlog (Stories)", description = "Story CRUD, sprint assignment, and tag attachment with batch N+1-free queries")
 public class StoryController {
 
-    private final StoryService storyService;
+    private final ListStoriesUseCase listStoriesUseCase;
+    private final GetStoryUseCase getStoryUseCase;
+    private final CreateStoryUseCase createStoryUseCase;
+    private final UpdateStoryUseCase updateStoryUseCase;
+    private final DeleteStoryUseCase deleteStoryUseCase;
+    private final AddStoryTagUseCase addStoryTagUseCase;
+    private final RemoveStoryTagUseCase removeStoryTagUseCase;
 
-    public StoryController(StoryService storyService) {
-        this.storyService = storyService;
+    public StoryController(ListStoriesUseCase listStoriesUseCase,
+                           GetStoryUseCase getStoryUseCase,
+                           CreateStoryUseCase createStoryUseCase,
+                           UpdateStoryUseCase updateStoryUseCase,
+                           DeleteStoryUseCase deleteStoryUseCase,
+                           AddStoryTagUseCase addStoryTagUseCase,
+                           RemoveStoryTagUseCase removeStoryTagUseCase) {
+        this.listStoriesUseCase = listStoriesUseCase;
+        this.getStoryUseCase = getStoryUseCase;
+        this.createStoryUseCase = createStoryUseCase;
+        this.updateStoryUseCase = updateStoryUseCase;
+        this.deleteStoryUseCase = deleteStoryUseCase;
+        this.addStoryTagUseCase = addStoryTagUseCase;
+        this.removeStoryTagUseCase = removeStoryTagUseCase;
     }
 
-    public record CreateStoryRequest(
-            @NotBlank(message = "name is required") String name,
-            Integer estimate,
-            Integer importance,
-            Integer value,
-            String notes,
-            String howToDemo,
-            Long sprintId,
-            List<Long> tagIds
-    ) {
-    }
-
-    public record UpdateStoryRequest(
-            String name,
-            Integer status,
-            Integer estimate,
-            Integer importance,
-            Integer value,
-            String notes,
-            String howToDemo,
-            Long sprintId,
-            Boolean updateSprint
-    ) {
-    }
+    public record CreateStoryRequest(@NotBlank(message = "name is required") String name, Integer estimate, Integer importance, Integer value, String notes, String howToDemo, Long sprintId, List<Long> tagIds) {}
+    public record UpdateStoryRequest(String name, Integer status, Integer estimate, Integer importance, Integer value, String notes, String howToDemo, Long sprintId, Boolean updateSprint) {}
 
     @GetMapping
     @PreAuthorize("@ezAuth.hasProjectPermission(#projectId, 'productBacklog') or @ezAuth.hasProjectPermission(#projectId, 'sprintBacklog')")
-    public List<StoryDto> listStories(@PathVariable long projectId,
-                                      @RequestParam(required = false) Long sprintId,
-                                      @RequestParam(required = false) Boolean unassignedOnly) {
-        return storyService.listStories(projectId, sprintId, unassignedOnly);
+    public List<StoryDto> listStories(@PathVariable long projectId, @RequestParam(required = false) Long sprintId, @RequestParam(required = false) Boolean unassignedOnly) throws UsecaseException {
+        ResultOutput<List<StoryDto>> output = new ResultOutput<>();
+        listStoriesUseCase.execute(new ListStoriesUseCase.Input(projectId, sprintId, unassignedOnly), output);
+        return output.getResult();
     }
 
     @GetMapping("/{storyId}")
     @PreAuthorize("@ezAuth.hasProjectPermission(#projectId, 'productBacklog') or @ezAuth.hasProjectPermission(#projectId, 'sprintBacklog')")
-    public StoryDto getStory(@PathVariable long projectId, @PathVariable long storyId) {
-        return storyService.getStory(projectId, storyId);
+    public StoryDto getStory(@PathVariable long projectId, @PathVariable long storyId) throws UsecaseException {
+        ResultOutput<StoryDto> output = new ResultOutput<>();
+        getStoryUseCase.execute(new GetStoryUseCase.Input(projectId, storyId), output);
+        return output.getResult();
     }
 
     @PostMapping
     @PreAuthorize("@ezAuth.hasProjectPermission(#projectId, 'productBacklog')")
-    public ResponseEntity<StoryDto> createStory(@PathVariable long projectId,
-                                                @Valid @RequestBody CreateStoryRequest req,
-                                                @AuthenticationPrincipal EzScrumUserPrincipal principal) {
-        StoryDto created = storyService.createStory(
-                projectId,
-                req.name(),
-                req.estimate(),
-                req.importance(),
-                req.value(),
-                req.notes(),
-                req.howToDemo(),
-                req.sprintId(),
-                req.tagIds(),
-                principal.getAccountId()
-        );
-        return ResponseEntity.status(HttpStatus.CREATED).body(created);
+    public ResponseEntity<StoryDto> createStory(@PathVariable long projectId, @Valid @RequestBody CreateStoryRequest req, @AuthenticationPrincipal EzScrumUserPrincipal principal) throws UsecaseException {
+        ResultOutput<StoryDto> output = new ResultOutput<>();
+        createStoryUseCase.execute(new CreateStoryUseCase.Input(projectId, req.name(), req.estimate(), req.importance(), req.value(), req.notes(), req.howToDemo(), req.sprintId(), req.tagIds(), principal.getAccountId()), output);
+        return ResponseEntity.status(HttpStatus.CREATED).body(output.getResult());
     }
 
     @PutMapping("/{storyId}")
     @PreAuthorize("@ezAuth.hasProjectPermission(#projectId, 'productBacklog') or @ezAuth.hasProjectPermission(#projectId, 'sprintBacklog')")
-    public StoryDto updateStory(@PathVariable long projectId,
-                                @PathVariable long storyId,
-                                @Valid @RequestBody UpdateStoryRequest req,
-                                @AuthenticationPrincipal EzScrumUserPrincipal principal) {
+    public StoryDto updateStory(@PathVariable long projectId, @PathVariable long storyId, @Valid @RequestBody UpdateStoryRequest req, @AuthenticationPrincipal EzScrumUserPrincipal principal) throws UsecaseException {
         boolean updateSprint = Boolean.TRUE.equals(req.updateSprint()) || req.sprintId() != null;
-        return storyService.updateStory(
-                projectId,
-                storyId,
-                req.name(),
-                req.status(),
-                req.estimate(),
-                req.importance(),
-                req.value(),
-                req.notes(),
-                req.howToDemo(),
-                req.sprintId(),
-                updateSprint,
-                principal.getAccountId()
-        );
+        ResultOutput<StoryDto> output = new ResultOutput<>();
+        updateStoryUseCase.execute(new UpdateStoryUseCase.Input(projectId, storyId, req.name(), req.status(), req.estimate(), req.importance(), req.value(), req.notes(), req.howToDemo(), req.sprintId(), updateSprint, principal.getAccountId()), output);
+        return output.getResult();
     }
 
     @DeleteMapping("/{storyId}")
     @PreAuthorize("@ezAuth.hasProjectPermission(#projectId, 'productBacklog')")
-    public ResponseEntity<Void> deleteStory(@PathVariable long projectId, @PathVariable long storyId) {
-        storyService.deleteStory(projectId, storyId);
+    public ResponseEntity<Void> deleteStory(@PathVariable long projectId, @PathVariable long storyId) throws UsecaseException {
+        deleteStoryUseCase.execute(new DeleteStoryUseCase.Input(projectId, storyId), VoidOutput.INSTANCE);
         return ResponseEntity.noContent().build();
     }
 
     @PostMapping("/{storyId}/tags/{tagId}")
     @PreAuthorize("@ezAuth.hasProjectPermission(#projectId, 'productBacklog')")
-    public StoryDto addTag(@PathVariable long projectId, @PathVariable long storyId, @PathVariable long tagId) {
-        return storyService.addTag(projectId, storyId, tagId);
+    public StoryDto addTag(@PathVariable long projectId, @PathVariable long storyId, @PathVariable long tagId) throws UsecaseException {
+        ResultOutput<StoryDto> output = new ResultOutput<>();
+        addStoryTagUseCase.execute(new AddStoryTagUseCase.Input(projectId, storyId, tagId), output);
+        return output.getResult();
     }
 
     @DeleteMapping("/{storyId}/tags/{tagId}")
     @PreAuthorize("@ezAuth.hasProjectPermission(#projectId, 'productBacklog')")
-    public StoryDto removeTag(@PathVariable long projectId, @PathVariable long storyId, @PathVariable long tagId) {
-        return storyService.removeTag(projectId, storyId, tagId);
+    public StoryDto removeTag(@PathVariable long projectId, @PathVariable long storyId, @PathVariable long tagId) throws UsecaseException {
+        ResultOutput<StoryDto> output = new ResultOutput<>();
+        removeStoryTagUseCase.execute(new RemoveStoryTagUseCase.Input(projectId, storyId, tagId), output);
+        return output.getResult();
     }
 }

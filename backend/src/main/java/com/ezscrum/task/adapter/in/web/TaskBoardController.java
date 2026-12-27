@@ -1,10 +1,5 @@
 package com.ezscrum.task.adapter.in.web;
 
-import java.util.ArrayList;
-import java.util.HashMap;
-import java.util.List;
-import java.util.Map;
-
 import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PathVariable;
@@ -12,19 +7,10 @@ import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RestController;
 
-import com.ezscrum.task.adapter.out.persistence.TaskDao;
-import com.ezscrum.task.domain.enums.TaskStatus;
-import com.ezscrum.shared.domain.exception.DaoCheckException;
-import com.ezscrum.account.domain.model.AccountObject;
-import com.ezscrum.task.domain.model.TaskObject;
-import com.ezscrum.project.application.service.ProjectService;
-import com.ezscrum.project.application.service.ProjectService.ProjectMemberDto;
-import com.ezscrum.sprint.application.service.SprintService;
-import com.ezscrum.sprint.application.service.SprintService.SprintDto;
-import com.ezscrum.story.application.service.StoryService;
-import com.ezscrum.story.application.service.StoryService.StoryDto;
-import com.ezscrum.task.application.service.TaskService;
-import com.ezscrum.task.application.service.TaskService.TaskDto;
+import com.ezscrum.shared.application.usecase.ResultOutput;
+import com.ezscrum.shared.application.usecase.UsecaseException;
+import com.ezscrum.task.application.usecase.GetTaskBoardUseCase;
+import com.ezscrum.task.application.usecase.GetTaskBoardUseCase.TaskBoardResponse;
 
 import io.swagger.v3.oas.annotations.tags.Tag;
 
@@ -33,84 +19,19 @@ import io.swagger.v3.oas.annotations.tags.Tag;
 @Tag(name = "TaskBoard", description = "Sprint TaskBoard view with stories, status-grouped tasks, and handler filter")
 public class TaskBoardController {
 
-    private final SprintService sprintService;
-    private final StoryService storyService;
-    private final TaskService taskService;
-    private final TaskDao taskDao;
-    private final ProjectService projectService;
+    private final GetTaskBoardUseCase getTaskBoardUseCase;
 
-    public TaskBoardController(SprintService sprintService,
-                               StoryService storyService,
-                               TaskService taskService,
-                               TaskDao taskDao,
-                               ProjectService projectService) {
-        this.sprintService = sprintService;
-        this.storyService = storyService;
-        this.taskService = taskService;
-        this.taskDao = taskDao;
-        this.projectService = projectService;
-    }
-
-    public record StoryBoardRow(
-            StoryDto story,
-            List<TaskDto> notCheckedOut,
-            List<TaskDto> checkedOut,
-            List<TaskDto> done
-    ) {
-    }
-
-    public record TaskBoardResponse(
-            SprintDto sprint,
-            List<ProjectMemberDto> handlers,
-            List<StoryBoardRow> rows
-    ) {
+    public TaskBoardController(GetTaskBoardUseCase getTaskBoardUseCase) {
+        this.getTaskBoardUseCase = getTaskBoardUseCase;
     }
 
     @GetMapping
     @PreAuthorize("@ezAuth.hasProjectPermission(#projectId, 'taskboard')")
     public TaskBoardResponse getTaskBoard(@PathVariable long projectId,
                                           @RequestParam(required = false) Long sprintId,
-                                          @RequestParam(required = false) Long handlerId) {
-        SprintDto sprint = (sprintId != null && sprintId > 0)
-                ? sprintService.getSprint(projectId, sprintId)
-                : sprintService.getCurrentOrLatestSprint(projectId);
-
-        List<StoryDto> stories = storyService.listStories(projectId, sprint.id(), false);
-        Map<Long, AccountObject> accountCache = new HashMap<>();
-        List<StoryBoardRow> rows = new ArrayList<>();
-
-        for (StoryDto story : stories) {
-            List<TaskDto> notCheckedOut = new ArrayList<>();
-            List<TaskDto> checkedOut = new ArrayList<>();
-            List<TaskDto> done = new ArrayList<>();
-            try {
-                for (TaskObject t : taskDao.getTasksByStoryId(story.id())) {
-                    TaskDto dto = taskService.toDto(t, accountCache);
-                    if (handlerId != null && handlerId > 0 && !matchesHandler(dto, handlerId)) {
-                        continue;
-                    }
-                    if (dto.status() == TaskStatus.DONE) {
-                        done.add(dto);
-                    } else if (dto.status() == TaskStatus.CHECKOUT) {
-                        checkedOut.add(dto);
-                    } else {
-                        notCheckedOut.add(dto);
-                    }
-                }
-            } catch (DaoCheckException e) {
-                throw new IllegalStateException("Failed to load tasks for story " + story.id(), e);
-            }
-            rows.add(new StoryBoardRow(story, notCheckedOut, checkedOut, done));
-        }
-
-        List<ProjectMemberDto> handlers = projectService.listWorkers(projectId);
-        return new TaskBoardResponse(sprint, handlers, rows);
-    }
-
-    private static boolean matchesHandler(TaskDto task, long handlerId) {
-        if (task.handlerId() == handlerId) {
-            return true;
-        }
-        return task.partners().stream().anyMatch(p -> p.accountId() == handlerId);
+                                          @RequestParam(required = false) Long handlerId) throws UsecaseException {
+        ResultOutput<TaskBoardResponse> output = new ResultOutput<>();
+        getTaskBoardUseCase.execute(new GetTaskBoardUseCase.Input(projectId, sprintId, handlerId), output);
+        return output.getResult();
     }
 }

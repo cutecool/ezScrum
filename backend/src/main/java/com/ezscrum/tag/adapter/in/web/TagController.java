@@ -14,8 +14,14 @@ import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
 
-import com.ezscrum.tag.application.service.TagService;
+import com.ezscrum.shared.application.usecase.ResultOutput;
+import com.ezscrum.shared.application.usecase.UsecaseException;
+import com.ezscrum.shared.application.usecase.VoidOutput;
 import com.ezscrum.tag.application.service.TagService.TagDto;
+import com.ezscrum.tag.application.usecase.CreateTagUseCase;
+import com.ezscrum.tag.application.usecase.DeleteTagUseCase;
+import com.ezscrum.tag.application.usecase.ListTagsUseCase;
+import com.ezscrum.tag.application.usecase.UpdateTagUseCase;
 
 import io.swagger.v3.oas.annotations.tags.Tag;
 import jakarta.validation.Valid;
@@ -26,39 +32,49 @@ import jakarta.validation.constraints.NotBlank;
 @Tag(name = "Tags", description = "Project tag management")
 public class TagController {
 
-    private final TagService tagService;
+    private final ListTagsUseCase listTagsUseCase;
+    private final CreateTagUseCase createTagUseCase;
+    private final UpdateTagUseCase updateTagUseCase;
+    private final DeleteTagUseCase deleteTagUseCase;
 
-    public TagController(TagService tagService) {
-        this.tagService = tagService;
+    public TagController(ListTagsUseCase listTagsUseCase, CreateTagUseCase createTagUseCase,
+                         UpdateTagUseCase updateTagUseCase, DeleteTagUseCase deleteTagUseCase) {
+        this.listTagsUseCase = listTagsUseCase;
+        this.createTagUseCase = createTagUseCase;
+        this.updateTagUseCase = updateTagUseCase;
+        this.deleteTagUseCase = deleteTagUseCase;
     }
 
-    public record TagRequest(@NotBlank(message = "name is required") String name) {
-    }
+    public record TagRequest(@NotBlank(message = "name is required") String name) {}
 
     @GetMapping
     @PreAuthorize("@ezAuth.hasProjectPermission(#projectId, 'productBacklog')")
-    public List<TagDto> listTags(@PathVariable long projectId) {
-        return tagService.listTags(projectId);
+    public List<TagDto> listTags(@PathVariable long projectId) throws UsecaseException {
+        ResultOutput<List<TagDto>> output = new ResultOutput<>();
+        listTagsUseCase.execute(new ListTagsUseCase.Input(projectId), output);
+        return output.getResult();
     }
 
     @PostMapping
     @PreAuthorize("@ezAuth.hasProjectPermission(#projectId, 'productBacklog')")
-    public ResponseEntity<TagDto> createTag(@PathVariable long projectId, @Valid @RequestBody TagRequest req) {
-        return ResponseEntity.status(HttpStatus.CREATED).body(tagService.createTag(projectId, req.name()));
+    public ResponseEntity<TagDto> createTag(@PathVariable long projectId, @Valid @RequestBody TagRequest req) throws UsecaseException {
+        ResultOutput<TagDto> output = new ResultOutput<>();
+        createTagUseCase.execute(new CreateTagUseCase.Input(projectId, req.name()), output);
+        return ResponseEntity.status(HttpStatus.CREATED).body(output.getResult());
     }
 
     @PutMapping("/{tagId}")
     @PreAuthorize("@ezAuth.hasProjectPermission(#projectId, 'productBacklog')")
-    public TagDto updateTag(@PathVariable long projectId,
-                            @PathVariable long tagId,
-                            @Valid @RequestBody TagRequest req) {
-        return tagService.updateTag(projectId, tagId, req.name());
+    public TagDto updateTag(@PathVariable long projectId, @PathVariable long tagId, @Valid @RequestBody TagRequest req) throws UsecaseException {
+        ResultOutput<TagDto> output = new ResultOutput<>();
+        updateTagUseCase.execute(new UpdateTagUseCase.Input(projectId, tagId, req.name()), output);
+        return output.getResult();
     }
 
     @DeleteMapping("/{tagId}")
     @PreAuthorize("@ezAuth.hasProjectPermission(#projectId, 'productBacklog')")
-    public ResponseEntity<Void> deleteTag(@PathVariable long projectId, @PathVariable long tagId) {
-        tagService.deleteTag(projectId, tagId);
+    public ResponseEntity<Void> deleteTag(@PathVariable long projectId, @PathVariable long tagId) throws UsecaseException {
+        deleteTagUseCase.execute(new DeleteTagUseCase.Input(projectId, tagId), VoidOutput.INSTANCE);
         return ResponseEntity.noContent().build();
     }
 }

@@ -20,11 +20,17 @@ import org.springframework.web.bind.annotation.RequestPart;
 import org.springframework.web.bind.annotation.RestController;
 import org.springframework.web.multipart.MultipartFile;
 
-import com.ezscrum.shared.domain.enums.IssueType;
-import com.ezscrum.infrastructure.security.EzScrumUserPrincipal;
-import com.ezscrum.attachfile.application.service.AttachFileService;
 import com.ezscrum.attachfile.application.service.AttachFileService.AttachFileDownload;
 import com.ezscrum.attachfile.application.service.AttachFileService.AttachFileDto;
+import com.ezscrum.attachfile.application.usecase.DeleteAttachFileUseCase;
+import com.ezscrum.attachfile.application.usecase.DownloadAttachFileUseCase;
+import com.ezscrum.attachfile.application.usecase.ListAttachFilesUseCase;
+import com.ezscrum.attachfile.application.usecase.UploadAttachFileUseCase;
+import com.ezscrum.infrastructure.security.EzScrumUserPrincipal;
+import com.ezscrum.shared.application.usecase.ResultOutput;
+import com.ezscrum.shared.application.usecase.UsecaseException;
+import com.ezscrum.shared.application.usecase.VoidOutput;
+import com.ezscrum.shared.domain.enums.IssueType;
 
 import io.swagger.v3.oas.annotations.tags.Tag;
 
@@ -33,27 +39,34 @@ import io.swagger.v3.oas.annotations.tags.Tag;
 @Tag(name = "Attachments", description = "Story and Task attachment upload, metadata listing, and streaming download")
 public class AttachFileController {
 
-    private final AttachFileService attachFileService;
+    private final ListAttachFilesUseCase listAttachFilesUseCase;
+    private final UploadAttachFileUseCase uploadAttachFileUseCase;
+    private final DownloadAttachFileUseCase downloadAttachFileUseCase;
+    private final DeleteAttachFileUseCase deleteAttachFileUseCase;
 
-    public AttachFileController(AttachFileService attachFileService) {
-        this.attachFileService = attachFileService;
+    public AttachFileController(ListAttachFilesUseCase listAttachFilesUseCase,
+                                UploadAttachFileUseCase uploadAttachFileUseCase,
+                                DownloadAttachFileUseCase downloadAttachFileUseCase,
+                                DeleteAttachFileUseCase deleteAttachFileUseCase) {
+        this.listAttachFilesUseCase = listAttachFilesUseCase;
+        this.uploadAttachFileUseCase = uploadAttachFileUseCase;
+        this.downloadAttachFileUseCase = downloadAttachFileUseCase;
+        this.deleteAttachFileUseCase = deleteAttachFileUseCase;
     }
 
     @GetMapping
     @PreAuthorize("@ezAuth.canAccessProject(#projectId)")
-    public List<AttachFileDto> listByIssue(@PathVariable long projectId,
-                                           @RequestParam IssueType issueType,
-                                           @RequestParam long issueId) {
-        return attachFileService.listByIssue(projectId, issueType, issueId);
+    public List<AttachFileDto> listByIssue(@PathVariable long projectId, @RequestParam IssueType issueType, @RequestParam long issueId) throws UsecaseException {
+        ResultOutput<List<AttachFileDto>> output = new ResultOutput<>();
+        listAttachFilesUseCase.execute(new ListAttachFilesUseCase.Input(projectId, issueType, issueId), output);
+        return output.getResult();
     }
 
     @PostMapping(consumes = MediaType.MULTIPART_FORM_DATA_VALUE)
     @PreAuthorize("@ezAuth.hasProjectPermission(#projectId, 'productBacklog') or @ezAuth.hasProjectPermission(#projectId, 'sprintBacklog')")
-    public ResponseEntity<AttachFileDto> upload(@PathVariable long projectId,
-                                                @RequestParam IssueType issueType,
-                                                @RequestParam long issueId,
-                                                @RequestPart("file") MultipartFile file,
-                                                @AuthenticationPrincipal EzScrumUserPrincipal principal) {
+    public ResponseEntity<AttachFileDto> upload(@PathVariable long projectId, @RequestParam IssueType issueType,
+                                                @RequestParam long issueId, @RequestPart("file") MultipartFile file,
+                                                @AuthenticationPrincipal EzScrumUserPrincipal principal) throws UsecaseException {
         if (file == null || file.isEmpty()) {
             throw new IllegalArgumentException("Uploaded file must not be empty");
         }
@@ -63,17 +76,18 @@ public class AttachFileController {
         } catch (java.io.IOException e) {
             throw new IllegalStateException("Failed to read uploaded file: " + e.getMessage(), e);
         }
-        AttachFileDto dto = attachFileService.upload(
-                projectId, issueType, issueId,
-                file.getOriginalFilename(), file.getContentType(), bytes,
-                principal.getAccountId());
-        return ResponseEntity.status(HttpStatus.CREATED).body(dto);
+        ResultOutput<AttachFileDto> output = new ResultOutput<>();
+        uploadAttachFileUseCase.execute(new UploadAttachFileUseCase.Input(
+                projectId, issueType, issueId, file.getOriginalFilename(), file.getContentType(), bytes, principal.getAccountId()), output);
+        return ResponseEntity.status(HttpStatus.CREATED).body(output.getResult());
     }
 
     @GetMapping("/{attachFileId}/download")
     @PreAuthorize("@ezAuth.canAccessProject(#projectId)")
-    public ResponseEntity<byte[]> download(@PathVariable long projectId, @PathVariable long attachFileId) {
-        AttachFileDownload payload = attachFileService.download(projectId, attachFileId);
+    public ResponseEntity<byte[]> download(@PathVariable long projectId, @PathVariable long attachFileId) throws UsecaseException {
+        ResultOutput<AttachFileDownload> output = new ResultOutput<>();
+        downloadAttachFileUseCase.execute(new DownloadAttachFileUseCase.Input(projectId, attachFileId), output);
+        AttachFileDownload payload = output.getResult();
         MediaType mediaType;
         try {
             mediaType = MediaType.parseMediaType(payload.contentType());
@@ -92,8 +106,8 @@ public class AttachFileController {
 
     @DeleteMapping("/{attachFileId}")
     @PreAuthorize("@ezAuth.hasProjectPermission(#projectId, 'productBacklog') or @ezAuth.hasProjectPermission(#projectId, 'sprintBacklog')")
-    public ResponseEntity<Void> delete(@PathVariable long projectId, @PathVariable long attachFileId) {
-        attachFileService.delete(projectId, attachFileId);
+    public ResponseEntity<Void> delete(@PathVariable long projectId, @PathVariable long attachFileId) throws UsecaseException {
+        deleteAttachFileUseCase.execute(new DeleteAttachFileUseCase.Input(projectId, attachFileId), VoidOutput.INSTANCE);
         return ResponseEntity.noContent().build();
     }
 }

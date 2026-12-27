@@ -1,8 +1,6 @@
 package com.ezscrum.report.adapter.in.web;
 
 import java.nio.charset.StandardCharsets;
-import java.util.ArrayList;
-import java.util.List;
 
 import org.springframework.http.ContentDisposition;
 import org.springframework.http.HttpHeaders;
@@ -20,13 +18,19 @@ import org.springframework.web.bind.annotation.RestController;
 import org.springframework.web.multipart.MultipartFile;
 
 import com.ezscrum.infrastructure.security.EzScrumUserPrincipal;
-import com.ezscrum.report.application.service.ReportService;
 import com.ezscrum.report.application.service.ReportService.BurndownReportDto;
 import com.ezscrum.report.application.service.ReportService.ReleaseBurndownReportDto;
 import com.ezscrum.report.application.service.ReportService.RemainingWorkSummaryDto;
 import com.ezscrum.report.application.service.ReportService.ScheduleReportDto;
-import com.ezscrum.story.application.service.StoryService;
-import com.ezscrum.story.application.service.StoryService.StoryDto;
+import com.ezscrum.report.application.usecase.ExportStoriesCsvUseCase;
+import com.ezscrum.report.application.usecase.GetBurndownReportUseCase;
+import com.ezscrum.report.application.usecase.GetReleaseBurndownReportUseCase;
+import com.ezscrum.report.application.usecase.GetRemainingWorkReportUseCase;
+import com.ezscrum.report.application.usecase.GetScheduleReportUseCase;
+import com.ezscrum.report.application.usecase.ImportStoriesCsvUseCase;
+import com.ezscrum.report.application.usecase.ImportStoriesCsvUseCase.ImportStoriesResponse;
+import com.ezscrum.shared.application.usecase.ResultOutput;
+import com.ezscrum.shared.application.usecase.UsecaseException;
 
 import io.swagger.v3.oas.annotations.tags.Tag;
 
@@ -35,66 +39,65 @@ import io.swagger.v3.oas.annotations.tags.Tag;
 @Tag(name = "Reports & Export", description = "Burndown charts, Remaining Work, Schedule reports, and Story CSV import/export")
 public class ReportController {
 
-    private final ReportService reportService;
-    private final StoryService storyService;
+    private final GetBurndownReportUseCase getBurndownReportUseCase;
+    private final GetReleaseBurndownReportUseCase getReleaseBurndownReportUseCase;
+    private final GetRemainingWorkReportUseCase getRemainingWorkReportUseCase;
+    private final GetScheduleReportUseCase getScheduleReportUseCase;
+    private final ExportStoriesCsvUseCase exportStoriesCsvUseCase;
+    private final ImportStoriesCsvUseCase importStoriesCsvUseCase;
 
-    public ReportController(ReportService reportService, StoryService storyService) {
-        this.reportService = reportService;
-        this.storyService = storyService;
-    }
-
-    public record ImportStoriesResponse(int importedCount, List<StoryDto> stories) {
+    public ReportController(GetBurndownReportUseCase getBurndownReportUseCase,
+                            GetReleaseBurndownReportUseCase getReleaseBurndownReportUseCase,
+                            GetRemainingWorkReportUseCase getRemainingWorkReportUseCase,
+                            GetScheduleReportUseCase getScheduleReportUseCase,
+                            ExportStoriesCsvUseCase exportStoriesCsvUseCase,
+                            ImportStoriesCsvUseCase importStoriesCsvUseCase) {
+        this.getBurndownReportUseCase = getBurndownReportUseCase;
+        this.getReleaseBurndownReportUseCase = getReleaseBurndownReportUseCase;
+        this.getRemainingWorkReportUseCase = getRemainingWorkReportUseCase;
+        this.getScheduleReportUseCase = getScheduleReportUseCase;
+        this.exportStoriesCsvUseCase = exportStoriesCsvUseCase;
+        this.importStoriesCsvUseCase = importStoriesCsvUseCase;
     }
 
     @GetMapping("/burndown")
     @PreAuthorize("@ezAuth.hasProjectPermission(#projectId, 'report') or @ezAuth.hasProjectPermission(#projectId, 'taskboard')")
-    public BurndownReportDto getBurndown(@PathVariable long projectId,
-                                         @RequestParam(required = false) Long sprintId,
-                                         @RequestParam(defaultValue = "story") String type) {
-        return reportService.getBurndownReport(projectId, sprintId, type);
+    public BurndownReportDto getBurndown(@PathVariable long projectId, @RequestParam(required = false) Long sprintId, @RequestParam(defaultValue = "story") String type) throws UsecaseException {
+        ResultOutput<BurndownReportDto> output = new ResultOutput<>();
+        getBurndownReportUseCase.execute(new GetBurndownReportUseCase.Input(projectId, sprintId, type), output);
+        return output.getResult();
     }
 
     @GetMapping("/release-burndown")
     @PreAuthorize("@ezAuth.hasProjectPermission(#projectId, 'report') or @ezAuth.hasProjectPermission(#projectId, 'releasePlan')")
-    public ReleaseBurndownReportDto getReleaseBurndown(@PathVariable long projectId,
-                                                       @RequestParam long releaseId) {
-        return reportService.getReleaseBurndownReport(projectId, releaseId);
+    public ReleaseBurndownReportDto getReleaseBurndown(@PathVariable long projectId, @RequestParam long releaseId) throws UsecaseException {
+        ResultOutput<ReleaseBurndownReportDto> output = new ResultOutput<>();
+        getReleaseBurndownReportUseCase.execute(new GetReleaseBurndownReportUseCase.Input(projectId, releaseId), output);
+        return output.getResult();
     }
 
     @GetMapping("/remaining-work")
     @PreAuthorize("@ezAuth.hasProjectPermission(#projectId, 'report')")
-    public RemainingWorkSummaryDto getRemainingWork(@PathVariable long projectId,
-                                                    @RequestParam(required = false) Long sprintId,
-                                                    @RequestParam(defaultValue = "story") String category) {
-        return reportService.getRemainingWorkReport(projectId, sprintId, category);
+    public RemainingWorkSummaryDto getRemainingWork(@PathVariable long projectId, @RequestParam(required = false) Long sprintId, @RequestParam(defaultValue = "story") String category) throws UsecaseException {
+        ResultOutput<RemainingWorkSummaryDto> output = new ResultOutput<>();
+        getRemainingWorkReportUseCase.execute(new GetRemainingWorkReportUseCase.Input(projectId, sprintId, category), output);
+        return output.getResult();
     }
 
     @GetMapping("/schedule")
     @PreAuthorize("@ezAuth.hasProjectPermission(#projectId, 'report')")
-    public ScheduleReportDto getSchedule(@PathVariable long projectId,
-                                         @RequestParam(required = false) Long sprintId) {
-        return reportService.getScheduleReport(projectId, sprintId);
+    public ScheduleReportDto getSchedule(@PathVariable long projectId, @RequestParam(required = false) Long sprintId) throws UsecaseException {
+        ResultOutput<ScheduleReportDto> output = new ResultOutput<>();
+        getScheduleReportUseCase.execute(new GetScheduleReportUseCase.Input(projectId, sprintId), output);
+        return output.getResult();
     }
 
     @GetMapping(value = "/stories/export", produces = "text/csv;charset=UTF-8")
     @PreAuthorize("@ezAuth.hasProjectPermission(#projectId, 'productBacklog') or @ezAuth.hasProjectPermission(#projectId, 'report')")
-    public ResponseEntity<byte[]> exportStoriesCsv(@PathVariable long projectId) {
-        List<StoryDto> stories = storyService.listStories(projectId, null, false);
-        StringBuilder sb = new StringBuilder();
-        sb.append('\uFEFF'); // UTF-8 BOM for Excel
-        sb.append("StoryId,Name,Status,Estimate,Importance,Value,SprintId,Notes,HowToDemo\r\n");
-        for (StoryDto s : stories) {
-            sb.append(s.storyId()).append(',')
-                    .append(csvEscape(s.name())).append(',')
-                    .append(csvEscape(s.statusLabel())).append(',')
-                    .append(s.estimate()).append(',')
-                    .append(s.importance()).append(',')
-                    .append(s.value()).append(',')
-                    .append(s.sprintId() != null ? s.sprintId() : "").append(',')
-                    .append(csvEscape(s.notes())).append(',')
-                    .append(csvEscape(s.howToDemo())).append("\r\n");
-        }
-        byte[] bytes = sb.toString().getBytes(StandardCharsets.UTF_8);
+    public ResponseEntity<byte[]> exportStoriesCsv(@PathVariable long projectId) throws UsecaseException {
+        ResultOutput<byte[]> output = new ResultOutput<>();
+        exportStoriesCsvUseCase.execute(new ExportStoriesCsvUseCase.Input(projectId), output);
+        byte[] bytes = output.getResult();
         ContentDisposition disposition = ContentDisposition.attachment()
                 .filename("stories-project-" + projectId + ".csv", StandardCharsets.UTF_8)
                 .build();
@@ -107,95 +110,18 @@ public class ReportController {
 
     @PostMapping(value = "/stories/import", consumes = MediaType.MULTIPART_FORM_DATA_VALUE)
     @PreAuthorize("@ezAuth.hasProjectPermission(#projectId, 'productBacklog')")
-    public ImportStoriesResponse importStoriesCsv(@PathVariable long projectId,
-                                                  @RequestPart("file") MultipartFile file,
-                                                  @AuthenticationPrincipal EzScrumUserPrincipal principal) {
+    public ImportStoriesResponse importStoriesCsv(@PathVariable long projectId, @RequestPart("file") MultipartFile file, @AuthenticationPrincipal EzScrumUserPrincipal principal) throws UsecaseException {
         if (file == null || file.isEmpty()) {
             throw new IllegalArgumentException("CSV file must not be empty");
         }
-        String text;
+        byte[] bytes;
         try {
-            text = new String(file.getBytes(), StandardCharsets.UTF_8);
+            bytes = file.getBytes();
         } catch (java.io.IOException e) {
             throw new IllegalStateException("Failed to read CSV file: " + e.getMessage(), e);
         }
-        if (text.startsWith("\uFEFF")) {
-            text = text.substring(1);
-        }
-        String[] lines = text.split("\\r?\\n");
-        List<StoryDto> created = new ArrayList<>();
-        for (int i = 0; i < lines.length; i++) {
-            String line = lines[i].trim();
-            if (line.isEmpty()) {
-                continue;
-            }
-            if (i == 0 && line.toLowerCase().startsWith("name,")) {
-                continue;
-            }
-            List<String> cols = parseCsvLine(line);
-            if (cols.isEmpty() || cols.get(0).isBlank()) {
-                continue;
-            }
-            String name = cols.get(0).trim();
-            int estimate = cols.size() > 1 ? parseIntOr(cols.get(1), 0) : 0;
-            int importance = cols.size() > 2 ? parseIntOr(cols.get(2), 0) : 0;
-            int value = cols.size() > 3 ? parseIntOr(cols.get(3), 0) : 0;
-            String notes = cols.size() > 4 ? cols.get(4) : "";
-            String howToDemo = cols.size() > 5 ? cols.get(5) : "";
-            created.add(storyService.createStory(projectId, name, estimate, importance, value,
-                    notes, howToDemo, null, null, principal.getAccountId()));
-        }
-        return new ImportStoriesResponse(created.size(), created);
-    }
-
-    private static String csvEscape(String raw) {
-        if (raw == null) {
-            return "";
-        }
-        if (raw.contains(",") || raw.contains("\"") || raw.contains("\n") || raw.contains("\r")) {
-            return "\"" + raw.replace("\"", "\"\"") + "\"";
-        }
-        return raw;
-    }
-
-    private static List<String> parseCsvLine(String line) {
-        List<String> cols = new ArrayList<>();
-        StringBuilder cur = new StringBuilder();
-        boolean inQuotes = false;
-        for (int i = 0; i < line.length(); i++) {
-            char c = line.charAt(i);
-            if (inQuotes) {
-                if (c == '"') {
-                    if (i + 1 < line.length() && line.charAt(i + 1) == '"') {
-                        cur.append('"');
-                        i++;
-                    } else {
-                        inQuotes = false;
-                    }
-                } else {
-                    cur.append(c);
-                }
-            } else if (c == '"') {
-                inQuotes = true;
-            } else if (c == ',') {
-                cols.add(cur.toString());
-                cur.setLength(0);
-            } else {
-                cur.append(c);
-            }
-        }
-        cols.add(cur.toString());
-        return cols;
-    }
-
-    private static int parseIntOr(String raw, int fallback) {
-        if (raw == null || raw.isBlank()) {
-            return fallback;
-        }
-        try {
-            return Integer.parseInt(raw.trim());
-        } catch (NumberFormatException ex) {
-            return fallback;
-        }
+        ResultOutput<ImportStoriesResponse> output = new ResultOutput<>();
+        importStoriesCsvUseCase.execute(new ImportStoriesCsvUseCase.Input(projectId, bytes, principal.getAccountId()), output);
+        return output.getResult();
     }
 }

@@ -9,11 +9,11 @@ import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RestController;
 
-import com.ezscrum.shared.domain.enums.IssueType;
-import com.ezscrum.history.application.service.HistoryService;
 import com.ezscrum.history.application.service.HistoryService.HistoryDto;
-import com.ezscrum.story.application.service.StoryService;
-import com.ezscrum.task.application.service.TaskService;
+import com.ezscrum.history.application.usecase.GetIssueHistoriesUseCase;
+import com.ezscrum.shared.application.usecase.ResultOutput;
+import com.ezscrum.shared.application.usecase.UsecaseException;
+import com.ezscrum.shared.domain.enums.IssueType;
 
 import io.swagger.v3.oas.annotations.tags.Tag;
 
@@ -22,28 +22,19 @@ import io.swagger.v3.oas.annotations.tags.Tag;
 @Tag(name = "Histories", description = "Formatted issue history logs (filters UNKNOWN/empty entries and translates legacy status codes)")
 public class HistoryController {
 
-    private final HistoryService historyService;
-    private final StoryService storyService;
-    private final TaskService taskService;
+    private final GetIssueHistoriesUseCase getIssueHistoriesUseCase;
 
-    public HistoryController(HistoryService historyService,
-                             StoryService storyService,
-                             TaskService taskService) {
-        this.historyService = historyService;
-        this.storyService = storyService;
-        this.taskService = taskService;
+    public HistoryController(GetIssueHistoriesUseCase getIssueHistoriesUseCase) {
+        this.getIssueHistoriesUseCase = getIssueHistoriesUseCase;
     }
 
     @GetMapping
     @PreAuthorize("@ezAuth.canAccessProject(#projectId)")
     public List<HistoryDto> getHistories(@PathVariable long projectId,
                                          @RequestParam IssueType issueType,
-                                         @RequestParam long issueId) {
-        if (issueType == IssueType.STORY) {
-            storyService.requireStory(projectId, issueId);
-        } else if (issueType == IssueType.TASK) {
-            taskService.requireTask(projectId, issueId);
-        }
-        return historyService.getHistories(issueId, issueType);
+                                         @RequestParam long issueId) throws UsecaseException {
+        ResultOutput<List<HistoryDto>> output = new ResultOutput<>();
+        getIssueHistoriesUseCase.execute(new GetIssueHistoriesUseCase.Input(projectId, issueType, issueId), output);
+        return output.getResult();
     }
 }
