@@ -1,12 +1,10 @@
 package com.ezscrum.retrospective.application.usecase;
 
-import org.springframework.stereotype.Service;
 
 import com.ezscrum.retrospective.application.service.RetrospectiveService;
 import com.ezscrum.shared.application.usecase.VoidOutput;
 import com.ezscrum.shared.application.usecase.UsecaseException;
 
-@Service
 public class DeleteRetrospectiveUseCaseImpl implements DeleteRetrospectiveUseCase {
 
     private final RetrospectiveService retrospectiveService;

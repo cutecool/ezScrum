@@ -1,12 +1,10 @@
 package com.ezscrum.unplanned.application.usecase;
 
-import org.springframework.stereotype.Service;
 
 import com.ezscrum.unplanned.application.service.UnplannedService;
 import com.ezscrum.shared.application.usecase.VoidOutput;
 import com.ezscrum.shared.application.usecase.UsecaseException;
 
-@Service
 public class DeleteUnplannedUseCaseImpl implements DeleteUnplannedUseCase {
 
     private final UnplannedService unplannedService;

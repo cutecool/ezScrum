@@ -1,5 +1,7 @@
 package com.ezscrum.history.adapter.in.web;
 
+import org.springframework.beans.factory.annotation.Autowired;
+
 import java.util.List;
 
 import org.springframework.security.access.prepost.PreAuthorize;
@@ -22,11 +24,9 @@ import io.swagger.v3.oas.annotations.tags.Tag;
 @Tag(name = "Histories", description = "Formatted issue history logs (filters UNKNOWN/empty entries and translates legacy status codes)")
 public class HistoryController {
 
-    private final GetIssueHistoriesUseCase getIssueHistoriesUseCase;
+    @Autowired
+    private GetIssueHistoriesUseCase getIssueHistoriesUseCase;
 
-    public HistoryController(GetIssueHistoriesUseCase getIssueHistoriesUseCase) {
-        this.getIssueHistoriesUseCase = getIssueHistoriesUseCase;
-    }
 
     @GetMapping
     @PreAuthorize("@ezAuth.canAccessProject(#projectId)")

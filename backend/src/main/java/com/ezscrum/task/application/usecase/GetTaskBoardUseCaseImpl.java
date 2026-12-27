@@ -5,7 +5,6 @@ import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 
-import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 import com.ezscrum.account.domain.model.AccountObject;
@@ -24,7 +23,6 @@ import com.ezscrum.task.application.service.TaskService.TaskDto;
 import com.ezscrum.task.domain.enums.TaskStatus;
 import com.ezscrum.task.domain.model.TaskObject;
 
-@Service
 public class GetTaskBoardUseCaseImpl implements GetTaskBoardUseCase {
 
     private final SprintService sprintService;

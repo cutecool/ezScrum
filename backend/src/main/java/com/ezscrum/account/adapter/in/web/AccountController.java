@@ -1,5 +1,7 @@
 package com.ezscrum.account.adapter.in.web;
 
+import org.springframework.beans.factory.annotation.Autowired;
+
 import java.util.List;
 
 import org.springframework.http.HttpStatus;
@@ -44,32 +46,23 @@ import jakarta.validation.constraints.Positive;
 @Tag(name = "Accounts", description = "System administrator account and role management")
 public class AccountController {
 
-    private final ListAccountsUseCase listAccountsUseCase;
-    private final GetAccountUseCase getAccountUseCase;
-    private final CreateAccountUseCase createAccountUseCase;
-    private final UpdateAccountUseCase updateAccountUseCase;
-    private final DeleteAccountUseCase deleteAccountUseCase;
-    private final SetSystemAdminUseCase setSystemAdminUseCase;
-    private final AssignAccountProjectRoleUseCase assignAccountProjectRoleUseCase;
-    private final RemoveAccountProjectRoleUseCase removeAccountProjectRoleUseCase;
+    @Autowired
+    private ListAccountsUseCase listAccountsUseCase;
+    @Autowired
+    private GetAccountUseCase getAccountUseCase;
+    @Autowired
+    private CreateAccountUseCase createAccountUseCase;
+    @Autowired
+    private UpdateAccountUseCase updateAccountUseCase;
+    @Autowired
+    private DeleteAccountUseCase deleteAccountUseCase;
+    @Autowired
+    private SetSystemAdminUseCase setSystemAdminUseCase;
+    @Autowired
+    private AssignAccountProjectRoleUseCase assignAccountProjectRoleUseCase;
+    @Autowired
+    private RemoveAccountProjectRoleUseCase removeAccountProjectRoleUseCase;
 
-    public AccountController(ListAccountsUseCase listAccountsUseCase,
-                             GetAccountUseCase getAccountUseCase,
-                             CreateAccountUseCase createAccountUseCase,
-                             UpdateAccountUseCase updateAccountUseCase,
-                             DeleteAccountUseCase deleteAccountUseCase,
-                             SetSystemAdminUseCase setSystemAdminUseCase,
-                             AssignAccountProjectRoleUseCase assignAccountProjectRoleUseCase,
-                             RemoveAccountProjectRoleUseCase removeAccountProjectRoleUseCase) {
-        this.listAccountsUseCase = listAccountsUseCase;
-        this.getAccountUseCase = getAccountUseCase;
-        this.createAccountUseCase = createAccountUseCase;
-        this.updateAccountUseCase = updateAccountUseCase;
-        this.deleteAccountUseCase = deleteAccountUseCase;
-        this.setSystemAdminUseCase = setSystemAdminUseCase;
-        this.assignAccountProjectRoleUseCase = assignAccountProjectRoleUseCase;
-        this.removeAccountProjectRoleUseCase = removeAccountProjectRoleUseCase;
-    }
 
     public record CreateAccountRequest(
             @NotBlank(message = "username is required") String username,

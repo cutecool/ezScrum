@@ -1,5 +1,7 @@
 package com.ezscrum.unplanned.adapter.in.web;
 
+import org.springframework.beans.factory.annotation.Autowired;
+
 import java.util.List;
 
 import org.springframework.http.HttpStatus;
@@ -35,21 +37,17 @@ import jakarta.validation.constraints.NotBlank;
 @Tag(name = "Unplanned Items", description = "Sprint unplanned item management")
 public class UnplannedController {
 
-    private final ListUnplannedUseCase listUnplannedUseCase;
-    private final GetUnplannedUseCase getUnplannedUseCase;
-    private final CreateUnplannedUseCase createUnplannedUseCase;
-    private final UpdateUnplannedUseCase updateUnplannedUseCase;
-    private final DeleteUnplannedUseCase deleteUnplannedUseCase;
+    @Autowired
+    private ListUnplannedUseCase listUnplannedUseCase;
+    @Autowired
+    private GetUnplannedUseCase getUnplannedUseCase;
+    @Autowired
+    private CreateUnplannedUseCase createUnplannedUseCase;
+    @Autowired
+    private UpdateUnplannedUseCase updateUnplannedUseCase;
+    @Autowired
+    private DeleteUnplannedUseCase deleteUnplannedUseCase;
 
-    public UnplannedController(ListUnplannedUseCase listUnplannedUseCase, GetUnplannedUseCase getUnplannedUseCase,
-                               CreateUnplannedUseCase createUnplannedUseCase, UpdateUnplannedUseCase updateUnplannedUseCase,
-                               DeleteUnplannedUseCase deleteUnplannedUseCase) {
-        this.listUnplannedUseCase = listUnplannedUseCase;
-        this.getUnplannedUseCase = getUnplannedUseCase;
-        this.createUnplannedUseCase = createUnplannedUseCase;
-        this.updateUnplannedUseCase = updateUnplannedUseCase;
-        this.deleteUnplannedUseCase = deleteUnplannedUseCase;
-    }
 
     public record CreateUnplannedRequest(long sprintId, @NotBlank(message = "name is required") String name, Long handlerId, Integer estimation, Integer actual, UnplannedStatus status, String notes, List<Long> partnerIds) {}
     public record UpdateUnplannedRequest(Long sprintId, String name, Long handlerId, Integer estimation, Integer actual, UnplannedStatus status, String notes, List<Long> partnerIds) {}

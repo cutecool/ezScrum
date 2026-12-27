@@ -1,5 +1,7 @@
 package com.ezscrum.retrospective.adapter.in.web;
 
+import org.springframework.beans.factory.annotation.Autowired;
+
 import java.util.List;
 
 import org.springframework.http.HttpStatus;
@@ -34,23 +36,17 @@ import jakarta.validation.constraints.NotBlank;
 @Tag(name = "Retrospectives", description = "Sprint retrospective management (Good / Improvement items)")
 public class RetrospectiveController {
 
-    private final ListRetrospectivesUseCase listRetrospectivesUseCase;
-    private final GetRetrospectiveUseCase getRetrospectiveUseCase;
-    private final CreateRetrospectiveUseCase createRetrospectiveUseCase;
-    private final UpdateRetrospectiveUseCase updateRetrospectiveUseCase;
-    private final DeleteRetrospectiveUseCase deleteRetrospectiveUseCase;
+    @Autowired
+    private ListRetrospectivesUseCase listRetrospectivesUseCase;
+    @Autowired
+    private GetRetrospectiveUseCase getRetrospectiveUseCase;
+    @Autowired
+    private CreateRetrospectiveUseCase createRetrospectiveUseCase;
+    @Autowired
+    private UpdateRetrospectiveUseCase updateRetrospectiveUseCase;
+    @Autowired
+    private DeleteRetrospectiveUseCase deleteRetrospectiveUseCase;
 
-    public RetrospectiveController(ListRetrospectivesUseCase listRetrospectivesUseCase,
-                                   GetRetrospectiveUseCase getRetrospectiveUseCase,
-                                   CreateRetrospectiveUseCase createRetrospectiveUseCase,
-                                   UpdateRetrospectiveUseCase updateRetrospectiveUseCase,
-                                   DeleteRetrospectiveUseCase deleteRetrospectiveUseCase) {
-        this.listRetrospectivesUseCase = listRetrospectivesUseCase;
-        this.getRetrospectiveUseCase = getRetrospectiveUseCase;
-        this.createRetrospectiveUseCase = createRetrospectiveUseCase;
-        this.updateRetrospectiveUseCase = updateRetrospectiveUseCase;
-        this.deleteRetrospectiveUseCase = deleteRetrospectiveUseCase;
-    }
 
     public record CreateRetrospectiveRequest(long sprintId, @NotBlank(message = "name is required") String name, String description, String type, String status) {}
     public record UpdateRetrospectiveRequest(Long sprintId, String name, String description, String type, String status) {}

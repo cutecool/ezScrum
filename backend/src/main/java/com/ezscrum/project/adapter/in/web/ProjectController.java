@@ -1,5 +1,7 @@
 package com.ezscrum.project.adapter.in.web;
 
+import org.springframework.beans.factory.annotation.Autowired;
+
 import java.util.List;
 
 import org.springframework.http.HttpStatus;
@@ -47,44 +49,31 @@ import jakarta.validation.constraints.Positive;
 @Tag(name = "Projects", description = "Project CRUD, member role assignment, and ScrumRole permission management")
 public class ProjectController {
 
-    private final ListVisibleProjectsUseCase listVisibleProjectsUseCase;
-    private final GetProjectUseCase getProjectUseCase;
-    private final CreateProjectUseCase createProjectUseCase;
-    private final UpdateProjectUseCase updateProjectUseCase;
-    private final DeleteProjectUseCase deleteProjectUseCase;
-    private final ListProjectMembersUseCase listProjectMembersUseCase;
-    private final ListProjectWorkersUseCase listProjectWorkersUseCase;
-    private final ListAvailableAccountsUseCase listAvailableAccountsUseCase;
-    private final AddProjectMemberUseCase addProjectMemberUseCase;
-    private final RemoveProjectMemberUseCase removeProjectMemberUseCase;
-    private final ListScrumRolesUseCase listScrumRolesUseCase;
-    private final UpdateScrumRoleUseCase updateScrumRoleUseCase;
+    @Autowired
+    private ListVisibleProjectsUseCase listVisibleProjectsUseCase;
+    @Autowired
+    private GetProjectUseCase getProjectUseCase;
+    @Autowired
+    private CreateProjectUseCase createProjectUseCase;
+    @Autowired
+    private UpdateProjectUseCase updateProjectUseCase;
+    @Autowired
+    private DeleteProjectUseCase deleteProjectUseCase;
+    @Autowired
+    private ListProjectMembersUseCase listProjectMembersUseCase;
+    @Autowired
+    private ListProjectWorkersUseCase listProjectWorkersUseCase;
+    @Autowired
+    private ListAvailableAccountsUseCase listAvailableAccountsUseCase;
+    @Autowired
+    private AddProjectMemberUseCase addProjectMemberUseCase;
+    @Autowired
+    private RemoveProjectMemberUseCase removeProjectMemberUseCase;
+    @Autowired
+    private ListScrumRolesUseCase listScrumRolesUseCase;
+    @Autowired
+    private UpdateScrumRoleUseCase updateScrumRoleUseCase;
 
-    public ProjectController(ListVisibleProjectsUseCase listVisibleProjectsUseCase,
-                             GetProjectUseCase getProjectUseCase,
-                             CreateProjectUseCase createProjectUseCase,
-                             UpdateProjectUseCase updateProjectUseCase,
-                             DeleteProjectUseCase deleteProjectUseCase,
-                             ListProjectMembersUseCase listProjectMembersUseCase,
-                             ListProjectWorkersUseCase listProjectWorkersUseCase,
-                             ListAvailableAccountsUseCase listAvailableAccountsUseCase,
-                             AddProjectMemberUseCase addProjectMemberUseCase,
-                             RemoveProjectMemberUseCase removeProjectMemberUseCase,
-                             ListScrumRolesUseCase listScrumRolesUseCase,
-                             UpdateScrumRoleUseCase updateScrumRoleUseCase) {
-        this.listVisibleProjectsUseCase = listVisibleProjectsUseCase;
-        this.getProjectUseCase = getProjectUseCase;
-        this.createProjectUseCase = createProjectUseCase;
-        this.updateProjectUseCase = updateProjectUseCase;
-        this.deleteProjectUseCase = deleteProjectUseCase;
-        this.listProjectMembersUseCase = listProjectMembersUseCase;
-        this.listProjectWorkersUseCase = listProjectWorkersUseCase;
-        this.listAvailableAccountsUseCase = listAvailableAccountsUseCase;
-        this.addProjectMemberUseCase = addProjectMemberUseCase;
-        this.removeProjectMemberUseCase = removeProjectMemberUseCase;
-        this.listScrumRolesUseCase = listScrumRolesUseCase;
-        this.updateScrumRoleUseCase = updateScrumRoleUseCase;
-    }
 
     public record CreateProjectRequest(@NotBlank(message = "name is required") String name, String comment, String manager, Long attachFileSize) {}
     public record UpdateProjectRequest(String comment, String manager, Long attachFileSize) {}

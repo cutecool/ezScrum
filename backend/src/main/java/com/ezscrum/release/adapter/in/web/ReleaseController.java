@@ -1,5 +1,7 @@
 package com.ezscrum.release.adapter.in.web;
 
+import org.springframework.beans.factory.annotation.Autowired;
+
 import java.util.List;
 
 import org.springframework.http.HttpStatus;
@@ -35,23 +37,19 @@ import jakarta.validation.constraints.NotBlank;
 @Tag(name = "Releases", description = "Release plan management")
 public class ReleaseController {
 
-    private final ListReleasesUseCase listReleasesUseCase;
-    private final GetReleaseUseCase getReleaseUseCase;
-    private final ListReleaseStoriesUseCase listReleaseStoriesUseCase;
-    private final CreateReleaseUseCase createReleaseUseCase;
-    private final UpdateReleaseUseCase updateReleaseUseCase;
-    private final DeleteReleaseUseCase deleteReleaseUseCase;
+    @Autowired
+    private ListReleasesUseCase listReleasesUseCase;
+    @Autowired
+    private GetReleaseUseCase getReleaseUseCase;
+    @Autowired
+    private ListReleaseStoriesUseCase listReleaseStoriesUseCase;
+    @Autowired
+    private CreateReleaseUseCase createReleaseUseCase;
+    @Autowired
+    private UpdateReleaseUseCase updateReleaseUseCase;
+    @Autowired
+    private DeleteReleaseUseCase deleteReleaseUseCase;
 
-    public ReleaseController(ListReleasesUseCase listReleasesUseCase, GetReleaseUseCase getReleaseUseCase,
-                             ListReleaseStoriesUseCase listReleaseStoriesUseCase, CreateReleaseUseCase createReleaseUseCase,
-                             UpdateReleaseUseCase updateReleaseUseCase, DeleteReleaseUseCase deleteReleaseUseCase) {
-        this.listReleasesUseCase = listReleasesUseCase;
-        this.getReleaseUseCase = getReleaseUseCase;
-        this.listReleaseStoriesUseCase = listReleaseStoriesUseCase;
-        this.createReleaseUseCase = createReleaseUseCase;
-        this.updateReleaseUseCase = updateReleaseUseCase;
-        this.deleteReleaseUseCase = deleteReleaseUseCase;
-    }
 
     public record CreateReleaseRequest(@NotBlank(message = "name is required") String name, String description, @NotBlank(message = "startDate is required") String startDate, @NotBlank(message = "dueDate is required") String dueDate) {}
     public record UpdateReleaseRequest(String name, String description, String startDate, String dueDate) {}

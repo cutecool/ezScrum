@@ -1,5 +1,7 @@
 package com.ezscrum.story.adapter.in.web;
 
+import org.springframework.beans.factory.annotation.Autowired;
+
 import java.util.List;
 
 import org.springframework.http.HttpStatus;
@@ -38,29 +40,21 @@ import jakarta.validation.constraints.NotBlank;
 @Tag(name = "Product Backlog (Stories)", description = "Story CRUD, sprint assignment, and tag attachment with batch N+1-free queries")
 public class StoryController {
 
-    private final ListStoriesUseCase listStoriesUseCase;
-    private final GetStoryUseCase getStoryUseCase;
-    private final CreateStoryUseCase createStoryUseCase;
-    private final UpdateStoryUseCase updateStoryUseCase;
-    private final DeleteStoryUseCase deleteStoryUseCase;
-    private final AddStoryTagUseCase addStoryTagUseCase;
-    private final RemoveStoryTagUseCase removeStoryTagUseCase;
+    @Autowired
+    private ListStoriesUseCase listStoriesUseCase;
+    @Autowired
+    private GetStoryUseCase getStoryUseCase;
+    @Autowired
+    private CreateStoryUseCase createStoryUseCase;
+    @Autowired
+    private UpdateStoryUseCase updateStoryUseCase;
+    @Autowired
+    private DeleteStoryUseCase deleteStoryUseCase;
+    @Autowired
+    private AddStoryTagUseCase addStoryTagUseCase;
+    @Autowired
+    private RemoveStoryTagUseCase removeStoryTagUseCase;
 
-    public StoryController(ListStoriesUseCase listStoriesUseCase,
-                           GetStoryUseCase getStoryUseCase,
-                           CreateStoryUseCase createStoryUseCase,
-                           UpdateStoryUseCase updateStoryUseCase,
-                           DeleteStoryUseCase deleteStoryUseCase,
-                           AddStoryTagUseCase addStoryTagUseCase,
-                           RemoveStoryTagUseCase removeStoryTagUseCase) {
-        this.listStoriesUseCase = listStoriesUseCase;
-        this.getStoryUseCase = getStoryUseCase;
-        this.createStoryUseCase = createStoryUseCase;
-        this.updateStoryUseCase = updateStoryUseCase;
-        this.deleteStoryUseCase = deleteStoryUseCase;
-        this.addStoryTagUseCase = addStoryTagUseCase;
-        this.removeStoryTagUseCase = removeStoryTagUseCase;
-    }
 
     public record CreateStoryRequest(@NotBlank(message = "name is required") String name, Integer estimate, Integer importance, Integer value, String notes, String howToDemo, Long sprintId, List<Long> tagIds) {}
     public record UpdateStoryRequest(String name, Integer status, Integer estimate, Integer importance, Integer value, String notes, String howToDemo, Long sprintId, Boolean updateSprint) {}

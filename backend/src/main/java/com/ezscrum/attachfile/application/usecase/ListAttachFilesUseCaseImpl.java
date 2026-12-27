@@ -1,6 +1,5 @@
 package com.ezscrum.attachfile.application.usecase;
 
-import org.springframework.stereotype.Service;
 
 import java.util.List;
 import com.ezscrum.attachfile.application.service.AttachFileService.AttachFileDto;
@@ -9,7 +8,6 @@ import com.ezscrum.attachfile.application.service.AttachFileService;
 import com.ezscrum.shared.application.usecase.ResultOutput;
 import com.ezscrum.shared.application.usecase.UsecaseException;
 
-@Service
 public class ListAttachFilesUseCaseImpl implements ListAttachFilesUseCase {
 
     private final AttachFileService attachFileService;

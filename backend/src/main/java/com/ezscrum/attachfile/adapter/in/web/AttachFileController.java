@@ -1,5 +1,7 @@
 package com.ezscrum.attachfile.adapter.in.web;
 
+import org.springframework.beans.factory.annotation.Autowired;
+
 import java.nio.charset.StandardCharsets;
 import java.util.List;
 
@@ -39,20 +41,15 @@ import io.swagger.v3.oas.annotations.tags.Tag;
 @Tag(name = "Attachments", description = "Story and Task attachment upload, metadata listing, and streaming download")
 public class AttachFileController {
 
-    private final ListAttachFilesUseCase listAttachFilesUseCase;
-    private final UploadAttachFileUseCase uploadAttachFileUseCase;
-    private final DownloadAttachFileUseCase downloadAttachFileUseCase;
-    private final DeleteAttachFileUseCase deleteAttachFileUseCase;
+    @Autowired
+    private ListAttachFilesUseCase listAttachFilesUseCase;
+    @Autowired
+    private UploadAttachFileUseCase uploadAttachFileUseCase;
+    @Autowired
+    private DownloadAttachFileUseCase downloadAttachFileUseCase;
+    @Autowired
+    private DeleteAttachFileUseCase deleteAttachFileUseCase;
 
-    public AttachFileController(ListAttachFilesUseCase listAttachFilesUseCase,
-                                UploadAttachFileUseCase uploadAttachFileUseCase,
-                                DownloadAttachFileUseCase downloadAttachFileUseCase,
-                                DeleteAttachFileUseCase deleteAttachFileUseCase) {
-        this.listAttachFilesUseCase = listAttachFilesUseCase;
-        this.uploadAttachFileUseCase = uploadAttachFileUseCase;
-        this.downloadAttachFileUseCase = downloadAttachFileUseCase;
-        this.deleteAttachFileUseCase = deleteAttachFileUseCase;
-    }
 
     @GetMapping
     @PreAuthorize("@ezAuth.canAccessProject(#projectId)")

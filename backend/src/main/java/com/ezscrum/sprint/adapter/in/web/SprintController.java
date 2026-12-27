@@ -1,5 +1,7 @@
 package com.ezscrum.sprint.adapter.in.web;
 
+import org.springframework.beans.factory.annotation.Autowired;
+
 import java.util.List;
 
 import org.springframework.http.HttpStatus;
@@ -39,35 +41,25 @@ import jakarta.validation.Valid;
 @Tag(name = "Sprints", description = "Sprint plan, sprint backlog story assignment, and current sprint lookup")
 public class SprintController {
 
-    private final ListSprintsUseCase listSprintsUseCase;
-    private final GetCurrentSprintUseCase getCurrentSprintUseCase;
-    private final GetSprintUseCase getSprintUseCase;
-    private final CreateSprintUseCase createSprintUseCase;
-    private final UpdateSprintUseCase updateSprintUseCase;
-    private final DeleteSprintUseCase deleteSprintUseCase;
-    private final MoveSprintUseCase moveSprintUseCase;
-    private final AssignStoryToSprintUseCase assignStoryToSprintUseCase;
-    private final DropStoryFromSprintUseCase dropStoryFromSprintUseCase;
+    @Autowired
+    private ListSprintsUseCase listSprintsUseCase;
+    @Autowired
+    private GetCurrentSprintUseCase getCurrentSprintUseCase;
+    @Autowired
+    private GetSprintUseCase getSprintUseCase;
+    @Autowired
+    private CreateSprintUseCase createSprintUseCase;
+    @Autowired
+    private UpdateSprintUseCase updateSprintUseCase;
+    @Autowired
+    private DeleteSprintUseCase deleteSprintUseCase;
+    @Autowired
+    private MoveSprintUseCase moveSprintUseCase;
+    @Autowired
+    private AssignStoryToSprintUseCase assignStoryToSprintUseCase;
+    @Autowired
+    private DropStoryFromSprintUseCase dropStoryFromSprintUseCase;
 
-    public SprintController(ListSprintsUseCase listSprintsUseCase,
-                            GetCurrentSprintUseCase getCurrentSprintUseCase,
-                            GetSprintUseCase getSprintUseCase,
-                            CreateSprintUseCase createSprintUseCase,
-                            UpdateSprintUseCase updateSprintUseCase,
-                            DeleteSprintUseCase deleteSprintUseCase,
-                            MoveSprintUseCase moveSprintUseCase,
-                            AssignStoryToSprintUseCase assignStoryToSprintUseCase,
-                            DropStoryFromSprintUseCase dropStoryFromSprintUseCase) {
-        this.listSprintsUseCase = listSprintsUseCase;
-        this.getCurrentSprintUseCase = getCurrentSprintUseCase;
-        this.getSprintUseCase = getSprintUseCase;
-        this.createSprintUseCase = createSprintUseCase;
-        this.updateSprintUseCase = updateSprintUseCase;
-        this.deleteSprintUseCase = deleteSprintUseCase;
-        this.moveSprintUseCase = moveSprintUseCase;
-        this.assignStoryToSprintUseCase = assignStoryToSprintUseCase;
-        this.dropStoryFromSprintUseCase = dropStoryFromSprintUseCase;
-    }
 
     public record SprintRequest(String goal, Integer interval, Integer members, Integer availableHours, Integer focusFactor, String startDate, String endDate, String demoDate, String demoPlace, String dailyInfo) {}
     public record MoveSprintRequest(long oldSprintId, long newSprintId) {}

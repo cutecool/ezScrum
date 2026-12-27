@@ -2,7 +2,6 @@ package com.ezscrum.history.application.usecase;
 
 import java.util.List;
 
-import org.springframework.stereotype.Service;
 
 import com.ezscrum.history.application.service.HistoryService;
 import com.ezscrum.history.application.service.HistoryService.HistoryDto;
@@ -12,7 +11,6 @@ import com.ezscrum.shared.domain.enums.IssueType;
 import com.ezscrum.story.application.service.StoryService;
 import com.ezscrum.task.application.service.TaskService;
 
-@Service
 public class GetIssueHistoriesUseCaseImpl implements GetIssueHistoriesUseCase {
 
     private final HistoryService historyService;

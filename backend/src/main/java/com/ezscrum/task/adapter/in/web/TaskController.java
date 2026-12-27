@@ -1,5 +1,7 @@
 package com.ezscrum.task.adapter.in.web;
 
+import org.springframework.beans.factory.annotation.Autowired;
+
 import java.util.List;
 
 import org.springframework.http.HttpStatus;
@@ -42,31 +44,25 @@ import jakarta.validation.constraints.Positive;
 @Tag(name = "Tasks", description = "Task CRUD, workflow transitions (checkout/done/reopen/reset), and partner assignment")
 public class TaskController {
 
-    private final ListTasksUseCase listTasksUseCase;
-    private final GetTaskUseCase getTaskUseCase;
-    private final CreateTaskUseCase createTaskUseCase;
-    private final UpdateTaskUseCase updateTaskUseCase;
-    private final CheckOutTaskUseCase checkOutTaskUseCase;
-    private final DoneTaskUseCase doneTaskUseCase;
-    private final ReopenTaskUseCase reopenTaskUseCase;
-    private final ResetTaskUseCase resetTaskUseCase;
-    private final DeleteTaskUseCase deleteTaskUseCase;
+    @Autowired
+    private ListTasksUseCase listTasksUseCase;
+    @Autowired
+    private GetTaskUseCase getTaskUseCase;
+    @Autowired
+    private CreateTaskUseCase createTaskUseCase;
+    @Autowired
+    private UpdateTaskUseCase updateTaskUseCase;
+    @Autowired
+    private CheckOutTaskUseCase checkOutTaskUseCase;
+    @Autowired
+    private DoneTaskUseCase doneTaskUseCase;
+    @Autowired
+    private ReopenTaskUseCase reopenTaskUseCase;
+    @Autowired
+    private ResetTaskUseCase resetTaskUseCase;
+    @Autowired
+    private DeleteTaskUseCase deleteTaskUseCase;
 
-    public TaskController(ListTasksUseCase listTasksUseCase, GetTaskUseCase getTaskUseCase,
-                          CreateTaskUseCase createTaskUseCase, UpdateTaskUseCase updateTaskUseCase,
-                          CheckOutTaskUseCase checkOutTaskUseCase, DoneTaskUseCase doneTaskUseCase,
-                          ReopenTaskUseCase reopenTaskUseCase, ResetTaskUseCase resetTaskUseCase,
-                          DeleteTaskUseCase deleteTaskUseCase) {
-        this.listTasksUseCase = listTasksUseCase;
-        this.getTaskUseCase = getTaskUseCase;
-        this.createTaskUseCase = createTaskUseCase;
-        this.updateTaskUseCase = updateTaskUseCase;
-        this.checkOutTaskUseCase = checkOutTaskUseCase;
-        this.doneTaskUseCase = doneTaskUseCase;
-        this.reopenTaskUseCase = reopenTaskUseCase;
-        this.resetTaskUseCase = resetTaskUseCase;
-        this.deleteTaskUseCase = deleteTaskUseCase;
-    }
 
     public record CreateTaskRequest(Long storyId, @NotBlank(message = "name is required") String name, Double estimate, String notes, Long handlerId, List<Long> partnerIds) {}
     public record UpdateTaskRequest(String name, Long handlerId, Double estimate, Double remains, Double actual, TaskStatus status, String notes, Long storyId, Boolean updateStory, List<Long> partnerIds) {}

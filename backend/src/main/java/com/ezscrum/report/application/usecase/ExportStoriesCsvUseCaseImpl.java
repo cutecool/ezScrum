@@ -3,14 +3,12 @@ package com.ezscrum.report.application.usecase;
 import java.nio.charset.StandardCharsets;
 import java.util.List;
 
-import org.springframework.stereotype.Service;
 
 import com.ezscrum.shared.application.usecase.ResultOutput;
 import com.ezscrum.shared.application.usecase.UsecaseException;
 import com.ezscrum.story.application.service.StoryService;
 import com.ezscrum.story.application.service.StoryService.StoryDto;
 
-@Service
 public class ExportStoriesCsvUseCaseImpl implements ExportStoriesCsvUseCase {
 
     private final StoryService storyService;

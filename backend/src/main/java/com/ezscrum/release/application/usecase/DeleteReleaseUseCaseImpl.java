@@ -1,12 +1,10 @@
 package com.ezscrum.release.application.usecase;
 
-import org.springframework.stereotype.Service;
 
 import com.ezscrum.release.application.service.ReleaseService;
 import com.ezscrum.shared.application.usecase.VoidOutput;
 import com.ezscrum.shared.application.usecase.UsecaseException;
 
-@Service
 public class DeleteReleaseUseCaseImpl implements DeleteReleaseUseCase {
 
     private final ReleaseService releaseService;

@@ -1,12 +1,10 @@
 package com.ezscrum.task.application.usecase;
 
-import org.springframework.stereotype.Service;
 
 import com.ezscrum.task.application.service.TaskService;
 import com.ezscrum.shared.application.usecase.VoidOutput;
 import com.ezscrum.shared.application.usecase.UsecaseException;
 
-@Service
 public class DeleteTaskUseCaseImpl implements DeleteTaskUseCase {
 
     private final TaskService taskService;

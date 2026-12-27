@@ -1,5 +1,7 @@
 package com.ezscrum.task.adapter.in.web;
 
+import org.springframework.beans.factory.annotation.Autowired;
+
 import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PathVariable;
@@ -19,11 +21,9 @@ import io.swagger.v3.oas.annotations.tags.Tag;
 @Tag(name = "TaskBoard", description = "Sprint TaskBoard view with stories, status-grouped tasks, and handler filter")
 public class TaskBoardController {
 
-    private final GetTaskBoardUseCase getTaskBoardUseCase;
+    @Autowired
+    private GetTaskBoardUseCase getTaskBoardUseCase;
 
-    public TaskBoardController(GetTaskBoardUseCase getTaskBoardUseCase) {
-        this.getTaskBoardUseCase = getTaskBoardUseCase;
-    }
 
     @GetMapping
     @PreAuthorize("@ezAuth.hasProjectPermission(#projectId, 'taskboard')")

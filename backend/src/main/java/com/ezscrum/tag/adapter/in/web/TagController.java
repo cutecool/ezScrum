@@ -1,5 +1,7 @@
 package com.ezscrum.tag.adapter.in.web;
 
+import org.springframework.beans.factory.annotation.Autowired;
+
 import java.util.List;
 
 import org.springframework.http.HttpStatus;
@@ -32,18 +34,15 @@ import jakarta.validation.constraints.NotBlank;
 @Tag(name = "Tags", description = "Project tag management")
 public class TagController {
 
-    private final ListTagsUseCase listTagsUseCase;
-    private final CreateTagUseCase createTagUseCase;
-    private final UpdateTagUseCase updateTagUseCase;
-    private final DeleteTagUseCase deleteTagUseCase;
+    @Autowired
+    private ListTagsUseCase listTagsUseCase;
+    @Autowired
+    private CreateTagUseCase createTagUseCase;
+    @Autowired
+    private UpdateTagUseCase updateTagUseCase;
+    @Autowired
+    private DeleteTagUseCase deleteTagUseCase;
 
-    public TagController(ListTagsUseCase listTagsUseCase, CreateTagUseCase createTagUseCase,
-                         UpdateTagUseCase updateTagUseCase, DeleteTagUseCase deleteTagUseCase) {
-        this.listTagsUseCase = listTagsUseCase;
-        this.createTagUseCase = createTagUseCase;
-        this.updateTagUseCase = updateTagUseCase;
-        this.deleteTagUseCase = deleteTagUseCase;
-    }
 
     public record TagRequest(@NotBlank(message = "name is required") String name) {}
 

@@ -1,5 +1,7 @@
 package com.ezscrum.account.adapter.in.web;
 
+import org.springframework.beans.factory.annotation.Autowired;
+
 import java.net.URI;
 import java.util.Map;
 
@@ -36,20 +38,15 @@ import jakarta.validation.constraints.NotBlank;
 @Tag(name = "Authentication", description = "JWT login and current user identity endpoints")
 public class AuthController {
 
-    private final AccountDao accountDao;
-    private final ChangeOwnPasswordUseCase changeOwnPasswordUseCase;
-    private final EzScrumUserDetailsService userDetailsService;
-    private final JwtTokenProvider jwtTokenProvider;
+    @Autowired
+    private AccountDao accountDao;
+    @Autowired
+    private ChangeOwnPasswordUseCase changeOwnPasswordUseCase;
+    @Autowired
+    private EzScrumUserDetailsService userDetailsService;
+    @Autowired
+    private JwtTokenProvider jwtTokenProvider;
 
-    public AuthController(AccountDao accountDao,
-                          ChangeOwnPasswordUseCase changeOwnPasswordUseCase,
-                          EzScrumUserDetailsService userDetailsService,
-                          JwtTokenProvider jwtTokenProvider) {
-        this.accountDao = accountDao;
-        this.changeOwnPasswordUseCase = changeOwnPasswordUseCase;
-        this.userDetailsService = userDetailsService;
-        this.jwtTokenProvider = jwtTokenProvider;
-    }
 
     public record LoginRequest(
             @NotBlank(message = "username is required") String username,

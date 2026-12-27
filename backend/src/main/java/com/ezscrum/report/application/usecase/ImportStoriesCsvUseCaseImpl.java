@@ -4,7 +4,6 @@ import java.nio.charset.StandardCharsets;
 import java.util.ArrayList;
 import java.util.List;
 
-import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 import com.ezscrum.shared.application.usecase.ResultOutput;
@@ -13,7 +12,6 @@ import com.ezscrum.shared.application.usecase.exception.InvalidInputException;
 import com.ezscrum.story.application.service.StoryService;
 import com.ezscrum.story.application.service.StoryService.StoryDto;
 
-@Service
 public class ImportStoriesCsvUseCaseImpl implements ImportStoriesCsvUseCase {
 
     private final StoryService storyService;

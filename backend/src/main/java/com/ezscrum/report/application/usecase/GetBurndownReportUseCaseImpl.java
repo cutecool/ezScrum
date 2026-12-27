@@ -1,13 +1,11 @@
 package com.ezscrum.report.application.usecase;
 
-import org.springframework.stereotype.Service;
 
 import com.ezscrum.report.application.service.ReportService.BurndownReportDto;
 import com.ezscrum.report.application.service.ReportService;
 import com.ezscrum.shared.application.usecase.ResultOutput;
 import com.ezscrum.shared.application.usecase.UsecaseException;
 
-@Service
 public class GetBurndownReportUseCaseImpl implements GetBurndownReportUseCase {
 
     private final ReportService reportService;

@@ -1,6 +1,5 @@
 package com.ezscrum.task.application.usecase;
 
-import org.springframework.stereotype.Service;
 
 import java.util.List;
 import com.ezscrum.task.application.service.TaskService.TaskDto;
@@ -8,7 +7,6 @@ import com.ezscrum.task.application.service.TaskService;
 import com.ezscrum.shared.application.usecase.ResultOutput;
 import com.ezscrum.shared.application.usecase.UsecaseException;
 
-@Service
 public class CreateTaskUseCaseImpl implements CreateTaskUseCase {
 
     private final TaskService taskService;

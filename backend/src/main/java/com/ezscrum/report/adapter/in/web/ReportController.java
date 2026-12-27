@@ -1,5 +1,7 @@
 package com.ezscrum.report.adapter.in.web;
 
+import org.springframework.beans.factory.annotation.Autowired;
+
 import java.nio.charset.StandardCharsets;
 
 import org.springframework.http.ContentDisposition;
@@ -39,26 +41,19 @@ import io.swagger.v3.oas.annotations.tags.Tag;
 @Tag(name = "Reports & Export", description = "Burndown charts, Remaining Work, Schedule reports, and Story CSV import/export")
 public class ReportController {
 
-    private final GetBurndownReportUseCase getBurndownReportUseCase;
-    private final GetReleaseBurndownReportUseCase getReleaseBurndownReportUseCase;
-    private final GetRemainingWorkReportUseCase getRemainingWorkReportUseCase;
-    private final GetScheduleReportUseCase getScheduleReportUseCase;
-    private final ExportStoriesCsvUseCase exportStoriesCsvUseCase;
-    private final ImportStoriesCsvUseCase importStoriesCsvUseCase;
+    @Autowired
+    private GetBurndownReportUseCase getBurndownReportUseCase;
+    @Autowired
+    private GetReleaseBurndownReportUseCase getReleaseBurndownReportUseCase;
+    @Autowired
+    private GetRemainingWorkReportUseCase getRemainingWorkReportUseCase;
+    @Autowired
+    private GetScheduleReportUseCase getScheduleReportUseCase;
+    @Autowired
+    private ExportStoriesCsvUseCase exportStoriesCsvUseCase;
+    @Autowired
+    private ImportStoriesCsvUseCase importStoriesCsvUseCase;
 
-    public ReportController(GetBurndownReportUseCase getBurndownReportUseCase,
-                            GetReleaseBurndownReportUseCase getReleaseBurndownReportUseCase,
-                            GetRemainingWorkReportUseCase getRemainingWorkReportUseCase,
-                            GetScheduleReportUseCase getScheduleReportUseCase,
-                            ExportStoriesCsvUseCase exportStoriesCsvUseCase,
-                            ImportStoriesCsvUseCase importStoriesCsvUseCase) {
-        this.getBurndownReportUseCase = getBurndownReportUseCase;
-        this.getReleaseBurndownReportUseCase = getReleaseBurndownReportUseCase;
-        this.getRemainingWorkReportUseCase = getRemainingWorkReportUseCase;
-        this.getScheduleReportUseCase = getScheduleReportUseCase;
-        this.exportStoriesCsvUseCase = exportStoriesCsvUseCase;
-        this.importStoriesCsvUseCase = importStoriesCsvUseCase;
-    }
 
     @GetMapping("/burndown")
     @PreAuthorize("@ezAuth.hasProjectPermission(#projectId, 'report') or @ezAuth.hasProjectPermission(#projectId, 'taskboard')")
