@@ -34,6 +34,8 @@
 - **Task Handler & Partner Dropdown Disabled-Account Filtering**:
   - Filtered disabled accounts (`enable = 0`) out of Task Handler and Partner dropdown endpoints (`AjaxGetHandlerListAction`, `AjaxGetPartnerListAction`, and `GetAddSprintTaskInfoAction`).
   - Preserved previously assigned disabled accounts on existing tasks without clearing or corrupting them when viewing or editing a task (`HandlerComboWidget.js`, `EditTaskWidget.js`, and `CheckOutTaskWidget.js`), including refreshing handler options on dialog open, avoiding `forceSelection` blur-clearing, and suppressing `checkchange` events during Partner menu initialization.
+- **Issue Detail Page (`showIssueInformation.do`) Collapsed Blank View Fix**:
+  - Replaced the `autoHeight: true` `Ext.TabPanel` (which collapsed nested `height="100%"` `viewIssueInfo.do` iframes to `0px` height in modern browsers) with a full-window `Ext.Viewport` (`layout: 'fit'`) in `ShowIssueInformation.jsp`, and removed 6 obsolete `ezScrumCodeReview/*.js` script includes that caused `404` errors on every load.
 
 ---
 
