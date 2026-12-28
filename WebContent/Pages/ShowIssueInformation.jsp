@@ -4,119 +4,91 @@
 <head>
 	<title>ezScrum, Issue detail information</title>
 	<link rel="shortcut icon" href="images/scrum_16.png"/>
-</head>
 
-<!-- extjs -->
-<script type="text/javascript" src="javascript/ext-base.js"></script>
-<script type="text/javascript" src="javascript/ext-all-debug.js"></script>
-<link rel="stylesheet" type="text/css" href="css/ext/css/ext-all.css" />
+	<!-- extjs -->
+	<link rel="stylesheet" type="text/css" href="css/ext/css/ext-all.css" />
+	<script type="text/javascript" src="javascript/ext-base.js"></script>
+	<script type="text/javascript" src="javascript/ext-all-debug.js"></script>
 
-<script type="text/javascript" src="javascript/ux/RowExpander.js"></script>
+	<script type="text/javascript">
+		// namespace setting
+		Ext.ns('ezScrum');
+		Ext.ns('ezScrum.review');
+		Ext.ns('ezScrum.window');
+	</script>
 
+	<!-- ezScrum -->
+	<script type="text/javascript" src="javascript/ezScrumLayout/ezScrumLayoutSupport.js"></script>
 
-<script type="text/javascript">
-	// namespace setting
-	Ext.ns('ezScrum');
-	Ext.ns('ezScrum.review');
-	Ext.ns('ezScrum.window');
-</script>
+	<script type="text/javascript">
+		function getTabComponent() {
+			return Ext.getCmp('IssueInformationTab');
+		}
 
+		function buildIssueIframeHtml(projectName, issueID, issueType) {
+			return '<iframe src="viewIssueInfo.do?projectName='
+					+ encodeURIComponent(projectName || "")
+					+ '&issueID='
+					+ encodeURIComponent(issueID || "")
+					+ '&issueType='
+					+ encodeURIComponent(issueType || "")
+					+ '" width="100%" height="100%" style="width:100%;height:100%;border:0;display:block;" frameborder="0" scrolling="auto"></iframe>';
+		}
 
-<!-- other support -->
-<script type="text/javascript" src="javascript/CodePress/Ext.ux.codepress.js"></script>
+		Ext.onReady(function() {
+			Ext.QuickTips.init();
 
-
-<!-- ezScrum -->
-<script type="text/javascript" src="javascript/ezScrumLayout/ezScrumLayoutSupport.js"></script>
-
-<script type="text/javascript" src="javascript/ezScrumCodeReview/IssueLinkSVNWindow.js"></script>
-<script type="text/javascript" src="javascript/ezScrumCodeReview/CodeReviewSourceCodePanel.js"></script>
-
-<script type="text/javascript" src="javascript/ezScrumCodeReview/IssueCodeReviewFileSourcePanel.js"></script>
-<script type="text/javascript" src="javascript/ezScrumCodeReview/IssueCodeReviewFileSourceWindow.js"></script>
-
-<script type="text/javascript" src="javascript/ezScrumCodeReview/IssueCommitLogDataModel.js"></script>
-<script type="text/javascript" src="javascript/ezScrumCodeReview/IssueCommitLogPanel.js"></script>
-
-<script type="text/javascript">
-	function getTabComponent() {
-		return Ext.getCmp('IssueInformationTab');
-	}
-	
-	Ext.onReady(function() {
-		Ext.QuickTips.init();
-		
-		var m_issueID = "";
-		var m_projectID = "";
-		var m_issueType = "";
-		var url = new String(window.location);
-		var index=url.indexOf('?');  
-        if(index!=-1){  
-            url=url.substring(index+1);
-            var urlJSON=Ext.urlDecode(url);
-            m_issueID=urlJSON.issueID || "";
-            m_projectID=urlJSON.projectName || "";
-            m_issueType=urlJSON.issueType || "";
-        }
-        
-		//the tab
-	    var IssueInformationTabPanel = new Ext.TabPanel({
-	        id: 'IssueInformationTab',
-	        renderTo: Ext.get("content"),
-	        name:'IssueInformationTab',
-	        autoHeight: true,
-	        activeTab: 0,
-	        frame:true,
-	        items:[
-				{
-					id : 'Tab_' + m_issueType + '_' + m_issueID,
-					html : '<iframe src="viewIssueInfo.do?projectName='
-							+ encodeURIComponent(m_projectID)
-							+ '&issueID='
-							+ encodeURIComponent(m_issueID)
-							+ '&issueType='
-							+ encodeURIComponent(m_issueType)
-							+ '" width="100%" height="100%" frameborder="0" scrolling="auto"></iframe>',
-					title : (m_issueType ? m_issueType : 'Issue') + ' #' + m_issueID
-				}/*,
-				{
-					id : 'Issue_Commit_Logs' + m_issueID,
-					issueID: m_issueID,
-					title : 'Commit Logs',
-					layout: 'form',
-					xtype : 'IssueCommitLogPanel',
-					listeners: {
-						'render': function() {
-							this.loadData(m_issueID);
-						}
-					}
-				}*/
-			],
-			addTab: function(projectName, issueID, issueType) {
-				var type = issueType || "";
-				var tabId = 'Tab_' + type + '_' + issueID;
-				var tab = this.getItem(tabId);
-				if (tab) {
-					tab.show();
-				} else {
-					this.add({
-						id : tabId,
-						html : '<iframe src="viewIssueInfo.do?projectName='
-								+ encodeURIComponent(projectName || "")
-								+ '&issueID='
-								+ encodeURIComponent(issueID)
-								+ '&issueType='
-								+ encodeURIComponent(type)
-								+ '" width="100%" height="100%" frameborder="0" scrolling="auto"></iframe>',
-						title : (type ? type : 'Issue') + ' #' + issueID,
-						closable : true
-					}).show();
-				}
+			var m_issueID = "";
+			var m_projectID = "";
+			var m_issueType = "";
+			var search = window.location.search;
+			if (search && search.length > 1) {
+				var urlJSON = Ext.urlDecode(search.substring(1));
+				m_issueID = urlJSON.issueID || "";
+				m_projectID = urlJSON.projectName || "";
+				m_issueType = urlJSON.issueType || "";
 			}
+
+			//the tab
+			var IssueInformationTabPanel = new Ext.TabPanel({
+				id: 'IssueInformationTab',
+				name: 'IssueInformationTab',
+				activeTab: 0,
+				frame: true,
+				defaults: {
+					bodyStyle: 'overflow:hidden;'
+				},
+				items: [
+					{
+						id: 'Tab_' + m_issueType + '_' + m_issueID,
+						html: buildIssueIframeHtml(m_projectID, m_issueID, m_issueType),
+						title: (m_issueType ? m_issueType : 'Issue') + ' #' + m_issueID
+					}
+				],
+				addTab: function(projectName, issueID, issueType) {
+					var type = issueType || "";
+					var tabId = 'Tab_' + type + '_' + issueID;
+					var tab = this.getItem(tabId);
+					if (tab) {
+						tab.show();
+					} else {
+						this.add({
+							id: tabId,
+							html: buildIssueIframeHtml(projectName, issueID, type),
+							title: (type ? type : 'Issue') + ' #' + issueID,
+							closable: true
+						}).show();
+					}
+				}
+			});
+
+			new Ext.Viewport({
+				layout: 'fit',
+				items: [IssueInformationTabPanel]
+			});
 		});
-	});
-</script>
-
-<div id="content"></div>
-
+	</script>
+</head>
+<body>
+</body>
 </html>
