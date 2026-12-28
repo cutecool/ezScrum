@@ -1,8 +1,10 @@
 package com.ezscrum.shared.adapter.in.web.bean;
 
+import com.fasterxml.jackson.annotation.JsonProperty;
+
 public record SystemVersionRestBean(
-        String name,
-        String version,
-        String copyrightYear
+        @JsonProperty("Name") String name,
+        @JsonProperty("Version") String version,
+        @JsonProperty("CopyrightYear") String copyrightYear
 ) {
 }

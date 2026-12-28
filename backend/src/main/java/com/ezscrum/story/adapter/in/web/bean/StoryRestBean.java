@@ -1,5 +1,7 @@
 package com.ezscrum.story.adapter.in.web.bean;
 
+import com.fasterxml.jackson.annotation.JsonProperty;
+
 import java.util.List;
 
 import com.ezscrum.attachfile.adapter.in.web.bean.AttachFileRestBean;
@@ -7,22 +9,22 @@ import com.ezscrum.story.application.service.StoryService.StoryDto;
 import com.ezscrum.tag.adapter.in.web.bean.TagRestBean;
 
 public record StoryRestBean(
-        long id,
-        long storyId,
-        long projectId,
-        Long sprintId,
-        String name,
-        int status,
-        String statusLabel,
-        int estimate,
-        int importance,
-        int value,
-        String notes,
-        String howToDemo,
-        long createTime,
-        long updateTime,
-        List<TagRestBean> tags,
-        List<AttachFileRestBean> attachFiles
+        @JsonProperty("Id") long id,
+        @JsonProperty("StoryId") long storyId,
+        @JsonProperty("ProjectId") long projectId,
+        @JsonProperty("SprintId") Long sprintId,
+        @JsonProperty("Name") String name,
+        @JsonProperty("Status") int status,
+        @JsonProperty("StatusLabel") String statusLabel,
+        @JsonProperty("Estimate") int estimate,
+        @JsonProperty("Importance") int importance,
+        @JsonProperty("Value") int value,
+        @JsonProperty("Notes") String notes,
+        @JsonProperty("HowToDemo") String howToDemo,
+        @JsonProperty("CreateTime") long createTime,
+        @JsonProperty("UpdateTime") long updateTime,
+        @JsonProperty("Tags") List<TagRestBean> tags,
+        @JsonProperty("AttachFiles") List<AttachFileRestBean> attachFiles
 ) {
     public static StoryRestBean from(StoryDto dto) {
         return new StoryRestBean(

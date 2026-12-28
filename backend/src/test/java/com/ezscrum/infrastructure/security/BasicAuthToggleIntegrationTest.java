@@ -52,8 +52,8 @@ class BasicAuthToggleIntegrationTest extends BaseDaoTest {
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.Code").value(200))
                 .andExpect(jsonPath("$.Status").value("success"))
-                .andExpect(jsonPath("$.Data.username").value("basicuser"))
-                .andExpect(jsonPath("$.Data.admin").value(true))
+                .andExpect(jsonPath("$.Data.Username").value("basicuser"))
+                .andExpect(jsonPath("$.Data.Admin").value(true))
                 .andExpect(jsonPath("$.Links[0].Rel").value("self"));
 
         String invalidHeader = "Basic " + Base64.getEncoder()

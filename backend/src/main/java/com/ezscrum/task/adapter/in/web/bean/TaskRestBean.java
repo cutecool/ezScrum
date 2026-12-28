@@ -1,27 +1,29 @@
 package com.ezscrum.task.adapter.in.web.bean;
 
+import com.fasterxml.jackson.annotation.JsonProperty;
+
 import java.util.List;
 
 import com.ezscrum.task.application.service.TaskService.TaskDto;
 import com.ezscrum.task.domain.enums.TaskStatus;
 
 public record TaskRestBean(
-        long id,
-        long taskId,
-        long projectId,
-        Long storyId,
-        String name,
-        TaskStatus status,
-        String statusLabel,
-        long handlerId,
-        String handlerName,
-        List<PartnerRestBean> partners,
-        double estimate,
-        double remains,
-        double actual,
-        String notes,
-        long createTime,
-        long updateTime
+        @JsonProperty("Id") long id,
+        @JsonProperty("TaskId") long taskId,
+        @JsonProperty("ProjectId") long projectId,
+        @JsonProperty("StoryId") Long storyId,
+        @JsonProperty("Name") String name,
+        @JsonProperty("Status") TaskStatus status,
+        @JsonProperty("StatusLabel") String statusLabel,
+        @JsonProperty("HandlerId") long handlerId,
+        @JsonProperty("HandlerName") String handlerName,
+        @JsonProperty("Partners") List<PartnerRestBean> partners,
+        @JsonProperty("Estimate") double estimate,
+        @JsonProperty("Remains") double remains,
+        @JsonProperty("Actual") double actual,
+        @JsonProperty("Notes") String notes,
+        @JsonProperty("CreateTime") long createTime,
+        @JsonProperty("UpdateTime") long updateTime
 ) {
     public static TaskRestBean from(TaskDto dto) {
         return new TaskRestBean(

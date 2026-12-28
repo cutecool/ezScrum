@@ -1,15 +1,17 @@
 package com.ezscrum.project.adapter.in.web.bean;
 
+import com.fasterxml.jackson.annotation.JsonProperty;
+
 import com.ezscrum.project.application.service.ProjectService.ProjectDto;
 
 public record ProjectRestBean(
-        long id,
-        String name,
-        String comment,
-        String manager,
-        long attachFileSize,
-        long createTime,
-        long updateTime
+        @JsonProperty("Id") long id,
+        @JsonProperty("Name") String name,
+        @JsonProperty("Comment") String comment,
+        @JsonProperty("Manager") String manager,
+        @JsonProperty("AttachFileSize") long attachFileSize,
+        @JsonProperty("CreateTime") long createTime,
+        @JsonProperty("UpdateTime") long updateTime
 ) {
     public static ProjectRestBean from(ProjectDto dto) {
         return new ProjectRestBean(

@@ -1,18 +1,20 @@
 package com.ezscrum.report.adapter.in.web.bean;
 
+import com.fasterxml.jackson.annotation.JsonProperty;
+
 import com.ezscrum.report.application.service.ReportService.ScheduleItemDto;
 
 public record ScheduleItemRestBean(
-        long id,
-        long viewId,
-        String type,
-        String name,
-        String status,
-        String handlerName,
-        double estimate,
-        double remains,
-        long createTime,
-        long updateTime
+        @JsonProperty("Id") long id,
+        @JsonProperty("ViewId") long viewId,
+        @JsonProperty("Type") String type,
+        @JsonProperty("Name") String name,
+        @JsonProperty("Status") String status,
+        @JsonProperty("HandlerName") String handlerName,
+        @JsonProperty("Estimate") double estimate,
+        @JsonProperty("Remains") double remains,
+        @JsonProperty("CreateTime") long createTime,
+        @JsonProperty("UpdateTime") long updateTime
 ) {
     public static ScheduleItemRestBean from(ScheduleItemDto dto) {
         return new ScheduleItemRestBean(

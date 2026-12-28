@@ -1,20 +1,22 @@
 package com.ezscrum.account.adapter.in.web.bean;
 
+import com.fasterxml.jackson.annotation.JsonProperty;
+
 import java.util.List;
 
 import com.ezscrum.account.application.service.AccountService.AccountDto;
 
 public record AccountRestBean(
-        long id,
-        String username,
-        String nickName,
-        String displayName,
-        String email,
-        boolean enable,
-        boolean admin,
-        long createTime,
-        long updateTime,
-        List<ProjectRoleRestBean> projectRoles
+        @JsonProperty("Id") long id,
+        @JsonProperty("Username") String username,
+        @JsonProperty("NickName") String nickName,
+        @JsonProperty("DisplayName") String displayName,
+        @JsonProperty("Email") String email,
+        @JsonProperty("Enable") boolean enable,
+        @JsonProperty("Admin") boolean admin,
+        @JsonProperty("CreateTime") long createTime,
+        @JsonProperty("UpdateTime") long updateTime,
+        @JsonProperty("ProjectRoles") List<ProjectRoleRestBean> projectRoles
 ) {
     public static AccountRestBean from(AccountDto dto) {
         return new AccountRestBean(

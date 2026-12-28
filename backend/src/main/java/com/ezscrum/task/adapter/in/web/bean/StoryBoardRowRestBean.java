@@ -1,15 +1,17 @@
 package com.ezscrum.task.adapter.in.web.bean;
 
+import com.fasterxml.jackson.annotation.JsonProperty;
+
 import java.util.List;
 
 import com.ezscrum.story.adapter.in.web.bean.StoryRestBean;
 import com.ezscrum.task.application.usecase.GetTaskBoardUseCase.StoryBoardRow;
 
 public record StoryBoardRowRestBean(
-        StoryRestBean story,
-        List<TaskRestBean> notCheckedOut,
-        List<TaskRestBean> checkedOut,
-        List<TaskRestBean> done
+        @JsonProperty("Story") StoryRestBean story,
+        @JsonProperty("NotCheckedOut") List<TaskRestBean> notCheckedOut,
+        @JsonProperty("CheckedOut") List<TaskRestBean> checkedOut,
+        @JsonProperty("Done") List<TaskRestBean> done
 ) {
     public static StoryBoardRowRestBean from(StoryBoardRow row) {
         return new StoryBoardRowRestBean(

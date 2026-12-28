@@ -71,10 +71,10 @@ class SecurityAuthIntegrationTest extends BaseDaoTest {
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.Code").value(200))
                 .andExpect(jsonPath("$.Status").value("success"))
-                .andExpect(jsonPath("$.Data.tokenType").value("Bearer"))
-                .andExpect(jsonPath("$.Data.accessToken").isNotEmpty())
-                .andExpect(jsonPath("$.Data.user.username").value("legacy_user"))
-                .andExpect(jsonPath("$.Data.user.admin").value(false))
+                .andExpect(jsonPath("$.Data.TokenType").value("Bearer"))
+                .andExpect(jsonPath("$.Data.AccessToken").isNotEmpty())
+                .andExpect(jsonPath("$.Data.User.Username").value("legacy_user"))
+                .andExpect(jsonPath("$.Data.User.Admin").value(false))
                 .andExpect(jsonPath("$.Links[0].Rel").value("self"))
                 .andReturn();
 
@@ -91,8 +91,8 @@ class SecurityAuthIntegrationTest extends BaseDaoTest {
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.Code").value(200))
                 .andExpect(jsonPath("$.Status").value("success"))
-                .andExpect(jsonPath("$.Data.username").value("legacy_user"))
-                .andExpect(jsonPath("$.Data.nickName").value("Legacy User"));
+                .andExpect(jsonPath("$.Data.Username").value("legacy_user"))
+                .andExpect(jsonPath("$.Data.NickName").value("Legacy User"));
     }
 
     @Test
@@ -118,8 +118,8 @@ class SecurityAuthIntegrationTest extends BaseDaoTest {
                         .contentType(MediaType.APPLICATION_JSON)
                         .content("{\"username\":\"modern_user\",\"password\":\"P@ssw0rd2026\"}"))
                 .andExpect(status().isOk())
-                .andExpect(jsonPath("$.Data.accessToken").isNotEmpty())
-                .andExpect(jsonPath("$.Data.user.username").value("modern_user"));
+                .andExpect(jsonPath("$.Data.AccessToken").isNotEmpty())
+                .andExpect(jsonPath("$.Data.User.Username").value("modern_user"));
 
         // Wrong password -> 401
         mockMvc.perform(post("/api/v1/auth/login")
@@ -270,6 +270,6 @@ class SecurityAuthIntegrationTest extends BaseDaoTest {
 
     private String extractAccessToken(MvcResult result) throws Exception {
         JsonNode json = objectMapper.readTree(result.getResponse().getContentAsString());
-        return json.get("Data").get("accessToken").asString();
+        return json.get("Data").get("AccessToken").asString();
     }
 }

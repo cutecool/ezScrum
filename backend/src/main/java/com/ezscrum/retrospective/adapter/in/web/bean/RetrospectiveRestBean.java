@@ -1,18 +1,20 @@
 package com.ezscrum.retrospective.adapter.in.web.bean;
 
+import com.fasterxml.jackson.annotation.JsonProperty;
+
 import com.ezscrum.retrospective.application.service.RetrospectiveService.RetrospectiveDto;
 
 public record RetrospectiveRestBean(
-        long id,
-        long retrospectiveId,
-        long projectId,
-        long sprintId,
-        String name,
-        String description,
-        String type,
-        String status,
-        long createTime,
-        long updateTime
+        @JsonProperty("Id") long id,
+        @JsonProperty("RetrospectiveId") long retrospectiveId,
+        @JsonProperty("ProjectId") long projectId,
+        @JsonProperty("SprintId") long sprintId,
+        @JsonProperty("Name") String name,
+        @JsonProperty("Description") String description,
+        @JsonProperty("Type") String type,
+        @JsonProperty("Status") String status,
+        @JsonProperty("CreateTime") long createTime,
+        @JsonProperty("UpdateTime") long updateTime
 ) {
     public static RetrospectiveRestBean from(RetrospectiveDto dto) {
         return new RetrospectiveRestBean(

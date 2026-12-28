@@ -35,9 +35,9 @@ class ApiFoundationIntegrationTest extends BaseDaoTest {
                 .andExpect(content().contentTypeCompatibleWith(MediaType.APPLICATION_JSON))
                 .andExpect(jsonPath("$.Code").value(200))
                 .andExpect(jsonPath("$.Status").value("success"))
-                .andExpect(jsonPath("$.Data.name").value("ezScrum"))
-                .andExpect(jsonPath("$.Data.version").value("2.0.0-beta.1"))
-                .andExpect(jsonPath("$.Data.copyrightYear").value("2009-2026"))
+                .andExpect(jsonPath("$.Data.Name").value("ezScrum"))
+                .andExpect(jsonPath("$.Data.Version").value("2.0.0-beta.1"))
+                .andExpect(jsonPath("$.Data.CopyrightYear").value("2009-2026"))
                 .andExpect(jsonPath("$.Links[0].Rel").value("self"))
                 .andExpect(jsonPath("$.Links[0].Href").value(containsString("/api/v1/system/version")));
     }

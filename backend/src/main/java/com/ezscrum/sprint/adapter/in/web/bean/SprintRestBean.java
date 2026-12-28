@@ -1,28 +1,30 @@
 package com.ezscrum.sprint.adapter.in.web.bean;
 
+import com.fasterxml.jackson.annotation.JsonProperty;
+
 import com.ezscrum.sprint.application.service.SprintService.SprintDto;
 
 public record SprintRestBean(
-        long id,
-        long sprintId,
-        long projectId,
-        String goal,
-        int interval,
-        int members,
-        int availableHours,
-        int focusFactor,
-        String startDate,
-        String endDate,
-        String demoDate,
-        String demoPlace,
-        String dailyInfo,
-        long releaseId,
-        int totalStoryPoints,
-        int remainingStoryPoints,
-        double totalTaskHours,
-        double remainingTaskHours,
-        long createTime,
-        long updateTime
+        @JsonProperty("Id") long id,
+        @JsonProperty("SprintId") long sprintId,
+        @JsonProperty("ProjectId") long projectId,
+        @JsonProperty("Goal") String goal,
+        @JsonProperty("Interval") int interval,
+        @JsonProperty("Members") int members,
+        @JsonProperty("AvailableHours") int availableHours,
+        @JsonProperty("FocusFactor") int focusFactor,
+        @JsonProperty("StartDate") String startDate,
+        @JsonProperty("EndDate") String endDate,
+        @JsonProperty("DemoDate") String demoDate,
+        @JsonProperty("DemoPlace") String demoPlace,
+        @JsonProperty("DailyInfo") String dailyInfo,
+        @JsonProperty("ReleaseId") long releaseId,
+        @JsonProperty("TotalStoryPoints") int totalStoryPoints,
+        @JsonProperty("RemainingStoryPoints") int remainingStoryPoints,
+        @JsonProperty("TotalTaskHours") double totalTaskHours,
+        @JsonProperty("RemainingTaskHours") double remainingTaskHours,
+        @JsonProperty("CreateTime") long createTime,
+        @JsonProperty("UpdateTime") long updateTime
 ) {
     public static SprintRestBean from(SprintDto dto) {
         return new SprintRestBean(
