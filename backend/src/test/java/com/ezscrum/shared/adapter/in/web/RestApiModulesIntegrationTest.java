@@ -67,8 +67,8 @@ class RestApiModulesIntegrationTest extends BaseDaoTest {
         mockMvc.perform(post("/api/v1/auth/refresh")
                         .header(HttpHeaders.AUTHORIZATION, bearer(adminToken)))
                 .andExpect(status().isOk())
-                .andExpect(jsonPath("$.accessToken").isNotEmpty())
-                .andExpect(jsonPath("$.user.admin").value(true));
+                .andExpect(jsonPath("$.Code").value(200)).andExpect(jsonPath("$.Status").value("success")).andExpect(jsonPath("$.Links[0].Rel").value("self")).andExpect(jsonPath("$.Data.accessToken").isNotEmpty())
+                .andExpect(jsonPath("$.Data.user.admin").value(true));
 
         // Create regular user via AccountController
         MvcResult createRes = mockMvc.perform(post("/api/v1/accounts")
@@ -76,10 +76,10 @@ class RestApiModulesIntegrationTest extends BaseDaoTest {
                         .contentType(MediaType.APPLICATION_JSON)
                         .content("{\"username\":\"alice\",\"nickName\":\"Alice\",\"email\":\"alice@test.com\",\"password\":\"pass123\",\"enable\":true,\"admin\":false}"))
                 .andExpect(status().isCreated())
-                .andExpect(jsonPath("$.username").value("alice"))
-                .andExpect(jsonPath("$.admin").value(false))
+                .andExpect(jsonPath("$.Code").value(201)).andExpect(jsonPath("$.Status").value("success")).andExpect(jsonPath("$.Links[0].Rel").value("self")).andExpect(jsonPath("$.Links[0].Href", containsString("/api/v1/accounts/"))).andExpect(jsonPath("$.Data.username").value("alice"))
+                .andExpect(jsonPath("$.Data.admin").value(false))
                 .andReturn();
-        long aliceId = objectMapper.readTree(createRes.getResponse().getContentAsString()).get("id").asLong();
+        long aliceId = objectMapper.readTree(createRes.getResponse().getContentAsString()).get("Data").get("id").asLong();
 
         // Duplicate username -> 409 Conflict
         mockMvc.perform(post("/api/v1/accounts")
@@ -108,7 +108,7 @@ class RestApiModulesIntegrationTest extends BaseDaoTest {
                         .contentType(MediaType.APPLICATION_JSON)
                         .content("{\"nickName\":\"Alice Updated\",\"enable\":true}"))
                 .andExpect(status().isOk())
-                .andExpect(jsonPath("$.nickName").value("Alice Updated"));
+                .andExpect(jsonPath("$.Data.nickName").value("Alice Updated"));
 
         mockMvc.perform(delete("/api/v1/accounts/" + aliceId)
                         .header(HttpHeaders.AUTHORIZATION, bearer(adminToken)))
@@ -128,7 +128,7 @@ class RestApiModulesIntegrationTest extends BaseDaoTest {
         mockMvc.perform(get("/api/v1/projects")
                         .header(HttpHeaders.AUTHORIZATION, bearer(bobToken)))
                 .andExpect(status().isOk())
-                .andExpect(jsonPath("$", hasSize(0)));
+                .andExpect(jsonPath("$.Data", hasSize(0)));
 
         // Assign zoe & bob as ScrumTeam
         mockMvc.perform(post("/api/v1/projects/" + projectId + "/members")
@@ -146,15 +146,15 @@ class RestApiModulesIntegrationTest extends BaseDaoTest {
         mockMvc.perform(get("/api/v1/projects/" + projectId + "/workers")
                         .header(HttpHeaders.AUTHORIZATION, bearer(adminToken)))
                 .andExpect(status().isOk())
-                .andExpect(jsonPath("$", hasSize(2)))
-                .andExpect(jsonPath("$[0].username").value("bob"))
-                .andExpect(jsonPath("$[1].username").value("zoe"));
+                .andExpect(jsonPath("$.Data", hasSize(2)))
+                .andExpect(jsonPath("$.Data[0].username").value("bob"))
+                .andExpect(jsonPath("$.Data[1].username").value("zoe"));
 
         // ScrumRoles list & update
         mockMvc.perform(get("/api/v1/projects/" + projectId + "/scrum-roles")
                         .header(HttpHeaders.AUTHORIZATION, bearer(adminToken)))
                 .andExpect(status().isOk())
-                .andExpect(jsonPath("$[0].role").isNotEmpty());
+                .andExpect(jsonPath("$.Data[0].role").isNotEmpty());
     }
 
     @Test
@@ -167,9 +167,9 @@ class RestApiModulesIntegrationTest extends BaseDaoTest {
                         .contentType(MediaType.APPLICATION_JSON)
                         .content("{\"name\":\"Backend\"}"))
                 .andExpect(status().isCreated())
-                .andExpect(jsonPath("$.name").value("Backend"))
+                .andExpect(jsonPath("$.Data.name").value("Backend"))
                 .andReturn();
-        long tagId = objectMapper.readTree(tagRes.getResponse().getContentAsString()).get("id").asLong();
+        long tagId = objectMapper.readTree(tagRes.getResponse().getContentAsString()).get("Data").get("id").asLong();
 
         // Create story with tag
         MvcResult storyRes = mockMvc.perform(post("/api/v1/projects/" + projectId + "/stories")
@@ -177,11 +177,11 @@ class RestApiModulesIntegrationTest extends BaseDaoTest {
                         .contentType(MediaType.APPLICATION_JSON)
                         .content("{\"name\":\"As a user I want REST API\",\"estimate\":8,\"importance\":100,\"value\":90,\"tagIds\":[" + tagId + "]}"))
                 .andExpect(status().isCreated())
-                .andExpect(jsonPath("$.name").value("As a user I want REST API"))
-                .andExpect(jsonPath("$.tags", hasSize(1)))
-                .andExpect(jsonPath("$.tags[0].name").value("Backend"))
+                .andExpect(jsonPath("$.Data.name").value("As a user I want REST API"))
+                .andExpect(jsonPath("$.Data.tags", hasSize(1)))
+                .andExpect(jsonPath("$.Data.tags[0].name").value("Backend"))
                 .andReturn();
-        long storyId = objectMapper.readTree(storyRes.getResponse().getContentAsString()).get("id").asLong();
+        long storyId = objectMapper.readTree(storyRes.getResponse().getContentAsString()).get("Data").get("id").asLong();
 
         // Upload attachment & download stream
         MockMultipartFile file = new MockMultipartFile(
@@ -192,9 +192,9 @@ class RestApiModulesIntegrationTest extends BaseDaoTest {
                         .param("issueId", String.valueOf(storyId))
                         .header(HttpHeaders.AUTHORIZATION, bearer(adminToken)))
                 .andExpect(status().isCreated())
-                .andExpect(jsonPath("$.fileName").value("spec.txt"))
+                .andExpect(jsonPath("$.Data.fileName").value("spec.txt"))
                 .andReturn();
-        long attachId = objectMapper.readTree(uploadRes.getResponse().getContentAsString()).get("id").asLong();
+        long attachId = objectMapper.readTree(uploadRes.getResponse().getContentAsString()).get("Data").get("id").asLong();
 
         mockMvc.perform(get("/api/v1/projects/" + projectId + "/attach-files/" + attachId + "/download")
                         .header(HttpHeaders.AUTHORIZATION, bearer(adminToken)))
@@ -206,9 +206,9 @@ class RestApiModulesIntegrationTest extends BaseDaoTest {
         mockMvc.perform(get("/api/v1/projects/" + projectId + "/stories")
                         .header(HttpHeaders.AUTHORIZATION, bearer(adminToken)))
                 .andExpect(status().isOk())
-                .andExpect(jsonPath("$", hasSize(1)))
-                .andExpect(jsonPath("$[0].tags", hasSize(1)))
-                .andExpect(jsonPath("$[0].attachFiles", hasSize(1)));
+                .andExpect(jsonPath("$.Data", hasSize(1)))
+                .andExpect(jsonPath("$.Data[0].tags", hasSize(1)))
+                .andExpect(jsonPath("$.Data[0].attachFiles", hasSize(1)));
     }
 
     @Test
@@ -227,9 +227,9 @@ class RestApiModulesIntegrationTest extends BaseDaoTest {
                         .contentType(MediaType.APPLICATION_JSON)
                         .content("{\"goal\":\"Deliver P4 REST API\",\"interval\":2,\"members\":3,\"availableHours\":80,\"focusFactor\":80,\"startDate\":\"2026-12-15\",\"endDate\":\"2026-12-28\"}"))
                 .andExpect(status().isCreated())
-                .andExpect(jsonPath("$.releaseId").value(0))
+                .andExpect(jsonPath("$.Data.releaseId").value(0))
                 .andReturn();
-        long sprintId = objectMapper.readTree(sprintRes.getResponse().getContentAsString()).get("id").asLong();
+        long sprintId = objectMapper.readTree(sprintRes.getResponse().getContentAsString()).get("Data").get("id").asLong();
 
         // Create story & assign to sprint
         MvcResult storyRes = mockMvc.perform(post("/api/v1/projects/" + projectId + "/stories")
@@ -238,7 +238,7 @@ class RestApiModulesIntegrationTest extends BaseDaoTest {
                         .content("{\"name\":\"Implement TaskBoard API\",\"estimate\":5,\"sprintId\":" + sprintId + "}"))
                 .andExpect(status().isCreated())
                 .andReturn();
-        long storyId = objectMapper.readTree(storyRes.getResponse().getContentAsString()).get("id").asLong();
+        long storyId = objectMapper.readTree(storyRes.getResponse().getContentAsString()).get("Data").get("id").asLong();
 
         // Create task -> checkout -> done
         MvcResult taskRes = mockMvc.perform(post("/api/v1/projects/" + projectId + "/tasks")
@@ -246,26 +246,26 @@ class RestApiModulesIntegrationTest extends BaseDaoTest {
                         .contentType(MediaType.APPLICATION_JSON)
                         .content("{\"storyId\":" + storyId + ",\"name\":\"Build controller\",\"estimate\":6}"))
                 .andExpect(status().isCreated())
-                .andExpect(jsonPath("$.remains").value(6.0))
+                .andExpect(jsonPath("$.Data.remains").value(6.0))
                 .andReturn();
-        long taskId = objectMapper.readTree(taskRes.getResponse().getContentAsString()).get("id").asLong();
+        long taskId = objectMapper.readTree(taskRes.getResponse().getContentAsString()).get("Data").get("id").asLong();
 
         mockMvc.perform(post("/api/v1/projects/" + projectId + "/tasks/" + taskId + "/checkout")
                         .header(HttpHeaders.AUTHORIZATION, bearer(adminToken))
                         .contentType(MediaType.APPLICATION_JSON)
                         .content("{\"handlerId\":" + devId + ",\"notes\":\"Starting work\"}"))
                 .andExpect(status().isOk())
-                .andExpect(jsonPath("$.status").value("CHECKOUT"))
-                .andExpect(jsonPath("$.handlerName").value("dev1"));
+                .andExpect(jsonPath("$.Data.status").value("CHECKOUT"))
+                .andExpect(jsonPath("$.Data.handlerName").value("dev1"));
 
         // TaskBoard returns story row with task in checkedOut column
         mockMvc.perform(get("/api/v1/projects/" + projectId + "/taskboard")
                         .param("sprintId", String.valueOf(sprintId))
                         .header(HttpHeaders.AUTHORIZATION, bearer(adminToken)))
                 .andExpect(status().isOk())
-                .andExpect(jsonPath("$.sprint.releaseId").value(0))
-                .andExpect(jsonPath("$.rows", hasSize(1)))
-                .andExpect(jsonPath("$.rows[0].checkedOut", hasSize(1)));
+                .andExpect(jsonPath("$.Data.sprint.releaseId").value(0))
+                .andExpect(jsonPath("$.Data.rows", hasSize(1)))
+                .andExpect(jsonPath("$.Data.rows[0].checkedOut", hasSize(1)));
 
         // Task history contains formatted entries
         mockMvc.perform(get("/api/v1/projects/" + projectId + "/histories")
@@ -273,7 +273,7 @@ class RestApiModulesIntegrationTest extends BaseDaoTest {
                         .param("issueId", String.valueOf(taskId))
                         .header(HttpHeaders.AUTHORIZATION, bearer(adminToken)))
                 .andExpect(status().isOk())
-                .andExpect(jsonPath("$[0].description", containsString("Create Task #")));
+                .andExpect(jsonPath("$.Data[0].description", containsString("Create Task #")));
 
         // Release, Unplanned, Retrospective CRUD
         mockMvc.perform(post("/api/v1/projects/" + projectId + "/releases")
@@ -281,21 +281,21 @@ class RestApiModulesIntegrationTest extends BaseDaoTest {
                         .contentType(MediaType.APPLICATION_JSON)
                         .content("{\"name\":\"v2.0.0-beta.1\",\"description\":\"P4 Release\",\"startDate\":\"2026-12-01\",\"dueDate\":\"2026-12-31\"}"))
                 .andExpect(status().isCreated())
-                .andExpect(jsonPath("$.sprintIds", hasSize(1)));
+                .andExpect(jsonPath("$.Data.sprintIds", hasSize(1)));
 
         mockMvc.perform(post("/api/v1/projects/" + projectId + "/unplanned")
                         .header(HttpHeaders.AUTHORIZATION, bearer(adminToken))
                         .contentType(MediaType.APPLICATION_JSON)
                         .content("{\"sprintId\":" + sprintId + ",\"name\":\"Fix prod alert\",\"handlerId\":" + devId + ",\"estimation\":2}"))
                 .andExpect(status().isCreated())
-                .andExpect(jsonPath("$.handlerName").value("dev1"));
+                .andExpect(jsonPath("$.Data.handlerName").value("dev1"));
 
         mockMvc.perform(post("/api/v1/projects/" + projectId + "/retrospectives")
                         .header(HttpHeaders.AUTHORIZATION, bearer(adminToken))
                         .contentType(MediaType.APPLICATION_JSON)
                         .content("{\"sprintId\":" + sprintId + ",\"name\":\"Clean JPA layers\",\"type\":\"Good\"}"))
                 .andExpect(status().isCreated())
-                .andExpect(jsonPath("$.type").value("Good"));
+                .andExpect(jsonPath("$.Data.type").value("Good"));
 
         // Reports: Burndown (story & task), Remaining Work, Schedule
         mockMvc.perform(get("/api/v1/projects/" + projectId + "/reports/burndown")
@@ -303,22 +303,22 @@ class RestApiModulesIntegrationTest extends BaseDaoTest {
                         .param("type", "task")
                         .header(HttpHeaders.AUTHORIZATION, bearer(adminToken)))
                 .andExpect(status().isOk())
-                .andExpect(jsonPath("$.totalInitialPoints").value(6.0))
-                .andExpect(jsonPath("$.points").isArray());
+                .andExpect(jsonPath("$.Data.totalInitialPoints").value(6.0))
+                .andExpect(jsonPath("$.Data.points").isArray());
 
         mockMvc.perform(get("/api/v1/projects/" + projectId + "/reports/remaining-work")
                         .param("sprintId", String.valueOf(sprintId))
                         .param("category", "task")
                         .header(HttpHeaders.AUTHORIZATION, bearer(adminToken)))
                 .andExpect(status().isOk())
-                .andExpect(jsonPath("$.assignedCount").value(1))
-                .andExpect(jsonPath("$.remainingWork").value(6.0));
+                .andExpect(jsonPath("$.Data.assignedCount").value(1))
+                .andExpect(jsonPath("$.Data.remainingWork").value(6.0));
 
         mockMvc.perform(get("/api/v1/projects/" + projectId + "/reports/schedule")
                         .param("sprintId", String.valueOf(sprintId))
                         .header(HttpHeaders.AUTHORIZATION, bearer(adminToken)))
                 .andExpect(status().isOk())
-                .andExpect(jsonPath("$.items", hasSize(2)));
+                .andExpect(jsonPath("$.Data.items", hasSize(2)));
 
         // Story CSV export & import
         mockMvc.perform(get("/api/v1/projects/" + projectId + "/reports/stories/export")
@@ -334,8 +334,8 @@ class RestApiModulesIntegrationTest extends BaseDaoTest {
                         .file(csvFile)
                         .header(HttpHeaders.AUTHORIZATION, bearer(adminToken)))
                 .andExpect(status().isOk())
-                .andExpect(jsonPath("$.importedCount").value(1))
-                .andExpect(jsonPath("$.stories[0].name").value("Imported Story"));
+                .andExpect(jsonPath("$.Data.importedCount").value(1))
+                .andExpect(jsonPath("$.Data.stories[0].name").value("Imported Story"));
     }
 
     @Test
@@ -355,10 +355,10 @@ class RestApiModulesIntegrationTest extends BaseDaoTest {
         mockMvc.perform(get("/api/v1/projects/" + projectId + "/members/available")
                         .header(HttpHeaders.AUTHORIZATION, bearer(adminToken)))
                 .andExpect(status().isOk())
-                .andExpect(jsonPath("$", hasSize(3)))
-                .andExpect(jsonPath("$[0].username").value("freeA"))
-                .andExpect(jsonPath("$[1].username").value("freeB"))
-                .andExpect(jsonPath("$[2].username").value("p4admin"));
+                .andExpect(jsonPath("$.Data", hasSize(3)))
+                .andExpect(jsonPath("$.Data[0].username").value("freeA"))
+                .andExpect(jsonPath("$.Data[1].username").value("freeB"))
+                .andExpect(jsonPath("$.Data[2].username").value("p4admin"));
 
         // 2. Create 2 sprints and move sprint #1 -> #2
         MvcResult sp1Res = mockMvc.perform(post("/api/v1/projects/" + projectId + "/sprints")
@@ -367,7 +367,7 @@ class RestApiModulesIntegrationTest extends BaseDaoTest {
                         .content("{\"goal\":\"Sprint One\",\"startDate\":\"2026-12-01\",\"endDate\":\"2026-12-10\"}"))
                 .andExpect(status().isCreated())
                 .andReturn();
-        long sp1Id = objectMapper.readTree(sp1Res.getResponse().getContentAsString()).get("id").asLong();
+        long sp1Id = objectMapper.readTree(sp1Res.getResponse().getContentAsString()).get("Data").get("id").asLong();
 
         MvcResult sp2Res = mockMvc.perform(post("/api/v1/projects/" + projectId + "/sprints")
                         .header(HttpHeaders.AUTHORIZATION, bearer(adminToken))
@@ -375,17 +375,17 @@ class RestApiModulesIntegrationTest extends BaseDaoTest {
                         .content("{\"goal\":\"Sprint Two\",\"startDate\":\"2026-12-11\",\"endDate\":\"2026-12-20\"}"))
                 .andExpect(status().isCreated())
                 .andReturn();
-        long sp2Id = objectMapper.readTree(sp2Res.getResponse().getContentAsString()).get("id").asLong();
+        long sp2Id = objectMapper.readTree(sp2Res.getResponse().getContentAsString()).get("Data").get("id").asLong();
 
         mockMvc.perform(put("/api/v1/projects/" + projectId + "/sprints/move")
                         .header(HttpHeaders.AUTHORIZATION, bearer(adminToken))
                         .contentType(MediaType.APPLICATION_JSON)
                         .content("{\"oldSprintId\":1,\"newSprintId\":2}"))
                 .andExpect(status().isOk())
-                .andExpect(jsonPath("$[0].id").value(sp1Id))
-                .andExpect(jsonPath("$[0].sprintId").value(2))
-                .andExpect(jsonPath("$[1].id").value(sp2Id))
-                .andExpect(jsonPath("$[1].sprintId").value(1));
+                .andExpect(jsonPath("$.Data[0].id").value(sp1Id))
+                .andExpect(jsonPath("$.Data[0].sprintId").value(2))
+                .andExpect(jsonPath("$.Data[1].id").value(sp2Id))
+                .andExpect(jsonPath("$.Data[1].sprintId").value(1));
 
         // 3. Create stories in both sprints & a release spanning Dec 1..31
         mockMvc.perform(post("/api/v1/projects/" + projectId + "/stories")
@@ -405,24 +405,24 @@ class RestApiModulesIntegrationTest extends BaseDaoTest {
                         .content("{\"name\":\"Rel 2.0\",\"startDate\":\"2026-12-01\",\"dueDate\":\"2026-12-31\"}"))
                 .andExpect(status().isCreated())
                 .andReturn();
-        long releaseId = objectMapper.readTree(relRes.getResponse().getContentAsString()).get("id").asLong();
+        long releaseId = objectMapper.readTree(relRes.getResponse().getContentAsString()).get("Data").get("id").asLong();
 
         // Release stories endpoint returns both stories
         mockMvc.perform(get("/api/v1/projects/" + projectId + "/releases/" + releaseId + "/stories")
                         .header(HttpHeaders.AUTHORIZATION, bearer(adminToken)))
                 .andExpect(status().isOk())
-                .andExpect(jsonPath("$", hasSize(2)));
+                .andExpect(jsonPath("$.Data", hasSize(2)));
 
         // 4. Release burndown returns Start + 2 sprint points with totalStoryPoints = 13.0
         mockMvc.perform(get("/api/v1/projects/" + projectId + "/reports/release-burndown")
                         .param("releaseId", String.valueOf(releaseId))
                         .header(HttpHeaders.AUTHORIZATION, bearer(adminToken)))
                 .andExpect(status().isOk())
-                .andExpect(jsonPath("$.totalStoryPoints").value(13.0))
-                .andExpect(jsonPath("$.points", hasSize(3)))
-                .andExpect(jsonPath("$.points[0].label").value("Start"))
-                .andExpect(jsonPath("$.points[0].idealPoint").value(13.0))
-                .andExpect(jsonPath("$.points[2].idealPoint").value(0.0));
+                .andExpect(jsonPath("$.Data.totalStoryPoints").value(13.0))
+                .andExpect(jsonPath("$.Data.points", hasSize(3)))
+                .andExpect(jsonPath("$.Data.points[0].label").value("Start"))
+                .andExpect(jsonPath("$.Data.points[0].idealPoint").value(13.0))
+                .andExpect(jsonPath("$.Data.points[2].idealPoint").value(0.0));
     }
 
     private long createProject(String name) throws Exception {
@@ -432,7 +432,7 @@ class RestApiModulesIntegrationTest extends BaseDaoTest {
                         .content("{\"name\":\"" + name + "\",\"comment\":\"Test project\",\"manager\":\"PO\",\"attachFileSize\":5}"))
                 .andExpect(status().isCreated())
                 .andReturn();
-        return objectMapper.readTree(res.getResponse().getContentAsString()).get("id").asLong();
+        return objectMapper.readTree(res.getResponse().getContentAsString()).get("Data").get("id").asLong();
     }
 
     private long createUser(String username, String nickName, String password) throws Exception {
@@ -442,7 +442,7 @@ class RestApiModulesIntegrationTest extends BaseDaoTest {
                         .content("{\"username\":\"" + username + "\",\"nickName\":\"" + nickName + "\",\"password\":\"" + password + "\",\"enable\":true,\"admin\":false}"))
                 .andExpect(status().isCreated())
                 .andReturn();
-        return objectMapper.readTree(res.getResponse().getContentAsString()).get("id").asLong();
+        return objectMapper.readTree(res.getResponse().getContentAsString()).get("Data").get("id").asLong();
     }
 
     private String loginAndGetToken(String username, String password) throws Exception {
@@ -452,7 +452,7 @@ class RestApiModulesIntegrationTest extends BaseDaoTest {
                 .andExpect(status().isOk())
                 .andReturn();
         JsonNode json = objectMapper.readTree(res.getResponse().getContentAsString());
-        return json.get("accessToken").asString();
+        return json.get("Data").get("accessToken").asString();
     }
 
     private static String bearer(String token) {

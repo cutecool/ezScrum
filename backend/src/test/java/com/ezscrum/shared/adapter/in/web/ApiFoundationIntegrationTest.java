@@ -33,9 +33,13 @@ class ApiFoundationIntegrationTest extends BaseDaoTest {
         mockMvc.perform(get("/api/v1/system/version"))
                 .andExpect(status().isOk())
                 .andExpect(content().contentTypeCompatibleWith(MediaType.APPLICATION_JSON))
-                .andExpect(jsonPath("$.name").value("ezScrum"))
-                .andExpect(jsonPath("$.version").value("2.0.0-beta.1"))
-                .andExpect(jsonPath("$.copyrightYear").value("2009-2026"));
+                .andExpect(jsonPath("$.Code").value(200))
+                .andExpect(jsonPath("$.Status").value("success"))
+                .andExpect(jsonPath("$.Data.name").value("ezScrum"))
+                .andExpect(jsonPath("$.Data.version").value("2.0.0-beta.1"))
+                .andExpect(jsonPath("$.Data.copyrightYear").value("2009-2026"))
+                .andExpect(jsonPath("$.Links[0].Rel").value("self"))
+                .andExpect(jsonPath("$.Links[0].Href").value(containsString("/api/v1/system/version")));
     }
 
     @Test

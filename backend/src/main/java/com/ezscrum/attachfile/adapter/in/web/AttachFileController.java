@@ -1,10 +1,9 @@
 package com.ezscrum.attachfile.adapter.in.web;
 
-import org.springframework.beans.factory.annotation.Autowired;
-
 import java.nio.charset.StandardCharsets;
 import java.util.List;
 
+import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.ContentDisposition;
 import org.springframework.http.HttpHeaders;
 import org.springframework.http.HttpStatus;
@@ -22,6 +21,7 @@ import org.springframework.web.bind.annotation.RequestPart;
 import org.springframework.web.bind.annotation.RestController;
 import org.springframework.web.multipart.MultipartFile;
 
+import com.ezscrum.attachfile.adapter.in.web.bean.AttachFileRestBean;
 import com.ezscrum.attachfile.application.service.AttachFileService.AttachFileDownload;
 import com.ezscrum.attachfile.application.service.AttachFileService.AttachFileDto;
 import com.ezscrum.attachfile.application.usecase.DeleteAttachFileUseCase;
@@ -29,6 +29,7 @@ import com.ezscrum.attachfile.application.usecase.DownloadAttachFileUseCase;
 import com.ezscrum.attachfile.application.usecase.ListAttachFilesUseCase;
 import com.ezscrum.attachfile.application.usecase.UploadAttachFileUseCase;
 import com.ezscrum.infrastructure.security.EzScrumUserPrincipal;
+import com.ezscrum.shared.adapter.in.web.response.ApiResponseRestBean;
 import com.ezscrum.shared.application.usecase.ResultOutput;
 import com.ezscrum.shared.application.usecase.UsecaseException;
 import com.ezscrum.shared.application.usecase.VoidOutput;
@@ -41,29 +42,24 @@ import io.swagger.v3.oas.annotations.tags.Tag;
 @Tag(name = "Attachments", description = "Story and Task attachment upload, metadata listing, and streaming download")
 public class AttachFileController {
 
-    @Autowired
-    private ListAttachFilesUseCase listAttachFilesUseCase;
-    @Autowired
-    private UploadAttachFileUseCase uploadAttachFileUseCase;
-    @Autowired
-    private DownloadAttachFileUseCase downloadAttachFileUseCase;
-    @Autowired
-    private DeleteAttachFileUseCase deleteAttachFileUseCase;
-
+    @Autowired private ListAttachFilesUseCase listAttachFilesUseCase;
+    @Autowired private UploadAttachFileUseCase uploadAttachFileUseCase;
+    @Autowired private DownloadAttachFileUseCase downloadAttachFileUseCase;
+    @Autowired private DeleteAttachFileUseCase deleteAttachFileUseCase;
 
     @GetMapping
     @PreAuthorize("@ezAuth.canAccessProject(#projectId)")
-    public List<AttachFileDto> listByIssue(@PathVariable long projectId, @RequestParam IssueType issueType, @RequestParam long issueId) throws UsecaseException {
+    public ApiResponseRestBean<List<AttachFileRestBean>> listByIssue(@PathVariable long projectId, @RequestParam IssueType issueType, @RequestParam long issueId) throws UsecaseException {
         ResultOutput<List<AttachFileDto>> output = new ResultOutput<>();
         listAttachFilesUseCase.execute(new ListAttachFilesUseCase.Input(projectId, issueType, issueId), output);
-        return output.getResult();
+        return ApiResponseRestBean.ok(output.getResult().stream().map(AttachFileRestBean::from).toList());
     }
 
     @PostMapping(consumes = MediaType.MULTIPART_FORM_DATA_VALUE)
     @PreAuthorize("@ezAuth.hasProjectPermission(#projectId, 'productBacklog') or @ezAuth.hasProjectPermission(#projectId, 'sprintBacklog')")
-    public ResponseEntity<AttachFileDto> upload(@PathVariable long projectId, @RequestParam IssueType issueType,
-                                                @RequestParam long issueId, @RequestPart("file") MultipartFile file,
-                                                @AuthenticationPrincipal EzScrumUserPrincipal principal) throws UsecaseException {
+    public ResponseEntity<ApiResponseRestBean<AttachFileRestBean>> upload(@PathVariable long projectId, @RequestParam IssueType issueType,
+                                                                          @RequestParam long issueId, @RequestPart("file") MultipartFile file,
+                                                                          @AuthenticationPrincipal EzScrumUserPrincipal principal) throws UsecaseException {
         if (file == null || file.isEmpty()) {
             throw new IllegalArgumentException("Uploaded file must not be empty");
         }
@@ -76,7 +72,8 @@ public class AttachFileController {
         ResultOutput<AttachFileDto> output = new ResultOutput<>();
         uploadAttachFileUseCase.execute(new UploadAttachFileUseCase.Input(
                 projectId, issueType, issueId, file.getOriginalFilename(), file.getContentType(), bytes, principal.getAccountId()), output);
-        return ResponseEntity.status(HttpStatus.CREATED).body(output.getResult());
+        AttachFileRestBean bean = AttachFileRestBean.from(output.getResult());
+        return ResponseEntity.status(HttpStatus.CREATED).body(ApiResponseRestBean.created(bean, bean.id()));
     }
 
     @GetMapping("/{attachFileId}/download")

@@ -1,9 +1,8 @@
 package com.ezscrum.report.adapter.in.web;
 
-import org.springframework.beans.factory.annotation.Autowired;
-
 import java.nio.charset.StandardCharsets;
 
+import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.ContentDisposition;
 import org.springframework.http.HttpHeaders;
 import org.springframework.http.MediaType;
@@ -20,6 +19,11 @@ import org.springframework.web.bind.annotation.RestController;
 import org.springframework.web.multipart.MultipartFile;
 
 import com.ezscrum.infrastructure.security.EzScrumUserPrincipal;
+import com.ezscrum.report.adapter.in.web.bean.BurndownReportRestBean;
+import com.ezscrum.report.adapter.in.web.bean.ImportStoriesRestBean;
+import com.ezscrum.report.adapter.in.web.bean.ReleaseBurndownReportRestBean;
+import com.ezscrum.report.adapter.in.web.bean.RemainingWorkSummaryRestBean;
+import com.ezscrum.report.adapter.in.web.bean.ScheduleReportRestBean;
 import com.ezscrum.report.application.service.ReportService.BurndownReportDto;
 import com.ezscrum.report.application.service.ReportService.ReleaseBurndownReportDto;
 import com.ezscrum.report.application.service.ReportService.RemainingWorkSummaryDto;
@@ -31,6 +35,7 @@ import com.ezscrum.report.application.usecase.GetRemainingWorkReportUseCase;
 import com.ezscrum.report.application.usecase.GetScheduleReportUseCase;
 import com.ezscrum.report.application.usecase.ImportStoriesCsvUseCase;
 import com.ezscrum.report.application.usecase.ImportStoriesCsvUseCase.ImportStoriesResponse;
+import com.ezscrum.shared.adapter.in.web.response.ApiResponseRestBean;
 import com.ezscrum.shared.application.usecase.ResultOutput;
 import com.ezscrum.shared.application.usecase.UsecaseException;
 
@@ -41,50 +46,43 @@ import io.swagger.v3.oas.annotations.tags.Tag;
 @Tag(name = "Reports & Export", description = "Burndown charts, Remaining Work, Schedule reports, and Story CSV import/export")
 public class ReportController {
 
-    @Autowired
-    private GetBurndownReportUseCase getBurndownReportUseCase;
-    @Autowired
-    private GetReleaseBurndownReportUseCase getReleaseBurndownReportUseCase;
-    @Autowired
-    private GetRemainingWorkReportUseCase getRemainingWorkReportUseCase;
-    @Autowired
-    private GetScheduleReportUseCase getScheduleReportUseCase;
-    @Autowired
-    private ExportStoriesCsvUseCase exportStoriesCsvUseCase;
-    @Autowired
-    private ImportStoriesCsvUseCase importStoriesCsvUseCase;
-
+    @Autowired private GetBurndownReportUseCase getBurndownReportUseCase;
+    @Autowired private GetReleaseBurndownReportUseCase getReleaseBurndownReportUseCase;
+    @Autowired private GetRemainingWorkReportUseCase getRemainingWorkReportUseCase;
+    @Autowired private GetScheduleReportUseCase getScheduleReportUseCase;
+    @Autowired private ExportStoriesCsvUseCase exportStoriesCsvUseCase;
+    @Autowired private ImportStoriesCsvUseCase importStoriesCsvUseCase;
 
     @GetMapping("/burndown")
     @PreAuthorize("@ezAuth.hasProjectPermission(#projectId, 'report') or @ezAuth.hasProjectPermission(#projectId, 'taskboard')")
-    public BurndownReportDto getBurndown(@PathVariable long projectId, @RequestParam(required = false) Long sprintId, @RequestParam(defaultValue = "story") String type) throws UsecaseException {
+    public ApiResponseRestBean<BurndownReportRestBean> getBurndown(@PathVariable long projectId, @RequestParam(required = false) Long sprintId, @RequestParam(defaultValue = "story") String type) throws UsecaseException {
         ResultOutput<BurndownReportDto> output = new ResultOutput<>();
         getBurndownReportUseCase.execute(new GetBurndownReportUseCase.Input(projectId, sprintId, type), output);
-        return output.getResult();
+        return ApiResponseRestBean.ok(BurndownReportRestBean.from(output.getResult()));
     }
 
     @GetMapping("/release-burndown")
     @PreAuthorize("@ezAuth.hasProjectPermission(#projectId, 'report') or @ezAuth.hasProjectPermission(#projectId, 'releasePlan')")
-    public ReleaseBurndownReportDto getReleaseBurndown(@PathVariable long projectId, @RequestParam long releaseId) throws UsecaseException {
+    public ApiResponseRestBean<ReleaseBurndownReportRestBean> getReleaseBurndown(@PathVariable long projectId, @RequestParam long releaseId) throws UsecaseException {
         ResultOutput<ReleaseBurndownReportDto> output = new ResultOutput<>();
         getReleaseBurndownReportUseCase.execute(new GetReleaseBurndownReportUseCase.Input(projectId, releaseId), output);
-        return output.getResult();
+        return ApiResponseRestBean.ok(ReleaseBurndownReportRestBean.from(output.getResult()));
     }
 
     @GetMapping("/remaining-work")
     @PreAuthorize("@ezAuth.hasProjectPermission(#projectId, 'report')")
-    public RemainingWorkSummaryDto getRemainingWork(@PathVariable long projectId, @RequestParam(required = false) Long sprintId, @RequestParam(defaultValue = "story") String category) throws UsecaseException {
+    public ApiResponseRestBean<RemainingWorkSummaryRestBean> getRemainingWork(@PathVariable long projectId, @RequestParam(required = false) Long sprintId, @RequestParam(defaultValue = "story") String category) throws UsecaseException {
         ResultOutput<RemainingWorkSummaryDto> output = new ResultOutput<>();
         getRemainingWorkReportUseCase.execute(new GetRemainingWorkReportUseCase.Input(projectId, sprintId, category), output);
-        return output.getResult();
+        return ApiResponseRestBean.ok(RemainingWorkSummaryRestBean.from(output.getResult()));
     }
 
     @GetMapping("/schedule")
     @PreAuthorize("@ezAuth.hasProjectPermission(#projectId, 'report')")
-    public ScheduleReportDto getSchedule(@PathVariable long projectId, @RequestParam(required = false) Long sprintId) throws UsecaseException {
+    public ApiResponseRestBean<ScheduleReportRestBean> getSchedule(@PathVariable long projectId, @RequestParam(required = false) Long sprintId) throws UsecaseException {
         ResultOutput<ScheduleReportDto> output = new ResultOutput<>();
         getScheduleReportUseCase.execute(new GetScheduleReportUseCase.Input(projectId, sprintId), output);
-        return output.getResult();
+        return ApiResponseRestBean.ok(ScheduleReportRestBean.from(output.getResult()));
     }
 
     @GetMapping(value = "/stories/export", produces = "text/csv;charset=UTF-8")
@@ -105,7 +103,7 @@ public class ReportController {
 
     @PostMapping(value = "/stories/import", consumes = MediaType.MULTIPART_FORM_DATA_VALUE)
     @PreAuthorize("@ezAuth.hasProjectPermission(#projectId, 'productBacklog')")
-    public ImportStoriesResponse importStoriesCsv(@PathVariable long projectId, @RequestPart("file") MultipartFile file, @AuthenticationPrincipal EzScrumUserPrincipal principal) throws UsecaseException {
+    public ApiResponseRestBean<ImportStoriesRestBean> importStoriesCsv(@PathVariable long projectId, @RequestPart("file") MultipartFile file, @AuthenticationPrincipal EzScrumUserPrincipal principal) throws UsecaseException {
         if (file == null || file.isEmpty()) {
             throw new IllegalArgumentException("CSV file must not be empty");
         }
@@ -117,6 +115,6 @@ public class ReportController {
         }
         ResultOutput<ImportStoriesResponse> output = new ResultOutput<>();
         importStoriesCsvUseCase.execute(new ImportStoriesCsvUseCase.Input(projectId, bytes, principal.getAccountId()), output);
-        return output.getResult();
+        return ApiResponseRestBean.ok(ImportStoriesRestBean.from(output.getResult()));
     }
 }

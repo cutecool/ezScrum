@@ -50,8 +50,11 @@ class BasicAuthToggleIntegrationTest extends BaseDaoTest {
         mockMvc.perform(get("/api/v1/auth/me")
                         .header(HttpHeaders.AUTHORIZATION, validHeader))
                 .andExpect(status().isOk())
-                .andExpect(jsonPath("$.username").value("basicuser"))
-                .andExpect(jsonPath("$.admin").value(true));
+                .andExpect(jsonPath("$.Code").value(200))
+                .andExpect(jsonPath("$.Status").value("success"))
+                .andExpect(jsonPath("$.Data.username").value("basicuser"))
+                .andExpect(jsonPath("$.Data.admin").value(true))
+                .andExpect(jsonPath("$.Links[0].Rel").value("self"));
 
         String invalidHeader = "Basic " + Base64.getEncoder()
                 .encodeToString("basicuser:wrongpass".getBytes(StandardCharsets.UTF_8));

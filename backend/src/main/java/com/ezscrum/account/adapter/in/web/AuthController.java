@@ -1,10 +1,8 @@
 package com.ezscrum.account.adapter.in.web;
 
-import org.springframework.beans.factory.annotation.Autowired;
-
 import java.net.URI;
-import java.util.Map;
 
+import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.MediaType;
 import org.springframework.http.ProblemDetail;
@@ -17,13 +15,15 @@ import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
 
+import com.ezscrum.account.adapter.in.web.bean.AuthUserRestBean;
+import com.ezscrum.account.adapter.in.web.bean.LoginRestBean;
 import com.ezscrum.account.adapter.out.persistence.AccountDao;
 import com.ezscrum.account.application.usecase.ChangeOwnPasswordUseCase;
 import com.ezscrum.account.domain.model.AccountObject;
 import com.ezscrum.infrastructure.security.EzScrumUserDetailsService;
 import com.ezscrum.infrastructure.security.EzScrumUserPrincipal;
 import com.ezscrum.infrastructure.security.JwtTokenProvider;
-import com.ezscrum.infrastructure.security.ProjectPermission;
+import com.ezscrum.shared.adapter.in.web.response.ApiResponseRestBean;
 import com.ezscrum.shared.application.usecase.UsecaseException;
 import com.ezscrum.shared.application.usecase.VoidOutput;
 
@@ -40,13 +40,15 @@ public class AuthController {
 
     @Autowired
     private AccountDao accountDao;
+
     @Autowired
     private ChangeOwnPasswordUseCase changeOwnPasswordUseCase;
+
     @Autowired
     private EzScrumUserDetailsService userDetailsService;
+
     @Autowired
     private JwtTokenProvider jwtTokenProvider;
-
 
     public record LoginRequest(
             @NotBlank(message = "username is required") String username,
@@ -57,34 +59,6 @@ public class AuthController {
     public record ChangePasswordRequest(
             @NotBlank(message = "currentPassword is required") String currentPassword,
             @NotBlank(message = "newPassword is required") String newPassword
-    ) {
-    }
-
-    public record UserInfo(
-            long id,
-            String username,
-            String nickName,
-            String email,
-            boolean admin,
-            Map<Long, ProjectPermission> projectPermissions
-    ) {
-        public static UserInfo from(EzScrumUserPrincipal principal) {
-            return new UserInfo(
-                    principal.getAccountId(),
-                    principal.getUsername(),
-                    principal.getNickName(),
-                    principal.getEmail(),
-                    principal.isSystemAdmin(),
-                    principal.getProjectPermissions()
-            );
-        }
-    }
-
-    public record LoginResponse(
-            String accessToken,
-            String tokenType,
-            long expiresIn,
-            UserInfo user
     ) {
     }
 
@@ -104,32 +78,36 @@ public class AuthController {
 
         EzScrumUserPrincipal principal = userDetailsService.buildPrincipal(account);
         String token = jwtTokenProvider.generateToken(principal);
-        return ResponseEntity.ok(new LoginResponse(
+        LoginRestBean data = new LoginRestBean(
                 token,
                 "Bearer",
                 jwtTokenProvider.getExpirationSeconds(),
-                UserInfo.from(principal)
-        ));
+                AuthUserRestBean.from(principal)
+        );
+        return ResponseEntity.ok(ApiResponseRestBean.ok(data));
     }
 
     @GetMapping("/me")
-    public ResponseEntity<UserInfo> me(@AuthenticationPrincipal EzScrumUserPrincipal principal) {
-        return ResponseEntity.ok(UserInfo.from(principal));
+    public ResponseEntity<ApiResponseRestBean<AuthUserRestBean>> me(
+            @AuthenticationPrincipal EzScrumUserPrincipal principal) {
+        return ResponseEntity.ok(ApiResponseRestBean.ok(AuthUserRestBean.from(principal)));
     }
 
     @PostMapping("/refresh")
-    public ResponseEntity<LoginResponse> refresh(@AuthenticationPrincipal EzScrumUserPrincipal principal) {
+    public ResponseEntity<ApiResponseRestBean<LoginRestBean>> refresh(
+            @AuthenticationPrincipal EzScrumUserPrincipal principal) {
         EzScrumUserPrincipal fresh = userDetailsService.loadPrincipalByAccountId(principal.getAccountId());
         if (fresh == null || !fresh.isEnabled()) {
             return ResponseEntity.status(HttpStatus.UNAUTHORIZED).build();
         }
         String token = jwtTokenProvider.generateToken(fresh);
-        return ResponseEntity.ok(new LoginResponse(
+        LoginRestBean data = new LoginRestBean(
                 token,
                 "Bearer",
                 jwtTokenProvider.getExpirationSeconds(),
-                UserInfo.from(fresh)
-        ));
+                AuthUserRestBean.from(fresh)
+        );
+        return ResponseEntity.ok(ApiResponseRestBean.ok(data));
     }
 
     @PutMapping("/password")

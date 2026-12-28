@@ -1,9 +1,8 @@
 package com.ezscrum.task.adapter.in.web;
 
-import org.springframework.beans.factory.annotation.Autowired;
-
 import java.util.List;
 
+import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.security.access.prepost.PreAuthorize;
@@ -19,9 +18,11 @@ import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RestController;
 
 import com.ezscrum.infrastructure.security.EzScrumUserPrincipal;
+import com.ezscrum.shared.adapter.in.web.response.ApiResponseRestBean;
 import com.ezscrum.shared.application.usecase.ResultOutput;
 import com.ezscrum.shared.application.usecase.UsecaseException;
 import com.ezscrum.shared.application.usecase.VoidOutput;
+import com.ezscrum.task.adapter.in.web.bean.TaskRestBean;
 import com.ezscrum.task.application.service.TaskService.TaskDto;
 import com.ezscrum.task.application.usecase.CheckOutTaskUseCase;
 import com.ezscrum.task.application.usecase.CreateTaskUseCase;
@@ -44,25 +45,15 @@ import jakarta.validation.constraints.Positive;
 @Tag(name = "Tasks", description = "Task CRUD, workflow transitions (checkout/done/reopen/reset), and partner assignment")
 public class TaskController {
 
-    @Autowired
-    private ListTasksUseCase listTasksUseCase;
-    @Autowired
-    private GetTaskUseCase getTaskUseCase;
-    @Autowired
-    private CreateTaskUseCase createTaskUseCase;
-    @Autowired
-    private UpdateTaskUseCase updateTaskUseCase;
-    @Autowired
-    private CheckOutTaskUseCase checkOutTaskUseCase;
-    @Autowired
-    private DoneTaskUseCase doneTaskUseCase;
-    @Autowired
-    private ReopenTaskUseCase reopenTaskUseCase;
-    @Autowired
-    private ResetTaskUseCase resetTaskUseCase;
-    @Autowired
-    private DeleteTaskUseCase deleteTaskUseCase;
-
+    @Autowired private ListTasksUseCase listTasksUseCase;
+    @Autowired private GetTaskUseCase getTaskUseCase;
+    @Autowired private CreateTaskUseCase createTaskUseCase;
+    @Autowired private UpdateTaskUseCase updateTaskUseCase;
+    @Autowired private CheckOutTaskUseCase checkOutTaskUseCase;
+    @Autowired private DoneTaskUseCase doneTaskUseCase;
+    @Autowired private ReopenTaskUseCase reopenTaskUseCase;
+    @Autowired private ResetTaskUseCase resetTaskUseCase;
+    @Autowired private DeleteTaskUseCase deleteTaskUseCase;
 
     public record CreateTaskRequest(Long storyId, @NotBlank(message = "name is required") String name, Double estimate, String notes, Long handlerId, List<Long> partnerIds) {}
     public record UpdateTaskRequest(String name, Long handlerId, Double estimate, Double remains, Double actual, TaskStatus status, String notes, Long storyId, Boolean updateStory, List<Long> partnerIds) {}
@@ -73,67 +64,68 @@ public class TaskController {
 
     @GetMapping
     @PreAuthorize("@ezAuth.hasProjectPermission(#projectId, 'sprintBacklog') or @ezAuth.hasProjectPermission(#projectId, 'taskboard')")
-    public List<TaskDto> listTasks(@PathVariable long projectId, @RequestParam(required = false) Long storyId, @RequestParam(required = false) Boolean unassignedOnly) throws UsecaseException {
+    public ApiResponseRestBean<List<TaskRestBean>> listTasks(@PathVariable long projectId, @RequestParam(required = false) Long storyId, @RequestParam(required = false) Boolean unassignedOnly) throws UsecaseException {
         ResultOutput<List<TaskDto>> output = new ResultOutput<>();
         listTasksUseCase.execute(new ListTasksUseCase.Input(projectId, storyId, unassignedOnly), output);
-        return output.getResult();
+        return ApiResponseRestBean.ok(output.getResult().stream().map(TaskRestBean::from).toList());
     }
 
     @GetMapping("/{taskId}")
     @PreAuthorize("@ezAuth.hasProjectPermission(#projectId, 'sprintBacklog') or @ezAuth.hasProjectPermission(#projectId, 'taskboard')")
-    public TaskDto getTask(@PathVariable long projectId, @PathVariable long taskId) throws UsecaseException {
+    public ApiResponseRestBean<TaskRestBean> getTask(@PathVariable long projectId, @PathVariable long taskId) throws UsecaseException {
         ResultOutput<TaskDto> output = new ResultOutput<>();
         getTaskUseCase.execute(new GetTaskUseCase.Input(projectId, taskId), output);
-        return output.getResult();
+        return ApiResponseRestBean.ok(TaskRestBean.from(output.getResult()));
     }
 
     @PostMapping
     @PreAuthorize("@ezAuth.hasProjectPermission(#projectId, 'sprintBacklog') or @ezAuth.hasProjectPermission(#projectId, 'taskboard')")
-    public ResponseEntity<TaskDto> createTask(@PathVariable long projectId, @Valid @RequestBody CreateTaskRequest req, @AuthenticationPrincipal EzScrumUserPrincipal principal) throws UsecaseException {
+    public ResponseEntity<ApiResponseRestBean<TaskRestBean>> createTask(@PathVariable long projectId, @Valid @RequestBody CreateTaskRequest req, @AuthenticationPrincipal EzScrumUserPrincipal principal) throws UsecaseException {
         ResultOutput<TaskDto> output = new ResultOutput<>();
         createTaskUseCase.execute(new CreateTaskUseCase.Input(projectId, req.storyId(), req.name(), req.estimate(), req.notes(), req.handlerId(), req.partnerIds(), principal.getAccountId()), output);
-        return ResponseEntity.status(HttpStatus.CREATED).body(output.getResult());
+        TaskRestBean bean = TaskRestBean.from(output.getResult());
+        return ResponseEntity.status(HttpStatus.CREATED).body(ApiResponseRestBean.created(bean, bean.id()));
     }
 
     @PutMapping("/{taskId}")
     @PreAuthorize("@ezAuth.hasProjectPermission(#projectId, 'sprintBacklog') or @ezAuth.hasProjectPermission(#projectId, 'taskboard')")
-    public TaskDto updateTask(@PathVariable long projectId, @PathVariable long taskId, @Valid @RequestBody UpdateTaskRequest req, @AuthenticationPrincipal EzScrumUserPrincipal principal) throws UsecaseException {
+    public ApiResponseRestBean<TaskRestBean> updateTask(@PathVariable long projectId, @PathVariable long taskId, @Valid @RequestBody UpdateTaskRequest req, @AuthenticationPrincipal EzScrumUserPrincipal principal) throws UsecaseException {
         boolean updateStory = Boolean.TRUE.equals(req.updateStory()) || req.storyId() != null;
         ResultOutput<TaskDto> output = new ResultOutput<>();
         updateTaskUseCase.execute(new UpdateTaskUseCase.Input(projectId, taskId, req.name(), req.handlerId(), req.estimate(), req.remains(), req.actual(), req.status(), req.notes(), req.storyId(), updateStory, req.partnerIds(), principal.getAccountId()), output);
-        return output.getResult();
+        return ApiResponseRestBean.ok(TaskRestBean.from(output.getResult()));
     }
 
     @PostMapping("/{taskId}/checkout")
     @PreAuthorize("@ezAuth.hasProjectPermission(#projectId, 'taskboard')")
-    public TaskDto checkOutTask(@PathVariable long projectId, @PathVariable long taskId, @Valid @RequestBody CheckOutTaskRequest req, @AuthenticationPrincipal EzScrumUserPrincipal principal) throws UsecaseException {
+    public ApiResponseRestBean<TaskRestBean> checkOutTask(@PathVariable long projectId, @PathVariable long taskId, @Valid @RequestBody CheckOutTaskRequest req, @AuthenticationPrincipal EzScrumUserPrincipal principal) throws UsecaseException {
         ResultOutput<TaskDto> output = new ResultOutput<>();
         checkOutTaskUseCase.execute(new CheckOutTaskUseCase.Input(projectId, taskId, req.handlerId(), req.partnerIds(), req.notes(), principal.getAccountId()), output);
-        return output.getResult();
+        return ApiResponseRestBean.ok(TaskRestBean.from(output.getResult()));
     }
 
     @PostMapping("/{taskId}/done")
     @PreAuthorize("@ezAuth.hasProjectPermission(#projectId, 'taskboard')")
-    public TaskDto doneTask(@PathVariable long projectId, @PathVariable long taskId, @RequestBody(required = false) DoneTaskRequest req, @AuthenticationPrincipal EzScrumUserPrincipal principal) throws UsecaseException {
+    public ApiResponseRestBean<TaskRestBean> doneTask(@PathVariable long projectId, @PathVariable long taskId, @RequestBody(required = false) DoneTaskRequest req, @AuthenticationPrincipal EzScrumUserPrincipal principal) throws UsecaseException {
         ResultOutput<TaskDto> output = new ResultOutput<>();
         doneTaskUseCase.execute(new DoneTaskUseCase.Input(projectId, taskId, req != null ? req.actual() : null, req != null ? req.notes() : null, principal.getAccountId()), output);
-        return output.getResult();
+        return ApiResponseRestBean.ok(TaskRestBean.from(output.getResult()));
     }
 
     @PostMapping("/{taskId}/reopen")
     @PreAuthorize("@ezAuth.hasProjectPermission(#projectId, 'taskboard')")
-    public TaskDto reopenTask(@PathVariable long projectId, @PathVariable long taskId, @RequestBody(required = false) ReopenTaskRequest req, @AuthenticationPrincipal EzScrumUserPrincipal principal) throws UsecaseException {
+    public ApiResponseRestBean<TaskRestBean> reopenTask(@PathVariable long projectId, @PathVariable long taskId, @RequestBody(required = false) ReopenTaskRequest req, @AuthenticationPrincipal EzScrumUserPrincipal principal) throws UsecaseException {
         ResultOutput<TaskDto> output = new ResultOutput<>();
         reopenTaskUseCase.execute(new ReopenTaskUseCase.Input(projectId, taskId, req != null ? req.remains() : null, req != null ? req.notes() : null, principal.getAccountId()), output);
-        return output.getResult();
+        return ApiResponseRestBean.ok(TaskRestBean.from(output.getResult()));
     }
 
     @PostMapping("/{taskId}/reset")
     @PreAuthorize("@ezAuth.hasProjectPermission(#projectId, 'taskboard')")
-    public TaskDto resetTask(@PathVariable long projectId, @PathVariable long taskId, @RequestBody(required = false) ResetTaskRequest req, @AuthenticationPrincipal EzScrumUserPrincipal principal) throws UsecaseException {
+    public ApiResponseRestBean<TaskRestBean> resetTask(@PathVariable long projectId, @PathVariable long taskId, @RequestBody(required = false) ResetTaskRequest req, @AuthenticationPrincipal EzScrumUserPrincipal principal) throws UsecaseException {
         ResultOutput<TaskDto> output = new ResultOutput<>();
         resetTaskUseCase.execute(new ResetTaskUseCase.Input(projectId, taskId, req != null ? req.notes() : null, principal.getAccountId()), output);
-        return output.getResult();
+        return ApiResponseRestBean.ok(TaskRestBean.from(output.getResult()));
     }
 
     @DeleteMapping("/{taskId}")
