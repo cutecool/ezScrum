@@ -1,6 +1,6 @@
 package com.ezscrum.sprint.adapter.out.persistence;
 
-import com.ezscrum.project.adapter.out.persistence.SequenceDao;
+import com.ezscrum.project.adapter.out.persistence.SequenceGateway;
 
 import java.time.LocalDate;
 import java.time.LocalDateTime;
@@ -13,27 +13,27 @@ import java.util.Optional;
 import org.springframework.stereotype.Repository;
 import org.springframework.transaction.annotation.Transactional;
 
-import com.ezscrum.shared.domain.exception.DaoCheckException;
+import com.ezscrum.shared.domain.exception.GatewayCheckException;
 import com.ezscrum.sprint.domain.model.SprintObject;
 import com.ezscrum.sprint.adapter.out.persistence.entity.SprintEntity;
 import com.ezscrum.sprint.adapter.out.persistence.repository.SprintPoRepository;
 import com.ezscrum.infrastructure.util.DateUtil;
 
 @Repository
-public class SprintDao {
+public class SprintGateway {
 
     private final SprintPoRepository sprintPoRepository;
-    private final SequenceDao sequenceDao;
+    private final SequenceGateway sequenceGateway;
 
-    public SprintDao(SprintPoRepository sprintPoRepository, SequenceDao sequenceDao) {
+    public SprintGateway(SprintPoRepository sprintPoRepository, SequenceGateway sequenceGateway) {
         this.sprintPoRepository = sprintPoRepository;
-        this.sequenceDao = sequenceDao;
+        this.sequenceGateway = sequenceGateway;
     }
 
-    @Transactional(rollbackFor = DaoCheckException.class)
-    public long create(SprintObject sprint) throws DaoCheckException {
+    @Transactional(rollbackFor = GatewayCheckException.class)
+    public long create(SprintObject sprint) throws GatewayCheckException {
         long currentTime = System.currentTimeMillis();
-        long sprintId = sequenceDao.increaseSprintId(sprint.getProjectId());
+        long sprintId = sequenceGateway.increaseSprintId(sprint.getProjectId());
 
         SprintEntity entity = new SprintEntity();
         entity.setSprintId(sprintId);
@@ -55,7 +55,7 @@ public class SprintDao {
     }
 
     @Transactional(readOnly = true)
-    public SprintObject get(long id) throws DaoCheckException {
+    public SprintObject get(long id) throws GatewayCheckException {
         return sprintPoRepository.findById(id)
                 .map(this::toDomain)
                 .orElse(null);
@@ -106,14 +106,14 @@ public class SprintDao {
     }
 
     @Transactional(readOnly = true)
-    public List<SprintObject> getSprintsByProjectId(long projectId) throws DaoCheckException {
+    public List<SprintObject> getSprintsByProjectId(long projectId) throws GatewayCheckException {
         return sprintPoRepository.findByProjectIdOrderByIdAsc(projectId).stream()
                 .map(this::toDomain)
                 .toList();
     }
 
     @Transactional(readOnly = true)
-    public List<SprintObject> getDurationSprints(long projectId, Date startDate, Date endDate) throws DaoCheckException {
+    public List<SprintObject> getDurationSprints(long projectId, Date startDate, Date endDate) throws GatewayCheckException {
         LocalDateTime start = toLocalDateTime(DateUtil.dayFilter(startDate));
         LocalDateTime end = toLocalDateTime(DateUtil.dayFilter(endDate));
         return sprintPoRepository.findDurationSprints(projectId, start, end).stream()
@@ -122,14 +122,14 @@ public class SprintDao {
     }
 
     @Transactional(readOnly = true)
-    public SprintObject getLatestSprintByProjectId(long projectId) throws DaoCheckException {
+    public SprintObject getLatestSprintByProjectId(long projectId) throws GatewayCheckException {
         return sprintPoRepository.findFirstByProjectIdOrderByStartDateDescIdDesc(projectId)
                 .map(this::toDomain)
                 .orElse(null);
     }
 
     @Transactional(readOnly = true)
-    public SprintObject getCurrentSprintByProjectId(long projectId, Date currentDate) throws DaoCheckException {
+    public SprintObject getCurrentSprintByProjectId(long projectId, Date currentDate) throws GatewayCheckException {
         LocalDate localDate = currentDate.toInstant().atZone(ZoneId.systemDefault()).toLocalDate();
         LocalDateTime startOfDay = localDate.atStartOfDay();
         LocalDateTime endOfDay = localDate.atTime(LocalTime.of(23, 59, 59));

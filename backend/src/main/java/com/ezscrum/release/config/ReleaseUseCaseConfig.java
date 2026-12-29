@@ -3,8 +3,8 @@ package com.ezscrum.release.config;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
 
-import com.ezscrum.project.adapter.out.persistence.ProjectDao;
-import com.ezscrum.release.adapter.out.persistence.ReleaseDao;
+import com.ezscrum.project.adapter.out.persistence.ProjectGateway;
+import com.ezscrum.release.adapter.out.persistence.ReleaseGateway;
 import com.ezscrum.release.application.usecase.CreateReleaseUseCase;
 import com.ezscrum.release.application.usecase.CreateReleaseUseCaseImpl;
 import com.ezscrum.release.application.usecase.DeleteReleaseUseCase;
@@ -17,40 +17,40 @@ import com.ezscrum.release.application.usecase.ListReleasesUseCase;
 import com.ezscrum.release.application.usecase.ListReleasesUseCaseImpl;
 import com.ezscrum.release.application.usecase.UpdateReleaseUseCase;
 import com.ezscrum.release.application.usecase.UpdateReleaseUseCaseImpl;
-import com.ezscrum.sprint.adapter.out.persistence.SprintDao;
+import com.ezscrum.sprint.adapter.out.persistence.SprintGateway;
 import com.ezscrum.story.application.usecase.ListStoriesUseCase;
 
 @Configuration(proxyBeanMethods = false)
 public class ReleaseUseCaseConfig {
 
     @Bean
-    public CreateReleaseUseCase createReleaseUseCase(ReleaseDao releaseDao, SprintDao sprintDao, ProjectDao projectDao) {
-        return new CreateReleaseUseCaseImpl(releaseDao, sprintDao, projectDao);
+    public CreateReleaseUseCase createReleaseUseCase(ReleaseGateway releaseGateway, SprintGateway sprintGateway, ProjectGateway projectGateway) {
+        return new CreateReleaseUseCaseImpl(releaseGateway, sprintGateway, projectGateway);
     }
 
     @Bean
-    public DeleteReleaseUseCase deleteReleaseUseCase(ReleaseDao releaseDao) {
-        return new DeleteReleaseUseCaseImpl(releaseDao);
+    public DeleteReleaseUseCase deleteReleaseUseCase(ReleaseGateway releaseGateway) {
+        return new DeleteReleaseUseCaseImpl(releaseGateway);
     }
 
     @Bean
-    public GetReleaseUseCase getReleaseUseCase(ReleaseDao releaseDao, SprintDao sprintDao) {
-        return new GetReleaseUseCaseImpl(releaseDao, sprintDao);
+    public GetReleaseUseCase getReleaseUseCase(ReleaseGateway releaseGateway, SprintGateway sprintGateway) {
+        return new GetReleaseUseCaseImpl(releaseGateway, sprintGateway);
     }
 
     @Bean
-    public ListReleaseStoriesUseCase listReleaseStoriesUseCase(ReleaseDao releaseDao, SprintDao sprintDao,
+    public ListReleaseStoriesUseCase listReleaseStoriesUseCase(ReleaseGateway releaseGateway, SprintGateway sprintGateway,
                                                                ListStoriesUseCase listStoriesUseCase) {
-        return new ListReleaseStoriesUseCaseImpl(releaseDao, sprintDao, listStoriesUseCase);
+        return new ListReleaseStoriesUseCaseImpl(releaseGateway, sprintGateway, listStoriesUseCase);
     }
 
     @Bean
-    public ListReleasesUseCase listReleasesUseCase(ReleaseDao releaseDao, SprintDao sprintDao, ProjectDao projectDao) {
-        return new ListReleasesUseCaseImpl(releaseDao, sprintDao, projectDao);
+    public ListReleasesUseCase listReleasesUseCase(ReleaseGateway releaseGateway, SprintGateway sprintGateway, ProjectGateway projectGateway) {
+        return new ListReleasesUseCaseImpl(releaseGateway, sprintGateway, projectGateway);
     }
 
     @Bean
-    public UpdateReleaseUseCase updateReleaseUseCase(ReleaseDao releaseDao, SprintDao sprintDao) {
-        return new UpdateReleaseUseCaseImpl(releaseDao, sprintDao);
+    public UpdateReleaseUseCase updateReleaseUseCase(ReleaseGateway releaseGateway, SprintGateway sprintGateway) {
+        return new UpdateReleaseUseCaseImpl(releaseGateway, sprintGateway);
     }
 }

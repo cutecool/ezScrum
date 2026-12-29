@@ -1,6 +1,6 @@
 package com.ezscrum.task.adapter.out.persistence;
 
-import com.ezscrum.shared.adapter.out.persistence.BaseDaoTest;
+import com.ezscrum.shared.adapter.out.persistence.BaseGatewayTest;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
@@ -14,13 +14,13 @@ import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 
-import com.ezscrum.shared.domain.exception.DaoCheckException;
+import com.ezscrum.shared.domain.exception.GatewayCheckException;
 import com.ezscrum.task.domain.model.TaskObject;
 
-class TaskDaoTest extends BaseDaoTest {
+class TaskGatewayTest extends BaseGatewayTest {
 
     @Autowired
-    private TaskDao taskDao;
+    private TaskGateway taskGateway;
 
     @BeforeEach
     void setUp() {
@@ -29,7 +29,7 @@ class TaskDaoTest extends BaseDaoTest {
     }
 
     @Test
-    void Should_CreateSuccess_When_CreateTask() throws DaoCheckException {
+    void Should_CreateSuccess_When_CreateTask() throws GatewayCheckException {
         final long projectId = 1;
         final String name = "TEST_TASK";
         final String note = "TEST_NOTE";
@@ -45,7 +45,7 @@ class TaskDaoTest extends BaseDaoTest {
                 .setActual(actual)
                 .setProjectId(projectId);
 
-        long id = taskDao.create(task);
+        long id = taskGateway.create(task);
 
         TaskObject taskFromDB = getTaskById(id);
         Objects.requireNonNull(taskFromDB);
@@ -64,11 +64,11 @@ class TaskDaoTest extends BaseDaoTest {
     }
 
     @Test
-    void Should_GetOneTask_When_GetTaskById() throws DaoCheckException {
+    void Should_GetOneTask_When_GetTaskById() throws GatewayCheckException {
         final long id = 2;
         createTaskData();
 
-        TaskObject task = taskDao.get(id);
+        TaskObject task = taskGateway.get(id);
 
         assertEquals(id, task.getId());
         assertEquals(222, task.getTaskId());
@@ -84,7 +84,7 @@ class TaskDaoTest extends BaseDaoTest {
     }
 
     @Test
-    void Should_UpdateSuccess_When_UpdateFirstTask() throws DaoCheckException, InterruptedException {
+    void Should_UpdateSuccess_When_UpdateFirstTask() throws GatewayCheckException, InterruptedException {
         final long id = 1;
         createTaskData();
 
@@ -95,7 +95,7 @@ class TaskDaoTest extends BaseDaoTest {
         final int actual = 5;
         final Long storyId = 35L;
 
-        TaskObject task = taskDao.get(id);
+        TaskObject task = taskGateway.get(id);
         Thread.sleep(100);
         task.setName(name)
                 .setNotes(note)
@@ -103,10 +103,10 @@ class TaskDaoTest extends BaseDaoTest {
                 .setRemains(remains)
                 .setActual(actual)
                 .setStoryId(storyId);
-        boolean result = taskDao.update(task);
+        boolean result = taskGateway.update(task);
         assertTrue(result);
 
-        TaskObject taskFromDB = taskDao.get(id);
+        TaskObject taskFromDB = taskGateway.get(id);
         assertEquals(id, taskFromDB.getId());
         assertEquals(task.getTaskId(), taskFromDB.getTaskId());
         assertEquals(name, taskFromDB.getName());
@@ -121,22 +121,22 @@ class TaskDaoTest extends BaseDaoTest {
     }
 
     @Test
-    void Should_DeleteSuccess_When_DeleteOneTask() throws DaoCheckException {
+    void Should_DeleteSuccess_When_DeleteOneTask() throws GatewayCheckException {
         createTaskData();
 
-        boolean result = taskDao.delete(1);
+        boolean result = taskGateway.delete(1);
 
         assertTrue(result);
-        TaskObject task = taskDao.get(1);
+        TaskObject task = taskGateway.get(1);
         assertNull(task);
     }
 
     @Test
-    void Should_GetThreeTasks_WhenGetTaskInSpecificStory() throws DaoCheckException {
+    void Should_GetThreeTasks_WhenGetTaskInSpecificStory() throws GatewayCheckException {
         create9TaskData();
         final long storyUniqueId = 1L;
 
-        List<TaskObject> tasks = taskDao.getTasksByStoryId(storyUniqueId);
+        List<TaskObject> tasks = taskGateway.getTasksByStoryId(storyUniqueId);
 
         assertEquals(3, tasks.size());
         assertEquals(1, tasks.get(0).getId());
@@ -145,11 +145,11 @@ class TaskDaoTest extends BaseDaoTest {
     }
 
     @Test
-    void Should_GetTwoTasks_WhenGetTasksWithoutStory() throws DaoCheckException {
+    void Should_GetTwoTasks_WhenGetTasksWithoutStory() throws GatewayCheckException {
         create9TaskData();
         final long projectId = 1;
 
-        List<TaskObject> tasks = taskDao.getTasksWithoutStory(projectId);
+        List<TaskObject> tasks = taskGateway.getTasksWithoutStory(projectId);
 
         assertEquals(2, tasks.size());
         assertEquals(2, tasks.get(0).getId());
@@ -157,11 +157,11 @@ class TaskDaoTest extends BaseDaoTest {
     }
 
     @Test
-    void Should_GetTwoPartnersId_WhenGetPartnersIdOfTask() throws DaoCheckException {
+    void Should_GetTwoPartnersId_WhenGetPartnersIdOfTask() throws GatewayCheckException {
         createIssuePartnersData();
         final long taskId = 111;
 
-        List<Long> partnersId = taskDao.getPartnersIdOfTask(taskId);
+        List<Long> partnersId = taskGateway.getPartnersIdOfTask(taskId);
 
         assertEquals(2, partnersId.size());
         assertEquals(1L, partnersId.get(0));
@@ -169,41 +169,41 @@ class TaskDaoTest extends BaseDaoTest {
     }
 
     @Test
-    void Should_AddSuccess_When_AddPartnerToTask() throws DaoCheckException {
+    void Should_AddSuccess_When_AddPartnerToTask() throws GatewayCheckException {
         final long issueId = 3;
         final long partner1Id = 123;
         final long partner2Id = 456;
         final long projectId = 1;
 
-        taskDao.addPartner(issueId, partner1Id, projectId);
-        taskDao.addPartner(issueId, partner2Id, projectId);
+        taskGateway.addPartner(issueId, partner1Id, projectId);
+        taskGateway.addPartner(issueId, partner2Id, projectId);
 
-        List<Long> partnerIds = taskDao.getPartnersIdOfTask(issueId);
+        List<Long> partnerIds = taskGateway.getPartnersIdOfTask(issueId);
         assertEquals(2, partnerIds.size());
         assertEquals(partner1Id, partnerIds.get(0));
         assertEquals(partner2Id, partnerIds.get(1));
     }
 
     @Test
-    void Should_RemoveSuccess_When_RemoveTaskPartnerById() throws DaoCheckException {
+    void Should_RemoveSuccess_When_RemoveTaskPartnerById() throws GatewayCheckException {
         createIssuePartnersData();
         final long issueId = 111;
         final long partnerId = 1;
 
-        boolean result = taskDao.removePartner(issueId, partnerId);
+        boolean result = taskGateway.removePartner(issueId, partnerId);
 
         assertTrue(result);
-        List<Long> ids = taskDao.getPartnersIdOfTask(issueId);
+        List<Long> ids = taskGateway.getPartnersIdOfTask(issueId);
         assertFalse(ids.contains(partnerId));
     }
 
     @Test
-    void Should_CheckSuccess_WhenPartnerExists() throws DaoCheckException {
+    void Should_CheckSuccess_WhenPartnerExists() throws GatewayCheckException {
         createIssuePartnersData();
         final long issueId = 111;
         final long projectId = 1;
 
-        assertTrue(taskDao.partnerExists(issueId, 1, projectId));
-        assertFalse(taskDao.partnerExists(issueId, 3, projectId));
+        assertTrue(taskGateway.partnerExists(issueId, 1, projectId));
+        assertFalse(taskGateway.partnerExists(issueId, 3, projectId));
     }
 }

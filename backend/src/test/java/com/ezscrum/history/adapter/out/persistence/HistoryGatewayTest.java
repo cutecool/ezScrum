@@ -1,6 +1,6 @@
 package com.ezscrum.history.adapter.out.persistence;
 
-import com.ezscrum.shared.adapter.out.persistence.BaseDaoTest;
+import com.ezscrum.shared.adapter.out.persistence.BaseGatewayTest;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertNull;
@@ -15,13 +15,13 @@ import org.springframework.beans.factory.annotation.Autowired;
 
 import com.ezscrum.history.domain.enums.HistoryType;
 import com.ezscrum.shared.domain.enums.IssueType;
-import com.ezscrum.shared.domain.exception.DaoCheckException;
+import com.ezscrum.shared.domain.exception.GatewayCheckException;
 import com.ezscrum.history.domain.model.HistoryObject;
 
-class HistoryDaoTest extends BaseDaoTest {
+class HistoryGatewayTest extends BaseGatewayTest {
 
     @Autowired
-    private HistoryDao historyDao;
+    private HistoryGateway historyGateway;
 
     @BeforeEach
     void setUp() {
@@ -43,7 +43,7 @@ class HistoryDaoTest extends BaseDaoTest {
                 .setIssueObjectId(issueObjectId).setProjectObjectId(projectObjectId)
                 .setAccountObjectId(accountObjectId).setCreateTime(createTime);
 
-        long id = historyDao.create(history);
+        long id = historyGateway.create(history);
 
         HistoryObject historyFromDB = getHistoryById(id);
 
@@ -58,11 +58,11 @@ class HistoryDaoTest extends BaseDaoTest {
     }
 
     @Test
-    void Should_GetOneHistory_When_GetHistoryById() throws DaoCheckException {
+    void Should_GetOneHistory_When_GetHistoryById() throws GatewayCheckException {
         final long id = 2;
         createHistoryData();
 
-        HistoryObject history = historyDao.get(id);
+        HistoryObject history = historyGateway.get(id);
 
         assertEquals(id, history.getObjectId());
         assertEquals(11, history.getIssueObjectId());
@@ -78,26 +78,26 @@ class HistoryDaoTest extends BaseDaoTest {
     void Should_ThrowException_When_UpdateHistory() {
         HistoryObject history = new HistoryObject();
 
-        assertThrows(UnsupportedOperationException.class, () -> historyDao.update(history));
+        assertThrows(UnsupportedOperationException.class, () -> historyGateway.update(history));
     }
 
     @Test
-    void Should_DeleteSuccess_When_DeleteOneHistory() throws DaoCheckException {
+    void Should_DeleteSuccess_When_DeleteOneHistory() throws GatewayCheckException {
         createHistoryData();
 
-        boolean result = historyDao.delete(1);
+        boolean result = historyGateway.delete(1);
 
         assertTrue(result);
-        HistoryObject history = historyDao.get(1);
+        HistoryObject history = historyGateway.get(1);
         assertNull(history);
     }
 
     @Test
-    void Should_GetExpectHistories_When_QueryByIssueIdAndType() throws DaoCheckException {
+    void Should_GetExpectHistories_When_QueryByIssueIdAndType() throws GatewayCheckException {
         final long issueId = 11;
         createHistoryData();
 
-        List<HistoryObject> histories = historyDao.getByIssue(issueId, IssueType.TASK);
+        List<HistoryObject> histories = historyGateway.getByIssue(issueId, IssueType.TASK);
 
         assertEquals(3, histories.size());
         assertEquals(HistoryType.CREATE_TASK, histories.get(0).getHistoryType());
@@ -106,20 +106,20 @@ class HistoryDaoTest extends BaseDaoTest {
         assertEquals(HistoryType.ACTUAL, histories.get(2).getHistoryType());
         assertEquals("13", histories.get(2).getNewValue());
 
-        List<HistoryObject> notExistHistories = historyDao.getByIssue(issueId, IssueType.STORY);
+        List<HistoryObject> notExistHistories = historyGateway.getByIssue(issueId, IssueType.STORY);
 
         assertEquals(0, notExistHistories.size());
     }
 
     @Test
-    void Should_GetEmptyHistory_When_DeleteByIssue() throws DaoCheckException {
+    void Should_GetEmptyHistory_When_DeleteByIssue() throws GatewayCheckException {
         final long issueId = 11;
         createHistoryData();
 
-        boolean result = historyDao.deleteByIssue(issueId, IssueType.TASK);
+        boolean result = historyGateway.deleteByIssue(issueId, IssueType.TASK);
 
         assertTrue(result);
-        List<HistoryObject> histories = historyDao.getByIssue(issueId, IssueType.TASK);
+        List<HistoryObject> histories = historyGateway.getByIssue(issueId, IssueType.TASK);
         assertEquals(0, histories.size());
     }
 }

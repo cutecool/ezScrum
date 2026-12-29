@@ -3,8 +3,8 @@ package com.ezscrum.retrospective.config;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
 
-import com.ezscrum.project.adapter.out.persistence.ProjectDao;
-import com.ezscrum.retrospective.adapter.out.persistence.RetrospectiveDao;
+import com.ezscrum.project.adapter.out.persistence.ProjectGateway;
+import com.ezscrum.retrospective.adapter.out.persistence.RetrospectiveGateway;
 import com.ezscrum.retrospective.application.usecase.CreateRetrospectiveUseCase;
 import com.ezscrum.retrospective.application.usecase.CreateRetrospectiveUseCaseImpl;
 import com.ezscrum.retrospective.application.usecase.DeleteRetrospectiveUseCase;
@@ -20,29 +20,29 @@ import com.ezscrum.retrospective.application.usecase.UpdateRetrospectiveUseCaseI
 public class RetrospectiveUseCaseConfig {
 
     @Bean
-    public CreateRetrospectiveUseCase createRetrospectiveUseCase(RetrospectiveDao retrospectiveDao,
-                                                                 ProjectDao projectDao) {
-        return new CreateRetrospectiveUseCaseImpl(retrospectiveDao, projectDao);
+    public CreateRetrospectiveUseCase createRetrospectiveUseCase(RetrospectiveGateway retrospectiveGateway,
+                                                                 ProjectGateway projectGateway) {
+        return new CreateRetrospectiveUseCaseImpl(retrospectiveGateway, projectGateway);
     }
 
     @Bean
-    public DeleteRetrospectiveUseCase deleteRetrospectiveUseCase(RetrospectiveDao retrospectiveDao) {
-        return new DeleteRetrospectiveUseCaseImpl(retrospectiveDao);
+    public DeleteRetrospectiveUseCase deleteRetrospectiveUseCase(RetrospectiveGateway retrospectiveGateway) {
+        return new DeleteRetrospectiveUseCaseImpl(retrospectiveGateway);
     }
 
     @Bean
-    public GetRetrospectiveUseCase getRetrospectiveUseCase(RetrospectiveDao retrospectiveDao) {
-        return new GetRetrospectiveUseCaseImpl(retrospectiveDao);
+    public GetRetrospectiveUseCase getRetrospectiveUseCase(RetrospectiveGateway retrospectiveGateway) {
+        return new GetRetrospectiveUseCaseImpl(retrospectiveGateway);
     }
 
     @Bean
-    public ListRetrospectivesUseCase listRetrospectivesUseCase(RetrospectiveDao retrospectiveDao,
-                                                               ProjectDao projectDao) {
-        return new ListRetrospectivesUseCaseImpl(retrospectiveDao, projectDao);
+    public ListRetrospectivesUseCase listRetrospectivesUseCase(RetrospectiveGateway retrospectiveGateway,
+                                                               ProjectGateway projectGateway) {
+        return new ListRetrospectivesUseCaseImpl(retrospectiveGateway, projectGateway);
     }
 
     @Bean
-    public UpdateRetrospectiveUseCase updateRetrospectiveUseCase(RetrospectiveDao retrospectiveDao) {
-        return new UpdateRetrospectiveUseCaseImpl(retrospectiveDao);
+    public UpdateRetrospectiveUseCase updateRetrospectiveUseCase(RetrospectiveGateway retrospectiveGateway) {
+        return new UpdateRetrospectiveUseCaseImpl(retrospectiveGateway);
     }
 }

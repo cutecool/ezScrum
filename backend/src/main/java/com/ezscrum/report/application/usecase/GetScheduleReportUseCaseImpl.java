@@ -7,43 +7,43 @@ import java.util.Map;
 
 import org.springframework.transaction.annotation.Transactional;
 
-import com.ezscrum.account.adapter.out.persistence.AccountDao;
+import com.ezscrum.account.adapter.out.persistence.AccountGateway;
 import com.ezscrum.account.domain.model.AccountObject;
 import com.ezscrum.report.application.dto.ScheduleItemDto;
 import com.ezscrum.report.application.dto.ScheduleReportDto;
 import com.ezscrum.report.application.support.ReportSupport;
 import com.ezscrum.shared.application.usecase.ResultOutput;
 import com.ezscrum.shared.application.usecase.UsecaseException;
-import com.ezscrum.shared.domain.exception.DaoCheckException;
-import com.ezscrum.sprint.adapter.out.persistence.SprintDao;
+import com.ezscrum.shared.domain.exception.GatewayCheckException;
+import com.ezscrum.sprint.adapter.out.persistence.SprintGateway;
 import com.ezscrum.sprint.domain.model.SprintObject;
-import com.ezscrum.story.adapter.out.persistence.StoryDao;
+import com.ezscrum.story.adapter.out.persistence.StoryGateway;
 import com.ezscrum.story.domain.model.StoryObject;
-import com.ezscrum.task.adapter.out.persistence.TaskDao;
+import com.ezscrum.task.adapter.out.persistence.TaskGateway;
 import com.ezscrum.task.domain.enums.TaskStatus;
 import com.ezscrum.task.domain.model.TaskObject;
 
 public class GetScheduleReportUseCaseImpl implements GetScheduleReportUseCase {
 
-    private final SprintDao sprintDao;
-    private final StoryDao storyDao;
-    private final TaskDao taskDao;
-    private final AccountDao accountDao;
+    private final SprintGateway sprintGateway;
+    private final StoryGateway storyGateway;
+    private final TaskGateway taskGateway;
+    private final AccountGateway accountGateway;
 
-    public GetScheduleReportUseCaseImpl(SprintDao sprintDao, StoryDao storyDao,
-                                        TaskDao taskDao, AccountDao accountDao) {
-        this.sprintDao = sprintDao;
-        this.storyDao = storyDao;
-        this.taskDao = taskDao;
-        this.accountDao = accountDao;
+    public GetScheduleReportUseCaseImpl(SprintGateway sprintGateway, StoryGateway storyGateway,
+                                        TaskGateway taskGateway, AccountGateway accountGateway) {
+        this.sprintGateway = sprintGateway;
+        this.storyGateway = storyGateway;
+        this.taskGateway = taskGateway;
+        this.accountGateway = accountGateway;
     }
 
     @Override
     @Transactional(readOnly = true)
     public void execute(Input input, ResultOutput<ScheduleReportDto> output) throws UsecaseException {
-        SprintObject sprint = ReportSupport.resolveSprint(sprintDao, input.projectId(), input.sprintId());
+        SprintObject sprint = ReportSupport.resolveSprint(sprintGateway, input.projectId(), input.sprintId());
         try {
-            List<StoryObject> stories = storyDao.getStoriesBySprintId(sprint.getId());
+            List<StoryObject> stories = storyGateway.getStoriesBySprintId(sprint.getId());
             Map<Long, AccountObject> accountCache = new HashMap<>();
             List<ScheduleItemDto> items = new ArrayList<>();
             for (StoryObject s : stories) {
@@ -59,10 +59,10 @@ public class GetScheduleReportUseCaseImpl implements GetScheduleReportUseCase {
                         s.getCreateTime(),
                         s.getUpdateTime()
                 ));
-                for (TaskObject t : taskDao.getTasksByStoryId(s.getId())) {
+                for (TaskObject t : taskGateway.getTasksByStoryId(s.getId())) {
                     String handlerName = "";
                     if (t.getHandlerId() > 0) {
-                        AccountObject acc = accountCache.computeIfAbsent(t.getHandlerId(), accountDao::get);
+                        AccountObject acc = accountCache.computeIfAbsent(t.getHandlerId(), accountGateway::get);
                         handlerName = acc != null ? acc.getDisplayName() : ("#" + t.getHandlerId());
                     }
                     double effRemains = t.getStatus() == TaskStatus.DONE
@@ -90,7 +90,7 @@ public class GetScheduleReportUseCaseImpl implements GetScheduleReportUseCase {
                     sprint.getEndDateString(),
                     items
             ));
-        } catch (DaoCheckException e) {
+        } catch (GatewayCheckException e) {
             throw new IllegalStateException("Failed to build schedule report: " + e.getMessage(), e);
         }
     }

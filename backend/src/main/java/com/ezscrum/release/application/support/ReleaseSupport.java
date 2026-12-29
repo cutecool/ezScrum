@@ -4,12 +4,12 @@ import java.util.Date;
 import java.util.List;
 
 import com.ezscrum.infrastructure.util.DateUtil;
-import com.ezscrum.release.adapter.out.persistence.ReleaseDao;
+import com.ezscrum.release.adapter.out.persistence.ReleaseGateway;
 import com.ezscrum.release.application.dto.ReleaseDto;
 import com.ezscrum.release.domain.model.ReleaseObject;
-import com.ezscrum.shared.domain.exception.DaoCheckException;
+import com.ezscrum.shared.domain.exception.GatewayCheckException;
 import com.ezscrum.shared.domain.exception.ResourceNotFoundException;
-import com.ezscrum.sprint.adapter.out.persistence.SprintDao;
+import com.ezscrum.sprint.adapter.out.persistence.SprintGateway;
 import com.ezscrum.sprint.application.support.SprintSupport;
 import com.ezscrum.sprint.domain.model.SprintObject;
 
@@ -18,24 +18,24 @@ public final class ReleaseSupport {
     private ReleaseSupport() {
     }
 
-    public static ReleaseObject requireRelease(ReleaseDao releaseDao, long projectId, long releaseId) {
+    public static ReleaseObject requireRelease(ReleaseGateway releaseGateway, long projectId, long releaseId) {
         try {
-            ReleaseObject release = releaseDao.get(releaseId);
+            ReleaseObject release = releaseGateway.get(releaseId);
             if (release == null || release.getProjectId() != projectId) {
                 throw new ResourceNotFoundException("Release not found: " + releaseId);
             }
             return release;
-        } catch (DaoCheckException e) {
+        } catch (GatewayCheckException e) {
             throw new IllegalStateException("Failed to load release: " + e.getMessage(), e);
         }
     }
 
-    public static ReleaseDto loadReleaseDto(ReleaseDao releaseDao, SprintDao sprintDao, long projectId, long releaseId) {
-        ReleaseObject release = requireRelease(releaseDao, projectId, releaseId);
+    public static ReleaseDto loadReleaseDto(ReleaseGateway releaseGateway, SprintGateway sprintGateway, long projectId, long releaseId) {
+        ReleaseObject release = requireRelease(releaseGateway, projectId, releaseId);
         try {
-            List<SprintObject> allSprints = sprintDao.getSprintsByProjectId(projectId);
+            List<SprintObject> allSprints = sprintGateway.getSprintsByProjectId(projectId);
             return toDto(release, allSprints);
-        } catch (DaoCheckException e) {
+        } catch (GatewayCheckException e) {
             throw new IllegalStateException("Failed to load release: " + e.getMessage(), e);
         }
     }

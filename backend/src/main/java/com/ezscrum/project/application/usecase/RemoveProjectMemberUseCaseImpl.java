@@ -2,26 +2,26 @@ package com.ezscrum.project.application.usecase;
 
 import org.springframework.transaction.annotation.Transactional;
 
-import com.ezscrum.account.adapter.out.persistence.AccountDao;
-import com.ezscrum.project.adapter.out.persistence.ProjectDao;
+import com.ezscrum.account.adapter.out.persistence.AccountGateway;
+import com.ezscrum.project.adapter.out.persistence.ProjectGateway;
 import com.ezscrum.project.application.support.ProjectSupport;
 import com.ezscrum.shared.application.usecase.UsecaseException;
 import com.ezscrum.shared.application.usecase.VoidOutput;
 
 public class RemoveProjectMemberUseCaseImpl implements RemoveProjectMemberUseCase {
 
-    private final ProjectDao projectDao;
-    private final AccountDao accountDao;
+    private final ProjectGateway projectGateway;
+    private final AccountGateway accountGateway;
 
-    public RemoveProjectMemberUseCaseImpl(ProjectDao projectDao, AccountDao accountDao) {
-        this.projectDao = projectDao;
-        this.accountDao = accountDao;
+    public RemoveProjectMemberUseCaseImpl(ProjectGateway projectGateway, AccountGateway accountGateway) {
+        this.projectGateway = projectGateway;
+        this.accountGateway = accountGateway;
     }
 
     @Override
     @Transactional
     public void execute(Input input, VoidOutput output) throws UsecaseException {
-        ProjectSupport.requireProject(projectDao, input.projectId());
-        accountDao.deleteProjectRole(input.projectId(), input.accountId(), input.role());
+        ProjectSupport.requireProject(projectGateway, input.projectId());
+        accountGateway.deleteProjectRole(input.projectId(), input.accountId(), input.role());
     }
 }

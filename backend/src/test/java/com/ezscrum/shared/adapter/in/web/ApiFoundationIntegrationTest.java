@@ -16,14 +16,14 @@ import org.springframework.http.HttpHeaders;
 import org.springframework.http.MediaType;
 import org.springframework.test.web.servlet.MockMvc;
 
-import com.ezscrum.shared.adapter.out.persistence.BaseDaoTest;
+import com.ezscrum.shared.adapter.out.persistence.BaseGatewayTest;
 
 /**
  * Integration test template verifying P3.4 API cross-cutting foundation:
  * system version endpoint, OpenAPI 3 / Swagger UI, RFC 7807 ProblemDetail validation errors, and CORS.
  */
 @AutoConfigureMockMvc
-class ApiFoundationIntegrationTest extends BaseDaoTest {
+class ApiFoundationIntegrationTest extends BaseGatewayTest {
 
     @Autowired
     private MockMvc mockMvc;

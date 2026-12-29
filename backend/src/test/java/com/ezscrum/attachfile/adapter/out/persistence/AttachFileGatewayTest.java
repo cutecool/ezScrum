@@ -1,6 +1,6 @@
 package com.ezscrum.attachfile.adapter.out.persistence;
 
-import com.ezscrum.shared.adapter.out.persistence.BaseDaoTest;
+import com.ezscrum.shared.adapter.out.persistence.BaseGatewayTest;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertNotNull;
@@ -21,13 +21,13 @@ import org.junit.jupiter.api.io.TempDir;
 import org.springframework.beans.factory.annotation.Autowired;
 
 import com.ezscrum.shared.domain.enums.IssueType;
-import com.ezscrum.shared.domain.exception.DaoCheckException;
+import com.ezscrum.shared.domain.exception.GatewayCheckException;
 import com.ezscrum.attachfile.domain.model.AttachFileObject;
 
-class AttachFileDaoTest extends BaseDaoTest {
+class AttachFileGatewayTest extends BaseGatewayTest {
 
     @Autowired
-    private AttachFileDao attachFileDao;
+    private AttachFileGateway attachFileGateway;
 
     @TempDir
     Path tempDir;
@@ -39,7 +39,7 @@ class AttachFileDaoTest extends BaseDaoTest {
     }
 
     @Test
-    void Should_CreateSuccess_When_CreateAttachFile() throws IOException, DaoCheckException {
+    void Should_CreateSuccess_When_CreateAttachFile() throws IOException, GatewayCheckException {
         Path testFile = tempDir.resolve("test.txt");
         Files.write(testFile, "123".getBytes(StandardCharsets.UTF_8));
 
@@ -61,7 +61,7 @@ class AttachFileDaoTest extends BaseDaoTest {
         attachFile.setContentType(contentType);
         attachFile.setContent(testFile.toFile());
 
-        long id = attachFileDao.create(attachFile);
+        long id = attachFileGateway.create(attachFile);
 
         AttachFileObject attachFileFromDB = getAttachFileById(id);
         Objects.requireNonNull(attachFileFromDB);
@@ -77,11 +77,11 @@ class AttachFileDaoTest extends BaseDaoTest {
     }
 
     @Test
-    void Should_GetOneAttachFile_When_GetAttachFileById() throws DaoCheckException {
+    void Should_GetOneAttachFile_When_GetAttachFileById() throws GatewayCheckException {
         final long id = 2;
         createAttachFileData();
 
-        AttachFileObject attachFile = attachFileDao.get(id);
+        AttachFileObject attachFile = attachFileGateway.get(id);
 
         assertNotNull(attachFile);
         assertEquals(id, attachFile.getId());
@@ -96,22 +96,22 @@ class AttachFileDaoTest extends BaseDaoTest {
     }
 
     @Test
-    void Should_GetOneAttachFile_When_GetAttachFileByStoryId() throws DaoCheckException {
+    void Should_GetOneAttachFile_When_GetAttachFileByStoryId() throws GatewayCheckException {
         final long storyUniqueId = 333;
         createAttachFileData();
 
-        List<AttachFileObject> attachFiles = attachFileDao.getAttachFilesByStoryId(storyUniqueId);
+        List<AttachFileObject> attachFiles = attachFileGateway.getAttachFilesByStoryId(storyUniqueId);
 
         assertEquals(1, attachFiles.size());
         assertEquals(3, attachFiles.get(0).getId());
     }
 
     @Test
-    void Should_GetTwoAttachFile_When_GetAttachFileByTaskId() throws DaoCheckException {
+    void Should_GetTwoAttachFile_When_GetAttachFileByTaskId() throws GatewayCheckException {
         final long taskUniqueId = 111;
         createAttachFileData();
 
-        List<AttachFileObject> attachFiles = attachFileDao.getAttachFilesByTaskId(taskUniqueId);
+        List<AttachFileObject> attachFiles = attachFileGateway.getAttachFilesByTaskId(taskUniqueId);
 
         assertEquals(2, attachFiles.size());
         assertEquals(1, attachFiles.get(0).getId());
@@ -122,17 +122,17 @@ class AttachFileDaoTest extends BaseDaoTest {
     void Should_NotSupportedAction_When_UpdateAttachFile() {
         AttachFileObject attachFile = new AttachFileObject();
 
-        assertThrows(UnsupportedOperationException.class, () -> attachFileDao.update(attachFile));
+        assertThrows(UnsupportedOperationException.class, () -> attachFileGateway.update(attachFile));
     }
 
     @Test
-    void Should_DeleteSuccess_When_DeleteOneAttachFile() throws DaoCheckException {
+    void Should_DeleteSuccess_When_DeleteOneAttachFile() throws GatewayCheckException {
         createAttachFileData();
 
-        boolean result = attachFileDao.delete(1);
+        boolean result = attachFileGateway.delete(1);
 
         assertTrue(result);
-        AttachFileObject attachFile = attachFileDao.get(1);
+        AttachFileObject attachFile = attachFileGateway.get(1);
         assertNull(attachFile);
     }
 }

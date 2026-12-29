@@ -51,7 +51,7 @@ import com.ezscrum.infrastructure.util.DateUtil;
 
 @SpringBootTest
 @ActiveProfiles("test")
-public abstract class BaseDaoTest {
+public abstract class BaseGatewayTest {
 
     @Autowired
     protected JdbcClient jdbcClient;

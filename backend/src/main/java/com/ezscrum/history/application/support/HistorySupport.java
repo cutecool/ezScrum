@@ -2,9 +2,9 @@ package com.ezscrum.history.application.support;
 
 import java.util.Map;
 
-import com.ezscrum.account.adapter.out.persistence.AccountDao;
+import com.ezscrum.account.adapter.out.persistence.AccountGateway;
 import com.ezscrum.account.domain.model.AccountObject;
-import com.ezscrum.history.adapter.out.persistence.HistoryDao;
+import com.ezscrum.history.adapter.out.persistence.HistoryGateway;
 import com.ezscrum.history.application.dto.HistoryDto;
 import com.ezscrum.history.domain.enums.HistoryType;
 import com.ezscrum.history.domain.model.HistoryObject;
@@ -15,7 +15,7 @@ public final class HistorySupport {
     private HistorySupport() {
     }
 
-    public static void record(HistoryDao historyDao, long projectId, long issueObjectId, IssueType issueType,
+    public static void record(HistoryGateway historyGateway, long projectId, long issueObjectId, IssueType issueType,
                               HistoryType historyType, String newValue, long accountId) {
         HistoryObject history = new HistoryObject()
                 .setProjectObjectId(projectId)
@@ -25,13 +25,13 @@ public final class HistorySupport {
                 .setNewValue(newValue != null ? newValue : "")
                 .setAccountObjectId(accountId)
                 .setCreateTime(System.currentTimeMillis());
-        historyDao.create(history);
+        historyGateway.create(history);
     }
 
-    public static HistoryDto toDto(AccountDao accountDao, HistoryObject h, Map<Long, String> accountNameCache) {
+    public static HistoryDto toDto(AccountGateway accountGateway, HistoryObject h, Map<Long, String> accountNameCache) {
         HistoryType type = h.getHistoryType();
         String value = h.getNewValue() != null ? h.getNewValue().trim() : "";
-        String description = formatDescription(accountDao, type, value, accountNameCache);
+        String description = formatDescription(accountGateway, type, value, accountNameCache);
         return new HistoryDto(
                 h.getObjectId(),
                 h.getIssueObjectId(),
@@ -45,7 +45,7 @@ public final class HistorySupport {
         );
     }
 
-    private static String formatDescription(AccountDao accountDao, HistoryType type, String value, Map<Long, String> accountNameCache) {
+    private static String formatDescription(AccountGateway accountGateway, HistoryType type, String value, Map<Long, String> accountNameCache) {
         return switch (type) {
             case CREATE_STORY -> "Create Story #" + value;
             case CREATE_TASK -> "Create Task #" + value;
@@ -59,7 +59,7 @@ public final class HistorySupport {
             case DROP_TASK -> "Drop Task #" + value;
             case SPRINTID -> "Change Sprint to #" + value;
             case ATTACH_FILE -> value.isEmpty() ? "" : "Add Attach File: " + value;
-            case HANDLER -> "Change Handler to " + resolveAccountDisplayName(accountDao, value, accountNameCache);
+            case HANDLER -> "Change Handler to " + resolveAccountDisplayName(accountGateway, value, accountNameCache);
             case STATUS -> "Change [Status] to " + formatStatusValue(value);
             case NAME -> "Change [Name] to \"" + value + "\"";
             case NOTE -> "Change [Note] to \"" + value + "\"";
@@ -69,7 +69,7 @@ public final class HistorySupport {
             case ACTUAL -> "Change [Actual Hour] to " + formatNumber(value);
             case IMPORTANCE -> "Change [Importance] to " + value;
             case VALUE -> "Change [Value] to " + value;
-            case PARTNERS -> "Change [Partners] to " + formatPartners(accountDao, value, accountNameCache);
+            case PARTNERS -> "Change [Partners] to " + formatPartners(accountGateway, value, accountNameCache);
             case RELEASE -> "Change [Release] to " + value;
             case RESOLUTION -> "Change [Resolution] to " + value;
             case SPECIFIC_TIME -> value.isEmpty() ? "" : "Specific Time: " + value;
@@ -77,14 +77,14 @@ public final class HistorySupport {
         };
     }
 
-    private static String resolveAccountDisplayName(AccountDao accountDao, String rawValue, Map<Long, String> cache) {
+    private static String resolveAccountDisplayName(AccountGateway accountGateway, String rawValue, Map<Long, String> cache) {
         if (rawValue == null || rawValue.isBlank() || "-1".equals(rawValue) || "0".equals(rawValue)) {
             return "Unassigned";
         }
         try {
             long id = Long.parseLong(rawValue);
             return cache.computeIfAbsent(id, accId -> {
-                AccountObject acc = accountDao.get(accId);
+                AccountObject acc = accountGateway.get(accId);
                 return acc != null ? acc.getDisplayName() : ("#" + accId);
             });
         } catch (NumberFormatException ignored) {
@@ -92,7 +92,7 @@ public final class HistorySupport {
         }
     }
 
-    private static String formatPartners(AccountDao accountDao, String rawValue, Map<Long, String> cache) {
+    private static String formatPartners(AccountGateway accountGateway, String rawValue, Map<Long, String> cache) {
         if (rawValue == null || rawValue.isBlank()) {
             return "(None)";
         }
@@ -106,7 +106,7 @@ public final class HistorySupport {
             if (!sb.isEmpty()) {
                 sb.append(", ");
             }
-            sb.append(resolveAccountDisplayName(accountDao, trimmed, cache));
+            sb.append(resolveAccountDisplayName(accountGateway, trimmed, cache));
         }
         return sb.isEmpty() ? "(None)" : sb.toString();
     }

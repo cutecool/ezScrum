@@ -1,6 +1,6 @@
 package com.ezscrum.tag.adapter.out.persistence;
 
-import com.ezscrum.project.adapter.out.persistence.SequenceDao;
+import com.ezscrum.project.adapter.out.persistence.SequenceGateway;
 
 import java.util.ArrayList;
 import java.util.HashMap;
@@ -11,7 +11,7 @@ import java.util.Optional;
 import org.springframework.stereotype.Repository;
 import org.springframework.transaction.annotation.Transactional;
 
-import com.ezscrum.shared.domain.exception.DaoCheckException;
+import com.ezscrum.shared.domain.exception.GatewayCheckException;
 import com.ezscrum.tag.domain.model.TagObject;
 import com.ezscrum.story.adapter.out.persistence.entity.StoryTagRelationEntity;
 import com.ezscrum.tag.adapter.out.persistence.entity.TagEntity;
@@ -19,24 +19,24 @@ import com.ezscrum.story.adapter.out.persistence.repository.StoryTagRelationPoRe
 import com.ezscrum.tag.adapter.out.persistence.repository.TagPoRepository;
 
 @Repository
-public class TagDao {
+public class TagGateway {
 
     private final TagPoRepository tagPoRepository;
     private final StoryTagRelationPoRepository storyTagRelationPoRepository;
-    private final SequenceDao sequenceDao;
+    private final SequenceGateway sequenceGateway;
 
-    public TagDao(TagPoRepository tagPoRepository,
+    public TagGateway(TagPoRepository tagPoRepository,
                   StoryTagRelationPoRepository storyTagRelationPoRepository,
-                  SequenceDao sequenceDao) {
+                  SequenceGateway sequenceGateway) {
         this.tagPoRepository = tagPoRepository;
         this.storyTagRelationPoRepository = storyTagRelationPoRepository;
-        this.sequenceDao = sequenceDao;
+        this.sequenceGateway = sequenceGateway;
     }
 
-    @Transactional(rollbackFor = DaoCheckException.class)
-    public long create(TagObject tag) throws DaoCheckException {
+    @Transactional(rollbackFor = GatewayCheckException.class)
+    public long create(TagObject tag) throws GatewayCheckException {
         long currentTime = System.currentTimeMillis();
-        long tagId = sequenceDao.increaseTagId(tag.getProjectId());
+        long tagId = sequenceGateway.increaseTagId(tag.getProjectId());
 
         TagEntity entity = new TagEntity();
         entity.setViewId(tagId);
@@ -49,7 +49,7 @@ public class TagDao {
     }
 
     @Transactional(readOnly = true)
-    public TagObject get(long id) throws DaoCheckException {
+    public TagObject get(long id) throws GatewayCheckException {
         return tagPoRepository.findById(id)
                 .map(this::toDomain)
                 .orElse(null);
@@ -79,28 +79,28 @@ public class TagDao {
     }
 
     @Transactional(readOnly = true)
-    public TagObject getTagByNameInSpecificProject(long projectId, String name) throws DaoCheckException {
+    public TagObject getTagByNameInSpecificProject(long projectId, String name) throws GatewayCheckException {
         return tagPoRepository.findByProjectIdAndName(projectId, name)
                 .map(this::toDomain)
                 .orElse(null);
     }
 
     @Transactional(readOnly = true)
-    public List<TagObject> getTagsOfProject(long projectId) throws DaoCheckException {
+    public List<TagObject> getTagsOfProject(long projectId) throws GatewayCheckException {
         return tagPoRepository.findByProjectIdOrderByObjectIdAsc(projectId).stream()
                 .map(this::toDomain)
                 .toList();
     }
 
     @Transactional(readOnly = true)
-    public List<TagObject> getTagsOfStory(long storyUniqueId) throws DaoCheckException {
+    public List<TagObject> getTagsOfStory(long storyUniqueId) throws GatewayCheckException {
         return tagPoRepository.findTagsByStoryObjectId(storyUniqueId).stream()
                 .map(this::toDomain)
                 .toList();
     }
 
     @Transactional(readOnly = true)
-    public Map<Long, List<TagObject>> getTagsGroupedByStoryId(long projectId) throws DaoCheckException {
+    public Map<Long, List<TagObject>> getTagsGroupedByStoryId(long projectId) throws GatewayCheckException {
         Map<Long, List<TagObject>> tagsByStoryId = new HashMap<>();
         for (Object[] row : tagPoRepository.findTagsGroupedByStoryId(projectId)) {
             Long storyObjectId = (Long) row[0];

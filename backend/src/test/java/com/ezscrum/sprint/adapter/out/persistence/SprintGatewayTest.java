@@ -1,6 +1,6 @@
 package com.ezscrum.sprint.adapter.out.persistence;
 
-import com.ezscrum.shared.adapter.out.persistence.BaseDaoTest;
+import com.ezscrum.shared.adapter.out.persistence.BaseGatewayTest;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertNotNull;
@@ -15,15 +15,15 @@ import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 
-import com.ezscrum.shared.domain.exception.DaoCheckException;
+import com.ezscrum.shared.domain.exception.GatewayCheckException;
 import com.ezscrum.project.domain.model.SequenceObject;
 import com.ezscrum.sprint.domain.model.SprintObject;
 import com.ezscrum.infrastructure.util.DateUtil;
 
-class SprintDaoTest extends BaseDaoTest {
+class SprintGatewayTest extends BaseGatewayTest {
 
     @Autowired
-    private SprintDao sprintDao;
+    private SprintGateway sprintGateway;
 
     @BeforeEach
     void setUp() {
@@ -36,7 +36,7 @@ class SprintDaoTest extends BaseDaoTest {
     }
 
     @Test
-    void Should_CreateSuccess_When_CreateSprint() throws DaoCheckException {
+    void Should_CreateSuccess_When_CreateSprint() throws GatewayCheckException {
         final long projectId = 1;
         final int sprintInterval = 2;
         final int membersNumber = 4;
@@ -55,7 +55,7 @@ class SprintDaoTest extends BaseDaoTest {
                 .setStartDate(convertDate(startDate)).setEndDate(convertDate(endDate))
                 .setDailyInfo(dailyInfo).setDemoDate(convertDate(demoDate)).setDemoPlace(demoPlace);
 
-        long id = sprintDao.create(sprint);
+        long id = sprintGateway.create(sprint);
 
         SprintObject sprintFromDB = getSprintById(id);
         Objects.requireNonNull(sprintFromDB);
@@ -85,11 +85,11 @@ class SprintDaoTest extends BaseDaoTest {
     }
 
     @Test
-    void Should_GetOneSprint_When_GetSprintById() throws DaoCheckException {
+    void Should_GetOneSprint_When_GetSprintById() throws GatewayCheckException {
         final long id = 2;
         createSprintData();
 
-        SprintObject sprint = sprintDao.get(id);
+        SprintObject sprint = sprintGateway.get(id);
 
         assertNotNull(sprint);
         assertEquals(222, sprint.getSprintId());
@@ -109,24 +109,24 @@ class SprintDaoTest extends BaseDaoTest {
     }
 
     @Test
-    void Should_GetTwoSprints_When_GetByProjectId() throws DaoCheckException {
+    void Should_GetTwoSprints_When_GetByProjectId() throws GatewayCheckException {
         final long projectId = 1;
         createSprintData();
 
-        List<SprintObject> sprints = sprintDao.getSprintsByProjectId(projectId);
+        List<SprintObject> sprints = sprintGateway.getSprintsByProjectId(projectId);
 
         assertEquals(2, sprints.size());
         sprints.forEach(sprint -> assertEquals(projectId, sprint.getProjectId()));
     }
 
     @Test
-    void Should_GetFourSprints_When_GetByProjectIdAndDuration() throws DaoCheckException {
+    void Should_GetFourSprints_When_GetByProjectIdAndDuration() throws GatewayCheckException {
         final long projectId = 1;
         final Date date1 = convertDate("2021/06/20");
         final Date date2 = convertDate("2021/08/31");
         create9SprintData();
 
-        List<SprintObject> sprints = sprintDao.getDurationSprints(projectId, date1, date2);
+        List<SprintObject> sprints = sprintGateway.getDurationSprints(projectId, date1, date2);
 
         assertEquals(4, sprints.size());
         sprints.forEach(sprint -> assertEquals(projectId, sprint.getProjectId()));
@@ -137,7 +137,7 @@ class SprintDaoTest extends BaseDaoTest {
     }
 
     @Test
-    void Should_UpdateSuccess_When_UpdateFirstSprint() throws InterruptedException, DaoCheckException {
+    void Should_UpdateSuccess_When_UpdateFirstSprint() throws InterruptedException, GatewayCheckException {
         final long id = 1;
         createSprintData();
 
@@ -152,7 +152,7 @@ class SprintDaoTest extends BaseDaoTest {
         final String endDate = "2015/06/11";
         final String demoDate = "2015/06/11";
 
-        SprintObject sprint = sprintDao.get(id);
+        SprintObject sprint = sprintGateway.get(id);
         Thread.sleep(100);
         sprint.setInterval(sprintInterval)
                 .setMembers(membersNumber)
@@ -164,10 +164,10 @@ class SprintDaoTest extends BaseDaoTest {
                 .setDemoDate(convertDate(demoDate))
                 .setDailyInfo(dailyInfo)
                 .setDemoPlace(demoPlace);
-        boolean result = sprintDao.update(sprint);
+        boolean result = sprintGateway.update(sprint);
         assertTrue(result);
 
-        SprintObject sprintFromDB = sprintDao.get(id);
+        SprintObject sprintFromDB = sprintGateway.get(id);
         Objects.requireNonNull(sprintFromDB);
         assertEquals(id, sprintFromDB.getId());
         assertEquals(111, sprintFromDB.getSprintId());
@@ -186,39 +186,39 @@ class SprintDaoTest extends BaseDaoTest {
     }
 
     @Test
-    void Should_DeleteSuccess_When_DeleteOneSprint() throws DaoCheckException {
+    void Should_DeleteSuccess_When_DeleteOneSprint() throws GatewayCheckException {
         createSprintData();
 
-        boolean result = sprintDao.delete(1);
+        boolean result = sprintGateway.delete(1);
 
         assertTrue(result);
-        SprintObject sprint = sprintDao.get(1);
+        SprintObject sprint = sprintGateway.get(1);
         assertNull(sprint);
     }
 
     @Test
-    void Should_GetLastOneSprint_When_getLatestSprintByProjectId() throws DaoCheckException {
+    void Should_GetLastOneSprint_When_getLatestSprintByProjectId() throws GatewayCheckException {
         createSprintData();
 
-        SprintObject sprint1 = sprintDao.getLatestSprintByProjectId(1);
+        SprintObject sprint1 = sprintGateway.getLatestSprintByProjectId(1);
         assertNotNull(sprint1);
         assertEquals(333, sprint1.getSprintId());
 
-        SprintObject sprint2 = sprintDao.getLatestSprintByProjectId(2);
+        SprintObject sprint2 = sprintGateway.getLatestSprintByProjectId(2);
         assertNotNull(sprint2);
         assertEquals(222, sprint2.getSprintId());
 
-        SprintObject sprint3 = sprintDao.getLatestSprintByProjectId(3);
+        SprintObject sprint3 = sprintGateway.getLatestSprintByProjectId(3);
         assertNull(sprint3);
     }
 
     @Test
-    void Should_GetCurrentSprint_When_GetByCurrentDateAndProjectId() throws DaoCheckException {
+    void Should_GetCurrentSprint_When_GetByCurrentDateAndProjectId() throws GatewayCheckException {
         final long projectId = 1;
         final Date now = convertDate("2021/06/20");
         create9SprintData();
 
-        SprintObject sprint = sprintDao.getCurrentSprintByProjectId(projectId, now);
+        SprintObject sprint = sprintGateway.getCurrentSprintByProjectId(projectId, now);
 
         assertEquals(444, sprint.getSprintId());
     }

@@ -2,30 +2,30 @@ package com.ezscrum.account.application.usecase;
 
 import org.springframework.transaction.annotation.Transactional;
 
-import com.ezscrum.account.adapter.out.persistence.AccountDao;
+import com.ezscrum.account.adapter.out.persistence.AccountGateway;
 import com.ezscrum.account.application.dto.AccountDto;
 import com.ezscrum.account.application.support.AccountSupport;
 import com.ezscrum.account.domain.model.AccountObject;
-import com.ezscrum.project.adapter.out.persistence.ProjectDao;
+import com.ezscrum.project.adapter.out.persistence.ProjectGateway;
 import com.ezscrum.shared.application.usecase.ResultOutput;
 import com.ezscrum.shared.application.usecase.UsecaseException;
 import com.ezscrum.shared.domain.exception.ConflictException;
 
 public class CreateAccountUseCaseImpl implements CreateAccountUseCase {
 
-    private final AccountDao accountDao;
-    private final ProjectDao projectDao;
+    private final AccountGateway accountGateway;
+    private final ProjectGateway projectGateway;
 
-    public CreateAccountUseCaseImpl(AccountDao accountDao, ProjectDao projectDao) {
-        this.accountDao = accountDao;
-        this.projectDao = projectDao;
+    public CreateAccountUseCaseImpl(AccountGateway accountGateway, ProjectGateway projectGateway) {
+        this.accountGateway = accountGateway;
+        this.projectGateway = projectGateway;
     }
 
     @Override
     @Transactional
     public void execute(Input input, ResultOutput<AccountDto> output) throws UsecaseException {
         String trimmedUsername = input.username().trim();
-        if (accountDao.get(trimmedUsername) != null) {
+        if (accountGateway.get(trimmedUsername) != null) {
             throw new ConflictException("Account username already exists: " + trimmedUsername);
         }
         AccountObject account = new AccountObject(trimmedUsername)
@@ -33,10 +33,10 @@ public class CreateAccountUseCaseImpl implements CreateAccountUseCase {
                 .setEmail(input.email() != null ? input.email().trim() : "")
                 .setPassword(input.password())
                 .setEnable(input.enable());
-        long id = accountDao.create(account);
+        long id = accountGateway.create(account);
         if (input.admin()) {
-            accountDao.createSystemRole(id, true);
+            accountGateway.createSystemRole(id, true);
         }
-        output.setResult(AccountSupport.toDto(accountDao, projectDao, AccountSupport.requireAccount(accountDao, id)));
+        output.setResult(AccountSupport.toDto(accountGateway, projectGateway, AccountSupport.requireAccount(accountGateway, id)));
     }
 }

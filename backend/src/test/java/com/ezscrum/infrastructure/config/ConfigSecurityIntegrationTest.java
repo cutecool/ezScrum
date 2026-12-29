@@ -16,13 +16,13 @@ import org.springframework.boot.webmvc.test.autoconfigure.AutoConfigureMockMvc;
 import org.springframework.test.context.TestPropertySource;
 import org.springframework.test.web.servlet.MockMvc;
 
-import com.ezscrum.shared.adapter.out.persistence.BaseDaoTest;
+import com.ezscrum.shared.adapter.out.persistence.BaseGatewayTest;
 
 @AutoConfigureMockMvc
 @TestPropertySource(properties = {
         "management.endpoint.health.show-details=always"
 })
-class ConfigSecurityIntegrationTest extends BaseDaoTest {
+class ConfigSecurityIntegrationTest extends BaseGatewayTest {
 
     @Autowired
     private MockMvc mockMvc;

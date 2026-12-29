@@ -7,20 +7,20 @@ import java.util.Map;
 
 import org.springframework.transaction.annotation.Transactional;
 
-import com.ezscrum.account.adapter.out.persistence.AccountDao;
+import com.ezscrum.account.adapter.out.persistence.AccountGateway;
 import com.ezscrum.account.domain.model.AccountObject;
-import com.ezscrum.history.adapter.out.persistence.HistoryDao;
+import com.ezscrum.history.adapter.out.persistence.HistoryGateway;
 import com.ezscrum.project.application.dto.ProjectMemberDto;
 import com.ezscrum.project.application.usecase.ListProjectWorkersUseCase;
 import com.ezscrum.shared.application.usecase.ResultOutput;
 import com.ezscrum.shared.application.usecase.UsecaseException;
-import com.ezscrum.shared.domain.exception.DaoCheckException;
+import com.ezscrum.shared.domain.exception.GatewayCheckException;
 import com.ezscrum.sprint.application.dto.SprintDto;
 import com.ezscrum.sprint.application.usecase.GetCurrentSprintUseCase;
 import com.ezscrum.sprint.application.usecase.GetSprintUseCase;
 import com.ezscrum.story.application.dto.StoryDto;
 import com.ezscrum.story.application.usecase.ListStoriesUseCase;
-import com.ezscrum.task.adapter.out.persistence.TaskDao;
+import com.ezscrum.task.adapter.out.persistence.TaskGateway;
 import com.ezscrum.task.application.dto.TaskDto;
 import com.ezscrum.task.application.support.TaskSupport;
 import com.ezscrum.task.domain.enums.TaskStatus;
@@ -32,24 +32,24 @@ public class GetTaskBoardUseCaseImpl implements GetTaskBoardUseCase {
     private final GetCurrentSprintUseCase getCurrentSprintUseCase;
     private final ListStoriesUseCase listStoriesUseCase;
     private final ListProjectWorkersUseCase listProjectWorkersUseCase;
-    private final TaskDao taskDao;
-    private final AccountDao accountDao;
-    private final HistoryDao historyDao;
+    private final TaskGateway taskGateway;
+    private final AccountGateway accountGateway;
+    private final HistoryGateway historyGateway;
 
     public GetTaskBoardUseCaseImpl(GetSprintUseCase getSprintUseCase,
                                    GetCurrentSprintUseCase getCurrentSprintUseCase,
                                    ListStoriesUseCase listStoriesUseCase,
                                    ListProjectWorkersUseCase listProjectWorkersUseCase,
-                                   TaskDao taskDao,
-                                   AccountDao accountDao,
-                                   HistoryDao historyDao) {
+                                   TaskGateway taskGateway,
+                                   AccountGateway accountGateway,
+                                   HistoryGateway historyGateway) {
         this.getSprintUseCase = getSprintUseCase;
         this.getCurrentSprintUseCase = getCurrentSprintUseCase;
         this.listStoriesUseCase = listStoriesUseCase;
         this.listProjectWorkersUseCase = listProjectWorkersUseCase;
-        this.taskDao = taskDao;
-        this.accountDao = accountDao;
-        this.historyDao = historyDao;
+        this.taskGateway = taskGateway;
+        this.accountGateway = accountGateway;
+        this.historyGateway = historyGateway;
     }
 
     @Override
@@ -75,8 +75,8 @@ public class GetTaskBoardUseCaseImpl implements GetTaskBoardUseCase {
             List<TaskDto> checkedOut = new ArrayList<>();
             List<TaskDto> done = new ArrayList<>();
             try {
-                for (TaskObject t : taskDao.getTasksByStoryId(story.id())) {
-                    TaskDto dto = TaskSupport.toDto(taskDao, accountDao, historyDao, t, accountCache);
+                for (TaskObject t : taskGateway.getTasksByStoryId(story.id())) {
+                    TaskDto dto = TaskSupport.toDto(taskGateway, accountGateway, historyGateway, t, accountCache);
                     if (input.handlerId() != null && input.handlerId() > 0 && !matchesHandler(dto, input.handlerId())) {
                         continue;
                     }
@@ -88,7 +88,7 @@ public class GetTaskBoardUseCaseImpl implements GetTaskBoardUseCase {
                         notCheckedOut.add(dto);
                     }
                 }
-            } catch (DaoCheckException e) {
+            } catch (GatewayCheckException e) {
                 throw new UsecaseException("Failed to load tasks for story " + story.id(), e);
             }
             rows.add(new StoryBoardRow(story, notCheckedOut, checkedOut, done));

@@ -1,6 +1,6 @@
 package com.ezscrum.tag.adapter.out.persistence;
 
-import com.ezscrum.shared.adapter.out.persistence.BaseDaoTest;
+import com.ezscrum.shared.adapter.out.persistence.BaseGatewayTest;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertNotNull;
@@ -13,13 +13,13 @@ import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 
-import com.ezscrum.shared.domain.exception.DaoCheckException;
+import com.ezscrum.shared.domain.exception.GatewayCheckException;
 import com.ezscrum.tag.domain.model.TagObject;
 
-class TagDaoTest extends BaseDaoTest {
+class TagGatewayTest extends BaseGatewayTest {
 
     @Autowired
-    private TagDao tagDao;
+    private TagGateway tagGateway;
 
     @BeforeEach
     void setUp() {
@@ -28,14 +28,14 @@ class TagDaoTest extends BaseDaoTest {
     }
 
     @Test
-    void Should_CreateSuccess_When_CreateTag() throws DaoCheckException {
+    void Should_CreateSuccess_When_CreateTag() throws GatewayCheckException {
         final long projectId = 1;
         final String tagName = "TEST_TAG_NAME_1";
 
         TagObject tag = new TagObject();
         tag.setName(tagName).setProjectId(projectId);
 
-        long id = tagDao.create(tag);
+        long id = tagGateway.create(tag);
 
         TagObject tagFromDB = getTagById(id);
         assertEquals(1, tagFromDB.getObjectId());
@@ -47,11 +47,11 @@ class TagDaoTest extends BaseDaoTest {
     }
 
     @Test
-    void Should_GetOneTag_When_GetTagById() throws DaoCheckException {
+    void Should_GetOneTag_When_GetTagById() throws GatewayCheckException {
         final long id = 2;
         createTagData();
 
-        TagObject tag = tagDao.get(id);
+        TagObject tag = tagGateway.get(id);
 
         assertNotNull(tag);
         assertEquals(id, tag.getObjectId());
@@ -63,19 +63,19 @@ class TagDaoTest extends BaseDaoTest {
     }
 
     @Test
-    void Should_UpdateSuccess_When_UpdateFirstTag() throws DaoCheckException, InterruptedException {
+    void Should_UpdateSuccess_When_UpdateFirstTag() throws GatewayCheckException, InterruptedException {
         final long id = 1;
         createTagData();
 
         String name = "Update_Tag";
 
-        TagObject tag = tagDao.get(id);
+        TagObject tag = tagGateway.get(id);
         Thread.sleep(100);
         tag.setName(name);
-        boolean result = tagDao.update(tag);
+        boolean result = tagGateway.update(tag);
         assertTrue(result);
 
-        TagObject tagFromDB = tagDao.get(id);
+        TagObject tagFromDB = tagGateway.get(id);
         assertEquals(id, tagFromDB.getObjectId());
         assertEquals(tag.getViewId(), tagFromDB.getViewId());
         assertEquals(name, tagFromDB.getName());
@@ -85,23 +85,23 @@ class TagDaoTest extends BaseDaoTest {
     }
 
     @Test
-    void Should_DeleteSuccess_When_DeleteOneTag() throws DaoCheckException {
+    void Should_DeleteSuccess_When_DeleteOneTag() throws GatewayCheckException {
         createTagData();
 
-        boolean result = tagDao.delete(1);
+        boolean result = tagGateway.delete(1);
 
         assertTrue(result);
-        TagObject tag = tagDao.get(1);
+        TagObject tag = tagGateway.get(1);
         assertNull(tag);
     }
 
     @Test
-    void Should_GetOneTag_When_GetTagByIdInSpecificProject() throws DaoCheckException {
+    void Should_GetOneTag_When_GetTagByIdInSpecificProject() throws GatewayCheckException {
         final long projectId = 1;
         final String tagName = "TEST_TAG_3";
         createTagData();
 
-        TagObject tag = tagDao.getTagByNameInSpecificProject(projectId, tagName);
+        TagObject tag = tagGateway.getTagByNameInSpecificProject(projectId, tagName);
 
         assertNotNull(tag);
         assertEquals(projectId, tag.getProjectId());
@@ -109,11 +109,11 @@ class TagDaoTest extends BaseDaoTest {
     }
 
     @Test
-    void Should_GetThreeTags_WhenGetTagInSpecificProject() throws DaoCheckException {
+    void Should_GetThreeTags_WhenGetTagInSpecificProject() throws GatewayCheckException {
         create9TagData();
         final long projectId = 2L;
 
-        List<TagObject> tags = tagDao.getTagsOfProject(projectId);
+        List<TagObject> tags = tagGateway.getTagsOfProject(projectId);
 
         assertEquals(3, tags.size());
         assertEquals(2, tags.get(0).getObjectId());
@@ -122,12 +122,12 @@ class TagDaoTest extends BaseDaoTest {
     }
 
     @Test
-    void Should_GetTwoTags_When_GetTagsInSpecificStory() throws DaoCheckException {
+    void Should_GetTwoTags_When_GetTagsInSpecificStory() throws GatewayCheckException {
         final long storyUniqueId = 333L;
         create9TagData();
         createStoryTagRelationData();
 
-        List<TagObject> tags = tagDao.getTagsOfStory(storyUniqueId);
+        List<TagObject> tags = tagGateway.getTagsOfStory(storyUniqueId);
 
         assertEquals(2, tags.size());
         assertEquals(3, tags.get(0).getObjectId());
@@ -135,33 +135,33 @@ class TagDaoTest extends BaseDaoTest {
     }
 
     @Test
-    void Should_AddSuccess_When_AddTagToStory() throws DaoCheckException {
+    void Should_AddSuccess_When_AddTagToStory() throws GatewayCheckException {
         final long projectId = 1;
         final long storyObjectId = 3;
         final long tag1ObjectId = 1;
         final long tag2ObjectId = 3;
         createTagData();
 
-        tagDao.addTagToStory(storyObjectId, tag1ObjectId, projectId);
-        tagDao.addTagToStory(storyObjectId, tag2ObjectId, projectId);
+        tagGateway.addTagToStory(storyObjectId, tag1ObjectId, projectId);
+        tagGateway.addTagToStory(storyObjectId, tag2ObjectId, projectId);
 
-        List<TagObject> tags = tagDao.getTagsOfStory(storyObjectId);
+        List<TagObject> tags = tagGateway.getTagsOfStory(storyObjectId);
         assertEquals(2, tags.size());
         assertEquals(tag1ObjectId, tags.get(0).getObjectId());
         assertEquals(tag2ObjectId, tags.get(1).getObjectId());
     }
 
     @Test
-    void Should_RemoveSuccess_When_RemoveTagById() throws DaoCheckException {
+    void Should_RemoveSuccess_When_RemoveTagById() throws GatewayCheckException {
         create9TagData();
         createStoryTagRelationData();
         final long storyObjectId = 333;
         final long tagObjectId = 4;
 
-        boolean result = tagDao.removeTagFromStory(storyObjectId, tagObjectId);
+        boolean result = tagGateway.removeTagFromStory(storyObjectId, tagObjectId);
 
         assertTrue(result);
-        List<TagObject> tags = tagDao.getTagsOfStory(storyObjectId);
+        List<TagObject> tags = tagGateway.getTagsOfStory(storyObjectId);
         assertEquals(1, tags.size());
         assertEquals(3, tags.get(0).getObjectId());
     }

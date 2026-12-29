@@ -5,31 +5,31 @@ import java.util.Set;
 
 import org.springframework.transaction.annotation.Transactional;
 
-import com.ezscrum.release.adapter.out.persistence.ReleaseDao;
+import com.ezscrum.release.adapter.out.persistence.ReleaseGateway;
 import com.ezscrum.release.application.dto.ReleaseDto;
 import com.ezscrum.release.application.support.ReleaseSupport;
 import com.ezscrum.shared.application.usecase.ResultOutput;
 import com.ezscrum.shared.application.usecase.UsecaseException;
-import com.ezscrum.sprint.adapter.out.persistence.SprintDao;
+import com.ezscrum.sprint.adapter.out.persistence.SprintGateway;
 import com.ezscrum.story.application.dto.StoryDto;
 import com.ezscrum.story.application.usecase.ListStoriesUseCase;
 
 public class ListReleaseStoriesUseCaseImpl implements ListReleaseStoriesUseCase {
 
-    private final ReleaseDao releaseDao;
-    private final SprintDao sprintDao;
+    private final ReleaseGateway releaseGateway;
+    private final SprintGateway sprintGateway;
     private final ListStoriesUseCase listStoriesUseCase;
 
-    public ListReleaseStoriesUseCaseImpl(ReleaseDao releaseDao, SprintDao sprintDao, ListStoriesUseCase listStoriesUseCase) {
-        this.releaseDao = releaseDao;
-        this.sprintDao = sprintDao;
+    public ListReleaseStoriesUseCaseImpl(ReleaseGateway releaseGateway, SprintGateway sprintGateway, ListStoriesUseCase listStoriesUseCase) {
+        this.releaseGateway = releaseGateway;
+        this.sprintGateway = sprintGateway;
         this.listStoriesUseCase = listStoriesUseCase;
     }
 
     @Override
     @Transactional(readOnly = true)
     public void execute(Input input, ResultOutput<List<StoryDto>> output) throws UsecaseException {
-        ReleaseDto release = ReleaseSupport.loadReleaseDto(releaseDao, sprintDao, input.projectId(), input.releaseId());
+        ReleaseDto release = ReleaseSupport.loadReleaseDto(releaseGateway, sprintGateway, input.projectId(), input.releaseId());
         Set<Long> sprintIdSet = Set.copyOf(release.sprintIds());
         if (sprintIdSet.isEmpty()) {
             output.setResult(List.of());

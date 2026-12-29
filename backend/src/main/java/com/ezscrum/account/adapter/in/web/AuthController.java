@@ -17,7 +17,7 @@ import org.springframework.web.bind.annotation.RestController;
 
 import com.ezscrum.account.adapter.in.web.bean.AuthUserRestBean;
 import com.ezscrum.account.adapter.in.web.bean.LoginRestBean;
-import com.ezscrum.account.adapter.out.persistence.AccountDao;
+import com.ezscrum.account.adapter.out.persistence.AccountGateway;
 import com.ezscrum.account.application.usecase.ChangeOwnPasswordUseCase;
 import com.ezscrum.account.domain.model.AccountObject;
 import com.ezscrum.infrastructure.security.EzScrumUserDetailsService;
@@ -39,7 +39,7 @@ import jakarta.validation.constraints.NotBlank;
 public class AuthController {
 
     @Autowired
-    private AccountDao accountDao;
+    private AccountGateway accountGateway;
 
     @Autowired
     private ChangeOwnPasswordUseCase changeOwnPasswordUseCase;
@@ -65,7 +65,7 @@ public class AuthController {
     @PostMapping("/login")
     @SecurityRequirements
     public ResponseEntity<?> login(@Valid @RequestBody LoginRequest request, HttpServletRequest httpRequest) {
-        AccountObject account = accountDao.confirmAccount(request.username().trim(), request.password());
+        AccountObject account = accountGateway.confirmAccount(request.username().trim(), request.password());
         if (account == null) {
             ProblemDetail problem = ProblemDetail.forStatusAndDetail(
                     HttpStatus.UNAUTHORIZED, "Invalid username or password");

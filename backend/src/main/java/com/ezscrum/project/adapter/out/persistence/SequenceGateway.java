@@ -6,22 +6,22 @@ import java.util.function.Function;
 import org.springframework.stereotype.Repository;
 import org.springframework.transaction.annotation.Transactional;
 
-import com.ezscrum.shared.domain.exception.DaoCheckException;
+import com.ezscrum.shared.domain.exception.GatewayCheckException;
 import com.ezscrum.project.domain.model.SequenceObject;
 import com.ezscrum.project.adapter.out.persistence.entity.SequenceEntity;
 import com.ezscrum.project.adapter.out.persistence.repository.SequencePoRepository;
 
 @Repository
-public class SequenceDao {
+public class SequenceGateway {
 
     private final SequencePoRepository sequencePoRepository;
 
-    public SequenceDao(SequencePoRepository sequencePoRepository) {
+    public SequenceGateway(SequencePoRepository sequencePoRepository) {
         this.sequencePoRepository = sequencePoRepository;
     }
 
-    @Transactional(rollbackFor = DaoCheckException.class)
-    public long create(SequenceObject infoObject) throws DaoCheckException {
+    @Transactional(rollbackFor = GatewayCheckException.class)
+    public long create(SequenceObject infoObject) throws GatewayCheckException {
         SequenceEntity entity = new SequenceEntity();
         entity.setProjectId(infoObject.getProjectId());
         entity.setReleaseIdx(infoObject.getReleaseIndex());
@@ -33,19 +33,19 @@ public class SequenceDao {
     }
 
     @Transactional(readOnly = true)
-    public SequenceObject get(long projectId) throws DaoCheckException {
+    public SequenceObject get(long projectId) throws GatewayCheckException {
         return sequencePoRepository.findById(projectId)
                 .map(this::toDomain)
                 .orElse(null);
     }
 
     @Transactional(readOnly = true)
-    public long getCurrentReleaseId(long projectId) throws DaoCheckException {
+    public long getCurrentReleaseId(long projectId) throws GatewayCheckException {
         return getCurrentSequenceValue(projectId, SequenceEntity::getReleaseIdx);
     }
 
-    @Transactional(rollbackFor = DaoCheckException.class)
-    public long increaseReleaseId(long projectId) throws DaoCheckException {
+    @Transactional(rollbackFor = GatewayCheckException.class)
+    public long increaseReleaseId(long projectId) throws GatewayCheckException {
         Optional<SequenceEntity> opt = sequencePoRepository.findByProjectIdForUpdate(projectId);
         if (opt.isEmpty()) {
             return 0L;
@@ -58,12 +58,12 @@ public class SequenceDao {
     }
 
     @Transactional(readOnly = true)
-    public long getCurrentSprintId(long projectId) throws DaoCheckException {
+    public long getCurrentSprintId(long projectId) throws GatewayCheckException {
         return getCurrentSequenceValue(projectId, SequenceEntity::getSprintIdx);
     }
 
-    @Transactional(rollbackFor = DaoCheckException.class)
-    public long increaseSprintId(long projectId) throws DaoCheckException {
+    @Transactional(rollbackFor = GatewayCheckException.class)
+    public long increaseSprintId(long projectId) throws GatewayCheckException {
         Optional<SequenceEntity> opt = sequencePoRepository.findByProjectIdForUpdate(projectId);
         if (opt.isEmpty()) {
             return 0L;
@@ -76,12 +76,12 @@ public class SequenceDao {
     }
 
     @Transactional(readOnly = true)
-    public long getCurrentIssueId(long projectId) throws DaoCheckException {
+    public long getCurrentIssueId(long projectId) throws GatewayCheckException {
         return getCurrentSequenceValue(projectId, SequenceEntity::getIssueIdx);
     }
 
-    @Transactional(rollbackFor = DaoCheckException.class)
-    public long increaseIssueId(long projectId) throws DaoCheckException {
+    @Transactional(rollbackFor = GatewayCheckException.class)
+    public long increaseIssueId(long projectId) throws GatewayCheckException {
         Optional<SequenceEntity> opt = sequencePoRepository.findByProjectIdForUpdate(projectId);
         if (opt.isEmpty()) {
             return 0L;
@@ -94,12 +94,12 @@ public class SequenceDao {
     }
 
     @Transactional(readOnly = true)
-    public long getCurrentTagId(long projectId) throws DaoCheckException {
+    public long getCurrentTagId(long projectId) throws GatewayCheckException {
         return getCurrentSequenceValue(projectId, SequenceEntity::getTagIdx);
     }
 
-    @Transactional(rollbackFor = DaoCheckException.class)
-    public long increaseTagId(long projectId) throws DaoCheckException {
+    @Transactional(rollbackFor = GatewayCheckException.class)
+    public long increaseTagId(long projectId) throws GatewayCheckException {
         Optional<SequenceEntity> opt = sequencePoRepository.findByProjectIdForUpdate(projectId);
         if (opt.isEmpty()) {
             return 0L;
@@ -111,12 +111,12 @@ public class SequenceDao {
         return next;
     }
 
-    public boolean update(SequenceObject dataObject) throws DaoCheckException {
-        throw new DaoCheckException("Function not support");
+    public boolean update(SequenceObject dataObject) throws GatewayCheckException {
+        throw new GatewayCheckException("Function not support");
     }
 
-    public boolean delete(long id) throws DaoCheckException {
-        throw new DaoCheckException("Function not support");
+    public boolean delete(long id) throws GatewayCheckException {
+        throw new GatewayCheckException("Function not support");
     }
 
     private long getCurrentSequenceValue(long projectId, Function<SequenceEntity, Long> extractor) {

@@ -1,6 +1,6 @@
 package com.ezscrum.story.adapter.out.persistence;
 
-import com.ezscrum.shared.adapter.out.persistence.BaseDaoTest;
+import com.ezscrum.shared.adapter.out.persistence.BaseGatewayTest;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertNotNull;
@@ -14,13 +14,13 @@ import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 
-import com.ezscrum.shared.domain.exception.DaoCheckException;
+import com.ezscrum.shared.domain.exception.GatewayCheckException;
 import com.ezscrum.story.domain.model.StoryObject;
 
-class StoryDaoTest extends BaseDaoTest {
+class StoryGatewayTest extends BaseGatewayTest {
 
     @Autowired
-    private StoryDao storyDao;
+    private StoryGateway storyGateway;
 
     @BeforeEach
     void setUp() {
@@ -29,7 +29,7 @@ class StoryDaoTest extends BaseDaoTest {
     }
 
     @Test
-    void Should_CreateSuccess_When_CreateStory() throws DaoCheckException {
+    void Should_CreateSuccess_When_CreateStory() throws GatewayCheckException {
         final long projectId = 1;
         final Long sprintId = 1L;
         final String storyName = "TEST_STORY";
@@ -47,7 +47,7 @@ class StoryDaoTest extends BaseDaoTest {
                 .setImportance(importance)
                 .setValue(value);
 
-        long id = storyDao.create(story);
+        long id = storyGateway.create(story);
 
         StoryObject storyFromDB = getStoryById(id);
         Objects.requireNonNull(storyFromDB);
@@ -66,11 +66,11 @@ class StoryDaoTest extends BaseDaoTest {
     }
 
     @Test
-    void Should_GetOneStory_When_GetStoryById() throws DaoCheckException {
+    void Should_GetOneStory_When_GetStoryById() throws GatewayCheckException {
         final long id = 2;
         createStoryData();
 
-        StoryObject story = storyDao.get(id);
+        StoryObject story = storyGateway.get(id);
 
         assertNotNull(story);
         assertEquals(id, story.getId());
@@ -89,7 +89,7 @@ class StoryDaoTest extends BaseDaoTest {
     }
 
     @Test
-    void Should_UpdateSuccess_When_UpdateFirstStory() throws DaoCheckException, InterruptedException {
+    void Should_UpdateSuccess_When_UpdateFirstStory() throws GatewayCheckException, InterruptedException {
         final long id = 1;
         createStoryData();
 
@@ -101,7 +101,7 @@ class StoryDaoTest extends BaseDaoTest {
         final int status = StoryObject.STATUS_DONE;
         final Long sprintId = 35L;
 
-        StoryObject story = storyDao.get(id);
+        StoryObject story = storyGateway.get(id);
         Thread.sleep(100);
         story.setName(name)
                 .setNotes(note)
@@ -110,10 +110,10 @@ class StoryDaoTest extends BaseDaoTest {
                 .setValue(value)
                 .setStatus(status)
                 .setSprintId(sprintId);
-        boolean result = storyDao.update(story);
+        boolean result = storyGateway.update(story);
         assertTrue(result);
 
-        StoryObject storyFromDB = storyDao.get(id);
+        StoryObject storyFromDB = storyGateway.get(id);
         assertEquals(id, storyFromDB.getId());
         assertEquals(111, storyFromDB.getStoryId());
         assertEquals(name, storyFromDB.getName());
@@ -129,22 +129,22 @@ class StoryDaoTest extends BaseDaoTest {
     }
 
     @Test
-    void Should_DeleteSuccess_When_DeleteOneStory() throws DaoCheckException {
+    void Should_DeleteSuccess_When_DeleteOneStory() throws GatewayCheckException {
         createStoryData();
 
-        boolean result = storyDao.delete(1);
+        boolean result = storyGateway.delete(1);
 
         assertTrue(result);
-        StoryObject story = storyDao.get(1);
+        StoryObject story = storyGateway.get(1);
         assertNull(story);
     }
 
     @Test
-    void Should_GetThreeStories_WhenGetStoryInSpecificSprint() throws DaoCheckException {
+    void Should_GetThreeStories_WhenGetStoryInSpecificSprint() throws GatewayCheckException {
         create9StoryData();
         final long sprintId = 1L;
 
-        List<StoryObject> stories = storyDao.getStoriesBySprintId(sprintId);
+        List<StoryObject> stories = storyGateway.getStoriesBySprintId(sprintId);
 
         assertEquals(3, stories.size());
         assertEquals(1, stories.get(0).getId());
@@ -153,11 +153,11 @@ class StoryDaoTest extends BaseDaoTest {
     }
 
     @Test
-    void Should_GetTwoStories_WhenGetStoriesWithoutSprint() throws DaoCheckException {
+    void Should_GetTwoStories_WhenGetStoriesWithoutSprint() throws GatewayCheckException {
         create9StoryData();
         final long projectId = 1;
 
-        List<StoryObject> stories = storyDao.getStoriesWithoutSprint(projectId);
+        List<StoryObject> stories = storyGateway.getStoriesWithoutSprint(projectId);
 
         assertEquals(2, stories.size());
         assertEquals(2, stories.get(0).getId());
@@ -165,11 +165,11 @@ class StoryDaoTest extends BaseDaoTest {
     }
 
     @Test
-    void Should_GetSixStories_WhenGetStoryByProjectId() throws DaoCheckException {
+    void Should_GetSixStories_WhenGetStoryByProjectId() throws GatewayCheckException {
         create9StoryData();
         final long projectId = 1;
 
-        List<StoryObject> stories = storyDao.getStoriesByProjectId(projectId);
+        List<StoryObject> stories = storyGateway.getStoriesByProjectId(projectId);
 
         assertEquals(6, stories.size());
         assertEquals(1, stories.get(0).getId());

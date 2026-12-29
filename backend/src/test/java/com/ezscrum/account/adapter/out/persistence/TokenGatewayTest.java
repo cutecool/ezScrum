@@ -1,6 +1,6 @@
 package com.ezscrum.account.adapter.out.persistence;
 
-import com.ezscrum.shared.adapter.out.persistence.BaseDaoTest;
+import com.ezscrum.shared.adapter.out.persistence.BaseGatewayTest;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
@@ -14,13 +14,13 @@ import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 
-import com.ezscrum.shared.domain.exception.DaoCheckException;
+import com.ezscrum.shared.domain.exception.GatewayCheckException;
 import com.ezscrum.account.domain.model.TokenObject;
 
-class TokenDaoTest extends BaseDaoTest {
+class TokenGatewayTest extends BaseGatewayTest {
 
     @Autowired
-    private TokenDao tokenDao;
+    private TokenGateway tokenGateway;
 
     @BeforeEach
     void setUp() {
@@ -37,7 +37,7 @@ class TokenDaoTest extends BaseDaoTest {
         token.setPlatformType(platformType);
         token.rehash();
 
-        long id = tokenDao.create(token);
+        long id = tokenGateway.create(token);
 
         TokenObject tokenFromDB = getTokenById(id);
         assertEquals(1, tokenFromDB.getObjectId());
@@ -50,11 +50,11 @@ class TokenDaoTest extends BaseDaoTest {
     }
 
     @Test
-    void Should_GetOneToken_When_GetTokenById() throws DaoCheckException {
+    void Should_GetOneToken_When_GetTokenById() throws GatewayCheckException {
         final long id = 2;
         createTokenData();
 
-        TokenObject token = tokenDao.get(id);
+        TokenObject token = tokenGateway.get(id);
 
         assertEquals(id, token.getObjectId());
         assertEquals(22, token.getAccountObjectId());
@@ -66,12 +66,12 @@ class TokenDaoTest extends BaseDaoTest {
     }
 
     @Test
-    void Should_GetOneToken_When_GetTokenByAccountWithPlatform() throws DaoCheckException {
+    void Should_GetOneToken_When_GetTokenByAccountWithPlatform() throws GatewayCheckException {
         final long accountObjectId = 22;
         final String platform = "PLATFORM2";
         createTokenData();
 
-        TokenObject token = tokenDao.getByAccountWithPlatform(accountObjectId, platform);
+        TokenObject token = tokenGateway.getByAccountWithPlatform(accountObjectId, platform);
 
         assertEquals(4, token.getObjectId());
         assertEquals(accountObjectId, token.getAccountObjectId());
@@ -79,11 +79,11 @@ class TokenDaoTest extends BaseDaoTest {
     }
 
     @Test
-    void Should_GetOneToken_When_GetTokenByAccountObjectId() throws DaoCheckException {
+    void Should_GetOneToken_When_GetTokenByAccountObjectId() throws GatewayCheckException {
         final long accountObjectId = 22;
         createTokenData();
 
-        List<TokenObject> tokens = tokenDao.getByAccountId(accountObjectId);
+        List<TokenObject> tokens = tokenGateway.getByAccountId(accountObjectId);
 
         assertEquals(2, tokens.size());
         assertEquals(2, tokens.get(0).getObjectId());
@@ -93,19 +93,19 @@ class TokenDaoTest extends BaseDaoTest {
     }
 
     @Test
-    void Should_UpdateSuccess_When_UpdateFirstToken() throws InterruptedException, DaoCheckException {
+    void Should_UpdateSuccess_When_UpdateFirstToken() throws InterruptedException, GatewayCheckException {
         final long id = 1;
         createTokenData();
 
-        TokenObject token = tokenDao.get(id);
+        TokenObject token = tokenGateway.get(id);
         Thread.sleep(100);
         token.setPublicToken("new_public_token");
         token.setPrivateToken("new_private_token");
         token.rehash();
-        boolean success = tokenDao.update(token);
+        boolean success = tokenGateway.update(token);
         assertTrue(success);
 
-        TokenObject tokenFromDB = tokenDao.get(id);
+        TokenObject tokenFromDB = tokenGateway.get(id);
         assertEquals(token.getAccountObjectId(), tokenFromDB.getAccountObjectId());
         assertNotEquals("PUBLIC_KEY", tokenFromDB.getPublicToken());
         assertNotEquals("PRIVATE_KEY", tokenFromDB.getPrivateToken());
@@ -117,13 +117,13 @@ class TokenDaoTest extends BaseDaoTest {
     }
 
     @Test
-    void Should_DeleteSuccess_When_DeleteOneToken() throws DaoCheckException {
+    void Should_DeleteSuccess_When_DeleteOneToken() throws GatewayCheckException {
         createTokenData();
 
-        boolean result = tokenDao.delete(1);
+        boolean result = tokenGateway.delete(1);
 
         assertTrue(result);
-        TokenObject token = tokenDao.get(1);
+        TokenObject token = tokenGateway.get(1);
         assertNull(token);
     }
 }

@@ -15,9 +15,9 @@ import org.springframework.http.MediaType;
 import org.springframework.test.web.servlet.MockMvc;
 import org.springframework.test.web.servlet.MvcResult;
 
-import com.ezscrum.account.adapter.out.persistence.AccountDao;
-import com.ezscrum.shared.adapter.out.persistence.BaseDaoTest;
-import com.ezscrum.project.adapter.out.persistence.ProjectDao;
+import com.ezscrum.account.adapter.out.persistence.AccountGateway;
+import com.ezscrum.shared.adapter.out.persistence.BaseGatewayTest;
+import com.ezscrum.project.adapter.out.persistence.ProjectGateway;
 import com.ezscrum.account.domain.enums.RoleEnum;
 import com.ezscrum.account.domain.model.AccountObject;
 import com.ezscrum.project.domain.model.ProjectObject;
@@ -27,16 +27,16 @@ import tools.jackson.databind.JsonNode;
 import tools.jackson.databind.ObjectMapper;
 
 @AutoConfigureMockMvc
-class SecurityAuthIntegrationTest extends BaseDaoTest {
+class SecurityAuthIntegrationTest extends BaseGatewayTest {
 
     @Autowired
     private MockMvc mockMvc;
 
     @Autowired
-    private AccountDao accountDao;
+    private AccountGateway accountGateway;
 
     @Autowired
-    private ProjectDao projectDao;
+    private ProjectGateway projectGateway;
 
     @Autowired
     private EzScrumPasswordEncoder passwordEncoder;
@@ -62,7 +62,7 @@ class SecurityAuthIntegrationTest extends BaseDaoTest {
                 .params("legacy_user", "Legacy User", "legacy@test.com", legacyMd5, 1, now, now)
                 .update();
 
-        AccountObject before = accountDao.get("legacy_user");
+        AccountObject before = accountGateway.get("legacy_user");
         assertThat(passwordEncoder.upgradeEncoding(before.getPassword())).isTrue();
 
         MvcResult result = mockMvc.perform(post("/api/v1/auth/login")
@@ -79,7 +79,7 @@ class SecurityAuthIntegrationTest extends BaseDaoTest {
                 .andReturn();
 
         // Stored password must now be transparently upgraded to PBKDF2-HMAC-SHA256
-        AccountObject after = accountDao.get("legacy_user");
+        AccountObject after = accountGateway.get("legacy_user");
         assertThat(after.getPassword()).startsWith("$pbkdf2-sha256$");
         assertThat(passwordEncoder.upgradeEncoding(after.getPassword())).isFalse();
         assertThat(passwordEncoder.matches(rawPassword, after.getPassword())).isTrue();
@@ -103,7 +103,7 @@ class SecurityAuthIntegrationTest extends BaseDaoTest {
                 .setEmail("modern@test.com")
                 .setPassword("P@ssw0rd2026")
                 .setEnable(true);
-        accountDao.create(user);
+        accountGateway.create(user);
 
         AccountObject disabled = new AccountObject()
                 .setUsername("disabled_user")
@@ -111,7 +111,7 @@ class SecurityAuthIntegrationTest extends BaseDaoTest {
                 .setEmail("disabled@test.com")
                 .setPassword("secret")
                 .setEnable(false);
-        accountDao.create(disabled);
+        accountGateway.create(disabled);
 
         // Valid PBKDF2 login
         mockMvc.perform(post("/api/v1/auth/login")
@@ -155,7 +155,7 @@ class SecurityAuthIntegrationTest extends BaseDaoTest {
                 .setEmail("exp@test.com")
                 .setPassword("secret")
                 .setEnable(true);
-        long uid = accountDao.create(user);
+        long uid = accountGateway.create(user);
         EzScrumUserPrincipal principal = new EzScrumUserPrincipal(
                 uid, "exp_user", "Exp", "exp@test.com", "", true, false, null);
         String expiredToken = jwtTokenProvider.generateToken(principal, -10);
@@ -174,14 +174,14 @@ class SecurityAuthIntegrationTest extends BaseDaoTest {
 
     @Test
     void systemAdminHasGlobalAccessWithoutProjectRole() throws Exception {
-        long projectId = projectDao.create(new ProjectObject("PROJ_ALPHA").setComment("Alpha").setManager("po"));
-        long adminId = accountDao.create(new AccountObject()
+        long projectId = projectGateway.create(new ProjectObject("PROJ_ALPHA").setComment("Alpha").setManager("po"));
+        long adminId = accountGateway.create(new AccountObject()
                 .setUsername("admin")
                 .setNickName("Administrator")
                 .setEmail("admin@test.com")
                 .setPassword("adminPass")
                 .setEnable(true));
-        accountDao.createSystemRole(adminId, true);
+        accountGateway.createSystemRole(adminId, true);
 
         String adminToken = loginAndGetToken("admin", "adminPass");
 
@@ -203,21 +203,21 @@ class SecurityAuthIntegrationTest extends BaseDaoTest {
 
     @Test
     void projectRolesEnforceScrumRolePermissionsAndRejectUnauthorizedUsers() throws Exception {
-        long projectId = projectDao.create(new ProjectObject("PROJ_BETA").setComment("Beta").setManager("po"));
+        long projectId = projectGateway.create(new ProjectObject("PROJ_BETA").setComment("Beta").setManager("po"));
 
-        long poId = accountDao.create(new AccountObject()
+        long poId = accountGateway.create(new AccountObject()
                 .setUsername("po_user").setNickName("PO").setEmail("po@test.com").setPassword("pw").setEnable(true));
-        accountDao.createProjectRole(projectId, poId, RoleEnum.ProductOwner);
+        accountGateway.createProjectRole(projectId, poId, RoleEnum.ProductOwner);
 
-        long devId = accountDao.create(new AccountObject()
+        long devId = accountGateway.create(new AccountObject()
                 .setUsername("dev_user").setNickName("Dev").setEmail("dev@test.com").setPassword("pw").setEnable(true));
-        accountDao.createProjectRole(projectId, devId, RoleEnum.ScrumTeam);
+        accountGateway.createProjectRole(projectId, devId, RoleEnum.ScrumTeam);
 
-        long shId = accountDao.create(new AccountObject()
+        long shId = accountGateway.create(new AccountObject()
                 .setUsername("sh_user").setNickName("SH").setEmail("sh@test.com").setPassword("pw").setEnable(true));
-        accountDao.createProjectRole(projectId, shId, RoleEnum.Stakeholder);
+        accountGateway.createProjectRole(projectId, shId, RoleEnum.Stakeholder);
 
-        accountDao.create(new AccountObject()
+        accountGateway.create(new AccountObject()
                 .setUsername("outsider").setNickName("Out").setEmail("out@test.com").setPassword("pw").setEnable(true));
 
         String poToken = loginAndGetToken("po_user", "pw");

@@ -10,8 +10,8 @@ import org.springframework.security.core.userdetails.UsernameNotFoundException;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
-import com.ezscrum.account.adapter.out.persistence.AccountDao;
-import com.ezscrum.project.adapter.out.persistence.ProjectDao;
+import com.ezscrum.account.adapter.out.persistence.AccountGateway;
+import com.ezscrum.project.adapter.out.persistence.ProjectGateway;
 import com.ezscrum.account.domain.enums.RoleEnum;
 import com.ezscrum.account.domain.model.AccountObject;
 import com.ezscrum.project.domain.model.ProjectObject;
@@ -26,18 +26,18 @@ import com.ezscrum.account.domain.model.SystemRole;
 @Service
 public class EzScrumUserDetailsService implements UserDetailsService {
 
-    private final AccountDao accountDao;
-    private final ProjectDao projectDao;
+    private final AccountGateway accountGateway;
+    private final ProjectGateway projectGateway;
 
-    public EzScrumUserDetailsService(AccountDao accountDao, ProjectDao projectDao) {
-        this.accountDao = accountDao;
-        this.projectDao = projectDao;
+    public EzScrumUserDetailsService(AccountGateway accountGateway, ProjectGateway projectGateway) {
+        this.accountGateway = accountGateway;
+        this.projectGateway = projectGateway;
     }
 
     @Override
     @Transactional(readOnly = true)
     public UserDetails loadUserByUsername(String username) throws UsernameNotFoundException {
-        AccountObject account = accountDao.get(username);
+        AccountObject account = accountGateway.get(username);
         if (account == null) {
             throw new UsernameNotFoundException("User not found: " + username);
         }
@@ -46,7 +46,7 @@ public class EzScrumUserDetailsService implements UserDetailsService {
 
     @Transactional(readOnly = true)
     public EzScrumUserPrincipal loadPrincipalByAccountId(long accountId) {
-        AccountObject account = accountDao.get(accountId);
+        AccountObject account = accountGateway.get(accountId);
         if (account == null) {
             return null;
         }
@@ -54,20 +54,20 @@ public class EzScrumUserDetailsService implements UserDetailsService {
     }
 
     public EzScrumUserPrincipal buildPrincipal(AccountObject account) {
-        SystemRole systemRole = accountDao.getSystemRole(account.getId());
+        SystemRole systemRole = accountGateway.getSystemRole(account.getId());
         boolean isAdmin = isSystemAdmin(systemRole);
 
         Map<Long, ProjectPermission> permissionMap = new LinkedHashMap<>();
-        List<ProjectRole> projectRoles = accountDao.getProjectRoles(account.getId());
+        List<ProjectRole> projectRoles = accountGateway.getProjectRoles(account.getId());
         for (ProjectRole pr : projectRoles) {
             RoleEnum role = pr.getRole();
             if (role == null || role == RoleEnum.DISABLE) {
                 continue;
             }
             long projectId = pr.getProjectId();
-            ProjectObject project = projectDao.get(projectId);
+            ProjectObject project = projectGateway.get(projectId);
             String projectName = project != null ? project.getName() : "";
-            ScrumRole scrumRole = projectDao.getScrumRole(projectId, projectName, role);
+            ScrumRole scrumRole = projectGateway.getScrumRole(projectId, projectName, role);
             if (scrumRole == null) {
                 scrumRole = new ScrumRole(role);
             }

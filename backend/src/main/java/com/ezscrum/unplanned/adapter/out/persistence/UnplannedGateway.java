@@ -1,6 +1,6 @@
 package com.ezscrum.unplanned.adapter.out.persistence;
 
-import com.ezscrum.project.adapter.out.persistence.SequenceDao;
+import com.ezscrum.project.adapter.out.persistence.SequenceGateway;
 
 import java.util.List;
 import java.util.Optional;
@@ -10,7 +10,7 @@ import org.springframework.transaction.annotation.Transactional;
 
 import com.ezscrum.shared.domain.enums.IssueType;
 import com.ezscrum.unplanned.domain.enums.UnplannedStatus;
-import com.ezscrum.shared.domain.exception.DaoCheckException;
+import com.ezscrum.shared.domain.exception.GatewayCheckException;
 import com.ezscrum.unplanned.domain.model.UnplannedObject;
 import com.ezscrum.task.adapter.out.persistence.entity.IssuePartnerRelationEntity;
 import com.ezscrum.unplanned.adapter.out.persistence.entity.UnplannedEntity;
@@ -18,24 +18,24 @@ import com.ezscrum.task.adapter.out.persistence.repository.IssuePartnerRelationP
 import com.ezscrum.unplanned.adapter.out.persistence.repository.UnplannedPoRepository;
 
 @Repository
-public class UnplannedDao {
+public class UnplannedGateway {
 
     private final UnplannedPoRepository unplannedPoRepository;
     private final IssuePartnerRelationPoRepository partnerPoRepository;
-    private final SequenceDao sequenceDao;
+    private final SequenceGateway sequenceGateway;
 
-    public UnplannedDao(UnplannedPoRepository unplannedPoRepository,
+    public UnplannedGateway(UnplannedPoRepository unplannedPoRepository,
                         IssuePartnerRelationPoRepository partnerPoRepository,
-                        SequenceDao sequenceDao) {
+                        SequenceGateway sequenceGateway) {
         this.unplannedPoRepository = unplannedPoRepository;
         this.partnerPoRepository = partnerPoRepository;
-        this.sequenceDao = sequenceDao;
+        this.sequenceGateway = sequenceGateway;
     }
 
-    @Transactional(rollbackFor = DaoCheckException.class)
-    public long create(UnplannedObject unplanned) throws DaoCheckException {
+    @Transactional(rollbackFor = GatewayCheckException.class)
+    public long create(UnplannedObject unplanned) throws GatewayCheckException {
         long currentTime = System.currentTimeMillis();
-        long unplannedId = sequenceDao.increaseIssueId(unplanned.getProjectObjectId());
+        long unplannedId = sequenceGateway.increaseIssueId(unplanned.getProjectObjectId());
 
         UnplannedEntity entity = new UnplannedEntity();
         entity.setUnplannedId(unplannedId);
@@ -55,7 +55,7 @@ public class UnplannedDao {
     }
 
     @Transactional(readOnly = true)
-    public UnplannedObject get(long id) throws DaoCheckException {
+    public UnplannedObject get(long id) throws GatewayCheckException {
         return unplannedPoRepository.findById(id)
                 .map(this::toDomain)
                 .orElse(null);
@@ -92,28 +92,28 @@ public class UnplannedDao {
     }
 
     @Transactional(readOnly = true)
-    public List<UnplannedObject> getUnplannedBySprintId(long sprintUniqueId) throws DaoCheckException {
+    public List<UnplannedObject> getUnplannedBySprintId(long sprintUniqueId) throws GatewayCheckException {
         return unplannedPoRepository.findBySprintIdOrderByIdAsc(sprintUniqueId).stream()
                 .map(this::toDomain)
                 .toList();
     }
 
     @Transactional(readOnly = true)
-    public List<UnplannedObject> getUnplannedsInProject(long projectId) throws DaoCheckException {
+    public List<UnplannedObject> getUnplannedsInProject(long projectId) throws GatewayCheckException {
         return unplannedPoRepository.findByProjectIdOrderByIdAsc(projectId).stream()
                 .map(this::toDomain)
                 .toList();
     }
 
     @Transactional(readOnly = true)
-    public List<Long> getPartnersIdOfUnplanned(long id) throws DaoCheckException {
+    public List<Long> getPartnersIdOfUnplanned(long id) throws GatewayCheckException {
         return partnerPoRepository.findByIssueIdAndIssueTypeOrderByIdAsc(id, IssueType.UNPLANNED.getIndex()).stream()
                 .map(IssuePartnerRelationEntity::getAccountId)
                 .toList();
     }
 
-    @Transactional(rollbackFor = DaoCheckException.class)
-    public long addPartner(long unplannedId, long partnerId, long projectId) throws DaoCheckException {
+    @Transactional(rollbackFor = GatewayCheckException.class)
+    public long addPartner(long unplannedId, long partnerId, long projectId) throws GatewayCheckException {
         if (partnerExists(unplannedId, partnerId, projectId)) {
             return -1L;
         }
@@ -132,7 +132,7 @@ public class UnplannedDao {
     }
 
     @Transactional(readOnly = true)
-    public boolean partnerExists(long unplannedId, long partnerId, long projectId) throws DaoCheckException {
+    public boolean partnerExists(long unplannedId, long partnerId, long projectId) throws GatewayCheckException {
         return partnerPoRepository.existsByIssueTypeAndIssueIdAndAccountIdAndProjectId(
                 IssueType.UNPLANNED.getIndex(), unplannedId, partnerId, projectId);
     }

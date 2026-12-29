@@ -1,6 +1,6 @@
 package com.ezscrum.story.adapter.out.persistence;
 
-import com.ezscrum.project.adapter.out.persistence.SequenceDao;
+import com.ezscrum.project.adapter.out.persistence.SequenceGateway;
 
 import java.util.List;
 import java.util.Optional;
@@ -8,26 +8,26 @@ import java.util.Optional;
 import org.springframework.stereotype.Repository;
 import org.springframework.transaction.annotation.Transactional;
 
-import com.ezscrum.shared.domain.exception.DaoCheckException;
+import com.ezscrum.shared.domain.exception.GatewayCheckException;
 import com.ezscrum.story.domain.model.StoryObject;
 import com.ezscrum.story.adapter.out.persistence.entity.StoryEntity;
 import com.ezscrum.story.adapter.out.persistence.repository.StoryPoRepository;
 
 @Repository
-public class StoryDao {
+public class StoryGateway {
 
     private final StoryPoRepository storyPoRepository;
-    private final SequenceDao sequenceDao;
+    private final SequenceGateway sequenceGateway;
 
-    public StoryDao(StoryPoRepository storyPoRepository, SequenceDao sequenceDao) {
+    public StoryGateway(StoryPoRepository storyPoRepository, SequenceGateway sequenceGateway) {
         this.storyPoRepository = storyPoRepository;
-        this.sequenceDao = sequenceDao;
+        this.sequenceGateway = sequenceGateway;
     }
 
-    @Transactional(rollbackFor = DaoCheckException.class)
-    public long create(StoryObject story) throws DaoCheckException {
+    @Transactional(rollbackFor = GatewayCheckException.class)
+    public long create(StoryObject story) throws GatewayCheckException {
         long currentTime = System.currentTimeMillis();
-        long storyId = sequenceDao.increaseIssueId(story.getProjectId());
+        long storyId = sequenceGateway.increaseIssueId(story.getProjectId());
 
         StoryEntity entity = new StoryEntity();
         entity.setStoryId(storyId);
@@ -47,7 +47,7 @@ public class StoryDao {
     }
 
     @Transactional(readOnly = true)
-    public StoryObject get(long id) throws DaoCheckException {
+    public StoryObject get(long id) throws GatewayCheckException {
         return storyPoRepository.findById(id)
                 .map(this::toDomain)
                 .orElse(null);
@@ -84,21 +84,21 @@ public class StoryDao {
     }
 
     @Transactional(readOnly = true)
-    public List<StoryObject> getStoriesBySprintId(long sprintId) throws DaoCheckException {
+    public List<StoryObject> getStoriesBySprintId(long sprintId) throws GatewayCheckException {
         return storyPoRepository.findBySprintIdOrderByIdAsc(sprintId).stream()
                 .map(this::toDomain)
                 .toList();
     }
 
     @Transactional(readOnly = true)
-    public List<StoryObject> getStoriesWithoutSprint(long projectId) throws DaoCheckException {
+    public List<StoryObject> getStoriesWithoutSprint(long projectId) throws GatewayCheckException {
         return storyPoRepository.findByProjectIdAndSprintIdIsNullOrderByIdAsc(projectId).stream()
                 .map(this::toDomain)
                 .toList();
     }
 
     @Transactional(readOnly = true)
-    public List<StoryObject> getStoriesByProjectId(long projectId) throws DaoCheckException {
+    public List<StoryObject> getStoriesByProjectId(long projectId) throws GatewayCheckException {
         return storyPoRepository.findByProjectIdOrderByIdAsc(projectId).stream()
                 .map(this::toDomain)
                 .toList();

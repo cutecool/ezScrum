@@ -6,17 +6,17 @@ import java.util.Optional;
 import org.springframework.stereotype.Repository;
 import org.springframework.transaction.annotation.Transactional;
 
-import com.ezscrum.shared.domain.exception.DaoCheckException;
+import com.ezscrum.shared.domain.exception.GatewayCheckException;
 import com.ezscrum.account.domain.model.TokenObject;
 import com.ezscrum.account.adapter.out.persistence.entity.TokenEntity;
 import com.ezscrum.account.adapter.out.persistence.repository.TokenPoRepository;
 
 @Repository
-public class TokenDao {
+public class TokenGateway {
 
     private final TokenPoRepository tokenPoRepository;
 
-    public TokenDao(TokenPoRepository tokenPoRepository) {
+    public TokenGateway(TokenPoRepository tokenPoRepository) {
         this.tokenPoRepository = tokenPoRepository;
     }
 
@@ -34,21 +34,21 @@ public class TokenDao {
     }
 
     @Transactional(readOnly = true)
-    public List<TokenObject> getByAccountId(long accountObjectId) throws DaoCheckException {
+    public List<TokenObject> getByAccountId(long accountObjectId) throws GatewayCheckException {
         return tokenPoRepository.findByAccountObjectIdOrderByObjectIdAsc(accountObjectId).stream()
                 .map(this::toDomain)
                 .toList();
     }
 
     @Transactional(readOnly = true)
-    public TokenObject getByAccountWithPlatform(long accountObjectId, String platformType) throws DaoCheckException {
+    public TokenObject getByAccountWithPlatform(long accountObjectId, String platformType) throws GatewayCheckException {
         return tokenPoRepository.findByAccountObjectIdAndPlatformType(accountObjectId, platformType)
                 .map(this::toDomain)
                 .orElse(null);
     }
 
     @Transactional(readOnly = true)
-    public TokenObject get(long tokenObjectId) throws DaoCheckException {
+    public TokenObject get(long tokenObjectId) throws GatewayCheckException {
         return tokenPoRepository.findById(tokenObjectId)
                 .map(this::toDomain)
                 .orElse(null);

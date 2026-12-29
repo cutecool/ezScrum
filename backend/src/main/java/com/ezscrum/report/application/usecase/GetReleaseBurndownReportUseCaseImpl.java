@@ -10,9 +10,9 @@ import java.util.Map;
 
 import org.springframework.transaction.annotation.Transactional;
 
-import com.ezscrum.history.adapter.out.persistence.HistoryDao;
+import com.ezscrum.history.adapter.out.persistence.HistoryGateway;
 import com.ezscrum.history.domain.model.HistoryObject;
-import com.ezscrum.release.adapter.out.persistence.ReleaseDao;
+import com.ezscrum.release.adapter.out.persistence.ReleaseGateway;
 import com.ezscrum.release.application.support.ReleaseSupport;
 import com.ezscrum.release.domain.model.ReleaseObject;
 import com.ezscrum.report.application.dto.ReleaseBurndownPoint;
@@ -21,35 +21,35 @@ import com.ezscrum.report.application.support.ReportSupport;
 import com.ezscrum.shared.application.usecase.ResultOutput;
 import com.ezscrum.shared.application.usecase.UsecaseException;
 import com.ezscrum.shared.domain.enums.IssueType;
-import com.ezscrum.shared.domain.exception.DaoCheckException;
-import com.ezscrum.sprint.adapter.out.persistence.SprintDao;
+import com.ezscrum.shared.domain.exception.GatewayCheckException;
+import com.ezscrum.sprint.adapter.out.persistence.SprintGateway;
 import com.ezscrum.sprint.domain.model.SprintObject;
-import com.ezscrum.story.adapter.out.persistence.StoryDao;
+import com.ezscrum.story.adapter.out.persistence.StoryGateway;
 import com.ezscrum.story.domain.model.StoryObject;
 
 public class GetReleaseBurndownReportUseCaseImpl implements GetReleaseBurndownReportUseCase {
 
-    private final ReleaseDao releaseDao;
-    private final SprintDao sprintDao;
-    private final StoryDao storyDao;
-    private final HistoryDao historyDao;
+    private final ReleaseGateway releaseGateway;
+    private final SprintGateway sprintGateway;
+    private final StoryGateway storyGateway;
+    private final HistoryGateway historyGateway;
 
-    public GetReleaseBurndownReportUseCaseImpl(ReleaseDao releaseDao, SprintDao sprintDao,
-                                               StoryDao storyDao, HistoryDao historyDao) {
-        this.releaseDao = releaseDao;
-        this.sprintDao = sprintDao;
-        this.storyDao = storyDao;
-        this.historyDao = historyDao;
+    public GetReleaseBurndownReportUseCaseImpl(ReleaseGateway releaseGateway, SprintGateway sprintGateway,
+                                               StoryGateway storyGateway, HistoryGateway historyGateway) {
+        this.releaseGateway = releaseGateway;
+        this.sprintGateway = sprintGateway;
+        this.storyGateway = storyGateway;
+        this.historyGateway = historyGateway;
     }
 
     @Override
     @Transactional(readOnly = true)
     public void execute(Input input, ResultOutput<ReleaseBurndownReportDto> output) throws UsecaseException {
-        ReleaseObject release = ReleaseSupport.requireRelease(releaseDao, input.projectId(), input.releaseId());
+        ReleaseObject release = ReleaseSupport.requireRelease(releaseGateway, input.projectId(), input.releaseId());
         try {
             long rStart = release.getStartDate() != null ? release.getStartDate().getTime() : 0L;
             long rDue = release.getDueDate() != null ? release.getDueDate().getTime() : Long.MAX_VALUE;
-            List<SprintObject> releaseSprints = sprintDao.getSprintsByProjectId(input.projectId()).stream()
+            List<SprintObject> releaseSprints = sprintGateway.getSprintsByProjectId(input.projectId()).stream()
                     .filter(s -> s.getStartDate() != null && s.getEndDate() != null
                             && s.getStartDate().getTime() >= rStart
                             && s.getEndDate().getTime() <= rDue)
@@ -59,9 +59,9 @@ public class GetReleaseBurndownReportUseCaseImpl implements GetReleaseBurndownRe
             List<StoryObject> allStories = new ArrayList<>();
             Map<Long, List<HistoryObject>> historyMap = new HashMap<>();
             for (SprintObject sp : releaseSprints) {
-                for (StoryObject st : storyDao.getStoriesBySprintId(sp.getId())) {
+                for (StoryObject st : storyGateway.getStoriesBySprintId(sp.getId())) {
                     allStories.add(st);
-                    historyMap.put(st.getId(), historyDao.getByIssue(st.getId(), IssueType.STORY));
+                    historyMap.put(st.getId(), historyGateway.getByIssue(st.getId(), IssueType.STORY));
                 }
             }
 
@@ -94,7 +94,7 @@ public class GetReleaseBurndownReportUseCaseImpl implements GetReleaseBurndownRe
                     ReportSupport.round1(totalPoints),
                     points
             ));
-        } catch (DaoCheckException e) {
+        } catch (GatewayCheckException e) {
             throw new IllegalStateException("Failed to build release burndown report: " + e.getMessage(), e);
         }
     }

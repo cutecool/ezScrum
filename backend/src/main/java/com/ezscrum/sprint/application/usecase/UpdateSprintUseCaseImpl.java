@@ -2,34 +2,34 @@ package com.ezscrum.sprint.application.usecase;
 
 import org.springframework.transaction.annotation.Transactional;
 
-import com.ezscrum.release.adapter.out.persistence.ReleaseDao;
+import com.ezscrum.release.adapter.out.persistence.ReleaseGateway;
 import com.ezscrum.shared.application.usecase.ResultOutput;
 import com.ezscrum.shared.application.usecase.UsecaseException;
-import com.ezscrum.sprint.adapter.out.persistence.SprintDao;
+import com.ezscrum.sprint.adapter.out.persistence.SprintGateway;
 import com.ezscrum.sprint.application.dto.SprintDto;
 import com.ezscrum.sprint.application.support.SprintSupport;
 import com.ezscrum.sprint.domain.model.SprintObject;
-import com.ezscrum.story.adapter.out.persistence.StoryDao;
-import com.ezscrum.task.adapter.out.persistence.TaskDao;
+import com.ezscrum.story.adapter.out.persistence.StoryGateway;
+import com.ezscrum.task.adapter.out.persistence.TaskGateway;
 
 public class UpdateSprintUseCaseImpl implements UpdateSprintUseCase {
 
-    private final SprintDao sprintDao;
-    private final ReleaseDao releaseDao;
-    private final StoryDao storyDao;
-    private final TaskDao taskDao;
+    private final SprintGateway sprintGateway;
+    private final ReleaseGateway releaseGateway;
+    private final StoryGateway storyGateway;
+    private final TaskGateway taskGateway;
 
-    public UpdateSprintUseCaseImpl(SprintDao sprintDao, ReleaseDao releaseDao, StoryDao storyDao, TaskDao taskDao) {
-        this.sprintDao = sprintDao;
-        this.releaseDao = releaseDao;
-        this.storyDao = storyDao;
-        this.taskDao = taskDao;
+    public UpdateSprintUseCaseImpl(SprintGateway sprintGateway, ReleaseGateway releaseGateway, StoryGateway storyGateway, TaskGateway taskGateway) {
+        this.sprintGateway = sprintGateway;
+        this.releaseGateway = releaseGateway;
+        this.storyGateway = storyGateway;
+        this.taskGateway = taskGateway;
     }
 
     @Override
     @Transactional
     public void execute(Input input, ResultOutput<SprintDto> output) throws UsecaseException {
-        SprintObject existing = SprintSupport.requireSprint(sprintDao, input.projectId(), input.sprintId());
+        SprintObject existing = SprintSupport.requireSprint(sprintGateway, input.projectId(), input.sprintId());
         if (input.goal() != null) {
             existing.setGoal(input.goal().trim());
         }
@@ -60,8 +60,8 @@ public class UpdateSprintUseCaseImpl implements UpdateSprintUseCase {
         if (input.dailyInfo() != null) {
             existing.setDailyInfo(input.dailyInfo().trim());
         }
-        sprintDao.update(existing);
-        SprintObject updated = SprintSupport.requireSprint(sprintDao, input.projectId(), input.sprintId());
-        output.setResult(SprintSupport.toDetailedDto(input.projectId(), updated, releaseDao, storyDao, taskDao));
+        sprintGateway.update(existing);
+        SprintObject updated = SprintSupport.requireSprint(sprintGateway, input.projectId(), input.sprintId());
+        output.setResult(SprintSupport.toDetailedDto(input.projectId(), updated, releaseGateway, storyGateway, taskGateway));
     }
 }

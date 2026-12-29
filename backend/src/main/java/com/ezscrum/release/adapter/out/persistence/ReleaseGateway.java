@@ -1,6 +1,6 @@
 package com.ezscrum.release.adapter.out.persistence;
 
-import com.ezscrum.project.adapter.out.persistence.SequenceDao;
+import com.ezscrum.project.adapter.out.persistence.SequenceGateway;
 
 import java.time.LocalDateTime;
 import java.time.ZoneId;
@@ -11,27 +11,27 @@ import java.util.Optional;
 import org.springframework.stereotype.Repository;
 import org.springframework.transaction.annotation.Transactional;
 
-import com.ezscrum.shared.domain.exception.DaoCheckException;
+import com.ezscrum.shared.domain.exception.GatewayCheckException;
 import com.ezscrum.release.domain.model.ReleaseObject;
 import com.ezscrum.release.adapter.out.persistence.entity.ReleaseEntity;
 import com.ezscrum.release.adapter.out.persistence.repository.ReleasePoRepository;
 import com.ezscrum.infrastructure.util.DateUtil;
 
 @Repository
-public class ReleaseDao {
+public class ReleaseGateway {
 
     private final ReleasePoRepository releasePoRepository;
-    private final SequenceDao sequenceDao;
+    private final SequenceGateway sequenceGateway;
 
-    public ReleaseDao(ReleasePoRepository releasePoRepository, SequenceDao sequenceDao) {
+    public ReleaseGateway(ReleasePoRepository releasePoRepository, SequenceGateway sequenceGateway) {
         this.releasePoRepository = releasePoRepository;
-        this.sequenceDao = sequenceDao;
+        this.sequenceGateway = sequenceGateway;
     }
 
-    @Transactional(rollbackFor = DaoCheckException.class)
-    public long create(ReleaseObject release) throws DaoCheckException {
+    @Transactional(rollbackFor = GatewayCheckException.class)
+    public long create(ReleaseObject release) throws GatewayCheckException {
         long currentTime = System.currentTimeMillis();
-        long releaseId = sequenceDao.increaseReleaseId(release.getProjectId());
+        long releaseId = sequenceGateway.increaseReleaseId(release.getProjectId());
 
         ReleaseEntity entity = new ReleaseEntity();
         entity.setReleaseId(releaseId);
@@ -47,7 +47,7 @@ public class ReleaseDao {
     }
 
     @Transactional(readOnly = true)
-    public ReleaseObject get(long id) throws DaoCheckException {
+    public ReleaseObject get(long id) throws GatewayCheckException {
         return releasePoRepository.findById(id)
                 .map(this::toDomain)
                 .orElse(null);
@@ -80,7 +80,7 @@ public class ReleaseDao {
     }
 
     @Transactional(readOnly = true)
-    public List<ReleaseObject> getReleasesByProjectId(long projectId) throws DaoCheckException {
+    public List<ReleaseObject> getReleasesByProjectId(long projectId) throws GatewayCheckException {
         return releasePoRepository.findByProjectIdOrderByIdAsc(projectId).stream()
                 .map(this::toDomain)
                 .toList();

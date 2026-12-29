@@ -1,6 +1,6 @@
 package com.ezscrum.retrospective.adapter.out.persistence;
 
-import com.ezscrum.project.adapter.out.persistence.SequenceDao;
+import com.ezscrum.project.adapter.out.persistence.SequenceGateway;
 
 import java.util.List;
 import java.util.Optional;
@@ -8,26 +8,26 @@ import java.util.Optional;
 import org.springframework.stereotype.Repository;
 import org.springframework.transaction.annotation.Transactional;
 
-import com.ezscrum.shared.domain.exception.DaoCheckException;
+import com.ezscrum.shared.domain.exception.GatewayCheckException;
 import com.ezscrum.retrospective.domain.model.RetrospectiveObject;
 import com.ezscrum.retrospective.adapter.out.persistence.entity.RetrospectiveEntity;
 import com.ezscrum.retrospective.adapter.out.persistence.repository.RetrospectivePoRepository;
 
 @Repository
-public class RetrospectiveDao {
+public class RetrospectiveGateway {
 
     private final RetrospectivePoRepository retrospectivePoRepository;
-    private final SequenceDao sequenceDao;
+    private final SequenceGateway sequenceGateway;
 
-    public RetrospectiveDao(RetrospectivePoRepository retrospectivePoRepository, SequenceDao sequenceDao) {
+    public RetrospectiveGateway(RetrospectivePoRepository retrospectivePoRepository, SequenceGateway sequenceGateway) {
         this.retrospectivePoRepository = retrospectivePoRepository;
-        this.sequenceDao = sequenceDao;
+        this.sequenceGateway = sequenceGateway;
     }
 
-    @Transactional(rollbackFor = DaoCheckException.class)
-    public long create(RetrospectiveObject retrospective) throws DaoCheckException {
+    @Transactional(rollbackFor = GatewayCheckException.class)
+    public long create(RetrospectiveObject retrospective) throws GatewayCheckException {
         long currentTime = System.currentTimeMillis();
-        long viewId = sequenceDao.increaseIssueId(retrospective.getProjectId());
+        long viewId = sequenceGateway.increaseIssueId(retrospective.getProjectId());
 
         RetrospectiveEntity entity = new RetrospectiveEntity();
         entity.setRetrospectiveId(viewId);
@@ -44,7 +44,7 @@ public class RetrospectiveDao {
     }
 
     @Transactional(readOnly = true)
-    public RetrospectiveObject get(long id) throws DaoCheckException {
+    public RetrospectiveObject get(long id) throws GatewayCheckException {
         return retrospectivePoRepository.findById(id)
                 .map(this::toDomain)
                 .orElse(null);
@@ -78,14 +78,14 @@ public class RetrospectiveDao {
     }
 
     @Transactional(readOnly = true)
-    public List<RetrospectiveObject> getRetrospectivesBySprintId(long sprintId) throws DaoCheckException {
+    public List<RetrospectiveObject> getRetrospectivesBySprintId(long sprintId) throws GatewayCheckException {
         return retrospectivePoRepository.findBySprintIdOrderByIdAsc(sprintId).stream()
                 .map(this::toDomain)
                 .toList();
     }
 
     @Transactional(readOnly = true)
-    public List<RetrospectiveObject> getRetrospectivesByProjectId(long projectId) throws DaoCheckException {
+    public List<RetrospectiveObject> getRetrospectivesByProjectId(long projectId) throws GatewayCheckException {
         return retrospectivePoRepository.findByProjectIdOrderBySprintIdDesc(projectId).stream()
                 .map(this::toDomain)
                 .toList();

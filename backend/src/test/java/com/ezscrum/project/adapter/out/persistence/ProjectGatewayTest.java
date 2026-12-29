@@ -1,6 +1,6 @@
 package com.ezscrum.project.adapter.out.persistence;
 
-import com.ezscrum.shared.adapter.out.persistence.BaseDaoTest;
+import com.ezscrum.shared.adapter.out.persistence.BaseGatewayTest;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
@@ -17,15 +17,15 @@ import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 
 import com.ezscrum.account.domain.enums.RoleEnum;
-import com.ezscrum.shared.domain.exception.DaoCheckException;
+import com.ezscrum.shared.domain.exception.GatewayCheckException;
 import com.ezscrum.project.domain.model.ProjectObject;
 import com.ezscrum.project.domain.model.ScrumRole;
 import com.ezscrum.project.domain.model.SequenceObject;
 
-class ProjectDaoTest extends BaseDaoTest {
+class ProjectGatewayTest extends BaseGatewayTest {
 
     @Autowired
-    private ProjectDao projectDao;
+    private ProjectGateway projectGateway;
 
     @BeforeEach
     void setUp() {
@@ -33,7 +33,7 @@ class ProjectDaoTest extends BaseDaoTest {
     }
 
     @Test
-    void Should_CreateSuccessAndInitData_When_CreateProject() throws DaoCheckException {
+    void Should_CreateSuccessAndInitData_When_CreateProject() throws GatewayCheckException {
         final String name = "TEST_PROJECT_1";
         final String comment = "TEST_COMMON_1";
         final String manager = "TEST_MANAGER";
@@ -45,7 +45,7 @@ class ProjectDaoTest extends BaseDaoTest {
                 .setManager(manager)
                 .setAttachFileSize(attachFileSize);
 
-        long projectId = projectDao.create(project);
+        long projectId = projectGateway.create(project);
         assertNotEquals(-1, projectId);
 
         ProjectObject actualProject = getProjectByName(name);
@@ -136,7 +136,7 @@ class ProjectDaoTest extends BaseDaoTest {
         final long projectId = 2;
         createProjectData();
 
-        ProjectObject project = projectDao.get(projectId);
+        ProjectObject project = projectGateway.get(projectId);
 
         assertNotNull(project);
         assertEquals(projectId, project.getId());
@@ -153,7 +153,7 @@ class ProjectDaoTest extends BaseDaoTest {
         final String projectName = "TEST_PROJECT_3";
         createProjectData();
 
-        ProjectObject project = projectDao.get(projectName);
+        ProjectObject project = projectGateway.get(projectName);
 
         assertNotNull(project);
         assertEquals(3, project.getId());
@@ -169,7 +169,7 @@ class ProjectDaoTest extends BaseDaoTest {
     void Should_GetThreeProjects_When_GetAllProjects() {
         createProjectData();
 
-        List<ProjectObject> projects = projectDao.getAllProjects();
+        List<ProjectObject> projects = projectGateway.getAllProjects();
 
         assertEquals(3, projects.size());
     }
@@ -178,12 +178,12 @@ class ProjectDaoTest extends BaseDaoTest {
     void Should_UpdateSuccess_When_UpdateThirdProject() throws InterruptedException {
         createProjectData();
 
-        ProjectObject project = projectDao.get(3);
+        ProjectObject project = projectGateway.get(3);
         Thread.sleep(100);
         project.setComment("COMMENT")
                 .setManager("QAQ")
                 .setAttachFileSize(3);
-        boolean result = projectDao.update(project);
+        boolean result = projectGateway.update(project);
         assertTrue(result);
 
         ProjectObject actualProject = getProjectByName("TEST_PROJECT_3");
@@ -201,12 +201,12 @@ class ProjectDaoTest extends BaseDaoTest {
     void Should_DeleteSuccess_When_DeleteOneProject() {
         createProjectData();
 
-        boolean result = projectDao.delete(2);
+        boolean result = projectGateway.delete(2);
 
         assertTrue(result);
-        ProjectObject project = projectDao.get(2);
+        ProjectObject project = projectGateway.get(2);
         assertNull(project);
-        List<ProjectObject> projects = projectDao.getAllProjects();
+        List<ProjectObject> projects = projectGateway.getAllProjects();
         assertEquals(2, projects.size());
     }
 
@@ -218,7 +218,7 @@ class ProjectDaoTest extends BaseDaoTest {
                 "INSERT INTO `scrum_role` VALUES(3, 1, 0, 0, 0, 0, 0, 0, 0, 1, 2, 5, 1650806920885, 1650806920885)"
         ));
 
-        ScrumRole role = projectDao.getScrumRole(2, "TEST_PROJECT_1", RoleEnum.ProductOwner);
+        ScrumRole role = projectGateway.getScrumRole(2, "TEST_PROJECT_1", RoleEnum.ProductOwner);
         assertTrue(role.getAccessProductBacklog());
         assertTrue(role.getAccessReleasePlan());
         assertTrue(role.getAccessRetrospective());
@@ -229,7 +229,7 @@ class ProjectDaoTest extends BaseDaoTest {
         assertTrue(role.getEditProject());
         assertTrue(role.getReadReport());
 
-        role = projectDao.getScrumRole(2, "TEST_PROJECT_1", RoleEnum.ScrumTeam);
+        role = projectGateway.getScrumRole(2, "TEST_PROJECT_1", RoleEnum.ScrumTeam);
         assertTrue(role.getAccessProductBacklog());
         assertTrue(role.getAccessReleasePlan());
         assertFalse(role.getAccessRetrospective());
@@ -240,7 +240,7 @@ class ProjectDaoTest extends BaseDaoTest {
         assertTrue(role.getEditProject());
         assertFalse(role.getReadReport());
 
-        role = projectDao.getScrumRole(2, "TEST_PROJECT_1", RoleEnum.Guest);
+        role = projectGateway.getScrumRole(2, "TEST_PROJECT_1", RoleEnum.Guest);
         assertTrue(role.getAccessProductBacklog());
         assertFalse(role.getAccessReleasePlan());
         assertFalse(role.getAccessRetrospective());
@@ -258,7 +258,7 @@ class ProjectDaoTest extends BaseDaoTest {
                 "INSERT INTO `scrum_role` VALUES(1, 1, 0, 0, 0, 0, 0, 0, 0, 1, 2, 5, 1650806920885, 1650806920885)"
         ));
 
-        ScrumRole role = projectDao.getScrumRole(2, "TEST_PROJECT_1", RoleEnum.Guest);
+        ScrumRole role = projectGateway.getScrumRole(2, "TEST_PROJECT_1", RoleEnum.Guest);
         role.setAccessProductBacklog(false);
         role.setAccessReleasePlan(false);
         role.setAccessRetrospective(false);
@@ -268,9 +268,9 @@ class ProjectDaoTest extends BaseDaoTest {
         role.setAccessUnplannedItem(false);
         role.setEditProject(false);
         role.setReadReport(false);
-        assertTrue(projectDao.updateScrumRole(2, RoleEnum.Guest, role));
+        assertTrue(projectGateway.updateScrumRole(2, RoleEnum.Guest, role));
 
-        ScrumRole updated = projectDao.getScrumRole(2, "TEST_PROJECT_1", RoleEnum.Guest);
+        ScrumRole updated = projectGateway.getScrumRole(2, "TEST_PROJECT_1", RoleEnum.Guest);
         assertFalse(updated.getAccessProductBacklog());
         assertFalse(updated.getAccessReleasePlan());
         assertFalse(updated.getAccessRetrospective());

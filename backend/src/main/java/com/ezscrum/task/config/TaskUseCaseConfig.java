@@ -3,15 +3,15 @@ package com.ezscrum.task.config;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
 
-import com.ezscrum.account.adapter.out.persistence.AccountDao;
-import com.ezscrum.history.adapter.out.persistence.HistoryDao;
-import com.ezscrum.project.adapter.out.persistence.ProjectDao;
+import com.ezscrum.account.adapter.out.persistence.AccountGateway;
+import com.ezscrum.history.adapter.out.persistence.HistoryGateway;
+import com.ezscrum.project.adapter.out.persistence.ProjectGateway;
 import com.ezscrum.project.application.usecase.ListProjectWorkersUseCase;
 import com.ezscrum.sprint.application.usecase.GetCurrentSprintUseCase;
 import com.ezscrum.sprint.application.usecase.GetSprintUseCase;
-import com.ezscrum.story.adapter.out.persistence.StoryDao;
+import com.ezscrum.story.adapter.out.persistence.StoryGateway;
 import com.ezscrum.story.application.usecase.ListStoriesUseCase;
-import com.ezscrum.task.adapter.out.persistence.TaskDao;
+import com.ezscrum.task.adapter.out.persistence.TaskGateway;
 import com.ezscrum.task.application.usecase.CheckOutTaskUseCase;
 import com.ezscrum.task.application.usecase.CheckOutTaskUseCaseImpl;
 import com.ezscrum.task.application.usecase.CreateTaskUseCase;
@@ -42,14 +42,14 @@ public class TaskUseCaseConfig {
     }
 
     @Bean
-    public CreateTaskUseCase createTaskUseCase(TaskDao taskDao, AccountDao accountDao, HistoryDao historyDao,
-                                               ProjectDao projectDao, StoryDao storyDao) {
-        return new CreateTaskUseCaseImpl(taskDao, accountDao, historyDao, projectDao, storyDao);
+    public CreateTaskUseCase createTaskUseCase(TaskGateway taskGateway, AccountGateway accountGateway, HistoryGateway historyGateway,
+                                               ProjectGateway projectGateway, StoryGateway storyGateway) {
+        return new CreateTaskUseCaseImpl(taskGateway, accountGateway, historyGateway, projectGateway, storyGateway);
     }
 
     @Bean
-    public DeleteTaskUseCase deleteTaskUseCase(TaskDao taskDao, HistoryDao historyDao) {
-        return new DeleteTaskUseCaseImpl(taskDao, historyDao);
+    public DeleteTaskUseCase deleteTaskUseCase(TaskGateway taskGateway, HistoryGateway historyGateway) {
+        return new DeleteTaskUseCaseImpl(taskGateway, historyGateway);
     }
 
     @Bean
@@ -62,22 +62,22 @@ public class TaskUseCaseConfig {
                                                    GetCurrentSprintUseCase getCurrentSprintUseCase,
                                                    ListStoriesUseCase listStoriesUseCase,
                                                    ListProjectWorkersUseCase listProjectWorkersUseCase,
-                                                   TaskDao taskDao,
-                                                   AccountDao accountDao,
-                                                   HistoryDao historyDao) {
+                                                   TaskGateway taskGateway,
+                                                   AccountGateway accountGateway,
+                                                   HistoryGateway historyGateway) {
         return new GetTaskBoardUseCaseImpl(getSprintUseCase, getCurrentSprintUseCase, listStoriesUseCase,
-                listProjectWorkersUseCase, taskDao, accountDao, historyDao);
+                listProjectWorkersUseCase, taskGateway, accountGateway, historyGateway);
     }
 
     @Bean
-    public GetTaskUseCase getTaskUseCase(TaskDao taskDao, AccountDao accountDao, HistoryDao historyDao) {
-        return new GetTaskUseCaseImpl(taskDao, accountDao, historyDao);
+    public GetTaskUseCase getTaskUseCase(TaskGateway taskGateway, AccountGateway accountGateway, HistoryGateway historyGateway) {
+        return new GetTaskUseCaseImpl(taskGateway, accountGateway, historyGateway);
     }
 
     @Bean
-    public ListTasksUseCase listTasksUseCase(TaskDao taskDao, AccountDao accountDao, HistoryDao historyDao,
-                                             ProjectDao projectDao, StoryDao storyDao) {
-        return new ListTasksUseCaseImpl(taskDao, accountDao, historyDao, projectDao, storyDao);
+    public ListTasksUseCase listTasksUseCase(TaskGateway taskGateway, AccountGateway accountGateway, HistoryGateway historyGateway,
+                                             ProjectGateway projectGateway, StoryGateway storyGateway) {
+        return new ListTasksUseCaseImpl(taskGateway, accountGateway, historyGateway, projectGateway, storyGateway);
     }
 
     @Bean
@@ -91,8 +91,8 @@ public class TaskUseCaseConfig {
     }
 
     @Bean
-    public UpdateTaskUseCase updateTaskUseCase(TaskDao taskDao, AccountDao accountDao,
-                                               HistoryDao historyDao, StoryDao storyDao) {
-        return new UpdateTaskUseCaseImpl(taskDao, accountDao, historyDao, storyDao);
+    public UpdateTaskUseCase updateTaskUseCase(TaskGateway taskGateway, AccountGateway accountGateway,
+                                               HistoryGateway historyGateway, StoryGateway storyGateway) {
+        return new UpdateTaskUseCaseImpl(taskGateway, accountGateway, historyGateway, storyGateway);
     }
 }

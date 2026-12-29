@@ -3,9 +3,9 @@ package com.ezscrum.unplanned.config;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
 
-import com.ezscrum.account.adapter.out.persistence.AccountDao;
-import com.ezscrum.project.adapter.out.persistence.ProjectDao;
-import com.ezscrum.unplanned.adapter.out.persistence.UnplannedDao;
+import com.ezscrum.account.adapter.out.persistence.AccountGateway;
+import com.ezscrum.project.adapter.out.persistence.ProjectGateway;
+import com.ezscrum.unplanned.adapter.out.persistence.UnplannedGateway;
 import com.ezscrum.unplanned.application.usecase.CreateUnplannedUseCase;
 import com.ezscrum.unplanned.application.usecase.CreateUnplannedUseCaseImpl;
 import com.ezscrum.unplanned.application.usecase.DeleteUnplannedUseCase;
@@ -21,31 +21,31 @@ import com.ezscrum.unplanned.application.usecase.UpdateUnplannedUseCaseImpl;
 public class UnplannedUseCaseConfig {
 
     @Bean
-    public CreateUnplannedUseCase createUnplannedUseCase(UnplannedDao unplannedDao,
-                                                         AccountDao accountDao,
-                                                         ProjectDao projectDao) {
-        return new CreateUnplannedUseCaseImpl(unplannedDao, accountDao, projectDao);
+    public CreateUnplannedUseCase createUnplannedUseCase(UnplannedGateway unplannedGateway,
+                                                         AccountGateway accountGateway,
+                                                         ProjectGateway projectGateway) {
+        return new CreateUnplannedUseCaseImpl(unplannedGateway, accountGateway, projectGateway);
     }
 
     @Bean
-    public DeleteUnplannedUseCase deleteUnplannedUseCase(UnplannedDao unplannedDao) {
-        return new DeleteUnplannedUseCaseImpl(unplannedDao);
+    public DeleteUnplannedUseCase deleteUnplannedUseCase(UnplannedGateway unplannedGateway) {
+        return new DeleteUnplannedUseCaseImpl(unplannedGateway);
     }
 
     @Bean
-    public GetUnplannedUseCase getUnplannedUseCase(UnplannedDao unplannedDao, AccountDao accountDao) {
-        return new GetUnplannedUseCaseImpl(unplannedDao, accountDao);
+    public GetUnplannedUseCase getUnplannedUseCase(UnplannedGateway unplannedGateway, AccountGateway accountGateway) {
+        return new GetUnplannedUseCaseImpl(unplannedGateway, accountGateway);
     }
 
     @Bean
-    public ListUnplannedUseCase listUnplannedUseCase(UnplannedDao unplannedDao,
-                                                     AccountDao accountDao,
-                                                     ProjectDao projectDao) {
-        return new ListUnplannedUseCaseImpl(unplannedDao, accountDao, projectDao);
+    public ListUnplannedUseCase listUnplannedUseCase(UnplannedGateway unplannedGateway,
+                                                     AccountGateway accountGateway,
+                                                     ProjectGateway projectGateway) {
+        return new ListUnplannedUseCaseImpl(unplannedGateway, accountGateway, projectGateway);
     }
 
     @Bean
-    public UpdateUnplannedUseCase updateUnplannedUseCase(UnplannedDao unplannedDao, AccountDao accountDao) {
-        return new UpdateUnplannedUseCaseImpl(unplannedDao, accountDao);
+    public UpdateUnplannedUseCase updateUnplannedUseCase(UnplannedGateway unplannedGateway, AccountGateway accountGateway) {
+        return new UpdateUnplannedUseCaseImpl(unplannedGateway, accountGateway);
     }
 }

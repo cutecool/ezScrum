@@ -27,21 +27,21 @@ import org.springframework.mock.web.MockMultipartFile;
 import org.springframework.test.web.servlet.MockMvc;
 import org.springframework.test.web.servlet.MvcResult;
 
-import com.ezscrum.account.adapter.out.persistence.AccountDao;
-import com.ezscrum.shared.adapter.out.persistence.BaseDaoTest;
+import com.ezscrum.account.adapter.out.persistence.AccountGateway;
+import com.ezscrum.shared.adapter.out.persistence.BaseGatewayTest;
 import com.ezscrum.account.domain.model.AccountObject;
 
 import tools.jackson.databind.JsonNode;
 import tools.jackson.databind.ObjectMapper;
 
 @AutoConfigureMockMvc
-class RestApiModulesIntegrationTest extends BaseDaoTest {
+class RestApiModulesIntegrationTest extends BaseGatewayTest {
 
     @Autowired
     private MockMvc mockMvc;
 
     @Autowired
-    private AccountDao accountDao;
+    private AccountGateway accountGateway;
 
     @Autowired
     private ObjectMapper objectMapper;
@@ -56,8 +56,8 @@ class RestApiModulesIntegrationTest extends BaseDaoTest {
                 .setEmail("p4admin@example.com")
                 .setPassword("secret123")
                 .setEnable(true);
-        long adminId = accountDao.create(admin);
-        accountDao.createSystemRole(adminId, true);
+        long adminId = accountGateway.create(admin);
+        accountGateway.createSystemRole(adminId, true);
         adminToken = loginAndGetToken("p4admin", "secret123");
     }
 

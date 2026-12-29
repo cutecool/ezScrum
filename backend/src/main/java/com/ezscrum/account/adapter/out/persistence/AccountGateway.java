@@ -22,16 +22,16 @@ import com.ezscrum.account.adapter.out.persistence.repository.TokenPoRepository;
 import com.ezscrum.infrastructure.util.EncryptUtil;
 
 @Repository
-public class AccountDao {
+public class AccountGateway {
 
-    private static final Logger logger = LoggerFactory.getLogger(AccountDao.class);
+    private static final Logger logger = LoggerFactory.getLogger(AccountGateway.class);
 
     private final AccountPoRepository accountPoRepository;
     private final ProjectRolePoRepository projectRolePoRepository;
     private final SystemRolePoRepository systemRolePoRepository;
     private final TokenPoRepository tokenPoRepository;
 
-    public AccountDao(AccountPoRepository accountPoRepository,
+    public AccountGateway(AccountPoRepository accountPoRepository,
                       ProjectRolePoRepository projectRolePoRepository,
                       SystemRolePoRepository systemRolePoRepository,
                       TokenPoRepository tokenPoRepository) {

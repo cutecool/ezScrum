@@ -2,7 +2,7 @@ package com.ezscrum.retrospective.application.usecase;
 
 import org.springframework.transaction.annotation.Transactional;
 
-import com.ezscrum.retrospective.adapter.out.persistence.RetrospectiveDao;
+import com.ezscrum.retrospective.adapter.out.persistence.RetrospectiveGateway;
 import com.ezscrum.retrospective.application.dto.RetrospectiveDto;
 import com.ezscrum.retrospective.application.support.RetrospectiveSupport;
 import com.ezscrum.retrospective.domain.model.RetrospectiveObject;
@@ -11,17 +11,17 @@ import com.ezscrum.shared.application.usecase.UsecaseException;
 
 public class UpdateRetrospectiveUseCaseImpl implements UpdateRetrospectiveUseCase {
 
-    private final RetrospectiveDao retrospectiveDao;
+    private final RetrospectiveGateway retrospectiveGateway;
 
-    public UpdateRetrospectiveUseCaseImpl(RetrospectiveDao retrospectiveDao) {
-        this.retrospectiveDao = retrospectiveDao;
+    public UpdateRetrospectiveUseCaseImpl(RetrospectiveGateway retrospectiveGateway) {
+        this.retrospectiveGateway = retrospectiveGateway;
     }
 
     @Override
     @Transactional
     public void execute(Input input, ResultOutput<RetrospectiveDto> output) throws UsecaseException {
         RetrospectiveObject existing = RetrospectiveSupport.requireRetrospective(
-                retrospectiveDao, input.projectId(), input.retroId());
+                retrospectiveGateway, input.projectId(), input.retroId());
         if (input.sprintId() != null) {
             existing.setSprintId(Math.max(0L, input.sprintId()));
         }
@@ -37,8 +37,8 @@ public class UpdateRetrospectiveUseCaseImpl implements UpdateRetrospectiveUseCas
         if (input.status() != null && !input.status().isBlank()) {
             existing.setStatus(input.status().trim());
         }
-        retrospectiveDao.update(existing);
+        retrospectiveGateway.update(existing);
         output.setResult(RetrospectiveDto.from(
-                RetrospectiveSupport.requireRetrospective(retrospectiveDao, input.projectId(), input.retroId())));
+                RetrospectiveSupport.requireRetrospective(retrospectiveGateway, input.projectId(), input.retroId())));
     }
 }

@@ -1,6 +1,6 @@
 package com.ezscrum.retrospective.adapter.out.persistence;
 
-import com.ezscrum.shared.adapter.out.persistence.BaseDaoTest;
+import com.ezscrum.shared.adapter.out.persistence.BaseGatewayTest;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertNull;
@@ -13,13 +13,13 @@ import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 
-import com.ezscrum.shared.domain.exception.DaoCheckException;
+import com.ezscrum.shared.domain.exception.GatewayCheckException;
 import com.ezscrum.retrospective.domain.model.RetrospectiveObject;
 
-class RetrospectiveDaoTest extends BaseDaoTest {
+class RetrospectiveGatewayTest extends BaseGatewayTest {
 
     @Autowired
-    private RetrospectiveDao retrospectiveDao;
+    private RetrospectiveGateway retrospectiveGateway;
 
     @BeforeEach
     void setUp() {
@@ -28,7 +28,7 @@ class RetrospectiveDaoTest extends BaseDaoTest {
     }
 
     @Test
-    void Should_CreateSuccess_When_CreateRetrospective() throws DaoCheckException {
+    void Should_CreateSuccess_When_CreateRetrospective() throws GatewayCheckException {
         final long projectId = 1;
         final long sprintId = 2;
         final String name = "TEST_RETROSPECTIVE_NAME";
@@ -41,7 +41,7 @@ class RetrospectiveDaoTest extends BaseDaoTest {
                 .setType(type).setStatus(status).setSprintId(sprintId)
                 .setProjectId(projectId);
 
-        long id = retrospectiveDao.create(retrospective);
+        long id = retrospectiveGateway.create(retrospective);
 
         RetrospectiveObject retrospectiveFromDB = getRetrospectiveById(id);
         Objects.requireNonNull(retrospectiveFromDB);
@@ -59,11 +59,11 @@ class RetrospectiveDaoTest extends BaseDaoTest {
     }
 
     @Test
-    void Should_GetOneRetrospective_When_GetRetrospectiveById() throws DaoCheckException {
+    void Should_GetOneRetrospective_When_GetRetrospectiveById() throws GatewayCheckException {
         final long id = 2;
         createRetrospectiveData();
 
-        RetrospectiveObject retrospective = retrospectiveDao.get(id);
+        RetrospectiveObject retrospective = retrospectiveGateway.get(id);
 
         assertEquals(id, retrospective.getId());
         assertEquals(222, retrospective.getRetrospectiveId());
@@ -78,7 +78,7 @@ class RetrospectiveDaoTest extends BaseDaoTest {
     }
 
     @Test
-    void Should_UpdateSuccess_When_UpdateFirstRetrospective() throws DaoCheckException, InterruptedException {
+    void Should_UpdateSuccess_When_UpdateFirstRetrospective() throws GatewayCheckException, InterruptedException {
         final long id = 1;
         createRetrospectiveData();
 
@@ -87,14 +87,14 @@ class RetrospectiveDaoTest extends BaseDaoTest {
         final String type = RetrospectiveObject.TYPE_IMPROVEMENT;
         final String status = RetrospectiveObject.STATUS_CLOSED;
 
-        RetrospectiveObject retrospective = retrospectiveDao.get(id);
+        RetrospectiveObject retrospective = retrospectiveGateway.get(id);
         Thread.sleep(100);
         retrospective.setName(name).setDescription(description)
                 .setType(type).setStatus(status);
-        boolean result = retrospectiveDao.update(retrospective);
+        boolean result = retrospectiveGateway.update(retrospective);
         assertTrue(result);
 
-        RetrospectiveObject retrospectiveFromDB = retrospectiveDao.get(id);
+        RetrospectiveObject retrospectiveFromDB = retrospectiveGateway.get(id);
         assertEquals(id, retrospectiveFromDB.getId());
         assertEquals(retrospective.getRetrospectiveId(), retrospectiveFromDB.getRetrospectiveId());
         assertEquals(retrospective.getProjectId(), retrospectiveFromDB.getProjectId());
@@ -108,22 +108,22 @@ class RetrospectiveDaoTest extends BaseDaoTest {
     }
 
     @Test
-    void Should_DeleteSuccess_When_DeleteOneRetrospective() throws DaoCheckException {
+    void Should_DeleteSuccess_When_DeleteOneRetrospective() throws GatewayCheckException {
         createRetrospectiveData();
 
-        boolean result = retrospectiveDao.delete(1);
+        boolean result = retrospectiveGateway.delete(1);
 
         assertTrue(result);
-        RetrospectiveObject retrospective = retrospectiveDao.get(1);
+        RetrospectiveObject retrospective = retrospectiveGateway.get(1);
         assertNull(retrospective);
     }
 
     @Test
-    void Should_GetTwoRetrospectives_WhenGetRetrospectiveInSpecificSprint() throws DaoCheckException {
+    void Should_GetTwoRetrospectives_WhenGetRetrospectiveInSpecificSprint() throws GatewayCheckException {
         createRetrospectiveData();
         final long sprintId = 1;
 
-        List<RetrospectiveObject> retrospectives = retrospectiveDao.getRetrospectivesBySprintId(sprintId);
+        List<RetrospectiveObject> retrospectives = retrospectiveGateway.getRetrospectivesBySprintId(sprintId);
 
         assertEquals(2, retrospectives.size());
         assertEquals(1, retrospectives.get(0).getId());

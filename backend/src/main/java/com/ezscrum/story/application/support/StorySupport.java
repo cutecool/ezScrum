@@ -2,15 +2,15 @@ package com.ezscrum.story.application.support;
 
 import java.util.List;
 
-import com.ezscrum.attachfile.adapter.out.persistence.AttachFileDao;
+import com.ezscrum.attachfile.adapter.out.persistence.AttachFileGateway;
 import com.ezscrum.attachfile.application.dto.AttachFileDto;
 import com.ezscrum.attachfile.domain.model.AttachFileObject;
-import com.ezscrum.shared.domain.exception.DaoCheckException;
+import com.ezscrum.shared.domain.exception.GatewayCheckException;
 import com.ezscrum.shared.domain.exception.ResourceNotFoundException;
-import com.ezscrum.story.adapter.out.persistence.StoryDao;
+import com.ezscrum.story.adapter.out.persistence.StoryGateway;
 import com.ezscrum.story.application.dto.StoryDto;
 import com.ezscrum.story.domain.model.StoryObject;
-import com.ezscrum.tag.adapter.out.persistence.TagDao;
+import com.ezscrum.tag.adapter.out.persistence.TagGateway;
 import com.ezscrum.tag.application.dto.TagDto;
 import com.ezscrum.tag.domain.model.TagObject;
 
@@ -19,26 +19,26 @@ public final class StorySupport {
     private StorySupport() {
     }
 
-    public static StoryObject requireStory(StoryDao storyDao, long projectId, long storyId) {
+    public static StoryObject requireStory(StoryGateway storyGateway, long projectId, long storyId) {
         try {
-            StoryObject story = storyDao.get(storyId);
+            StoryObject story = storyGateway.get(storyId);
             if (story == null || story.getProjectId() != projectId) {
                 throw new ResourceNotFoundException("Story not found: " + storyId);
             }
             return story;
-        } catch (DaoCheckException e) {
+        } catch (GatewayCheckException e) {
             throw new IllegalStateException("Failed to load story: " + e.getMessage(), e);
         }
     }
 
-    public static StoryDto loadStoryDto(StoryDao storyDao, TagDao tagDao, AttachFileDao attachFileDao,
+    public static StoryDto loadStoryDto(StoryGateway storyGateway, TagGateway tagGateway, AttachFileGateway attachFileGateway,
                                         long projectId, long storyId) {
-        StoryObject story = requireStory(storyDao, projectId, storyId);
+        StoryObject story = requireStory(storyGateway, projectId, storyId);
         try {
-            List<TagObject> tags = tagDao.getTagsOfStory(story.getId());
-            List<AttachFileObject> files = attachFileDao.getAttachFilesByStoryId(story.getId());
+            List<TagObject> tags = tagGateway.getTagsOfStory(story.getId());
+            List<AttachFileObject> files = attachFileGateway.getAttachFilesByStoryId(story.getId());
             return toDto(story, tags, files);
-        } catch (DaoCheckException e) {
+        } catch (GatewayCheckException e) {
             throw new IllegalStateException("Failed to load story details: " + e.getMessage(), e);
         }
     }

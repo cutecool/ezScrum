@@ -11,7 +11,7 @@ import com.ezscrum.history.application.support.HistorySupport;
 import com.ezscrum.history.domain.enums.HistoryType;
 import com.ezscrum.history.domain.model.HistoryObject;
 import com.ezscrum.shared.domain.exception.ResourceNotFoundException;
-import com.ezscrum.sprint.adapter.out.persistence.SprintDao;
+import com.ezscrum.sprint.adapter.out.persistence.SprintGateway;
 import com.ezscrum.sprint.application.support.SprintSupport;
 import com.ezscrum.sprint.domain.model.SprintObject;
 import com.ezscrum.story.domain.model.StoryObject;
@@ -25,11 +25,11 @@ public final class ReportSupport {
     private ReportSupport() {
     }
 
-    public static SprintObject resolveSprint(SprintDao sprintDao, long projectId, Long sprintId) {
+    public static SprintObject resolveSprint(SprintGateway sprintGateway, long projectId, Long sprintId) {
         if (sprintId != null && sprintId > 0) {
-            return SprintSupport.requireSprint(sprintDao, projectId, sprintId);
+            return SprintSupport.requireSprint(sprintGateway, projectId, sprintId);
         }
-        SprintObject sprint = SprintSupport.resolveCurrentOrLatestSprint(sprintDao, projectId);
+        SprintObject sprint = SprintSupport.resolveCurrentOrLatestSprint(sprintGateway, projectId);
         if (sprint == null) {
             throw new ResourceNotFoundException("No sprints found for project: " + projectId);
         }

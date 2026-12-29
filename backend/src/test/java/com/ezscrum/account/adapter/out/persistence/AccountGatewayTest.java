@@ -1,6 +1,6 @@
 package com.ezscrum.account.adapter.out.persistence;
 
-import com.ezscrum.shared.adapter.out.persistence.BaseDaoTest;
+import com.ezscrum.shared.adapter.out.persistence.BaseGatewayTest;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
@@ -20,10 +20,10 @@ import com.ezscrum.account.domain.model.ProjectRole;
 import com.ezscrum.account.domain.model.SystemRole;
 import com.ezscrum.infrastructure.util.EncryptUtil;
 
-class AccountDaoTest extends BaseDaoTest {
+class AccountGatewayTest extends BaseGatewayTest {
 
     @Autowired
-    private AccountDao accountDao;
+    private AccountGateway accountGateway;
 
     @BeforeEach
     void setUp() {
@@ -45,7 +45,7 @@ class AccountDaoTest extends BaseDaoTest {
                 .setPassword(password)
                 .setEnable(enable);
 
-        long accountId = accountDao.create(account);
+        long accountId = accountGateway.create(account);
 
         AccountObject actualAccount = getAccountById(accountId);
         assertEquals(username, actualAccount.getUsername());
@@ -62,7 +62,7 @@ class AccountDaoTest extends BaseDaoTest {
         final long accountId = 2;
         createAccountData();
 
-        AccountObject account = accountDao.get(accountId);
+        AccountObject account = accountGateway.get(accountId);
 
         assertNotNull(account);
         assertEquals(accountId, account.getId());
@@ -80,7 +80,7 @@ class AccountDaoTest extends BaseDaoTest {
         final String accountName = "TEST_ACCOUNT_3";
         createAccountData();
 
-        AccountObject account = accountDao.get(accountName);
+        AccountObject account = accountGateway.get(accountName);
 
         assertNotNull(account);
         assertEquals(3, account.getId());
@@ -97,7 +97,7 @@ class AccountDaoTest extends BaseDaoTest {
     void Should_GetThreeAccounts_When_GetAllAccounts() {
         createAccountData();
 
-        List<AccountObject> accountList = accountDao.getAllAccounts();
+        List<AccountObject> accountList = accountGateway.getAllAccounts();
 
         assertEquals(3, accountList.size());
     }
@@ -106,13 +106,13 @@ class AccountDaoTest extends BaseDaoTest {
     void Should_UpdateSuccess_When_UpdateThirdAccount() throws InterruptedException {
         createAccountData();
 
-        AccountObject account = accountDao.get(3);
+        AccountObject account = accountGateway.get(3);
         Thread.sleep(100);
         account.setNickName("GGSOSMALL")
                 .setEmail("AAA@test.com")
                 .setPassword("123456")
                 .setEnable(false);
-        boolean updateResult = accountDao.update(account);
+        boolean updateResult = accountGateway.update(account);
         assertTrue(updateResult);
 
         AccountObject actualAccount = getAccountById(3);
@@ -130,12 +130,12 @@ class AccountDaoTest extends BaseDaoTest {
     void Should_DeleteSuccess_When_DeleteOneAccount() {
         createAccountData();
 
-        boolean success = accountDao.delete(2);
+        boolean success = accountGateway.delete(2);
 
         assertTrue(success);
-        AccountObject account = accountDao.get(2);
+        AccountObject account = accountGateway.get(2);
         assertNull(account);
-        List<AccountObject> accounts = accountDao.getAllAccounts();
+        List<AccountObject> accounts = accountGateway.getAllAccounts();
         assertEquals(2, accounts.size());
     }
 
@@ -145,7 +145,7 @@ class AccountDaoTest extends BaseDaoTest {
         final String password = "123";
         createAccountData();
 
-        AccountObject account = accountDao.confirmAccount(username, password);
+        AccountObject account = accountGateway.confirmAccount(username, password);
 
         assertNotNull(account);
         assertEquals(username, account.getUsername());
@@ -158,7 +158,7 @@ class AccountDaoTest extends BaseDaoTest {
         final String password = "123";
         createAccountData();
 
-        AccountObject account = accountDao.confirmAccount(username, password);
+        AccountObject account = accountGateway.confirmAccount(username, password);
 
         assertNull(account);
     }
@@ -169,7 +169,7 @@ class AccountDaoTest extends BaseDaoTest {
         final long accountId = 2;
         final RoleEnum role = RoleEnum.ProductOwner;
 
-        Long roleId = accountDao.createProjectRole(projectId, accountId, role);
+        Long roleId = accountGateway.createProjectRole(projectId, accountId, role);
 
         assertNotNull(roleId);
         ProjectRole projectRole = getProjectRoleById(roleId);
@@ -185,7 +185,7 @@ class AccountDaoTest extends BaseDaoTest {
         final long accountId = 2;
         createProjectRoleData();
 
-        List<ProjectRole> projectRoles = accountDao.getProjectRoles(accountId);
+        List<ProjectRole> projectRoles = accountGateway.getProjectRoles(accountId);
 
         assertEquals(2, projectRoles.size());
 
@@ -213,10 +213,10 @@ class AccountDaoTest extends BaseDaoTest {
         final RoleEnum role = RoleEnum.Stakeholder;
         createProjectRoleData();
 
-        boolean success = accountDao.deleteProjectRole(projectId, accountId, role);
+        boolean success = accountGateway.deleteProjectRole(projectId, accountId, role);
 
         assertTrue(success);
-        List<ProjectRole> projectRoles = accountDao.getProjectRoles(accountId);
+        List<ProjectRole> projectRoles = accountGateway.getProjectRoles(accountId);
         assertEquals(1, projectRoles.size());
     }
 
@@ -225,7 +225,7 @@ class AccountDaoTest extends BaseDaoTest {
         final long accountId = 2;
         final boolean isAdmin = true;
 
-        Long id = accountDao.createSystemRole(accountId, isAdmin);
+        Long id = accountGateway.createSystemRole(accountId, isAdmin);
 
         assertNotNull(id);
         SystemRole systemRole = getSystemRoleById(id);
@@ -238,7 +238,7 @@ class AccountDaoTest extends BaseDaoTest {
         final long accountId = 3;
         createSystemData();
 
-        SystemRole sysRole = accountDao.getSystemRole(accountId);
+        SystemRole sysRole = accountGateway.getSystemRole(accountId);
 
         assertEquals(2, sysRole.getId());
         assertEquals(accountId, sysRole.getAccountId());
@@ -250,10 +250,10 @@ class AccountDaoTest extends BaseDaoTest {
         final long accountId = 3;
         createSystemData();
 
-        boolean success = accountDao.deleteSystemRole(accountId);
+        boolean success = accountGateway.deleteSystemRole(accountId);
 
         assertTrue(success);
-        SystemRole role = accountDao.getSystemRole(accountId);
+        SystemRole role = accountGateway.getSystemRole(accountId);
         assertNull(role);
     }
 
@@ -270,7 +270,7 @@ class AccountDaoTest extends BaseDaoTest {
                 "INSERT INTO `account` VALUES(3, 'TEST_ACCOUNT_3', 'ACCOUNT3', 'TEST3@test.com', '123', 1, 1650806920885, 1650806920885)"
         ));
 
-        List<AccountObject> members = accountDao.getProjectMembers(projectId);
+        List<AccountObject> members = accountGateway.getProjectMembers(projectId);
 
         assertEquals(2, members.size());
         assertEquals(2, members.get(0).getId());
@@ -291,7 +291,7 @@ class AccountDaoTest extends BaseDaoTest {
                 "INSERT INTO `account` VALUES(4, 'TEST_ACCOUNT_4', 'ACCOUNT4', 'TEST4@test.com', '123', 1, 1650806920886, 1650806920886)"
         ));
 
-        List<AccountObject> members = accountDao.getProjectWorkers(projectId);
+        List<AccountObject> members = accountGateway.getProjectWorkers(projectId);
 
         assertEquals(2, members.size());
         assertEquals(2, members.get(0).getId());

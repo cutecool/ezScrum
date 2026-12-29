@@ -5,38 +5,38 @@ import java.util.List;
 
 import org.springframework.transaction.annotation.Transactional;
 
-import com.ezscrum.project.adapter.out.persistence.ProjectDao;
+import com.ezscrum.project.adapter.out.persistence.ProjectGateway;
 import com.ezscrum.project.application.support.ProjectSupport;
-import com.ezscrum.release.adapter.out.persistence.ReleaseDao;
+import com.ezscrum.release.adapter.out.persistence.ReleaseGateway;
 import com.ezscrum.release.domain.model.ReleaseObject;
 import com.ezscrum.shared.application.usecase.ResultOutput;
 import com.ezscrum.shared.application.usecase.UsecaseException;
-import com.ezscrum.shared.domain.exception.DaoCheckException;
+import com.ezscrum.shared.domain.exception.GatewayCheckException;
 import com.ezscrum.shared.domain.exception.ResourceNotFoundException;
-import com.ezscrum.sprint.adapter.out.persistence.SprintDao;
+import com.ezscrum.sprint.adapter.out.persistence.SprintGateway;
 import com.ezscrum.sprint.application.dto.SprintDto;
 import com.ezscrum.sprint.application.support.SprintSupport;
 import com.ezscrum.sprint.domain.model.SprintObject;
 
 public class MoveSprintUseCaseImpl implements MoveSprintUseCase {
 
-    private final SprintDao sprintDao;
-    private final ReleaseDao releaseDao;
-    private final ProjectDao projectDao;
+    private final SprintGateway sprintGateway;
+    private final ReleaseGateway releaseGateway;
+    private final ProjectGateway projectGateway;
 
-    public MoveSprintUseCaseImpl(SprintDao sprintDao, ReleaseDao releaseDao, ProjectDao projectDao) {
-        this.sprintDao = sprintDao;
-        this.releaseDao = releaseDao;
-        this.projectDao = projectDao;
+    public MoveSprintUseCaseImpl(SprintGateway sprintGateway, ReleaseGateway releaseGateway, ProjectGateway projectGateway) {
+        this.sprintGateway = sprintGateway;
+        this.releaseGateway = releaseGateway;
+        this.projectGateway = projectGateway;
     }
 
     @Override
     @Transactional
     public void execute(Input input, ResultOutput<List<SprintDto>> output) throws UsecaseException {
-        ProjectSupport.requireProject(projectDao, input.projectId());
+        ProjectSupport.requireProject(projectGateway, input.projectId());
         try {
             if (input.oldSprintId() != input.newSprintId()) {
-                List<SprintObject> sprints = sprintDao.getSprintsByProjectId(input.projectId()).stream()
+                List<SprintObject> sprints = sprintGateway.getSprintsByProjectId(input.projectId()).stream()
                         .sorted(Comparator.comparingLong(SprintObject::getSprintId))
                         .toList();
                 SprintObject moving = sprints.stream()
@@ -51,25 +51,25 @@ public class MoveSprintUseCaseImpl implements MoveSprintUseCase {
                 if (input.oldSprintId() < input.newSprintId()) {
                     for (SprintObject s : sprints) {
                         if (s.getSprintId() > input.oldSprintId() && s.getSprintId() <= input.newSprintId()) {
-                            sprintDao.updateSprintId(s.getId(), s.getSprintId() - 1);
+                            sprintGateway.updateSprintId(s.getId(), s.getSprintId() - 1);
                         }
                     }
                 } else {
                     for (SprintObject s : sprints) {
                         if (s.getSprintId() >= input.newSprintId() && s.getSprintId() < input.oldSprintId()) {
-                            sprintDao.updateSprintId(s.getId(), s.getSprintId() + 1);
+                            sprintGateway.updateSprintId(s.getId(), s.getSprintId() + 1);
                         }
                     }
                 }
-                sprintDao.updateSprintId(moving.getId(), input.newSprintId());
+                sprintGateway.updateSprintId(moving.getId(), input.newSprintId());
             }
-            List<ReleaseObject> releases = releaseDao.getReleasesByProjectId(input.projectId());
-            output.setResult(sprintDao.getSprintsByProjectId(input.projectId()).stream()
+            List<ReleaseObject> releases = releaseGateway.getReleasesByProjectId(input.projectId());
+            output.setResult(sprintGateway.getSprintsByProjectId(input.projectId()).stream()
                     .sorted(Comparator.comparingLong(SprintObject::getSprintId).reversed()
                             .thenComparing(Comparator.comparingLong(SprintObject::getId).reversed()))
                     .map(s -> SprintSupport.toSummaryDto(s, releases, null, null, false))
                     .toList());
-        } catch (DaoCheckException e) {
+        } catch (GatewayCheckException e) {
             throw new IllegalStateException("Failed to move sprint: " + e.getMessage(), e);
         }
     }

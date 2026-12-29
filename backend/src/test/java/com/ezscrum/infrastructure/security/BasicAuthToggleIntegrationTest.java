@@ -17,19 +17,19 @@ import org.springframework.http.MediaType;
 import org.springframework.test.context.TestPropertySource;
 import org.springframework.test.web.servlet.MockMvc;
 
-import com.ezscrum.account.adapter.out.persistence.AccountDao;
-import com.ezscrum.shared.adapter.out.persistence.BaseDaoTest;
+import com.ezscrum.account.adapter.out.persistence.AccountGateway;
+import com.ezscrum.shared.adapter.out.persistence.BaseGatewayTest;
 import com.ezscrum.account.domain.model.AccountObject;
 
 @AutoConfigureMockMvc
 @TestPropertySource(properties = "ezscrum.security.basic-auth-enabled=true")
-class BasicAuthToggleIntegrationTest extends BaseDaoTest {
+class BasicAuthToggleIntegrationTest extends BaseGatewayTest {
 
     @Autowired
     private MockMvc mockMvc;
 
     @Autowired
-    private AccountDao accountDao;
+    private AccountGateway accountGateway;
 
     @BeforeEach
     void setUp() {
@@ -39,8 +39,8 @@ class BasicAuthToggleIntegrationTest extends BaseDaoTest {
                 .setEmail("basic@example.com")
                 .setPassword("basicpass123")
                 .setEnable(true);
-        long id = accountDao.create(user);
-        accountDao.createSystemRole(id, true);
+        long id = accountGateway.create(user);
+        accountGateway.createSystemRole(id, true);
     }
 
     @Test

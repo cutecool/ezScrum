@@ -1,6 +1,6 @@
 package com.ezscrum.task.adapter.out.persistence;
 
-import com.ezscrum.project.adapter.out.persistence.SequenceDao;
+import com.ezscrum.project.adapter.out.persistence.SequenceGateway;
 
 import java.util.List;
 import java.util.Optional;
@@ -10,7 +10,7 @@ import org.springframework.transaction.annotation.Transactional;
 
 import com.ezscrum.shared.domain.enums.IssueType;
 import com.ezscrum.task.domain.enums.TaskStatus;
-import com.ezscrum.shared.domain.exception.DaoCheckException;
+import com.ezscrum.shared.domain.exception.GatewayCheckException;
 import com.ezscrum.task.domain.model.TaskObject;
 import com.ezscrum.task.adapter.out.persistence.entity.IssuePartnerRelationEntity;
 import com.ezscrum.task.adapter.out.persistence.entity.TaskEntity;
@@ -18,24 +18,24 @@ import com.ezscrum.task.adapter.out.persistence.repository.IssuePartnerRelationP
 import com.ezscrum.task.adapter.out.persistence.repository.TaskPoRepository;
 
 @Repository
-public class TaskDao {
+public class TaskGateway {
 
     private final TaskPoRepository taskPoRepository;
     private final IssuePartnerRelationPoRepository partnerPoRepository;
-    private final SequenceDao sequenceDao;
+    private final SequenceGateway sequenceGateway;
 
-    public TaskDao(TaskPoRepository taskPoRepository,
+    public TaskGateway(TaskPoRepository taskPoRepository,
                    IssuePartnerRelationPoRepository partnerPoRepository,
-                   SequenceDao sequenceDao) {
+                   SequenceGateway sequenceGateway) {
         this.taskPoRepository = taskPoRepository;
         this.partnerPoRepository = partnerPoRepository;
-        this.sequenceDao = sequenceDao;
+        this.sequenceGateway = sequenceGateway;
     }
 
-    @Transactional(rollbackFor = DaoCheckException.class)
-    public long create(TaskObject task) throws DaoCheckException {
+    @Transactional(rollbackFor = GatewayCheckException.class)
+    public long create(TaskObject task) throws GatewayCheckException {
         long currentTime = System.currentTimeMillis();
-        long taskId = sequenceDao.increaseIssueId(task.getProjectId());
+        long taskId = sequenceGateway.increaseIssueId(task.getProjectId());
 
         TaskEntity entity = new TaskEntity();
         entity.setTaskId(taskId);
@@ -56,7 +56,7 @@ public class TaskDao {
     }
 
     @Transactional(readOnly = true)
-    public TaskObject get(long id) throws DaoCheckException {
+    public TaskObject get(long id) throws GatewayCheckException {
         return taskPoRepository.findById(id)
                 .map(this::toDomain)
                 .orElse(null);
@@ -94,28 +94,28 @@ public class TaskDao {
     }
 
     @Transactional(readOnly = true)
-    public List<TaskObject> getTasksByStoryId(long id) throws DaoCheckException {
+    public List<TaskObject> getTasksByStoryId(long id) throws GatewayCheckException {
         return taskPoRepository.findByStoryIdOrderByIdAsc(id).stream()
                 .map(this::toDomain)
                 .toList();
     }
 
     @Transactional(readOnly = true)
-    public List<TaskObject> getTasksWithoutStory(long projectId) throws DaoCheckException {
+    public List<TaskObject> getTasksWithoutStory(long projectId) throws GatewayCheckException {
         return taskPoRepository.findByProjectIdAndStoryIdIsNullOrderByIdAsc(projectId).stream()
                 .map(this::toDomain)
                 .toList();
     }
 
     @Transactional(readOnly = true)
-    public List<Long> getPartnersIdOfTask(long id) throws DaoCheckException {
+    public List<Long> getPartnersIdOfTask(long id) throws GatewayCheckException {
         return partnerPoRepository.findByIssueIdAndIssueTypeOrderByIdAsc(id, IssueType.TASK.getIndex()).stream()
                 .map(IssuePartnerRelationEntity::getAccountId)
                 .toList();
     }
 
-    @Transactional(rollbackFor = DaoCheckException.class)
-    public long addPartner(long taskId, long partnerId, long projectId) throws DaoCheckException {
+    @Transactional(rollbackFor = GatewayCheckException.class)
+    public long addPartner(long taskId, long partnerId, long projectId) throws GatewayCheckException {
         if (partnerExists(taskId, partnerId, projectId)) {
             return -1L;
         }
@@ -134,7 +134,7 @@ public class TaskDao {
     }
 
     @Transactional(readOnly = true)
-    public boolean partnerExists(long taskId, long partnerId, long projectId) throws DaoCheckException {
+    public boolean partnerExists(long taskId, long partnerId, long projectId) throws GatewayCheckException {
         return partnerPoRepository.existsByIssueTypeAndIssueIdAndAccountIdAndProjectId(
                 IssueType.TASK.getIndex(), taskId, partnerId, projectId);
     }

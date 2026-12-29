@@ -5,16 +5,16 @@ import java.text.SimpleDateFormat;
 import java.util.Date;
 import java.util.List;
 
-import com.ezscrum.release.adapter.out.persistence.ReleaseDao;
+import com.ezscrum.release.adapter.out.persistence.ReleaseGateway;
 import com.ezscrum.release.domain.model.ReleaseObject;
-import com.ezscrum.shared.domain.exception.DaoCheckException;
+import com.ezscrum.shared.domain.exception.GatewayCheckException;
 import com.ezscrum.shared.domain.exception.ResourceNotFoundException;
-import com.ezscrum.sprint.adapter.out.persistence.SprintDao;
+import com.ezscrum.sprint.adapter.out.persistence.SprintGateway;
 import com.ezscrum.sprint.application.dto.SprintDto;
 import com.ezscrum.sprint.domain.model.SprintObject;
-import com.ezscrum.story.adapter.out.persistence.StoryDao;
+import com.ezscrum.story.adapter.out.persistence.StoryGateway;
 import com.ezscrum.story.domain.model.StoryObject;
-import com.ezscrum.task.adapter.out.persistence.TaskDao;
+import com.ezscrum.task.adapter.out.persistence.TaskGateway;
 import com.ezscrum.task.domain.enums.TaskStatus;
 import com.ezscrum.task.domain.model.TaskObject;
 
@@ -23,26 +23,26 @@ public final class SprintSupport {
     private SprintSupport() {
     }
 
-    public static SprintObject requireSprint(SprintDao sprintDao, long projectId, long sprintId) {
+    public static SprintObject requireSprint(SprintGateway sprintGateway, long projectId, long sprintId) {
         try {
-            SprintObject sprint = sprintDao.get(sprintId);
+            SprintObject sprint = sprintGateway.get(sprintId);
             if (sprint == null || sprint.getProjectId() != projectId) {
                 throw new ResourceNotFoundException("Sprint not found: " + sprintId);
             }
             return sprint;
-        } catch (DaoCheckException e) {
+        } catch (GatewayCheckException e) {
             throw new IllegalStateException("Failed to load sprint: " + e.getMessage(), e);
         }
     }
 
-    public static SprintObject resolveCurrentOrLatestSprint(SprintDao sprintDao, long projectId) {
+    public static SprintObject resolveCurrentOrLatestSprint(SprintGateway sprintGateway, long projectId) {
         try {
-            SprintObject current = sprintDao.getCurrentSprintByProjectId(projectId, new Date());
+            SprintObject current = sprintGateway.getCurrentSprintByProjectId(projectId, new Date());
             if (current != null) {
                 return current;
             }
-            return sprintDao.getLatestSprintByProjectId(projectId);
-        } catch (DaoCheckException e) {
+            return sprintGateway.getLatestSprintByProjectId(projectId);
+        } catch (GatewayCheckException e) {
             throw new IllegalStateException("Failed to resolve current sprint: " + e.getMessage(), e);
         }
     }
@@ -67,17 +67,17 @@ public final class SprintSupport {
     }
 
     public static SprintDto toDetailedDto(long projectId, SprintObject sprint,
-                                          ReleaseDao releaseDao, StoryDao storyDao, TaskDao taskDao) {
+                                          ReleaseGateway releaseGateway, StoryGateway storyGateway, TaskGateway taskGateway) {
         try {
-            List<ReleaseObject> releases = releaseDao.getReleasesByProjectId(projectId);
-            return toSummaryDto(sprint, releases, storyDao, taskDao, true);
-        } catch (DaoCheckException e) {
+            List<ReleaseObject> releases = releaseGateway.getReleasesByProjectId(projectId);
+            return toSummaryDto(sprint, releases, storyGateway, taskGateway, true);
+        } catch (GatewayCheckException e) {
             throw new IllegalStateException("Failed to load sprint details: " + e.getMessage(), e);
         }
     }
 
     public static SprintDto toSummaryDto(SprintObject s, List<ReleaseObject> releases,
-                                         StoryDao storyDao, TaskDao taskDao, boolean includeMetrics) {
+                                         StoryGateway storyGateway, TaskGateway taskGateway, boolean includeMetrics) {
         int totalStoryPoints = 0;
         int remainingStoryPoints = 0;
         double totalTaskHours = 0.0;
@@ -85,13 +85,13 @@ public final class SprintSupport {
 
         if (includeMetrics) {
             try {
-                List<StoryObject> stories = storyDao.getStoriesBySprintId(s.getId());
+                List<StoryObject> stories = storyGateway.getStoriesBySprintId(s.getId());
                 for (StoryObject story : stories) {
                     totalStoryPoints += story.getEstimate();
                     if (story.getStatus() != StoryObject.STATUS_DONE) {
                         remainingStoryPoints += story.getEstimate();
                     }
-                    List<TaskObject> tasks = taskDao.getTasksByStoryId(story.getId());
+                    List<TaskObject> tasks = taskGateway.getTasksByStoryId(story.getId());
                     for (TaskObject t : tasks) {
                         totalTaskHours += t.getEstimate();
                         if (t.getStatus() != TaskStatus.DONE) {
@@ -102,7 +102,7 @@ public final class SprintSupport {
                         }
                     }
                 }
-            } catch (DaoCheckException e) {
+            } catch (GatewayCheckException e) {
                 throw new IllegalStateException("Failed to compute sprint metrics: " + e.getMessage(), e);
             }
         }

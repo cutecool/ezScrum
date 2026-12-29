@@ -1,6 +1,6 @@
 package com.ezscrum.release.adapter.out.persistence;
 
-import com.ezscrum.shared.adapter.out.persistence.BaseDaoTest;
+import com.ezscrum.shared.adapter.out.persistence.BaseGatewayTest;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertNotNull;
@@ -14,14 +14,14 @@ import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 
-import com.ezscrum.shared.domain.exception.DaoCheckException;
+import com.ezscrum.shared.domain.exception.GatewayCheckException;
 import com.ezscrum.release.domain.model.ReleaseObject;
 import com.ezscrum.project.domain.model.SequenceObject;
 
-class ReleaseDaoTest extends BaseDaoTest {
+class ReleaseGatewayTest extends BaseGatewayTest {
 
     @Autowired
-    private ReleaseDao releaseDao;
+    private ReleaseGateway releaseGateway;
 
     @BeforeEach
     void setUp() {
@@ -30,7 +30,7 @@ class ReleaseDaoTest extends BaseDaoTest {
     }
 
     @Test
-    void Should_CreateSuccess_When_CreateRelease() throws DaoCheckException {
+    void Should_CreateSuccess_When_CreateRelease() throws GatewayCheckException {
         final long releaseId = 1;
         final long projectId = 1;
         final String name = "TEST_RELEASE_NAME";
@@ -42,7 +42,7 @@ class ReleaseDaoTest extends BaseDaoTest {
         release.setProjectId(projectId).setName(name).setDescription(description)
                 .setStartDate(startDate).setDueDate(endDate);
 
-        long id = releaseDao.create(release);
+        long id = releaseGateway.create(release);
 
         ReleaseObject actualRelease = getReleaseById(id);
         Objects.requireNonNull(actualRelease);
@@ -67,11 +67,11 @@ class ReleaseDaoTest extends BaseDaoTest {
     }
 
     @Test
-    void Should_GetOneRelease_When_GetReleaseById() throws DaoCheckException {
+    void Should_GetOneRelease_When_GetReleaseById() throws GatewayCheckException {
         final long id = 2;
         createReleaseData();
 
-        ReleaseObject release = releaseDao.get(id);
+        ReleaseObject release = releaseGateway.get(id);
 
         assertNotNull(release);
         assertEquals(id, release.getId());
@@ -86,17 +86,17 @@ class ReleaseDaoTest extends BaseDaoTest {
     }
 
     @Test
-    void Should_UpdateSuccess_When_UpdateFirstRelease() throws InterruptedException, DaoCheckException {
+    void Should_UpdateSuccess_When_UpdateFirstRelease() throws InterruptedException, GatewayCheckException {
         final long id = 1;
         createReleaseData();
 
-        ReleaseObject release = releaseDao.get(id);
+        ReleaseObject release = releaseGateway.get(id);
         Thread.sleep(100);
         release.setName("TEST_RELEASE_NAME_UPDATE")
                 .setDescription("TEST_RELEASE_DESCRIPTION_UPDATE")
                 .setStartDate("2015/06/11")
                 .setDueDate("2015/06/24");
-        boolean result = releaseDao.update(release);
+        boolean result = releaseGateway.update(release);
         assertTrue(result);
 
         ReleaseObject releaseFromDB = getReleaseById(id);
@@ -113,22 +113,22 @@ class ReleaseDaoTest extends BaseDaoTest {
     }
 
     @Test
-    void Should_DeleteSuccess_When_DeleteOneRelease() throws DaoCheckException {
+    void Should_DeleteSuccess_When_DeleteOneRelease() throws GatewayCheckException {
         createReleaseData();
 
-        boolean result = releaseDao.delete(1);
+        boolean result = releaseGateway.delete(1);
 
         assertTrue(result);
-        ReleaseObject release = releaseDao.get(1);
+        ReleaseObject release = releaseGateway.get(1);
         assertNull(release);
     }
 
     @Test
-    void Should_GetTwoReleases_When_GetReleasesByProjectId() throws DaoCheckException {
+    void Should_GetTwoReleases_When_GetReleasesByProjectId() throws GatewayCheckException {
         final long projectId = 1;
         createReleaseData();
 
-        List<ReleaseObject> releases = releaseDao.getReleasesByProjectId(projectId);
+        List<ReleaseObject> releases = releaseGateway.getReleasesByProjectId(projectId);
 
         assertEquals(2, releases.size());
         assertEquals(1, releases.get(0).getId());

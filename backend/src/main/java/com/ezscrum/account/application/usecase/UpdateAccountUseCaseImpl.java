@@ -2,28 +2,28 @@ package com.ezscrum.account.application.usecase;
 
 import org.springframework.transaction.annotation.Transactional;
 
-import com.ezscrum.account.adapter.out.persistence.AccountDao;
+import com.ezscrum.account.adapter.out.persistence.AccountGateway;
 import com.ezscrum.account.application.dto.AccountDto;
 import com.ezscrum.account.application.support.AccountSupport;
 import com.ezscrum.account.domain.model.AccountObject;
-import com.ezscrum.project.adapter.out.persistence.ProjectDao;
+import com.ezscrum.project.adapter.out.persistence.ProjectGateway;
 import com.ezscrum.shared.application.usecase.ResultOutput;
 import com.ezscrum.shared.application.usecase.UsecaseException;
 
 public class UpdateAccountUseCaseImpl implements UpdateAccountUseCase {
 
-    private final AccountDao accountDao;
-    private final ProjectDao projectDao;
+    private final AccountGateway accountGateway;
+    private final ProjectGateway projectGateway;
 
-    public UpdateAccountUseCaseImpl(AccountDao accountDao, ProjectDao projectDao) {
-        this.accountDao = accountDao;
-        this.projectDao = projectDao;
+    public UpdateAccountUseCaseImpl(AccountGateway accountGateway, ProjectGateway projectGateway) {
+        this.accountGateway = accountGateway;
+        this.projectGateway = projectGateway;
     }
 
     @Override
     @Transactional
     public void execute(Input input, ResultOutput<AccountDto> output) throws UsecaseException {
-        AccountObject existing = AccountSupport.requireAccount(accountDao, input.accountId());
+        AccountObject existing = AccountSupport.requireAccount(accountGateway, input.accountId());
         if (input.nickName() != null) {
             existing.setNickName(input.nickName().trim());
         }
@@ -34,14 +34,14 @@ public class UpdateAccountUseCaseImpl implements UpdateAccountUseCase {
             existing.setEnable(input.enable());
         }
         existing.setPassword(input.newPassword() != null && !input.newPassword().isEmpty() ? input.newPassword() : "");
-        accountDao.update(existing);
+        accountGateway.update(existing);
 
         if (input.admin() != null) {
-            accountDao.deleteSystemRole(input.accountId());
+            accountGateway.deleteSystemRole(input.accountId());
             if (input.admin()) {
-                accountDao.createSystemRole(input.accountId(), true);
+                accountGateway.createSystemRole(input.accountId(), true);
             }
         }
-        output.setResult(AccountSupport.toDto(accountDao, projectDao, AccountSupport.requireAccount(accountDao, input.accountId())));
+        output.setResult(AccountSupport.toDto(accountGateway, projectGateway, AccountSupport.requireAccount(accountGateway, input.accountId())));
     }
 }

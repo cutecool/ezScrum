@@ -1,6 +1,6 @@
 package com.ezscrum.unplanned.adapter.out.persistence;
 
-import com.ezscrum.shared.adapter.out.persistence.BaseDaoTest;
+import com.ezscrum.shared.adapter.out.persistence.BaseGatewayTest;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
@@ -14,13 +14,13 @@ import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 
-import com.ezscrum.shared.domain.exception.DaoCheckException;
+import com.ezscrum.shared.domain.exception.GatewayCheckException;
 import com.ezscrum.unplanned.domain.model.UnplannedObject;
 
-class UnplannedDaoTest extends BaseDaoTest {
+class UnplannedGatewayTest extends BaseGatewayTest {
 
     @Autowired
-    private UnplannedDao unplannedDao;
+    private UnplannedGateway unplannedGateway;
 
     @BeforeEach
     void setUp() {
@@ -29,7 +29,7 @@ class UnplannedDaoTest extends BaseDaoTest {
     }
 
     @Test
-    void Should_CreateSuccess_When_CreateUnplanned() throws DaoCheckException {
+    void Should_CreateSuccess_When_CreateUnplanned() throws GatewayCheckException {
         final long projectId = 1;
         final long sprintId = 2;
         final String name = "TEST_TASK";
@@ -45,7 +45,7 @@ class UnplannedDaoTest extends BaseDaoTest {
                 .setEstimation(estimation)
                 .setActual(actual);
 
-        long id = unplannedDao.create(unplanned);
+        long id = unplannedGateway.create(unplanned);
 
         UnplannedObject unplannedFromDB = getUnplannedById(id);
         Objects.requireNonNull(unplannedFromDB);
@@ -63,11 +63,11 @@ class UnplannedDaoTest extends BaseDaoTest {
     }
 
     @Test
-    void Should_GetOneUnplanned_When_GetUnplannedById() throws DaoCheckException {
+    void Should_GetOneUnplanned_When_GetUnplannedById() throws GatewayCheckException {
         final long id = 2;
         createUnplannedData();
 
-        UnplannedObject unplanned = unplannedDao.get(id);
+        UnplannedObject unplanned = unplannedGateway.get(id);
 
         assertEquals(id, unplanned.getObjectId());
         assertEquals(222, unplanned.getViewId());
@@ -83,7 +83,7 @@ class UnplannedDaoTest extends BaseDaoTest {
     }
 
     @Test
-    void Should_UpdateSuccess_When_UpdateFirstUnplanned() throws DaoCheckException, InterruptedException {
+    void Should_UpdateSuccess_When_UpdateFirstUnplanned() throws GatewayCheckException, InterruptedException {
         final long id = 1;
         createUnplannedData();
 
@@ -92,16 +92,16 @@ class UnplannedDaoTest extends BaseDaoTest {
         final int estimation = 20;
         final int actual = 1;
 
-        UnplannedObject unplanned = unplannedDao.get(id);
+        UnplannedObject unplanned = unplannedGateway.get(id);
         Thread.sleep(100);
         unplanned.setName(name)
                 .setNotes(note)
                 .setEstimation(estimation)
                 .setActual(actual);
-        boolean result = unplannedDao.update(unplanned);
+        boolean result = unplannedGateway.update(unplanned);
         assertTrue(result);
 
-        UnplannedObject unplannedFromDB = unplannedDao.get(id);
+        UnplannedObject unplannedFromDB = unplannedGateway.get(id);
         assertEquals(id, unplannedFromDB.getObjectId());
         assertEquals(unplanned.getViewId(), unplannedFromDB.getViewId());
         assertEquals(name, unplannedFromDB.getName());
@@ -115,22 +115,22 @@ class UnplannedDaoTest extends BaseDaoTest {
     }
 
     @Test
-    void Should_DeleteSuccess_When_DeleteOneUnplanned() throws DaoCheckException {
+    void Should_DeleteSuccess_When_DeleteOneUnplanned() throws GatewayCheckException {
         createUnplannedData();
 
-        boolean result = unplannedDao.delete(1);
+        boolean result = unplannedGateway.delete(1);
 
         assertTrue(result);
-        UnplannedObject unplanned = unplannedDao.get(1);
+        UnplannedObject unplanned = unplannedGateway.get(1);
         assertNull(unplanned);
     }
 
     @Test
-    void Should_GetThreeUnplanneds_WhenGetPlanInSpecificSprint() throws DaoCheckException {
+    void Should_GetThreeUnplanneds_WhenGetPlanInSpecificSprint() throws GatewayCheckException {
         create9UnplannedData();
         final long sprintUniqueId = 1L;
 
-        List<UnplannedObject> unplanneds = unplannedDao.getUnplannedBySprintId(sprintUniqueId);
+        List<UnplannedObject> unplanneds = unplannedGateway.getUnplannedBySprintId(sprintUniqueId);
 
         assertEquals(3, unplanneds.size());
         assertEquals(1, unplanneds.get(0).getObjectId());
@@ -139,11 +139,11 @@ class UnplannedDaoTest extends BaseDaoTest {
     }
 
     @Test
-    void Should_GetSixUnplanneds_WhenGetAllPlansInSpecificProject() throws DaoCheckException {
+    void Should_GetSixUnplanneds_WhenGetAllPlansInSpecificProject() throws GatewayCheckException {
         create9UnplannedData();
         final long projectId = 1L;
 
-        List<UnplannedObject> unplanneds = unplannedDao.getUnplannedsInProject(projectId);
+        List<UnplannedObject> unplanneds = unplannedGateway.getUnplannedsInProject(projectId);
 
         assertEquals(6, unplanneds.size());
         assertEquals(1, unplanneds.get(0).getObjectId());
@@ -155,11 +155,11 @@ class UnplannedDaoTest extends BaseDaoTest {
     }
 
     @Test
-    void Should_GetTwoPartnersId_WhenGetPartnersIdOfUnplanned() throws DaoCheckException {
+    void Should_GetTwoPartnersId_WhenGetPartnersIdOfUnplanned() throws GatewayCheckException {
         createIssuePartnersData();
         final long unplannedUniqueId = 444;
 
-        List<Long> partnersId = unplannedDao.getPartnersIdOfUnplanned(unplannedUniqueId);
+        List<Long> partnersId = unplannedGateway.getPartnersIdOfUnplanned(unplannedUniqueId);
 
         assertEquals(2, partnersId.size());
         assertEquals(4L, partnersId.get(0));
@@ -167,41 +167,41 @@ class UnplannedDaoTest extends BaseDaoTest {
     }
 
     @Test
-    void Should_AddSuccess_When_AddPartnerToUnplanned() throws DaoCheckException {
+    void Should_AddSuccess_When_AddPartnerToUnplanned() throws GatewayCheckException {
         final long issueId = 3;
         final long partner1Id = 123;
         final long partner2Id = 456;
         final long projectId = 1;
 
-        unplannedDao.addPartner(issueId, partner1Id, projectId);
-        unplannedDao.addPartner(issueId, partner2Id, projectId);
+        unplannedGateway.addPartner(issueId, partner1Id, projectId);
+        unplannedGateway.addPartner(issueId, partner2Id, projectId);
 
-        List<Long> partnerIds = unplannedDao.getPartnersIdOfUnplanned(issueId);
+        List<Long> partnerIds = unplannedGateway.getPartnersIdOfUnplanned(issueId);
         assertEquals(2, partnerIds.size());
         assertEquals(partner1Id, partnerIds.get(0));
         assertEquals(partner2Id, partnerIds.get(1));
     }
 
     @Test
-    void Should_RemoveSuccess_When_RemoveUnplannedPartnerById() throws DaoCheckException {
+    void Should_RemoveSuccess_When_RemoveUnplannedPartnerById() throws GatewayCheckException {
         createIssuePartnersData();
         final long issueId = 444;
         final long partnerId = 3;
 
-        boolean result = unplannedDao.removePartner(issueId, partnerId);
+        boolean result = unplannedGateway.removePartner(issueId, partnerId);
 
         assertTrue(result);
-        List<Long> ids = unplannedDao.getPartnersIdOfUnplanned(issueId);
+        List<Long> ids = unplannedGateway.getPartnersIdOfUnplanned(issueId);
         assertFalse(ids.contains(partnerId));
     }
 
     @Test
-    void Should_CheckSuccess_WhenPartnerExists() throws DaoCheckException {
+    void Should_CheckSuccess_WhenPartnerExists() throws GatewayCheckException {
         createIssuePartnersData();
         final long issueId = 444;
         final long projectId = 1;
 
-        assertTrue(unplannedDao.partnerExists(issueId, 3, projectId));
-        assertFalse(unplannedDao.partnerExists(issueId, 1, projectId));
+        assertTrue(unplannedGateway.partnerExists(issueId, 3, projectId));
+        assertFalse(unplannedGateway.partnerExists(issueId, 1, projectId));
     }
 }

@@ -3,7 +3,7 @@ package com.ezscrum.account.config;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
 
-import com.ezscrum.account.adapter.out.persistence.AccountDao;
+import com.ezscrum.account.adapter.out.persistence.AccountGateway;
 import com.ezscrum.account.application.usecase.AssignAccountProjectRoleUseCase;
 import com.ezscrum.account.application.usecase.AssignAccountProjectRoleUseCaseImpl;
 import com.ezscrum.account.application.usecase.ChangeOwnPasswordUseCase;
@@ -22,53 +22,53 @@ import com.ezscrum.account.application.usecase.SetSystemAdminUseCase;
 import com.ezscrum.account.application.usecase.SetSystemAdminUseCaseImpl;
 import com.ezscrum.account.application.usecase.UpdateAccountUseCase;
 import com.ezscrum.account.application.usecase.UpdateAccountUseCaseImpl;
-import com.ezscrum.project.adapter.out.persistence.ProjectDao;
+import com.ezscrum.project.adapter.out.persistence.ProjectGateway;
 
 @Configuration(proxyBeanMethods = false)
 public class AccountUseCaseConfig {
 
     @Bean
-    public AssignAccountProjectRoleUseCase assignAccountProjectRoleUseCase(AccountDao accountDao, ProjectDao projectDao) {
-        return new AssignAccountProjectRoleUseCaseImpl(accountDao, projectDao);
+    public AssignAccountProjectRoleUseCase assignAccountProjectRoleUseCase(AccountGateway accountGateway, ProjectGateway projectGateway) {
+        return new AssignAccountProjectRoleUseCaseImpl(accountGateway, projectGateway);
     }
 
     @Bean
-    public ChangeOwnPasswordUseCase changeOwnPasswordUseCase(AccountDao accountDao) {
-        return new ChangeOwnPasswordUseCaseImpl(accountDao);
+    public ChangeOwnPasswordUseCase changeOwnPasswordUseCase(AccountGateway accountGateway) {
+        return new ChangeOwnPasswordUseCaseImpl(accountGateway);
     }
 
     @Bean
-    public CreateAccountUseCase createAccountUseCase(AccountDao accountDao, ProjectDao projectDao) {
-        return new CreateAccountUseCaseImpl(accountDao, projectDao);
+    public CreateAccountUseCase createAccountUseCase(AccountGateway accountGateway, ProjectGateway projectGateway) {
+        return new CreateAccountUseCaseImpl(accountGateway, projectGateway);
     }
 
     @Bean
-    public DeleteAccountUseCase deleteAccountUseCase(AccountDao accountDao) {
-        return new DeleteAccountUseCaseImpl(accountDao);
+    public DeleteAccountUseCase deleteAccountUseCase(AccountGateway accountGateway) {
+        return new DeleteAccountUseCaseImpl(accountGateway);
     }
 
     @Bean
-    public GetAccountUseCase getAccountUseCase(AccountDao accountDao, ProjectDao projectDao) {
-        return new GetAccountUseCaseImpl(accountDao, projectDao);
+    public GetAccountUseCase getAccountUseCase(AccountGateway accountGateway, ProjectGateway projectGateway) {
+        return new GetAccountUseCaseImpl(accountGateway, projectGateway);
     }
 
     @Bean
-    public ListAccountsUseCase listAccountsUseCase(AccountDao accountDao, ProjectDao projectDao) {
-        return new ListAccountsUseCaseImpl(accountDao, projectDao);
+    public ListAccountsUseCase listAccountsUseCase(AccountGateway accountGateway, ProjectGateway projectGateway) {
+        return new ListAccountsUseCaseImpl(accountGateway, projectGateway);
     }
 
     @Bean
-    public RemoveAccountProjectRoleUseCase removeAccountProjectRoleUseCase(AccountDao accountDao, ProjectDao projectDao) {
-        return new RemoveAccountProjectRoleUseCaseImpl(accountDao, projectDao);
+    public RemoveAccountProjectRoleUseCase removeAccountProjectRoleUseCase(AccountGateway accountGateway, ProjectGateway projectGateway) {
+        return new RemoveAccountProjectRoleUseCaseImpl(accountGateway, projectGateway);
     }
 
     @Bean
-    public SetSystemAdminUseCase setSystemAdminUseCase(AccountDao accountDao, ProjectDao projectDao) {
-        return new SetSystemAdminUseCaseImpl(accountDao, projectDao);
+    public SetSystemAdminUseCase setSystemAdminUseCase(AccountGateway accountGateway, ProjectGateway projectGateway) {
+        return new SetSystemAdminUseCaseImpl(accountGateway, projectGateway);
     }
 
     @Bean
-    public UpdateAccountUseCase updateAccountUseCase(AccountDao accountDao, ProjectDao projectDao) {
-        return new UpdateAccountUseCaseImpl(accountDao, projectDao);
+    public UpdateAccountUseCase updateAccountUseCase(AccountGateway accountGateway, ProjectGateway projectGateway) {
+        return new UpdateAccountUseCaseImpl(accountGateway, projectGateway);
     }
 }

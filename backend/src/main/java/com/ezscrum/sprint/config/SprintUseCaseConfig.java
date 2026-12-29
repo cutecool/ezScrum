@@ -3,9 +3,9 @@ package com.ezscrum.sprint.config;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
 
-import com.ezscrum.project.adapter.out.persistence.ProjectDao;
-import com.ezscrum.release.adapter.out.persistence.ReleaseDao;
-import com.ezscrum.sprint.adapter.out.persistence.SprintDao;
+import com.ezscrum.project.adapter.out.persistence.ProjectGateway;
+import com.ezscrum.release.adapter.out.persistence.ReleaseGateway;
+import com.ezscrum.sprint.adapter.out.persistence.SprintGateway;
 import com.ezscrum.sprint.application.usecase.AssignStoryToSprintUseCase;
 import com.ezscrum.sprint.application.usecase.AssignStoryToSprintUseCaseImpl;
 import com.ezscrum.sprint.application.usecase.CreateSprintUseCase;
@@ -24,61 +24,61 @@ import com.ezscrum.sprint.application.usecase.MoveSprintUseCase;
 import com.ezscrum.sprint.application.usecase.MoveSprintUseCaseImpl;
 import com.ezscrum.sprint.application.usecase.UpdateSprintUseCase;
 import com.ezscrum.sprint.application.usecase.UpdateSprintUseCaseImpl;
-import com.ezscrum.story.adapter.out.persistence.StoryDao;
+import com.ezscrum.story.adapter.out.persistence.StoryGateway;
 import com.ezscrum.story.application.usecase.UpdateStoryUseCase;
-import com.ezscrum.task.adapter.out.persistence.TaskDao;
+import com.ezscrum.task.adapter.out.persistence.TaskGateway;
 
 @Configuration(proxyBeanMethods = false)
 public class SprintUseCaseConfig {
 
     @Bean
-    public AssignStoryToSprintUseCase assignStoryToSprintUseCase(SprintDao sprintDao,
+    public AssignStoryToSprintUseCase assignStoryToSprintUseCase(SprintGateway sprintGateway,
                                                                  UpdateStoryUseCase updateStoryUseCase) {
-        return new AssignStoryToSprintUseCaseImpl(sprintDao, updateStoryUseCase);
+        return new AssignStoryToSprintUseCaseImpl(sprintGateway, updateStoryUseCase);
     }
 
     @Bean
-    public CreateSprintUseCase createSprintUseCase(SprintDao sprintDao, ReleaseDao releaseDao,
-                                                   StoryDao storyDao, TaskDao taskDao, ProjectDao projectDao) {
-        return new CreateSprintUseCaseImpl(sprintDao, releaseDao, storyDao, taskDao, projectDao);
+    public CreateSprintUseCase createSprintUseCase(SprintGateway sprintGateway, ReleaseGateway releaseGateway,
+                                                   StoryGateway storyGateway, TaskGateway taskGateway, ProjectGateway projectGateway) {
+        return new CreateSprintUseCaseImpl(sprintGateway, releaseGateway, storyGateway, taskGateway, projectGateway);
     }
 
     @Bean
-    public DeleteSprintUseCase deleteSprintUseCase(SprintDao sprintDao) {
-        return new DeleteSprintUseCaseImpl(sprintDao);
+    public DeleteSprintUseCase deleteSprintUseCase(SprintGateway sprintGateway) {
+        return new DeleteSprintUseCaseImpl(sprintGateway);
     }
 
     @Bean
-    public DropStoryFromSprintUseCase dropStoryFromSprintUseCase(SprintDao sprintDao,
+    public DropStoryFromSprintUseCase dropStoryFromSprintUseCase(SprintGateway sprintGateway,
                                                                  UpdateStoryUseCase updateStoryUseCase) {
-        return new DropStoryFromSprintUseCaseImpl(sprintDao, updateStoryUseCase);
+        return new DropStoryFromSprintUseCaseImpl(sprintGateway, updateStoryUseCase);
     }
 
     @Bean
-    public GetCurrentSprintUseCase getCurrentSprintUseCase(SprintDao sprintDao, ReleaseDao releaseDao,
-                                                           StoryDao storyDao, TaskDao taskDao, ProjectDao projectDao) {
-        return new GetCurrentSprintUseCaseImpl(sprintDao, releaseDao, storyDao, taskDao, projectDao);
+    public GetCurrentSprintUseCase getCurrentSprintUseCase(SprintGateway sprintGateway, ReleaseGateway releaseGateway,
+                                                           StoryGateway storyGateway, TaskGateway taskGateway, ProjectGateway projectGateway) {
+        return new GetCurrentSprintUseCaseImpl(sprintGateway, releaseGateway, storyGateway, taskGateway, projectGateway);
     }
 
     @Bean
-    public GetSprintUseCase getSprintUseCase(SprintDao sprintDao, ReleaseDao releaseDao,
-                                             StoryDao storyDao, TaskDao taskDao) {
-        return new GetSprintUseCaseImpl(sprintDao, releaseDao, storyDao, taskDao);
+    public GetSprintUseCase getSprintUseCase(SprintGateway sprintGateway, ReleaseGateway releaseGateway,
+                                             StoryGateway storyGateway, TaskGateway taskGateway) {
+        return new GetSprintUseCaseImpl(sprintGateway, releaseGateway, storyGateway, taskGateway);
     }
 
     @Bean
-    public ListSprintsUseCase listSprintsUseCase(SprintDao sprintDao, ReleaseDao releaseDao, ProjectDao projectDao) {
-        return new ListSprintsUseCaseImpl(sprintDao, releaseDao, projectDao);
+    public ListSprintsUseCase listSprintsUseCase(SprintGateway sprintGateway, ReleaseGateway releaseGateway, ProjectGateway projectGateway) {
+        return new ListSprintsUseCaseImpl(sprintGateway, releaseGateway, projectGateway);
     }
 
     @Bean
-    public MoveSprintUseCase moveSprintUseCase(SprintDao sprintDao, ReleaseDao releaseDao, ProjectDao projectDao) {
-        return new MoveSprintUseCaseImpl(sprintDao, releaseDao, projectDao);
+    public MoveSprintUseCase moveSprintUseCase(SprintGateway sprintGateway, ReleaseGateway releaseGateway, ProjectGateway projectGateway) {
+        return new MoveSprintUseCaseImpl(sprintGateway, releaseGateway, projectGateway);
     }
 
     @Bean
-    public UpdateSprintUseCase updateSprintUseCase(SprintDao sprintDao, ReleaseDao releaseDao,
-                                                   StoryDao storyDao, TaskDao taskDao) {
-        return new UpdateSprintUseCaseImpl(sprintDao, releaseDao, storyDao, taskDao);
+    public UpdateSprintUseCase updateSprintUseCase(SprintGateway sprintGateway, ReleaseGateway releaseGateway,
+                                                   StoryGateway storyGateway, TaskGateway taskGateway) {
+        return new UpdateSprintUseCaseImpl(sprintGateway, releaseGateway, storyGateway, taskGateway);
     }
 }

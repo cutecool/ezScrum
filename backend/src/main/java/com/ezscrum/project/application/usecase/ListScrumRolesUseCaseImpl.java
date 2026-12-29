@@ -6,7 +6,7 @@ import java.util.List;
 import org.springframework.transaction.annotation.Transactional;
 
 import com.ezscrum.account.domain.enums.RoleEnum;
-import com.ezscrum.project.adapter.out.persistence.ProjectDao;
+import com.ezscrum.project.adapter.out.persistence.ProjectGateway;
 import com.ezscrum.project.application.dto.ScrumRoleDto;
 import com.ezscrum.project.application.support.ProjectSupport;
 import com.ezscrum.project.domain.model.ProjectObject;
@@ -16,22 +16,22 @@ import com.ezscrum.shared.application.usecase.UsecaseException;
 
 public class ListScrumRolesUseCaseImpl implements ListScrumRolesUseCase {
 
-    private final ProjectDao projectDao;
+    private final ProjectGateway projectGateway;
 
-    public ListScrumRolesUseCaseImpl(ProjectDao projectDao) {
-        this.projectDao = projectDao;
+    public ListScrumRolesUseCaseImpl(ProjectGateway projectGateway) {
+        this.projectGateway = projectGateway;
     }
 
     @Override
     @Transactional(readOnly = true)
     public void execute(Input input, ResultOutput<List<ScrumRoleDto>> output) throws UsecaseException {
-        ProjectObject project = ProjectSupport.requireProject(projectDao, input.projectId());
+        ProjectObject project = ProjectSupport.requireProject(projectGateway, input.projectId());
         List<ScrumRoleDto> result = new ArrayList<>();
         for (RoleEnum role : RoleEnum.values()) {
             if (role == RoleEnum.DISABLE) {
                 continue;
             }
-            ScrumRole sr = projectDao.getScrumRole(input.projectId(), project.getName(), role);
+            ScrumRole sr = projectGateway.getScrumRole(input.projectId(), project.getName(), role);
             if (sr == null) {
                 sr = new ScrumRole(role);
             }

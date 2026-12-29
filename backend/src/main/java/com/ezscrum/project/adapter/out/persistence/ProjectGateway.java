@@ -7,7 +7,7 @@ import org.springframework.stereotype.Repository;
 import org.springframework.transaction.annotation.Transactional;
 
 import com.ezscrum.account.domain.enums.RoleEnum;
-import com.ezscrum.shared.domain.exception.DaoCheckException;
+import com.ezscrum.shared.domain.exception.GatewayCheckException;
 import com.ezscrum.project.domain.model.ProjectObject;
 import com.ezscrum.project.domain.model.ScrumRole;
 import com.ezscrum.project.adapter.out.persistence.entity.ProjectEntity;
@@ -19,14 +19,14 @@ import com.ezscrum.project.adapter.out.persistence.repository.ScrumRolePoReposit
 import com.ezscrum.project.adapter.out.persistence.repository.SequencePoRepository;
 
 @Repository
-public class ProjectDao {
+public class ProjectGateway {
 
     private final ProjectPoRepository projectPoRepository;
     private final ScrumRolePoRepository scrumRolePoRepository;
     private final ProjectRolePoRepository projectRolePoRepository;
     private final SequencePoRepository sequencePoRepository;
 
-    public ProjectDao(ProjectPoRepository projectPoRepository,
+    public ProjectGateway(ProjectPoRepository projectPoRepository,
                       ScrumRolePoRepository scrumRolePoRepository,
                       ProjectRolePoRepository projectRolePoRepository,
                       SequencePoRepository sequencePoRepository) {
@@ -36,8 +36,8 @@ public class ProjectDao {
         this.sequencePoRepository = sequencePoRepository;
     }
 
-    @Transactional(rollbackFor = DaoCheckException.class)
-    public long create(ProjectObject project) throws DaoCheckException {
+    @Transactional(rollbackFor = GatewayCheckException.class)
+    public long create(ProjectObject project) throws GatewayCheckException {
         long createTime = System.currentTimeMillis();
 
         ProjectEntity entity = new ProjectEntity();
@@ -50,7 +50,7 @@ public class ProjectDao {
 
         Long pid = projectPoRepository.saveAndFlush(entity).getId();
         if (pid == null || pid <= 0) {
-            throw new DaoCheckException("Failed to create project record for name=" + project.getName());
+            throw new GatewayCheckException("Failed to create project record for name=" + project.getName());
         }
 
         for (RoleEnum role : RoleEnum.values()) {

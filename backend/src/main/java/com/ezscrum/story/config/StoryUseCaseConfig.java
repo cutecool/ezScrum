@@ -3,10 +3,10 @@ package com.ezscrum.story.config;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
 
-import com.ezscrum.attachfile.adapter.out.persistence.AttachFileDao;
-import com.ezscrum.history.adapter.out.persistence.HistoryDao;
-import com.ezscrum.project.adapter.out.persistence.ProjectDao;
-import com.ezscrum.story.adapter.out.persistence.StoryDao;
+import com.ezscrum.attachfile.adapter.out.persistence.AttachFileGateway;
+import com.ezscrum.history.adapter.out.persistence.HistoryGateway;
+import com.ezscrum.project.adapter.out.persistence.ProjectGateway;
+import com.ezscrum.story.adapter.out.persistence.StoryGateway;
 import com.ezscrum.story.application.usecase.AddStoryTagUseCase;
 import com.ezscrum.story.application.usecase.AddStoryTagUseCaseImpl;
 import com.ezscrum.story.application.usecase.CreateStoryUseCase;
@@ -21,46 +21,46 @@ import com.ezscrum.story.application.usecase.RemoveStoryTagUseCase;
 import com.ezscrum.story.application.usecase.RemoveStoryTagUseCaseImpl;
 import com.ezscrum.story.application.usecase.UpdateStoryUseCase;
 import com.ezscrum.story.application.usecase.UpdateStoryUseCaseImpl;
-import com.ezscrum.tag.adapter.out.persistence.TagDao;
+import com.ezscrum.tag.adapter.out.persistence.TagGateway;
 
 @Configuration(proxyBeanMethods = false)
 public class StoryUseCaseConfig {
 
     @Bean
-    public AddStoryTagUseCase addStoryTagUseCase(StoryDao storyDao, TagDao tagDao, AttachFileDao attachFileDao) {
-        return new AddStoryTagUseCaseImpl(storyDao, tagDao, attachFileDao);
+    public AddStoryTagUseCase addStoryTagUseCase(StoryGateway storyGateway, TagGateway tagGateway, AttachFileGateway attachFileGateway) {
+        return new AddStoryTagUseCaseImpl(storyGateway, tagGateway, attachFileGateway);
     }
 
     @Bean
-    public CreateStoryUseCase createStoryUseCase(StoryDao storyDao, TagDao tagDao, AttachFileDao attachFileDao,
-                                                 ProjectDao projectDao, HistoryDao historyDao) {
-        return new CreateStoryUseCaseImpl(storyDao, tagDao, attachFileDao, projectDao, historyDao);
+    public CreateStoryUseCase createStoryUseCase(StoryGateway storyGateway, TagGateway tagGateway, AttachFileGateway attachFileGateway,
+                                                 ProjectGateway projectGateway, HistoryGateway historyGateway) {
+        return new CreateStoryUseCaseImpl(storyGateway, tagGateway, attachFileGateway, projectGateway, historyGateway);
     }
 
     @Bean
-    public DeleteStoryUseCase deleteStoryUseCase(StoryDao storyDao, HistoryDao historyDao) {
-        return new DeleteStoryUseCaseImpl(storyDao, historyDao);
+    public DeleteStoryUseCase deleteStoryUseCase(StoryGateway storyGateway, HistoryGateway historyGateway) {
+        return new DeleteStoryUseCaseImpl(storyGateway, historyGateway);
     }
 
     @Bean
-    public GetStoryUseCase getStoryUseCase(StoryDao storyDao, TagDao tagDao, AttachFileDao attachFileDao) {
-        return new GetStoryUseCaseImpl(storyDao, tagDao, attachFileDao);
+    public GetStoryUseCase getStoryUseCase(StoryGateway storyGateway, TagGateway tagGateway, AttachFileGateway attachFileGateway) {
+        return new GetStoryUseCaseImpl(storyGateway, tagGateway, attachFileGateway);
     }
 
     @Bean
-    public ListStoriesUseCase listStoriesUseCase(StoryDao storyDao, TagDao tagDao,
-                                                 AttachFileDao attachFileDao, ProjectDao projectDao) {
-        return new ListStoriesUseCaseImpl(storyDao, tagDao, attachFileDao, projectDao);
+    public ListStoriesUseCase listStoriesUseCase(StoryGateway storyGateway, TagGateway tagGateway,
+                                                 AttachFileGateway attachFileGateway, ProjectGateway projectGateway) {
+        return new ListStoriesUseCaseImpl(storyGateway, tagGateway, attachFileGateway, projectGateway);
     }
 
     @Bean
-    public RemoveStoryTagUseCase removeStoryTagUseCase(StoryDao storyDao, TagDao tagDao, AttachFileDao attachFileDao) {
-        return new RemoveStoryTagUseCaseImpl(storyDao, tagDao, attachFileDao);
+    public RemoveStoryTagUseCase removeStoryTagUseCase(StoryGateway storyGateway, TagGateway tagGateway, AttachFileGateway attachFileGateway) {
+        return new RemoveStoryTagUseCaseImpl(storyGateway, tagGateway, attachFileGateway);
     }
 
     @Bean
-    public UpdateStoryUseCase updateStoryUseCase(StoryDao storyDao, TagDao tagDao,
-                                                 AttachFileDao attachFileDao, HistoryDao historyDao) {
-        return new UpdateStoryUseCaseImpl(storyDao, tagDao, attachFileDao, historyDao);
+    public UpdateStoryUseCase updateStoryUseCase(StoryGateway storyGateway, TagGateway tagGateway,
+                                                 AttachFileGateway attachFileGateway, HistoryGateway historyGateway) {
+        return new UpdateStoryUseCaseImpl(storyGateway, tagGateway, attachFileGateway, historyGateway);
     }
 }

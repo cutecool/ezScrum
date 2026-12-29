@@ -7,17 +7,17 @@ import org.springframework.transaction.annotation.Transactional;
 
 import com.ezscrum.history.domain.enums.HistoryType;
 import com.ezscrum.shared.domain.enums.IssueType;
-import com.ezscrum.shared.domain.exception.DaoCheckException;
+import com.ezscrum.shared.domain.exception.GatewayCheckException;
 import com.ezscrum.history.domain.model.HistoryObject;
 import com.ezscrum.history.adapter.out.persistence.entity.HistoryEntity;
 import com.ezscrum.history.adapter.out.persistence.repository.HistoryPoRepository;
 
 @Repository
-public class HistoryDao {
+public class HistoryGateway {
 
     private final HistoryPoRepository historyPoRepository;
 
-    public HistoryDao(HistoryPoRepository historyPoRepository) {
+    public HistoryGateway(HistoryPoRepository historyPoRepository) {
         this.historyPoRepository = historyPoRepository;
     }
 
@@ -40,7 +40,7 @@ public class HistoryDao {
     }
 
     @Transactional(readOnly = true)
-    public HistoryObject get(long historyObjectId) throws DaoCheckException {
+    public HistoryObject get(long historyObjectId) throws GatewayCheckException {
         return historyPoRepository.findById(historyObjectId)
                 .map(this::toDomain)
                 .orElse(null);
@@ -61,7 +61,7 @@ public class HistoryDao {
     }
 
     @Transactional(readOnly = true)
-    public List<HistoryObject> getByIssue(long issueObjectId, IssueType issueType) throws DaoCheckException {
+    public List<HistoryObject> getByIssue(long issueObjectId, IssueType issueType) throws GatewayCheckException {
         return historyPoRepository
                 .findByIssueObjectIdAndIssueTypeOrderByCreateTimeAsc(issueObjectId, issueType.getIndex())
                 .stream()

@@ -15,7 +15,7 @@ import org.springframework.stereotype.Repository;
 import org.springframework.transaction.annotation.Transactional;
 
 import com.ezscrum.shared.domain.enums.IssueType;
-import com.ezscrum.shared.domain.exception.DaoCheckException;
+import com.ezscrum.shared.domain.exception.GatewayCheckException;
 import com.ezscrum.attachfile.domain.model.AttachFileObject;
 import com.ezscrum.attachfile.adapter.out.persistence.entity.AttachFileEntity;
 import com.ezscrum.attachfile.adapter.out.persistence.repository.AttachFileContentProjection;
@@ -23,18 +23,18 @@ import com.ezscrum.attachfile.adapter.out.persistence.repository.AttachFilePoRep
 import com.ezscrum.attachfile.adapter.out.persistence.repository.AttachFileMetadataProjection;
 
 @Repository
-public class AttachFileDao {
+public class AttachFileGateway {
 
-    private static final Logger logger = LoggerFactory.getLogger(AttachFileDao.class);
+    private static final Logger logger = LoggerFactory.getLogger(AttachFileGateway.class);
 
     private final AttachFilePoRepository attachFilePoRepository;
 
-    public AttachFileDao(AttachFilePoRepository attachFilePoRepository) {
+    public AttachFileGateway(AttachFilePoRepository attachFilePoRepository) {
         this.attachFilePoRepository = attachFilePoRepository;
     }
 
-    @Transactional(rollbackFor = DaoCheckException.class)
-    public long create(AttachFileObject attachFile) throws DaoCheckException {
+    @Transactional(rollbackFor = GatewayCheckException.class)
+    public long create(AttachFileObject attachFile) throws GatewayCheckException {
         byte[] fileContent;
         try {
             File file = attachFile.getContent();
@@ -44,7 +44,7 @@ public class AttachFileDao {
                 fileContent = new byte[0];
             }
         } catch (IOException ex) {
-            throw new DaoCheckException(ex);
+            throw new GatewayCheckException(ex);
         }
 
         IssueType issueType = attachFile.getIssueType() != null ? attachFile.getIssueType() : IssueType.UNKNOWN;
@@ -80,14 +80,14 @@ public class AttachFileDao {
     }
 
     @Transactional(readOnly = true)
-    public AttachFileObject get(long id) throws DaoCheckException {
+    public AttachFileObject get(long id) throws GatewayCheckException {
         return attachFilePoRepository.findProjectedById(id)
                 .map(this::toDomain)
                 .orElse(null);
     }
 
     @Transactional(readOnly = true)
-    public List<AttachFileObject> getAttachFilesByStoryId(long storyUniqueId) throws DaoCheckException {
+    public List<AttachFileObject> getAttachFilesByStoryId(long storyUniqueId) throws GatewayCheckException {
         return attachFilePoRepository
                 .findProjectedByIssueIdAndIssueTypeOrderByCreateTimeAsc(storyUniqueId, IssueType.STORY.getIndex())
                 .stream()
@@ -96,7 +96,7 @@ public class AttachFileDao {
     }
 
     @Transactional(readOnly = true)
-    public Map<Long, List<AttachFileObject>> getStoryAttachFilesGroupedByStoryId(long projectId) throws DaoCheckException {
+    public Map<Long, List<AttachFileObject>> getStoryAttachFilesGroupedByStoryId(long projectId) throws GatewayCheckException {
         List<AttachFileMetadataProjection> rows = attachFilePoRepository
                 .findProjectedByProjectIdAndIssueTypeOrderByIssueIdAscCreateTimeAsc(projectId, IssueType.STORY.getIndex());
         Map<Long, List<AttachFileObject>> attachFilesByStoryId = new HashMap<>();
@@ -108,7 +108,7 @@ public class AttachFileDao {
     }
 
     @Transactional(readOnly = true)
-    public List<AttachFileObject> getAttachFilesByTaskId(long taskUniqueId) throws DaoCheckException {
+    public List<AttachFileObject> getAttachFilesByTaskId(long taskUniqueId) throws GatewayCheckException {
         return attachFilePoRepository
                 .findProjectedByIssueIdAndIssueTypeOrderByCreateTimeAsc(taskUniqueId, IssueType.TASK.getIndex())
                 .stream()

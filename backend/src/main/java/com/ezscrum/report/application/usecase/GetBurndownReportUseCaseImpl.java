@@ -9,7 +9,7 @@ import java.util.Map;
 
 import org.springframework.transaction.annotation.Transactional;
 
-import com.ezscrum.history.adapter.out.persistence.HistoryDao;
+import com.ezscrum.history.adapter.out.persistence.HistoryGateway;
 import com.ezscrum.history.domain.model.HistoryObject;
 import com.ezscrum.report.application.dto.BurndownPoint;
 import com.ezscrum.report.application.dto.BurndownReportDto;
@@ -17,33 +17,33 @@ import com.ezscrum.report.application.support.ReportSupport;
 import com.ezscrum.shared.application.usecase.ResultOutput;
 import com.ezscrum.shared.application.usecase.UsecaseException;
 import com.ezscrum.shared.domain.enums.IssueType;
-import com.ezscrum.shared.domain.exception.DaoCheckException;
-import com.ezscrum.sprint.adapter.out.persistence.SprintDao;
+import com.ezscrum.shared.domain.exception.GatewayCheckException;
+import com.ezscrum.sprint.adapter.out.persistence.SprintGateway;
 import com.ezscrum.sprint.domain.model.SprintObject;
-import com.ezscrum.story.adapter.out.persistence.StoryDao;
+import com.ezscrum.story.adapter.out.persistence.StoryGateway;
 import com.ezscrum.story.domain.model.StoryObject;
-import com.ezscrum.task.adapter.out.persistence.TaskDao;
+import com.ezscrum.task.adapter.out.persistence.TaskGateway;
 import com.ezscrum.task.domain.model.TaskObject;
 
 public class GetBurndownReportUseCaseImpl implements GetBurndownReportUseCase {
 
-    private final SprintDao sprintDao;
-    private final StoryDao storyDao;
-    private final TaskDao taskDao;
-    private final HistoryDao historyDao;
+    private final SprintGateway sprintGateway;
+    private final StoryGateway storyGateway;
+    private final TaskGateway taskGateway;
+    private final HistoryGateway historyGateway;
 
-    public GetBurndownReportUseCaseImpl(SprintDao sprintDao, StoryDao storyDao,
-                                        TaskDao taskDao, HistoryDao historyDao) {
-        this.sprintDao = sprintDao;
-        this.storyDao = storyDao;
-        this.taskDao = taskDao;
-        this.historyDao = historyDao;
+    public GetBurndownReportUseCaseImpl(SprintGateway sprintGateway, StoryGateway storyGateway,
+                                        TaskGateway taskGateway, HistoryGateway historyGateway) {
+        this.sprintGateway = sprintGateway;
+        this.storyGateway = storyGateway;
+        this.taskGateway = taskGateway;
+        this.historyGateway = historyGateway;
     }
 
     @Override
     @Transactional(readOnly = true)
     public void execute(Input input, ResultOutput<BurndownReportDto> output) throws UsecaseException {
-        SprintObject sprint = ReportSupport.resolveSprint(sprintDao, input.projectId(), input.sprintId());
+        SprintObject sprint = ReportSupport.resolveSprint(sprintGateway, input.projectId(), input.sprintId());
         String normalizedType = "task".equalsIgnoreCase(input.type()) ? "task" : "story";
 
         LocalDate start = ReportSupport.toLocalDate(sprint.getStartDate());
@@ -59,22 +59,22 @@ public class GetBurndownReportUseCaseImpl implements GetBurndownReportUseCase {
         }
 
         try {
-            List<StoryObject> stories = storyDao.getStoriesBySprintId(sprint.getId());
+            List<StoryObject> stories = storyGateway.getStoriesBySprintId(sprint.getId());
             List<TaskObject> tasks = new ArrayList<>();
             if ("task".equals(normalizedType)) {
                 for (StoryObject s : stories) {
-                    tasks.addAll(taskDao.getTasksByStoryId(s.getId()));
+                    tasks.addAll(taskGateway.getTasksByStoryId(s.getId()));
                 }
             }
 
             Map<Long, List<HistoryObject>> historyMap = new HashMap<>();
             if ("story".equals(normalizedType)) {
                 for (StoryObject s : stories) {
-                    historyMap.put(s.getId(), historyDao.getByIssue(s.getId(), IssueType.STORY));
+                    historyMap.put(s.getId(), historyGateway.getByIssue(s.getId(), IssueType.STORY));
                 }
             } else {
                 for (TaskObject t : tasks) {
-                    historyMap.put(t.getId(), historyDao.getByIssue(t.getId(), IssueType.TASK));
+                    historyMap.put(t.getId(), historyGateway.getByIssue(t.getId(), IssueType.TASK));
                 }
             }
 
@@ -109,7 +109,7 @@ public class GetBurndownReportUseCaseImpl implements GetBurndownReportUseCase {
                     ReportSupport.round1(totalInitial),
                     points
             ));
-        } catch (DaoCheckException e) {
+        } catch (GatewayCheckException e) {
             throw new IllegalStateException("Failed to build burndown report: " + e.getMessage(), e);
         }
     }
