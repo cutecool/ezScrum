@@ -5,7 +5,7 @@ import com.fasterxml.jackson.annotation.JsonProperty;
 import java.util.List;
 
 import com.ezscrum.task.adapter.in.web.bean.PartnerRestBean;
-import com.ezscrum.unplanned.application.service.UnplannedService.UnplannedDto;
+import com.ezscrum.unplanned.application.dto.UnplannedDto;
 import com.ezscrum.unplanned.domain.enums.UnplannedStatus;
 
 public record UnplannedRestBean(

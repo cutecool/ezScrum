@@ -17,7 +17,7 @@ import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RestController;
 
 import com.ezscrum.retrospective.adapter.in.web.bean.RetrospectiveRestBean;
-import com.ezscrum.retrospective.application.service.RetrospectiveService.RetrospectiveDto;
+import com.ezscrum.retrospective.application.dto.RetrospectiveDto;
 import com.ezscrum.retrospective.application.usecase.CreateRetrospectiveUseCase;
 import com.ezscrum.retrospective.application.usecase.DeleteRetrospectiveUseCase;
 import com.ezscrum.retrospective.application.usecase.GetRetrospectiveUseCase;

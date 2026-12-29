@@ -1,21 +1,67 @@
 package com.ezscrum.sprint.application.usecase;
 
+import org.springframework.transaction.annotation.Transactional;
 
-import com.ezscrum.sprint.application.service.SprintService.SprintDto;
-import com.ezscrum.sprint.application.service.SprintService;
+import com.ezscrum.release.adapter.out.persistence.ReleaseDao;
 import com.ezscrum.shared.application.usecase.ResultOutput;
 import com.ezscrum.shared.application.usecase.UsecaseException;
+import com.ezscrum.sprint.adapter.out.persistence.SprintDao;
+import com.ezscrum.sprint.application.dto.SprintDto;
+import com.ezscrum.sprint.application.support.SprintSupport;
+import com.ezscrum.sprint.domain.model.SprintObject;
+import com.ezscrum.story.adapter.out.persistence.StoryDao;
+import com.ezscrum.task.adapter.out.persistence.TaskDao;
 
 public class UpdateSprintUseCaseImpl implements UpdateSprintUseCase {
 
-    private final SprintService sprintService;
+    private final SprintDao sprintDao;
+    private final ReleaseDao releaseDao;
+    private final StoryDao storyDao;
+    private final TaskDao taskDao;
 
-    public UpdateSprintUseCaseImpl(SprintService sprintService) {
-        this.sprintService = sprintService;
+    public UpdateSprintUseCaseImpl(SprintDao sprintDao, ReleaseDao releaseDao, StoryDao storyDao, TaskDao taskDao) {
+        this.sprintDao = sprintDao;
+        this.releaseDao = releaseDao;
+        this.storyDao = storyDao;
+        this.taskDao = taskDao;
     }
 
     @Override
+    @Transactional
     public void execute(Input input, ResultOutput<SprintDto> output) throws UsecaseException {
-        output.setResult(sprintService.updateSprint(input.projectId(), input.sprintId(), input.goal(), input.interval(), input.members(), input.availableHours(), input.focusFactor(), input.startDate(), input.endDate(), input.demoDate(), input.demoPlace(), input.dailyInfo()));
+        SprintObject existing = SprintSupport.requireSprint(sprintDao, input.projectId(), input.sprintId());
+        if (input.goal() != null) {
+            existing.setGoal(input.goal().trim());
+        }
+        if (input.interval() != null) {
+            existing.setInterval(input.interval());
+        }
+        if (input.members() != null) {
+            existing.setMembers(input.members());
+        }
+        if (input.availableHours() != null) {
+            existing.setAvailableHours(input.availableHours());
+        }
+        if (input.focusFactor() != null) {
+            existing.setFocusFactor(input.focusFactor());
+        }
+        if (input.startDate() != null && !input.startDate().isBlank()) {
+            existing.setStartDate(SprintSupport.parseDateOrDefault(input.startDate(), existing.getStartDate()));
+        }
+        if (input.endDate() != null && !input.endDate().isBlank()) {
+            existing.setEndDate(SprintSupport.parseDateOrDefault(input.endDate(), existing.getEndDate()));
+        }
+        if (input.demoDate() != null && !input.demoDate().isBlank()) {
+            existing.setDemoDate(SprintSupport.parseDateOrDefault(input.demoDate(), existing.getDemoDate()));
+        }
+        if (input.demoPlace() != null) {
+            existing.setDemoPlace(input.demoPlace().trim());
+        }
+        if (input.dailyInfo() != null) {
+            existing.setDailyInfo(input.dailyInfo().trim());
+        }
+        sprintDao.update(existing);
+        SprintObject updated = SprintSupport.requireSprint(sprintDao, input.projectId(), input.sprintId());
+        output.setResult(SprintSupport.toDetailedDto(input.projectId(), updated, releaseDao, storyDao, taskDao));
     }
 }

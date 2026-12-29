@@ -4,7 +4,7 @@ import com.fasterxml.jackson.annotation.JsonProperty;
 
 import java.util.List;
 
-import com.ezscrum.task.application.service.TaskService.TaskDto;
+import com.ezscrum.task.application.dto.TaskDto;
 import com.ezscrum.task.domain.enums.TaskStatus;
 
 public record TaskRestBean(

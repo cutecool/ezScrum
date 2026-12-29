@@ -1,21 +1,27 @@
 package com.ezscrum.task.application.usecase;
 
+import java.util.List;
 
-import com.ezscrum.task.application.service.TaskService.TaskDto;
-import com.ezscrum.task.application.service.TaskService;
+import org.springframework.transaction.annotation.Transactional;
+
 import com.ezscrum.shared.application.usecase.ResultOutput;
 import com.ezscrum.shared.application.usecase.UsecaseException;
+import com.ezscrum.task.application.dto.TaskDto;
+import com.ezscrum.task.domain.enums.TaskStatus;
 
 public class ResetTaskUseCaseImpl implements ResetTaskUseCase {
 
-    private final TaskService taskService;
+    private final UpdateTaskUseCase updateTaskUseCase;
 
-    public ResetTaskUseCaseImpl(TaskService taskService) {
-        this.taskService = taskService;
+    public ResetTaskUseCaseImpl(UpdateTaskUseCase updateTaskUseCase) {
+        this.updateTaskUseCase = updateTaskUseCase;
     }
 
     @Override
+    @Transactional
     public void execute(Input input, ResultOutput<TaskDto> output) throws UsecaseException {
-        output.setResult(taskService.resetTask(input.projectId(), input.taskId(), input.notes(), input.actingAccountId()));
+        updateTaskUseCase.execute(new UpdateTaskUseCase.Input(
+                input.projectId(), input.taskId(), null, 0L, null, null, null,
+                TaskStatus.UNCHECK, input.notes(), null, false, List.of(), input.actingAccountId()), output);
     }
 }

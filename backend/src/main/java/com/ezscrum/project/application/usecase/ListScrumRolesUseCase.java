@@ -1,7 +1,7 @@
 package com.ezscrum.project.application.usecase;
 
 import java.util.List;
-import com.ezscrum.project.application.service.ProjectService.ScrumRoleDto;
+import com.ezscrum.project.application.dto.ScrumRoleDto;
 import com.ezscrum.shared.application.usecase.ResultOutput;
 import com.ezscrum.shared.application.usecase.Usecase;
 import com.ezscrum.shared.application.usecase.UsecaseException;

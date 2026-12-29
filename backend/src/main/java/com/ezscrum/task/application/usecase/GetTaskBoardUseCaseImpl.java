@@ -7,50 +7,66 @@ import java.util.Map;
 
 import org.springframework.transaction.annotation.Transactional;
 
+import com.ezscrum.account.adapter.out.persistence.AccountDao;
 import com.ezscrum.account.domain.model.AccountObject;
-import com.ezscrum.project.application.service.ProjectService;
-import com.ezscrum.project.application.service.ProjectService.ProjectMemberDto;
+import com.ezscrum.history.adapter.out.persistence.HistoryDao;
+import com.ezscrum.project.application.dto.ProjectMemberDto;
+import com.ezscrum.project.application.usecase.ListProjectWorkersUseCase;
 import com.ezscrum.shared.application.usecase.ResultOutput;
 import com.ezscrum.shared.application.usecase.UsecaseException;
 import com.ezscrum.shared.domain.exception.DaoCheckException;
-import com.ezscrum.sprint.application.service.SprintService;
-import com.ezscrum.sprint.application.service.SprintService.SprintDto;
-import com.ezscrum.story.application.service.StoryService;
-import com.ezscrum.story.application.service.StoryService.StoryDto;
+import com.ezscrum.sprint.application.dto.SprintDto;
+import com.ezscrum.sprint.application.usecase.GetCurrentSprintUseCase;
+import com.ezscrum.sprint.application.usecase.GetSprintUseCase;
+import com.ezscrum.story.application.dto.StoryDto;
+import com.ezscrum.story.application.usecase.ListStoriesUseCase;
 import com.ezscrum.task.adapter.out.persistence.TaskDao;
-import com.ezscrum.task.application.service.TaskService;
-import com.ezscrum.task.application.service.TaskService.TaskDto;
+import com.ezscrum.task.application.dto.TaskDto;
+import com.ezscrum.task.application.support.TaskSupport;
 import com.ezscrum.task.domain.enums.TaskStatus;
 import com.ezscrum.task.domain.model.TaskObject;
 
 public class GetTaskBoardUseCaseImpl implements GetTaskBoardUseCase {
 
-    private final SprintService sprintService;
-    private final StoryService storyService;
-    private final TaskService taskService;
+    private final GetSprintUseCase getSprintUseCase;
+    private final GetCurrentSprintUseCase getCurrentSprintUseCase;
+    private final ListStoriesUseCase listStoriesUseCase;
+    private final ListProjectWorkersUseCase listProjectWorkersUseCase;
     private final TaskDao taskDao;
-    private final ProjectService projectService;
+    private final AccountDao accountDao;
+    private final HistoryDao historyDao;
 
-    public GetTaskBoardUseCaseImpl(SprintService sprintService,
-                                   StoryService storyService,
-                                   TaskService taskService,
+    public GetTaskBoardUseCaseImpl(GetSprintUseCase getSprintUseCase,
+                                   GetCurrentSprintUseCase getCurrentSprintUseCase,
+                                   ListStoriesUseCase listStoriesUseCase,
+                                   ListProjectWorkersUseCase listProjectWorkersUseCase,
                                    TaskDao taskDao,
-                                   ProjectService projectService) {
-        this.sprintService = sprintService;
-        this.storyService = storyService;
-        this.taskService = taskService;
+                                   AccountDao accountDao,
+                                   HistoryDao historyDao) {
+        this.getSprintUseCase = getSprintUseCase;
+        this.getCurrentSprintUseCase = getCurrentSprintUseCase;
+        this.listStoriesUseCase = listStoriesUseCase;
+        this.listProjectWorkersUseCase = listProjectWorkersUseCase;
         this.taskDao = taskDao;
-        this.projectService = projectService;
+        this.accountDao = accountDao;
+        this.historyDao = historyDao;
     }
 
     @Override
     @Transactional(readOnly = true)
     public void execute(Input input, ResultOutput<TaskBoardResponse> output) throws UsecaseException {
-        SprintDto sprint = (input.sprintId() != null && input.sprintId() > 0)
-                ? sprintService.getSprint(input.projectId(), input.sprintId())
-                : sprintService.getCurrentOrLatestSprint(input.projectId());
+        ResultOutput<SprintDto> sprintOut = new ResultOutput<>();
+        if (input.sprintId() != null && input.sprintId() > 0) {
+            getSprintUseCase.execute(new GetSprintUseCase.Input(input.projectId(), input.sprintId()), sprintOut);
+        } else {
+            getCurrentSprintUseCase.execute(new GetCurrentSprintUseCase.Input(input.projectId()), sprintOut);
+        }
+        SprintDto sprint = sprintOut.getResult();
 
-        List<StoryDto> stories = storyService.listStories(input.projectId(), sprint.id(), false);
+        ResultOutput<List<StoryDto>> storiesOut = new ResultOutput<>();
+        listStoriesUseCase.execute(new ListStoriesUseCase.Input(input.projectId(), sprint.id(), false), storiesOut);
+        List<StoryDto> stories = storiesOut.getResult();
+
         Map<Long, AccountObject> accountCache = new HashMap<>();
         List<StoryBoardRow> rows = new ArrayList<>();
 
@@ -60,7 +76,7 @@ public class GetTaskBoardUseCaseImpl implements GetTaskBoardUseCase {
             List<TaskDto> done = new ArrayList<>();
             try {
                 for (TaskObject t : taskDao.getTasksByStoryId(story.id())) {
-                    TaskDto dto = taskService.toDto(t, accountCache);
+                    TaskDto dto = TaskSupport.toDto(taskDao, accountDao, historyDao, t, accountCache);
                     if (input.handlerId() != null && input.handlerId() > 0 && !matchesHandler(dto, input.handlerId())) {
                         continue;
                     }
@@ -78,8 +94,9 @@ public class GetTaskBoardUseCaseImpl implements GetTaskBoardUseCase {
             rows.add(new StoryBoardRow(story, notCheckedOut, checkedOut, done));
         }
 
-        List<ProjectMemberDto> handlers = projectService.listWorkers(input.projectId());
-        output.setResult(new TaskBoardResponse(sprint, handlers, rows));
+        ResultOutput<List<ProjectMemberDto>> handlersOut = new ResultOutput<>();
+        listProjectWorkersUseCase.execute(new ListProjectWorkersUseCase.Input(input.projectId()), handlersOut);
+        output.setResult(new TaskBoardResponse(sprint, handlersOut.getResult(), rows));
     }
 
     private static boolean matchesHandler(TaskDto task, long handlerId) {

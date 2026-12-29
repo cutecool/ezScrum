@@ -23,7 +23,7 @@ import com.ezscrum.shared.application.usecase.ResultOutput;
 import com.ezscrum.shared.application.usecase.UsecaseException;
 import com.ezscrum.shared.application.usecase.VoidOutput;
 import com.ezscrum.story.adapter.in.web.bean.StoryRestBean;
-import com.ezscrum.story.application.service.StoryService.StoryDto;
+import com.ezscrum.story.application.dto.StoryDto;
 import com.ezscrum.story.application.usecase.AddStoryTagUseCase;
 import com.ezscrum.story.application.usecase.CreateStoryUseCase;
 import com.ezscrum.story.application.usecase.DeleteStoryUseCase;

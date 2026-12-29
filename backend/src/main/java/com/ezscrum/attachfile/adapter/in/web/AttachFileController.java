@@ -22,8 +22,8 @@ import org.springframework.web.bind.annotation.RestController;
 import org.springframework.web.multipart.MultipartFile;
 
 import com.ezscrum.attachfile.adapter.in.web.bean.AttachFileRestBean;
-import com.ezscrum.attachfile.application.service.AttachFileService.AttachFileDownload;
-import com.ezscrum.attachfile.application.service.AttachFileService.AttachFileDto;
+import com.ezscrum.attachfile.application.dto.AttachFileDownload;
+import com.ezscrum.attachfile.application.dto.AttachFileDto;
 import com.ezscrum.attachfile.application.usecase.DeleteAttachFileUseCase;
 import com.ezscrum.attachfile.application.usecase.DownloadAttachFileUseCase;
 import com.ezscrum.attachfile.application.usecase.ListAttachFilesUseCase;

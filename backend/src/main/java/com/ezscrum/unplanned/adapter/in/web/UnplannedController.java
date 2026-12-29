@@ -21,7 +21,7 @@ import com.ezscrum.shared.application.usecase.ResultOutput;
 import com.ezscrum.shared.application.usecase.UsecaseException;
 import com.ezscrum.shared.application.usecase.VoidOutput;
 import com.ezscrum.unplanned.adapter.in.web.bean.UnplannedRestBean;
-import com.ezscrum.unplanned.application.service.UnplannedService.UnplannedDto;
+import com.ezscrum.unplanned.application.dto.UnplannedDto;
 import com.ezscrum.unplanned.application.usecase.CreateUnplannedUseCase;
 import com.ezscrum.unplanned.application.usecase.DeleteUnplannedUseCase;
 import com.ezscrum.unplanned.application.usecase.GetUnplannedUseCase;

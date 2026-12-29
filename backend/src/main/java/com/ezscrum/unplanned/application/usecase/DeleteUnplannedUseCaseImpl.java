@@ -1,20 +1,24 @@
 package com.ezscrum.unplanned.application.usecase;
 
+import org.springframework.transaction.annotation.Transactional;
 
-import com.ezscrum.unplanned.application.service.UnplannedService;
-import com.ezscrum.shared.application.usecase.VoidOutput;
 import com.ezscrum.shared.application.usecase.UsecaseException;
+import com.ezscrum.shared.application.usecase.VoidOutput;
+import com.ezscrum.unplanned.adapter.out.persistence.UnplannedDao;
+import com.ezscrum.unplanned.application.support.UnplannedSupport;
 
 public class DeleteUnplannedUseCaseImpl implements DeleteUnplannedUseCase {
 
-    private final UnplannedService unplannedService;
+    private final UnplannedDao unplannedDao;
 
-    public DeleteUnplannedUseCaseImpl(UnplannedService unplannedService) {
-        this.unplannedService = unplannedService;
+    public DeleteUnplannedUseCaseImpl(UnplannedDao unplannedDao) {
+        this.unplannedDao = unplannedDao;
     }
 
     @Override
+    @Transactional
     public void execute(Input input, VoidOutput output) throws UsecaseException {
-        unplannedService.deleteUnplanned(input.projectId(), input.unplannedId());
+        UnplannedSupport.requireUnplanned(unplannedDao, input.projectId(), input.unplannedId());
+        unplannedDao.delete(input.unplannedId());
     }
 }

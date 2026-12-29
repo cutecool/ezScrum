@@ -1,6 +1,6 @@
 package com.ezscrum.report.application.usecase;
 
-import com.ezscrum.report.application.service.ReportService.ScheduleReportDto;
+import com.ezscrum.report.application.dto.ScheduleReportDto;
 import com.ezscrum.shared.application.usecase.ResultOutput;
 import com.ezscrum.shared.application.usecase.Usecase;
 import com.ezscrum.shared.application.usecase.UsecaseException;

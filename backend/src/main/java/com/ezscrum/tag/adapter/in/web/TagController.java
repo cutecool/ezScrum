@@ -20,7 +20,7 @@ import com.ezscrum.shared.application.usecase.ResultOutput;
 import com.ezscrum.shared.application.usecase.UsecaseException;
 import com.ezscrum.shared.application.usecase.VoidOutput;
 import com.ezscrum.tag.adapter.in.web.bean.TagRestBean;
-import com.ezscrum.tag.application.service.TagService.TagDto;
+import com.ezscrum.tag.application.dto.TagDto;
 import com.ezscrum.tag.application.usecase.CreateTagUseCase;
 import com.ezscrum.tag.application.usecase.DeleteTagUseCase;
 import com.ezscrum.tag.application.usecase.ListTagsUseCase;

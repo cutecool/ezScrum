@@ -2,7 +2,7 @@ package com.ezscrum.history.adapter.in.web.bean;
 
 import com.fasterxml.jackson.annotation.JsonProperty;
 
-import com.ezscrum.history.application.service.HistoryService.HistoryDto;
+import com.ezscrum.history.application.dto.HistoryDto;
 import com.ezscrum.history.domain.enums.HistoryType;
 import com.ezscrum.shared.domain.enums.IssueType;
 

@@ -2,7 +2,7 @@ package com.ezscrum.project.adapter.in.web.bean;
 
 import com.fasterxml.jackson.annotation.JsonProperty;
 
-import com.ezscrum.project.application.service.ProjectService.ProjectDto;
+import com.ezscrum.project.application.dto.ProjectDto;
 
 public record ProjectRestBean(
         @JsonProperty("Id") long id,

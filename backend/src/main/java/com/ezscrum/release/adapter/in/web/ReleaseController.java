@@ -16,7 +16,7 @@ import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
 
 import com.ezscrum.release.adapter.in.web.bean.ReleaseRestBean;
-import com.ezscrum.release.application.service.ReleaseService.ReleaseDto;
+import com.ezscrum.release.application.dto.ReleaseDto;
 import com.ezscrum.release.application.usecase.CreateReleaseUseCase;
 import com.ezscrum.release.application.usecase.DeleteReleaseUseCase;
 import com.ezscrum.release.application.usecase.GetReleaseUseCase;
@@ -28,7 +28,7 @@ import com.ezscrum.shared.application.usecase.ResultOutput;
 import com.ezscrum.shared.application.usecase.UsecaseException;
 import com.ezscrum.shared.application.usecase.VoidOutput;
 import com.ezscrum.story.adapter.in.web.bean.StoryRestBean;
-import com.ezscrum.story.application.service.StoryService.StoryDto;
+import com.ezscrum.story.application.dto.StoryDto;
 
 import io.swagger.v3.oas.annotations.tags.Tag;
 import jakarta.validation.Valid;

@@ -9,15 +9,15 @@ import org.springframework.transaction.annotation.Transactional;
 import com.ezscrum.shared.application.usecase.ResultOutput;
 import com.ezscrum.shared.application.usecase.UsecaseException;
 import com.ezscrum.shared.application.usecase.exception.InvalidInputException;
-import com.ezscrum.story.application.service.StoryService;
-import com.ezscrum.story.application.service.StoryService.StoryDto;
+import com.ezscrum.story.application.dto.StoryDto;
+import com.ezscrum.story.application.usecase.CreateStoryUseCase;
 
 public class ImportStoriesCsvUseCaseImpl implements ImportStoriesCsvUseCase {
 
-    private final StoryService storyService;
+    private final CreateStoryUseCase createStoryUseCase;
 
-    public ImportStoriesCsvUseCaseImpl(StoryService storyService) {
-        this.storyService = storyService;
+    public ImportStoriesCsvUseCaseImpl(CreateStoryUseCase createStoryUseCase) {
+        this.createStoryUseCase = createStoryUseCase;
     }
 
     @Override
@@ -50,8 +50,11 @@ public class ImportStoriesCsvUseCaseImpl implements ImportStoriesCsvUseCase {
             int value = cols.size() > 3 ? parseIntOr(cols.get(3), 0) : 0;
             String notes = cols.size() > 4 ? cols.get(4) : "";
             String howToDemo = cols.size() > 5 ? cols.get(5) : "";
-            created.add(storyService.createStory(input.projectId(), name, estimate, importance, value,
-                    notes, howToDemo, null, null, input.actingAccountId()));
+            ResultOutput<StoryDto> storyOut = new ResultOutput<>();
+            createStoryUseCase.execute(new CreateStoryUseCase.Input(
+                    input.projectId(), name, estimate, importance, value,
+                    notes, howToDemo, null, null, input.actingAccountId()), storyOut);
+            created.add(storyOut.getResult());
         }
         output.setResult(new ImportStoriesResponse(created.size(), created));
     }

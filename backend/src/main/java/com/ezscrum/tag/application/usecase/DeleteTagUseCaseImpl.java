@@ -1,20 +1,24 @@
 package com.ezscrum.tag.application.usecase;
 
+import org.springframework.transaction.annotation.Transactional;
 
-import com.ezscrum.tag.application.service.TagService;
-import com.ezscrum.shared.application.usecase.VoidOutput;
 import com.ezscrum.shared.application.usecase.UsecaseException;
+import com.ezscrum.shared.application.usecase.VoidOutput;
+import com.ezscrum.tag.adapter.out.persistence.TagDao;
+import com.ezscrum.tag.application.support.TagSupport;
 
 public class DeleteTagUseCaseImpl implements DeleteTagUseCase {
 
-    private final TagService tagService;
+    private final TagDao tagDao;
 
-    public DeleteTagUseCaseImpl(TagService tagService) {
-        this.tagService = tagService;
+    public DeleteTagUseCaseImpl(TagDao tagDao) {
+        this.tagDao = tagDao;
     }
 
     @Override
+    @Transactional
     public void execute(Input input, VoidOutput output) throws UsecaseException {
-        tagService.deleteTag(input.projectId(), input.tagId());
+        TagSupport.requireTag(tagDao, input.projectId(), input.tagId());
+        tagDao.delete(input.tagId());
     }
 }

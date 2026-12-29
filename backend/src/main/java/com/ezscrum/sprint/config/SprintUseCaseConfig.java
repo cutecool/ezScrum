@@ -3,7 +3,9 @@ package com.ezscrum.sprint.config;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
 
-import com.ezscrum.sprint.application.service.SprintService;
+import com.ezscrum.project.adapter.out.persistence.ProjectDao;
+import com.ezscrum.release.adapter.out.persistence.ReleaseDao;
+import com.ezscrum.sprint.adapter.out.persistence.SprintDao;
 import com.ezscrum.sprint.application.usecase.AssignStoryToSprintUseCase;
 import com.ezscrum.sprint.application.usecase.AssignStoryToSprintUseCaseImpl;
 import com.ezscrum.sprint.application.usecase.CreateSprintUseCase;
@@ -22,52 +24,61 @@ import com.ezscrum.sprint.application.usecase.MoveSprintUseCase;
 import com.ezscrum.sprint.application.usecase.MoveSprintUseCaseImpl;
 import com.ezscrum.sprint.application.usecase.UpdateSprintUseCase;
 import com.ezscrum.sprint.application.usecase.UpdateSprintUseCaseImpl;
+import com.ezscrum.story.adapter.out.persistence.StoryDao;
+import com.ezscrum.story.application.usecase.UpdateStoryUseCase;
+import com.ezscrum.task.adapter.out.persistence.TaskDao;
 
 @Configuration(proxyBeanMethods = false)
 public class SprintUseCaseConfig {
 
     @Bean
-    public AssignStoryToSprintUseCase assignStoryToSprintUseCase(SprintService sprintService) {
-        return new AssignStoryToSprintUseCaseImpl(sprintService);
+    public AssignStoryToSprintUseCase assignStoryToSprintUseCase(SprintDao sprintDao,
+                                                                 UpdateStoryUseCase updateStoryUseCase) {
+        return new AssignStoryToSprintUseCaseImpl(sprintDao, updateStoryUseCase);
     }
 
     @Bean
-    public CreateSprintUseCase createSprintUseCase(SprintService sprintService) {
-        return new CreateSprintUseCaseImpl(sprintService);
+    public CreateSprintUseCase createSprintUseCase(SprintDao sprintDao, ReleaseDao releaseDao,
+                                                   StoryDao storyDao, TaskDao taskDao, ProjectDao projectDao) {
+        return new CreateSprintUseCaseImpl(sprintDao, releaseDao, storyDao, taskDao, projectDao);
     }
 
     @Bean
-    public DeleteSprintUseCase deleteSprintUseCase(SprintService sprintService) {
-        return new DeleteSprintUseCaseImpl(sprintService);
+    public DeleteSprintUseCase deleteSprintUseCase(SprintDao sprintDao) {
+        return new DeleteSprintUseCaseImpl(sprintDao);
     }
 
     @Bean
-    public DropStoryFromSprintUseCase dropStoryFromSprintUseCase(SprintService sprintService) {
-        return new DropStoryFromSprintUseCaseImpl(sprintService);
+    public DropStoryFromSprintUseCase dropStoryFromSprintUseCase(SprintDao sprintDao,
+                                                                 UpdateStoryUseCase updateStoryUseCase) {
+        return new DropStoryFromSprintUseCaseImpl(sprintDao, updateStoryUseCase);
     }
 
     @Bean
-    public GetCurrentSprintUseCase getCurrentSprintUseCase(SprintService sprintService) {
-        return new GetCurrentSprintUseCaseImpl(sprintService);
+    public GetCurrentSprintUseCase getCurrentSprintUseCase(SprintDao sprintDao, ReleaseDao releaseDao,
+                                                           StoryDao storyDao, TaskDao taskDao, ProjectDao projectDao) {
+        return new GetCurrentSprintUseCaseImpl(sprintDao, releaseDao, storyDao, taskDao, projectDao);
     }
 
     @Bean
-    public GetSprintUseCase getSprintUseCase(SprintService sprintService) {
-        return new GetSprintUseCaseImpl(sprintService);
+    public GetSprintUseCase getSprintUseCase(SprintDao sprintDao, ReleaseDao releaseDao,
+                                             StoryDao storyDao, TaskDao taskDao) {
+        return new GetSprintUseCaseImpl(sprintDao, releaseDao, storyDao, taskDao);
     }
 
     @Bean
-    public ListSprintsUseCase listSprintsUseCase(SprintService sprintService) {
-        return new ListSprintsUseCaseImpl(sprintService);
+    public ListSprintsUseCase listSprintsUseCase(SprintDao sprintDao, ReleaseDao releaseDao, ProjectDao projectDao) {
+        return new ListSprintsUseCaseImpl(sprintDao, releaseDao, projectDao);
     }
 
     @Bean
-    public MoveSprintUseCase moveSprintUseCase(SprintService sprintService) {
-        return new MoveSprintUseCaseImpl(sprintService);
+    public MoveSprintUseCase moveSprintUseCase(SprintDao sprintDao, ReleaseDao releaseDao, ProjectDao projectDao) {
+        return new MoveSprintUseCaseImpl(sprintDao, releaseDao, projectDao);
     }
 
     @Bean
-    public UpdateSprintUseCase updateSprintUseCase(SprintService sprintService) {
-        return new UpdateSprintUseCaseImpl(sprintService);
+    public UpdateSprintUseCase updateSprintUseCase(SprintDao sprintDao, ReleaseDao releaseDao,
+                                                   StoryDao storyDao, TaskDao taskDao) {
+        return new UpdateSprintUseCaseImpl(sprintDao, releaseDao, storyDao, taskDao);
     }
 }

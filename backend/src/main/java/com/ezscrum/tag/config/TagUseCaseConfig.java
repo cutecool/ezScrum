@@ -3,7 +3,8 @@ package com.ezscrum.tag.config;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
 
-import com.ezscrum.tag.application.service.TagService;
+import com.ezscrum.project.adapter.out.persistence.ProjectDao;
+import com.ezscrum.tag.adapter.out.persistence.TagDao;
 import com.ezscrum.tag.application.usecase.CreateTagUseCase;
 import com.ezscrum.tag.application.usecase.CreateTagUseCaseImpl;
 import com.ezscrum.tag.application.usecase.DeleteTagUseCase;
@@ -17,22 +18,22 @@ import com.ezscrum.tag.application.usecase.UpdateTagUseCaseImpl;
 public class TagUseCaseConfig {
 
     @Bean
-    public CreateTagUseCase createTagUseCase(TagService tagService) {
-        return new CreateTagUseCaseImpl(tagService);
+    public CreateTagUseCase createTagUseCase(TagDao tagDao, ProjectDao projectDao) {
+        return new CreateTagUseCaseImpl(tagDao, projectDao);
     }
 
     @Bean
-    public DeleteTagUseCase deleteTagUseCase(TagService tagService) {
-        return new DeleteTagUseCaseImpl(tagService);
+    public DeleteTagUseCase deleteTagUseCase(TagDao tagDao) {
+        return new DeleteTagUseCaseImpl(tagDao);
     }
 
     @Bean
-    public ListTagsUseCase listTagsUseCase(TagService tagService) {
-        return new ListTagsUseCaseImpl(tagService);
+    public ListTagsUseCase listTagsUseCase(TagDao tagDao, ProjectDao projectDao) {
+        return new ListTagsUseCaseImpl(tagDao, projectDao);
     }
 
     @Bean
-    public UpdateTagUseCase updateTagUseCase(TagService tagService) {
-        return new UpdateTagUseCaseImpl(tagService);
+    public UpdateTagUseCase updateTagUseCase(TagDao tagDao) {
+        return new UpdateTagUseCaseImpl(tagDao);
     }
 }

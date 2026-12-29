@@ -4,7 +4,7 @@ import com.fasterxml.jackson.annotation.JsonProperty;
 
 import java.util.List;
 
-import com.ezscrum.account.application.service.AccountService.AccountDto;
+import com.ezscrum.account.application.dto.AccountDto;
 
 public record AccountRestBean(
         @JsonProperty("Id") long id,

@@ -3,7 +3,7 @@ package com.ezscrum.account.config;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
 
-import com.ezscrum.account.application.service.AccountService;
+import com.ezscrum.account.adapter.out.persistence.AccountDao;
 import com.ezscrum.account.application.usecase.AssignAccountProjectRoleUseCase;
 import com.ezscrum.account.application.usecase.AssignAccountProjectRoleUseCaseImpl;
 import com.ezscrum.account.application.usecase.ChangeOwnPasswordUseCase;
@@ -22,52 +22,53 @@ import com.ezscrum.account.application.usecase.SetSystemAdminUseCase;
 import com.ezscrum.account.application.usecase.SetSystemAdminUseCaseImpl;
 import com.ezscrum.account.application.usecase.UpdateAccountUseCase;
 import com.ezscrum.account.application.usecase.UpdateAccountUseCaseImpl;
+import com.ezscrum.project.adapter.out.persistence.ProjectDao;
 
 @Configuration(proxyBeanMethods = false)
 public class AccountUseCaseConfig {
 
     @Bean
-    public AssignAccountProjectRoleUseCase assignAccountProjectRoleUseCase(AccountService accountService) {
-        return new AssignAccountProjectRoleUseCaseImpl(accountService);
+    public AssignAccountProjectRoleUseCase assignAccountProjectRoleUseCase(AccountDao accountDao, ProjectDao projectDao) {
+        return new AssignAccountProjectRoleUseCaseImpl(accountDao, projectDao);
     }
 
     @Bean
-    public ChangeOwnPasswordUseCase changeOwnPasswordUseCase(AccountService accountService) {
-        return new ChangeOwnPasswordUseCaseImpl(accountService);
+    public ChangeOwnPasswordUseCase changeOwnPasswordUseCase(AccountDao accountDao) {
+        return new ChangeOwnPasswordUseCaseImpl(accountDao);
     }
 
     @Bean
-    public CreateAccountUseCase createAccountUseCase(AccountService accountService) {
-        return new CreateAccountUseCaseImpl(accountService);
+    public CreateAccountUseCase createAccountUseCase(AccountDao accountDao, ProjectDao projectDao) {
+        return new CreateAccountUseCaseImpl(accountDao, projectDao);
     }
 
     @Bean
-    public DeleteAccountUseCase deleteAccountUseCase(AccountService accountService) {
-        return new DeleteAccountUseCaseImpl(accountService);
+    public DeleteAccountUseCase deleteAccountUseCase(AccountDao accountDao) {
+        return new DeleteAccountUseCaseImpl(accountDao);
     }
 
     @Bean
-    public GetAccountUseCase getAccountUseCase(AccountService accountService) {
-        return new GetAccountUseCaseImpl(accountService);
+    public GetAccountUseCase getAccountUseCase(AccountDao accountDao, ProjectDao projectDao) {
+        return new GetAccountUseCaseImpl(accountDao, projectDao);
     }
 
     @Bean
-    public ListAccountsUseCase listAccountsUseCase(AccountService accountService) {
-        return new ListAccountsUseCaseImpl(accountService);
+    public ListAccountsUseCase listAccountsUseCase(AccountDao accountDao, ProjectDao projectDao) {
+        return new ListAccountsUseCaseImpl(accountDao, projectDao);
     }
 
     @Bean
-    public RemoveAccountProjectRoleUseCase removeAccountProjectRoleUseCase(AccountService accountService) {
-        return new RemoveAccountProjectRoleUseCaseImpl(accountService);
+    public RemoveAccountProjectRoleUseCase removeAccountProjectRoleUseCase(AccountDao accountDao, ProjectDao projectDao) {
+        return new RemoveAccountProjectRoleUseCaseImpl(accountDao, projectDao);
     }
 
     @Bean
-    public SetSystemAdminUseCase setSystemAdminUseCase(AccountService accountService) {
-        return new SetSystemAdminUseCaseImpl(accountService);
+    public SetSystemAdminUseCase setSystemAdminUseCase(AccountDao accountDao, ProjectDao projectDao) {
+        return new SetSystemAdminUseCaseImpl(accountDao, projectDao);
     }
 
     @Bean
-    public UpdateAccountUseCase updateAccountUseCase(AccountService accountService) {
-        return new UpdateAccountUseCaseImpl(accountService);
+    public UpdateAccountUseCase updateAccountUseCase(AccountDao accountDao, ProjectDao projectDao) {
+        return new UpdateAccountUseCaseImpl(accountDao, projectDao);
     }
 }

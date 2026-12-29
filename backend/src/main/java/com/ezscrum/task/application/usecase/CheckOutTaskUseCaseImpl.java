@@ -1,22 +1,25 @@
 package com.ezscrum.task.application.usecase;
 
+import org.springframework.transaction.annotation.Transactional;
 
-import java.util.List;
-import com.ezscrum.task.application.service.TaskService.TaskDto;
-import com.ezscrum.task.application.service.TaskService;
 import com.ezscrum.shared.application.usecase.ResultOutput;
 import com.ezscrum.shared.application.usecase.UsecaseException;
+import com.ezscrum.task.application.dto.TaskDto;
+import com.ezscrum.task.domain.enums.TaskStatus;
 
 public class CheckOutTaskUseCaseImpl implements CheckOutTaskUseCase {
 
-    private final TaskService taskService;
+    private final UpdateTaskUseCase updateTaskUseCase;
 
-    public CheckOutTaskUseCaseImpl(TaskService taskService) {
-        this.taskService = taskService;
+    public CheckOutTaskUseCaseImpl(UpdateTaskUseCase updateTaskUseCase) {
+        this.updateTaskUseCase = updateTaskUseCase;
     }
 
     @Override
+    @Transactional
     public void execute(Input input, ResultOutput<TaskDto> output) throws UsecaseException {
-        output.setResult(taskService.checkOutTask(input.projectId(), input.taskId(), input.handlerId(), input.partnerIds(), input.notes(), input.actingAccountId()));
+        updateTaskUseCase.execute(new UpdateTaskUseCase.Input(
+                input.projectId(), input.taskId(), null, input.handlerId(), null, null, null,
+                TaskStatus.CHECKOUT, input.notes(), null, false, input.partnerIds(), input.actingAccountId()), output);
     }
 }

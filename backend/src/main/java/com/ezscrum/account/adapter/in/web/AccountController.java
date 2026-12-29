@@ -18,7 +18,7 @@ import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RestController;
 
 import com.ezscrum.account.adapter.in.web.bean.AccountRestBean;
-import com.ezscrum.account.application.service.AccountService.AccountDto;
+import com.ezscrum.account.application.dto.AccountDto;
 import com.ezscrum.account.application.usecase.AssignAccountProjectRoleUseCase;
 import com.ezscrum.account.application.usecase.CreateAccountUseCase;
 import com.ezscrum.account.application.usecase.DeleteAccountUseCase;

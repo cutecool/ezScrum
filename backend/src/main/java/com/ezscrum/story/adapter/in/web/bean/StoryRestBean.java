@@ -5,7 +5,7 @@ import com.fasterxml.jackson.annotation.JsonProperty;
 import java.util.List;
 
 import com.ezscrum.attachfile.adapter.in.web.bean.AttachFileRestBean;
-import com.ezscrum.story.application.service.StoryService.StoryDto;
+import com.ezscrum.story.application.dto.StoryDto;
 import com.ezscrum.tag.adapter.in.web.bean.TagRestBean;
 
 public record StoryRestBean(

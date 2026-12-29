@@ -11,7 +11,7 @@ import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RestController;
 
 import com.ezscrum.history.adapter.in.web.bean.HistoryRestBean;
-import com.ezscrum.history.application.service.HistoryService.HistoryDto;
+import com.ezscrum.history.application.dto.HistoryDto;
 import com.ezscrum.history.application.usecase.GetIssueHistoriesUseCase;
 import com.ezscrum.shared.adapter.in.web.response.ApiResponseRestBean;
 import com.ezscrum.shared.application.usecase.ResultOutput;

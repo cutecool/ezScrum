@@ -5,7 +5,7 @@ import java.util.List;
 import com.ezscrum.shared.application.usecase.ResultOutput;
 import com.ezscrum.shared.application.usecase.Usecase;
 import com.ezscrum.shared.application.usecase.UsecaseException;
-import com.ezscrum.story.application.service.StoryService.StoryDto;
+import com.ezscrum.story.application.dto.StoryDto;
 
 public interface ImportStoriesCsvUseCase
         extends Usecase<ImportStoriesCsvUseCase.Input, ResultOutput<ImportStoriesCsvUseCase.ImportStoriesResponse>, UsecaseException> {

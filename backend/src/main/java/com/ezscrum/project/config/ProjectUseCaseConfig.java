@@ -3,7 +3,8 @@ package com.ezscrum.project.config;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
 
-import com.ezscrum.project.application.service.ProjectService;
+import com.ezscrum.account.adapter.out.persistence.AccountDao;
+import com.ezscrum.project.adapter.out.persistence.ProjectDao;
 import com.ezscrum.project.application.usecase.AddProjectMemberUseCase;
 import com.ezscrum.project.application.usecase.AddProjectMemberUseCaseImpl;
 import com.ezscrum.project.application.usecase.CreateProjectUseCase;
@@ -33,62 +34,62 @@ import com.ezscrum.project.application.usecase.UpdateScrumRoleUseCaseImpl;
 public class ProjectUseCaseConfig {
 
     @Bean
-    public AddProjectMemberUseCase addProjectMemberUseCase(ProjectService projectService) {
-        return new AddProjectMemberUseCaseImpl(projectService);
+    public AddProjectMemberUseCase addProjectMemberUseCase(ProjectDao projectDao, AccountDao accountDao) {
+        return new AddProjectMemberUseCaseImpl(projectDao, accountDao);
     }
 
     @Bean
-    public CreateProjectUseCase createProjectUseCase(ProjectService projectService) {
-        return new CreateProjectUseCaseImpl(projectService);
+    public CreateProjectUseCase createProjectUseCase(ProjectDao projectDao) {
+        return new CreateProjectUseCaseImpl(projectDao);
     }
 
     @Bean
-    public DeleteProjectUseCase deleteProjectUseCase(ProjectService projectService) {
-        return new DeleteProjectUseCaseImpl(projectService);
+    public DeleteProjectUseCase deleteProjectUseCase(ProjectDao projectDao) {
+        return new DeleteProjectUseCaseImpl(projectDao);
     }
 
     @Bean
-    public GetProjectUseCase getProjectUseCase(ProjectService projectService) {
-        return new GetProjectUseCaseImpl(projectService);
+    public GetProjectUseCase getProjectUseCase(ProjectDao projectDao) {
+        return new GetProjectUseCaseImpl(projectDao);
     }
 
     @Bean
-    public ListAvailableAccountsUseCase listAvailableAccountsUseCase(ProjectService projectService) {
-        return new ListAvailableAccountsUseCaseImpl(projectService);
+    public ListAvailableAccountsUseCase listAvailableAccountsUseCase(ProjectDao projectDao, AccountDao accountDao) {
+        return new ListAvailableAccountsUseCaseImpl(projectDao, accountDao);
     }
 
     @Bean
-    public ListProjectMembersUseCase listProjectMembersUseCase(ProjectService projectService) {
-        return new ListProjectMembersUseCaseImpl(projectService);
+    public ListProjectMembersUseCase listProjectMembersUseCase(ProjectDao projectDao, AccountDao accountDao) {
+        return new ListProjectMembersUseCaseImpl(projectDao, accountDao);
     }
 
     @Bean
-    public ListProjectWorkersUseCase listProjectWorkersUseCase(ProjectService projectService) {
-        return new ListProjectWorkersUseCaseImpl(projectService);
+    public ListProjectWorkersUseCase listProjectWorkersUseCase(ProjectDao projectDao, AccountDao accountDao) {
+        return new ListProjectWorkersUseCaseImpl(projectDao, accountDao);
     }
 
     @Bean
-    public ListScrumRolesUseCase listScrumRolesUseCase(ProjectService projectService) {
-        return new ListScrumRolesUseCaseImpl(projectService);
+    public ListScrumRolesUseCase listScrumRolesUseCase(ProjectDao projectDao) {
+        return new ListScrumRolesUseCaseImpl(projectDao);
     }
 
     @Bean
-    public ListVisibleProjectsUseCase listVisibleProjectsUseCase(ProjectService projectService) {
-        return new ListVisibleProjectsUseCaseImpl(projectService);
+    public ListVisibleProjectsUseCase listVisibleProjectsUseCase(ProjectDao projectDao) {
+        return new ListVisibleProjectsUseCaseImpl(projectDao);
     }
 
     @Bean
-    public RemoveProjectMemberUseCase removeProjectMemberUseCase(ProjectService projectService) {
-        return new RemoveProjectMemberUseCaseImpl(projectService);
+    public RemoveProjectMemberUseCase removeProjectMemberUseCase(ProjectDao projectDao, AccountDao accountDao) {
+        return new RemoveProjectMemberUseCaseImpl(projectDao, accountDao);
     }
 
     @Bean
-    public UpdateProjectUseCase updateProjectUseCase(ProjectService projectService) {
-        return new UpdateProjectUseCaseImpl(projectService);
+    public UpdateProjectUseCase updateProjectUseCase(ProjectDao projectDao) {
+        return new UpdateProjectUseCaseImpl(projectDao);
     }
 
     @Bean
-    public UpdateScrumRoleUseCase updateScrumRoleUseCase(ProjectService projectService) {
-        return new UpdateScrumRoleUseCaseImpl(projectService);
+    public UpdateScrumRoleUseCase updateScrumRoleUseCase(ProjectDao projectDao) {
+        return new UpdateScrumRoleUseCaseImpl(projectDao);
     }
 }

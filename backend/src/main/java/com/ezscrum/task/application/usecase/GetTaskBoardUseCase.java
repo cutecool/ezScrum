@@ -2,13 +2,13 @@ package com.ezscrum.task.application.usecase;
 
 import java.util.List;
 
-import com.ezscrum.project.application.service.ProjectService.ProjectMemberDto;
+import com.ezscrum.project.application.dto.ProjectMemberDto;
 import com.ezscrum.shared.application.usecase.ResultOutput;
 import com.ezscrum.shared.application.usecase.Usecase;
 import com.ezscrum.shared.application.usecase.UsecaseException;
-import com.ezscrum.sprint.application.service.SprintService.SprintDto;
-import com.ezscrum.story.application.service.StoryService.StoryDto;
-import com.ezscrum.task.application.service.TaskService.TaskDto;
+import com.ezscrum.sprint.application.dto.SprintDto;
+import com.ezscrum.story.application.dto.StoryDto;
+import com.ezscrum.task.application.dto.TaskDto;
 
 public interface GetTaskBoardUseCase
         extends Usecase<GetTaskBoardUseCase.Input, ResultOutput<GetTaskBoardUseCase.TaskBoardResponse>, UsecaseException> {

@@ -1,6 +1,6 @@
 package com.ezscrum.retrospective.application.usecase;
 
-import com.ezscrum.retrospective.application.service.RetrospectiveService.RetrospectiveDto;
+import com.ezscrum.retrospective.application.dto.RetrospectiveDto;
 import com.ezscrum.shared.application.usecase.ResultOutput;
 import com.ezscrum.shared.application.usecase.Usecase;
 import com.ezscrum.shared.application.usecase.UsecaseException;

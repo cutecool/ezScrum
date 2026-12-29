@@ -2,7 +2,7 @@ package com.ezscrum.tag.adapter.in.web.bean;
 
 import com.fasterxml.jackson.annotation.JsonProperty;
 
-import com.ezscrum.tag.application.service.TagService.TagDto;
+import com.ezscrum.tag.application.dto.TagDto;
 
 public record TagRestBean(
         @JsonProperty("Id") long id,

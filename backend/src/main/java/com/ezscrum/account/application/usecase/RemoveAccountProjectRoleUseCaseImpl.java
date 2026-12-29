@@ -1,21 +1,29 @@
 package com.ezscrum.account.application.usecase;
 
+import org.springframework.transaction.annotation.Transactional;
 
-import com.ezscrum.account.application.service.AccountService;
-import com.ezscrum.account.application.service.AccountService.AccountDto;
+import com.ezscrum.account.adapter.out.persistence.AccountDao;
+import com.ezscrum.account.application.dto.AccountDto;
+import com.ezscrum.account.application.support.AccountSupport;
+import com.ezscrum.project.adapter.out.persistence.ProjectDao;
 import com.ezscrum.shared.application.usecase.ResultOutput;
 import com.ezscrum.shared.application.usecase.UsecaseException;
 
 public class RemoveAccountProjectRoleUseCaseImpl implements RemoveAccountProjectRoleUseCase {
 
-    private final AccountService accountService;
+    private final AccountDao accountDao;
+    private final ProjectDao projectDao;
 
-    public RemoveAccountProjectRoleUseCaseImpl(AccountService accountService) {
-        this.accountService = accountService;
+    public RemoveAccountProjectRoleUseCaseImpl(AccountDao accountDao, ProjectDao projectDao) {
+        this.accountDao = accountDao;
+        this.projectDao = projectDao;
     }
 
     @Override
+    @Transactional
     public void execute(Input input, ResultOutput<AccountDto> output) throws UsecaseException {
-        output.setResult(accountService.removeProjectRole(input.accountId(), input.projectId(), input.role()));
+        AccountSupport.requireAccount(accountDao, input.accountId());
+        accountDao.deleteProjectRole(input.projectId(), input.accountId(), input.role());
+        output.setResult(AccountSupport.toDto(accountDao, projectDao, AccountSupport.requireAccount(accountDao, input.accountId())));
     }
 }

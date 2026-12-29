@@ -2,7 +2,7 @@ package com.ezscrum.task.adapter.in.web.bean;
 
 import com.fasterxml.jackson.annotation.JsonProperty;
 
-import com.ezscrum.task.application.service.TaskService.PartnerDto;
+import com.ezscrum.task.application.dto.PartnerDto;
 
 public record PartnerRestBean(
         @JsonProperty("AccountId") long accountId,

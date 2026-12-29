@@ -1,20 +1,24 @@
 package com.ezscrum.sprint.application.usecase;
 
+import org.springframework.transaction.annotation.Transactional;
 
-import com.ezscrum.sprint.application.service.SprintService;
-import com.ezscrum.shared.application.usecase.VoidOutput;
 import com.ezscrum.shared.application.usecase.UsecaseException;
+import com.ezscrum.shared.application.usecase.VoidOutput;
+import com.ezscrum.sprint.adapter.out.persistence.SprintDao;
+import com.ezscrum.sprint.application.support.SprintSupport;
 
 public class DeleteSprintUseCaseImpl implements DeleteSprintUseCase {
 
-    private final SprintService sprintService;
+    private final SprintDao sprintDao;
 
-    public DeleteSprintUseCaseImpl(SprintService sprintService) {
-        this.sprintService = sprintService;
+    public DeleteSprintUseCaseImpl(SprintDao sprintDao) {
+        this.sprintDao = sprintDao;
     }
 
     @Override
+    @Transactional
     public void execute(Input input, VoidOutput output) throws UsecaseException {
-        sprintService.deleteSprint(input.projectId(), input.sprintId());
+        SprintSupport.requireSprint(sprintDao, input.projectId(), input.sprintId());
+        sprintDao.delete(input.sprintId());
     }
 }

@@ -2,7 +2,7 @@ package com.ezscrum.sprint.adapter.in.web.bean;
 
 import com.fasterxml.jackson.annotation.JsonProperty;
 
-import com.ezscrum.sprint.application.service.SprintService.SprintDto;
+import com.ezscrum.sprint.application.dto.SprintDto;
 
 public record SprintRestBean(
         @JsonProperty("Id") long id,

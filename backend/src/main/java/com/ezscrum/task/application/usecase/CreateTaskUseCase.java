@@ -1,7 +1,7 @@
 package com.ezscrum.task.application.usecase;
 
 import java.util.List;
-import com.ezscrum.task.application.service.TaskService.TaskDto;
+import com.ezscrum.task.application.dto.TaskDto;
 import com.ezscrum.shared.application.usecase.ResultOutput;
 import com.ezscrum.shared.application.usecase.Usecase;
 import com.ezscrum.shared.application.usecase.UsecaseException;

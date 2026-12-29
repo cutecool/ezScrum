@@ -2,7 +2,7 @@ package com.ezscrum.account.adapter.in.web.bean;
 
 import com.fasterxml.jackson.annotation.JsonProperty;
 
-import com.ezscrum.account.application.service.AccountService.ProjectRoleDto;
+import com.ezscrum.account.application.dto.ProjectRoleDto;
 import com.ezscrum.account.domain.enums.RoleEnum;
 
 public record ProjectRoleRestBean(

@@ -2,7 +2,7 @@ package com.ezscrum.retrospective.adapter.in.web.bean;
 
 import com.fasterxml.jackson.annotation.JsonProperty;
 
-import com.ezscrum.retrospective.application.service.RetrospectiveService.RetrospectiveDto;
+import com.ezscrum.retrospective.application.dto.RetrospectiveDto;
 
 public record RetrospectiveRestBean(
         @JsonProperty("Id") long id,

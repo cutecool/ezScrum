@@ -2,7 +2,7 @@ package com.ezscrum.attachfile.adapter.in.web.bean;
 
 import com.fasterxml.jackson.annotation.JsonProperty;
 
-import com.ezscrum.attachfile.application.service.AttachFileService.AttachFileDto;
+import com.ezscrum.attachfile.application.dto.AttachFileDto;
 import com.ezscrum.shared.domain.enums.IssueType;
 
 public record AttachFileRestBean(

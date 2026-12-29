@@ -2,7 +2,7 @@ package com.ezscrum.report.adapter.in.web.bean;
 
 import com.fasterxml.jackson.annotation.JsonProperty;
 
-import com.ezscrum.report.application.service.ReportService.ScheduleItemDto;
+import com.ezscrum.report.application.dto.ScheduleItemDto;
 
 public record ScheduleItemRestBean(
         @JsonProperty("Id") long id,

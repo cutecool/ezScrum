@@ -2,7 +2,7 @@ package com.ezscrum.history.application.usecase;
 
 import java.util.List;
 
-import com.ezscrum.history.application.service.HistoryService.HistoryDto;
+import com.ezscrum.history.application.dto.HistoryDto;
 import com.ezscrum.shared.application.usecase.ResultOutput;
 import com.ezscrum.shared.application.usecase.Usecase;
 import com.ezscrum.shared.application.usecase.UsecaseException;

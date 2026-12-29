@@ -2,7 +2,7 @@ package com.ezscrum.report.adapter.in.web.bean;
 
 import com.fasterxml.jackson.annotation.JsonProperty;
 
-import com.ezscrum.report.application.service.ReportService.RemainingWorkSummaryDto;
+import com.ezscrum.report.application.dto.RemainingWorkSummaryDto;
 
 public record RemainingWorkSummaryRestBean(
         @JsonProperty("SprintId") long sprintId,

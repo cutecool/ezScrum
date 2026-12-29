@@ -22,7 +22,7 @@ import com.ezscrum.shared.application.usecase.ResultOutput;
 import com.ezscrum.shared.application.usecase.UsecaseException;
 import com.ezscrum.shared.application.usecase.VoidOutput;
 import com.ezscrum.sprint.adapter.in.web.bean.SprintRestBean;
-import com.ezscrum.sprint.application.service.SprintService.SprintDto;
+import com.ezscrum.sprint.application.dto.SprintDto;
 import com.ezscrum.sprint.application.usecase.AssignStoryToSprintUseCase;
 import com.ezscrum.sprint.application.usecase.CreateSprintUseCase;
 import com.ezscrum.sprint.application.usecase.DeleteSprintUseCase;
@@ -33,7 +33,7 @@ import com.ezscrum.sprint.application.usecase.ListSprintsUseCase;
 import com.ezscrum.sprint.application.usecase.MoveSprintUseCase;
 import com.ezscrum.sprint.application.usecase.UpdateSprintUseCase;
 import com.ezscrum.story.adapter.in.web.bean.StoryRestBean;
-import com.ezscrum.story.application.service.StoryService.StoryDto;
+import com.ezscrum.story.application.dto.StoryDto;
 
 import io.swagger.v3.oas.annotations.tags.Tag;
 import jakarta.validation.Valid;

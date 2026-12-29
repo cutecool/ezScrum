@@ -1,6 +1,6 @@
 package com.ezscrum.report.application.usecase;
 
-import com.ezscrum.report.application.service.ReportService.BurndownReportDto;
+import com.ezscrum.report.application.dto.BurndownReportDto;
 import com.ezscrum.shared.application.usecase.ResultOutput;
 import com.ezscrum.shared.application.usecase.Usecase;
 import com.ezscrum.shared.application.usecase.UsecaseException;

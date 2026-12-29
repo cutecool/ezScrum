@@ -5,7 +5,7 @@ import com.fasterxml.jackson.annotation.JsonProperty;
 import java.util.List;
 
 import com.ezscrum.account.domain.enums.RoleEnum;
-import com.ezscrum.project.application.service.ProjectService.ProjectMemberDto;
+import com.ezscrum.project.application.dto.ProjectMemberDto;
 
 public record ProjectMemberRestBean(
         @JsonProperty("AccountId") long accountId,

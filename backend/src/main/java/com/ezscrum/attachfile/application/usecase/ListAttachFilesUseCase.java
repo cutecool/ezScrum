@@ -1,7 +1,7 @@
 package com.ezscrum.attachfile.application.usecase;
 
 import java.util.List;
-import com.ezscrum.attachfile.application.service.AttachFileService.AttachFileDto;
+import com.ezscrum.attachfile.application.dto.AttachFileDto;
 import com.ezscrum.shared.domain.enums.IssueType;
 import com.ezscrum.shared.application.usecase.ResultOutput;
 import com.ezscrum.shared.application.usecase.Usecase;

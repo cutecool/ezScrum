@@ -4,7 +4,7 @@ import com.fasterxml.jackson.annotation.JsonProperty;
 
 import java.util.List;
 
-import com.ezscrum.report.application.service.ReportService.BurndownReportDto;
+import com.ezscrum.report.application.dto.BurndownReportDto;
 
 public record BurndownReportRestBean(
         @JsonProperty("SprintId") long sprintId,

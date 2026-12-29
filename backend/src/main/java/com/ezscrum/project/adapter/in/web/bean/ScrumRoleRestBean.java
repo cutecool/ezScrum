@@ -3,7 +3,7 @@ package com.ezscrum.project.adapter.in.web.bean;
 import com.fasterxml.jackson.annotation.JsonProperty;
 
 import com.ezscrum.account.domain.enums.RoleEnum;
-import com.ezscrum.project.application.service.ProjectService.ScrumRoleDto;
+import com.ezscrum.project.application.dto.ScrumRoleDto;
 
 public record ScrumRoleRestBean(
         @JsonProperty("Role") RoleEnum role,

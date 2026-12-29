@@ -1,20 +1,29 @@
 package com.ezscrum.task.application.usecase;
 
+import org.springframework.transaction.annotation.Transactional;
 
-import com.ezscrum.task.application.service.TaskService;
-import com.ezscrum.shared.application.usecase.VoidOutput;
+import com.ezscrum.history.adapter.out.persistence.HistoryDao;
 import com.ezscrum.shared.application.usecase.UsecaseException;
+import com.ezscrum.shared.application.usecase.VoidOutput;
+import com.ezscrum.shared.domain.enums.IssueType;
+import com.ezscrum.task.adapter.out.persistence.TaskDao;
+import com.ezscrum.task.application.support.TaskSupport;
 
 public class DeleteTaskUseCaseImpl implements DeleteTaskUseCase {
 
-    private final TaskService taskService;
+    private final TaskDao taskDao;
+    private final HistoryDao historyDao;
 
-    public DeleteTaskUseCaseImpl(TaskService taskService) {
-        this.taskService = taskService;
+    public DeleteTaskUseCaseImpl(TaskDao taskDao, HistoryDao historyDao) {
+        this.taskDao = taskDao;
+        this.historyDao = historyDao;
     }
 
     @Override
+    @Transactional
     public void execute(Input input, VoidOutput output) throws UsecaseException {
-        taskService.deleteTask(input.projectId(), input.taskId());
+        TaskSupport.requireTask(taskDao, input.projectId(), input.taskId());
+        historyDao.deleteByIssue(input.taskId(), IssueType.TASK);
+        taskDao.delete(input.taskId());
     }
 }

@@ -2,7 +2,7 @@ package com.ezscrum.report.adapter.in.web.bean;
 
 import com.fasterxml.jackson.annotation.JsonProperty;
 
-import com.ezscrum.report.application.service.ReportService.BurndownPoint;
+import com.ezscrum.report.application.dto.BurndownPoint;
 
 public record BurndownPointRestBean(
         @JsonProperty("Date") String date,

@@ -3,7 +3,9 @@ package com.ezscrum.report.config;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
 
-import com.ezscrum.report.application.service.ReportService;
+import com.ezscrum.account.adapter.out.persistence.AccountDao;
+import com.ezscrum.history.adapter.out.persistence.HistoryDao;
+import com.ezscrum.release.adapter.out.persistence.ReleaseDao;
 import com.ezscrum.report.application.usecase.ExportStoriesCsvUseCase;
 import com.ezscrum.report.application.usecase.ExportStoriesCsvUseCaseImpl;
 import com.ezscrum.report.application.usecase.GetBurndownReportUseCase;
@@ -16,38 +18,47 @@ import com.ezscrum.report.application.usecase.GetScheduleReportUseCase;
 import com.ezscrum.report.application.usecase.GetScheduleReportUseCaseImpl;
 import com.ezscrum.report.application.usecase.ImportStoriesCsvUseCase;
 import com.ezscrum.report.application.usecase.ImportStoriesCsvUseCaseImpl;
-import com.ezscrum.story.application.service.StoryService;
+import com.ezscrum.sprint.adapter.out.persistence.SprintDao;
+import com.ezscrum.story.adapter.out.persistence.StoryDao;
+import com.ezscrum.story.application.usecase.CreateStoryUseCase;
+import com.ezscrum.story.application.usecase.ListStoriesUseCase;
+import com.ezscrum.task.adapter.out.persistence.TaskDao;
+import com.ezscrum.unplanned.adapter.out.persistence.UnplannedDao;
 
 @Configuration(proxyBeanMethods = false)
 public class ReportUseCaseConfig {
 
     @Bean
-    public GetBurndownReportUseCase getBurndownReportUseCase(ReportService reportService) {
-        return new GetBurndownReportUseCaseImpl(reportService);
+    public ExportStoriesCsvUseCase exportStoriesCsvUseCase(ListStoriesUseCase listStoriesUseCase) {
+        return new ExportStoriesCsvUseCaseImpl(listStoriesUseCase);
     }
 
     @Bean
-    public GetReleaseBurndownReportUseCase getReleaseBurndownReportUseCase(ReportService reportService) {
-        return new GetReleaseBurndownReportUseCaseImpl(reportService);
+    public GetBurndownReportUseCase getBurndownReportUseCase(SprintDao sprintDao, StoryDao storyDao,
+                                                             TaskDao taskDao, HistoryDao historyDao) {
+        return new GetBurndownReportUseCaseImpl(sprintDao, storyDao, taskDao, historyDao);
     }
 
     @Bean
-    public GetRemainingWorkReportUseCase getRemainingWorkReportUseCase(ReportService reportService) {
-        return new GetRemainingWorkReportUseCaseImpl(reportService);
+    public GetReleaseBurndownReportUseCase getReleaseBurndownReportUseCase(ReleaseDao releaseDao, SprintDao sprintDao,
+                                                                           StoryDao storyDao, HistoryDao historyDao) {
+        return new GetReleaseBurndownReportUseCaseImpl(releaseDao, sprintDao, storyDao, historyDao);
     }
 
     @Bean
-    public GetScheduleReportUseCase getScheduleReportUseCase(ReportService reportService) {
-        return new GetScheduleReportUseCaseImpl(reportService);
+    public GetRemainingWorkReportUseCase getRemainingWorkReportUseCase(SprintDao sprintDao, StoryDao storyDao,
+                                                                       TaskDao taskDao, UnplannedDao unplannedDao) {
+        return new GetRemainingWorkReportUseCaseImpl(sprintDao, storyDao, taskDao, unplannedDao);
     }
 
     @Bean
-    public ExportStoriesCsvUseCase exportStoriesCsvUseCase(StoryService storyService) {
-        return new ExportStoriesCsvUseCaseImpl(storyService);
+    public GetScheduleReportUseCase getScheduleReportUseCase(SprintDao sprintDao, StoryDao storyDao,
+                                                             TaskDao taskDao, AccountDao accountDao) {
+        return new GetScheduleReportUseCaseImpl(sprintDao, storyDao, taskDao, accountDao);
     }
 
     @Bean
-    public ImportStoriesCsvUseCase importStoriesCsvUseCase(StoryService storyService) {
-        return new ImportStoriesCsvUseCaseImpl(storyService);
+    public ImportStoriesCsvUseCase importStoriesCsvUseCase(CreateStoryUseCase createStoryUseCase) {
+        return new ImportStoriesCsvUseCaseImpl(createStoryUseCase);
     }
 }

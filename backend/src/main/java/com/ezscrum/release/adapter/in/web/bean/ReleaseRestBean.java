@@ -4,7 +4,7 @@ import com.fasterxml.jackson.annotation.JsonProperty;
 
 import java.util.List;
 
-import com.ezscrum.release.application.service.ReleaseService.ReleaseDto;
+import com.ezscrum.release.application.dto.ReleaseDto;
 
 public record ReleaseRestBean(
         @JsonProperty("Id") long id,

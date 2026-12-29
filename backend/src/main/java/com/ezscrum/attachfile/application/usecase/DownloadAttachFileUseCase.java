@@ -1,6 +1,6 @@
 package com.ezscrum.attachfile.application.usecase;
 
-import com.ezscrum.attachfile.application.service.AttachFileService.AttachFileDownload;
+import com.ezscrum.attachfile.application.dto.AttachFileDownload;
 import com.ezscrum.shared.application.usecase.ResultOutput;
 import com.ezscrum.shared.application.usecase.Usecase;
 import com.ezscrum.shared.application.usecase.UsecaseException;
