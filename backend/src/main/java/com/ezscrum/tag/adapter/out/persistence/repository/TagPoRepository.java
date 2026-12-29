@@ -1,7 +1,5 @@
 package com.ezscrum.tag.adapter.out.persistence.repository;
 
-import com.ezscrum.story.adapter.out.persistence.entity.StoryTagRelationEntity;
-
 import java.util.List;
 import java.util.Optional;
 
