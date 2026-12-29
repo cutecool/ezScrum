@@ -62,7 +62,7 @@ public abstract class BaseGatewayTest {
                 "project_role", "project", "release", "release_tl_sprint",
                 "retrospective", "scrum_role", "sprint", "story",
                 "story_tag_relation", "tag", "task", "unplanned",
-                "token", "system", "sequence"
+                "token", "system", "sequence", "personal_access_token"
         );
         for (String table : tables) {
             jdbcClient.sql("TRUNCATE `" + table + "`").update();

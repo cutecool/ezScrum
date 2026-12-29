@@ -36,6 +36,17 @@ spring:
   jackson:
     deserialization:
       fail-on-unknown-properties: false
+  ai:
+    mcp:
+      server:
+        enabled: ${EZSCRUM_MCP_ENABLED:true}
+        protocol: STREAMABLE
+        name: ezscrum-mcp-server
+        version: "@project.version@"
+        type: SYNC
+        instructions: "ezScrum v2 MCP Server for querying and managing Scrum projects, sprints, stories, tasks, taskboards, burndown reports, and retrospectives."
+        streamable-http:
+          mcp-endpoint: /api/mcp
 
 springdoc:
   api-docs:

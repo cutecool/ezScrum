@@ -36,7 +36,7 @@ class ApiFoundationIntegrationTest extends BaseGatewayTest {
                 .andExpect(jsonPath("$.Code").value(200))
                 .andExpect(jsonPath("$.Status").value("success"))
                 .andExpect(jsonPath("$.Data.Name").value("ezScrum"))
-                .andExpect(jsonPath("$.Data.Version").value("2.0.0-beta.1"))
+                .andExpect(jsonPath("$.Data.Version").value("2.0.0-beta.2"))
                 .andExpect(jsonPath("$.Data.CopyrightYear").value("2009-2026"))
                 .andExpect(jsonPath("$.Links[0].Rel").value("self"))
                 .andExpect(jsonPath("$.Links[0].Href").value(containsString("/api/v1/system/version")));
@@ -48,7 +48,7 @@ class ApiFoundationIntegrationTest extends BaseGatewayTest {
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.openapi").value(containsString("3.")))
                 .andExpect(jsonPath("$.info.title").value("ezScrum REST API"))
-                .andExpect(jsonPath("$.info.version").value("2.0.0-beta.1"))
+                .andExpect(jsonPath("$.info.version").value("2.0.0-beta.2"))
                 .andExpect(jsonPath("$.components.securitySchemes.bearerAuth.scheme").value("bearer"))
                 .andExpect(jsonPath("$.paths['/api/v1/system/version'].get").exists())
                 .andExpect(jsonPath("$.paths['/api/v1/auth/login'].post").exists());

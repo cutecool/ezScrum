@@ -6,6 +6,7 @@ import org.springframework.context.annotation.Import;
 import com.ezscrum.account.config.AccountUseCaseConfig;
 import com.ezscrum.attachfile.config.AttachFileUseCaseConfig;
 import com.ezscrum.history.config.HistoryUseCaseConfig;
+import com.ezscrum.pat.config.PatUseCaseConfig;
 import com.ezscrum.project.config.ProjectUseCaseConfig;
 import com.ezscrum.release.config.ReleaseUseCaseConfig;
 import com.ezscrum.report.config.ReportUseCaseConfig;
@@ -32,7 +33,8 @@ import com.ezscrum.unplanned.config.UnplannedUseCaseConfig;
         RetrospectiveUseCaseConfig.class,
         AttachFileUseCaseConfig.class,
         HistoryUseCaseConfig.class,
-        ReportUseCaseConfig.class
+        ReportUseCaseConfig.class,
+        PatUseCaseConfig.class
 })
 public class SharedSpringConfig {
 }

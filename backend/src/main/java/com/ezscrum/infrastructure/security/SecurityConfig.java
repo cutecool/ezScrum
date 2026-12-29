@@ -25,11 +25,14 @@ import org.springframework.security.web.authentication.UsernamePasswordAuthentic
 @EnableConfigurationProperties(JwtProperties.class)
 public class SecurityConfig {
 
+    private final PatAuthenticationFilter patAuthenticationFilter;
     private final JwtAuthenticationFilter jwtAuthenticationFilter;
     private final boolean basicAuthEnabled;
 
-    public SecurityConfig(JwtAuthenticationFilter jwtAuthenticationFilter,
+    public SecurityConfig(PatAuthenticationFilter patAuthenticationFilter,
+                          JwtAuthenticationFilter jwtAuthenticationFilter,
                           @Value("${ezscrum.security.basic-auth-enabled:false}") boolean basicAuthEnabled) {
+        this.patAuthenticationFilter = patAuthenticationFilter;
         this.jwtAuthenticationFilter = jwtAuthenticationFilter;
         this.basicAuthEnabled = basicAuthEnabled;
     }
@@ -67,6 +70,7 @@ public class SecurityConfig {
                         .requestMatchers("/v3/api-docs/**", "/swagger-ui/**", "/swagger-ui.html").permitAll()
                         .anyRequest().authenticated()
                 )
+                .addFilterBefore(patAuthenticationFilter, UsernamePasswordAuthenticationFilter.class)
                 .addFilterBefore(jwtAuthenticationFilter, UsernamePasswordAuthenticationFilter.class);
 
         if (basicAuthEnabled) {

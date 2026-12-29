@@ -7,5 +7,6 @@
 
     <include file="001-v1.8.0-baseline-tables.xml" relativeToChangelogFile="true"/>
     <include file="002-v1.8.0-baseline-indexes.xml" relativeToChangelogFile="true"/>
+    <include file="003-v2.0.0-pat-table.xml" relativeToChangelogFile="true"/>
 
 </databaseChangeLog>

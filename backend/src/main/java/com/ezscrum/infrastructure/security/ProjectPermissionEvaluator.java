@@ -26,6 +26,23 @@ public class ProjectPermissionEvaluator {
         return principal != null && principal.hasProjectPermission(projectId, permission);
     }
 
+    public boolean canWrite() {
+        Authentication auth = SecurityContextHolder.getContext().getAuthentication();
+        if (auth == null || !auth.isAuthenticated()) {
+            return false;
+        }
+        return auth.getAuthorities().stream()
+                .noneMatch(a -> PatAuthenticationFilter.AUTHORITY_PAT_READ_ONLY.equals(a.getAuthority()));
+    }
+
+    public EzScrumUserPrincipal requireCurrentPrincipal() {
+        EzScrumUserPrincipal principal = currentPrincipal();
+        if (principal == null) {
+            throw new org.springframework.security.access.AccessDeniedException("Authentication required");
+        }
+        return principal;
+    }
+
     private EzScrumUserPrincipal currentPrincipal() {
         Authentication auth = SecurityContextHolder.getContext().getAuthentication();
         if (auth == null || !auth.isAuthenticated()) {
