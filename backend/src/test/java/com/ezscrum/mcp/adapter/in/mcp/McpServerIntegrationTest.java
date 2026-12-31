@@ -124,6 +124,50 @@ class McpServerIntegrationTest extends BaseControllerTest {
         assertThat(isMcpError(outsiderResp)).isTrue();
     }
 
+    @Test
+    void nonAdminProjectMemberCanUseTaskBoardTools() throws Exception {
+        long projectId = createProject("MemberMcpProject");
+        long sprintId = createSprint(projectId, "Member Sprint 1", "2026-12-20", "2027-01-02");
+        long storyId = createStory(projectId, "Member Story", 5, sprintId);
+
+        long devId = createUser("dev_mcp", "Dev MCP", "pass123");
+        mockMvc.perform(post("/api/v1/projects/" + projectId + "/members")
+                        .header(HttpHeaders.AUTHORIZATION, bearer(adminToken))
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content("{\"accountId\":" + devId + ",\"role\":\"ScrumTeam\"}"))
+                .andExpect(status().isOk());
+
+        MvcResult taskRes = mockMvc.perform(post("/api/v1/projects/" + projectId + "/tasks")
+                        .header(HttpHeaders.AUTHORIZATION, bearer(adminToken))
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content("{\"storyId\":" + storyId + ",\"name\":\"Member Task\",\"estimate\":4}"))
+                .andExpect(status().isCreated())
+                .andReturn();
+        long taskId = extractDataId(taskRes);
+
+        String devJwt = loginAndGetToken("dev_mcp", "pass123");
+        String devPat = createPat(devJwt, "Dev MCP RW", "read-write");
+        String devSession = initializeMcpSession(devPat);
+
+        JsonNode boardResp = callMcp(devPat, devSession,
+                "{\"jsonrpc\":\"2.0\",\"id\":2,\"method\":\"tools/call\",\"params\":{\"name\":\"get_taskboard\","
+                        + "\"arguments\":{\"projectId\":" + projectId + "}}}");
+        assertThat(isMcpError(boardResp)).isFalse();
+        assertThat(extractToolText(boardResp)).contains("Member Story").contains("Member Task");
+
+        JsonNode checkoutResp = callMcp(devPat, devSession,
+                "{\"jsonrpc\":\"2.0\",\"id\":3,\"method\":\"tools/call\",\"params\":{\"name\":\"checkout_task\","
+                        + "\"arguments\":{\"projectId\":" + projectId + ",\"taskId\":" + taskId + ",\"notes\":\"Dev checkout\"}}}");
+        assertThat(isMcpError(checkoutResp)).isFalse();
+        assertThat(extractToolText(checkoutResp)).contains("CHECKOUT");
+
+        JsonNode remainsResp = callMcp(devPat, devSession,
+                "{\"jsonrpc\":\"2.0\",\"id\":4,\"method\":\"tools/call\",\"params\":{\"name\":\"update_task_remains\","
+                        + "\"arguments\":{\"projectId\":" + projectId + ",\"taskId\":" + taskId + ",\"remains\":2.0,\"notes\":\"In progress\"}}}");
+        assertThat(isMcpError(remainsResp)).isFalse();
+        assertThat(extractToolText(remainsResp)).contains("2.0");
+    }
+
     private String createPat(String jwt, String name, String scope) throws Exception {
         MvcResult res = mockMvc.perform(post("/api/v1/pats")
                         .header(HttpHeaders.AUTHORIZATION, bearer(jwt))

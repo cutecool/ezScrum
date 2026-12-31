@@ -154,7 +154,7 @@ public class EzScrumMcpTools {
             @McpToolParam(description = "Optional Sprint database ID (defaults to current/latest sprint)", required = false) Long sprintId,
             @McpToolParam(description = "Optional handler account ID to filter tasks", required = false) Long handlerId)
             throws UsecaseException {
-        requirePermission(projectId, "taskBoard");
+        requirePermission(projectId, "taskboard");
         ResultOutput<GetTaskBoardUseCase.TaskBoardResponse> output = new ResultOutput<>();
         getTaskBoardUseCase.execute(new GetTaskBoardUseCase.Input(projectId, sprintId, handlerId), output);
         GetTaskBoardUseCase.TaskBoardResponse board = output.getResult();
@@ -244,7 +244,7 @@ public class EzScrumMcpTools {
             @McpToolParam(description = "Optional handler account ID (defaults to current user)", required = false) Long handlerId,
             @McpToolParam(description = "Optional checkout notes", required = false) String notes) throws UsecaseException {
         requireWriteScope();
-        requirePermission(projectId, "taskBoard");
+        requirePermission(projectId, "taskboard");
         EzScrumUserPrincipal principal = ezAuth.requireCurrentPrincipal();
         long resolvedHandler = (handlerId != null && handlerId > 0) ? handlerId : principal.getAccountId();
         ResultOutput<TaskDto> output = new ResultOutput<>();
@@ -262,7 +262,7 @@ public class EzScrumMcpTools {
             @McpToolParam(description = "Optional actual hours spent (used when marking DONE)", required = false) Double actual,
             @McpToolParam(description = "Optional progress notes", required = false) String notes) throws UsecaseException {
         requireWriteScope();
-        requirePermission(projectId, "taskBoard");
+        requirePermission(projectId, "taskboard");
         EzScrumUserPrincipal principal = ezAuth.requireCurrentPrincipal();
         ResultOutput<TaskDto> output = new ResultOutput<>();
         if (Boolean.TRUE.equals(markDone) && remains <= 0.0) {
