@@ -17,7 +17,7 @@
 ### 2. Apache Maven Migration & Slim Release Packaging
 - **Declarative Dependency Management (`pom.xml` + Maven Wrapper 3.3.2)**:
   - Removed **186 manually committed JARs** from `WebContent/WEB-INF/lib/` and `lib/` (~107.5 MB removed from Git) and eliminated duplicate/unused libraries (26 `ant-*.jar` files, GAE, SVNKit, docx4j, H2, duplicate `httpclient`/`jettison`, legacy `ezPatcher`).
-  - Standardized logging on `slf4j-reload4j` 1.7.36 and isolated the 5 remaining legacy non-Central JARs in `local-repo/` for the transitional JDK 8 build.
+  - Standardized logging on **SLF4J 1.7.36 + Logback Classic 1.2.13** (`logback.xml`, with `jcl-over-slf4j` and `log4j-over-slf4j` bridges; removing `slf4j-reload4j` and legacy transitive `log4j-1.2.14`) with daily + 10MB rolling file output to `logs/ezscrum.log`, moved `JettyServer.log` into `logs/JettyServer.log`, and isolated the 5 remaining legacy non-Central JARs in `local-repo/` for the transitional JDK 8 build.
   - Added the Maven `-Prelease` profile (`./mvnw clean package -Prelease -DskipTests`) replacing Ant `build.xml`, compiling `ezScrumService.exe` for Windows, bundling `docs/` cleanly, and generating OS-specific archives (~40 MB vs ~69 MB in v1.8.0):
     - `dist/ezScrum-1.9.0.zip` (Windows scripts + native `ezScrumService.exe` wrapper only)
     - `dist/ezScrum-1.9.0.tar.gz` (Linux / macOS shell scripts only, LF + `755` permissions)
