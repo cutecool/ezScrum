@@ -1,6 +1,7 @@
 package ntut.csie.ezScrum.web;
 
 import java.io.BufferedReader;
+import java.io.File;
 import java.io.FileInputStream;
 import java.io.InputStreamReader;
 import java.net.InetAddress;
@@ -25,7 +26,11 @@ public class JettyServer {
 		
 		server = new Server();
 		logger = Logger.getLogger(JettyServer.class.getName());
-		FileHandler handler = new FileHandler("JettyServer.log");
+		File logsDir = new File("logs");
+		if (!logsDir.exists()) {
+			logsDir.mkdirs();
+		}
+		FileHandler handler = new FileHandler("logs/JettyServer.log", true);
 		logger.addHandler(handler);
 		
 		try {

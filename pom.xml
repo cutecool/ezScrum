@@ -21,6 +21,7 @@
         <jersey.version>1.12</jersey.version>
         <jetty.version>6.1.22</jetty.version>
         <slf4j.version>1.7.36</slf4j.version>
+        <logback.version>1.2.13</logback.version>
         <tomcat.jasper.version>5.5.23</tomcat.jasper.version>
         <httpclient.version>4.4.1</httpclient.version>
         <release.version>${project.version}</release.version>
@@ -65,6 +66,12 @@
             <groupId>struts</groupId>
             <artifactId>struts</artifactId>
             <version>1.2.9</version>
+            <exclusions>
+                <exclusion>
+                    <groupId>commons-logging</groupId>
+                    <artifactId>commons-logging</artifactId>
+                </exclusion>
+            </exclusions>
         </dependency>
         <dependency>
             <groupId>struts</groupId>
@@ -137,6 +144,12 @@
             <artifactId>commons-el</artifactId>
             <version>1.0</version>
             <scope>provided</scope>
+            <exclusions>
+                <exclusion>
+                    <groupId>commons-logging</groupId>
+                    <artifactId>commons-logging</artifactId>
+                </exclusion>
+            </exclusions>
         </dependency>
         <dependency>
             <groupId>org.apache.ant</groupId>
@@ -184,21 +197,26 @@
             <version>2.9.1</version>
         </dependency>
 
-        <!-- ==================== Logging ==================== -->
+        <!-- ==================== Logging (SLF4J + Logback) ==================== -->
         <dependency>
             <groupId>org.slf4j</groupId>
             <artifactId>slf4j-api</artifactId>
             <version>${slf4j.version}</version>
         </dependency>
         <dependency>
+            <groupId>ch.qos.logback</groupId>
+            <artifactId>logback-classic</artifactId>
+            <version>${logback.version}</version>
+        </dependency>
+        <dependency>
             <groupId>org.slf4j</groupId>
-            <artifactId>slf4j-reload4j</artifactId>
+            <artifactId>jcl-over-slf4j</artifactId>
             <version>${slf4j.version}</version>
         </dependency>
         <dependency>
-            <groupId>commons-logging</groupId>
-            <artifactId>commons-logging</artifactId>
-            <version>1.1.1</version>
+            <groupId>org.slf4j</groupId>
+            <artifactId>log4j-over-slf4j</artifactId>
+            <version>${slf4j.version}</version>
         </dependency>
 
         <!-- ==================== Commons & Legacy Utilities ==================== -->
@@ -226,6 +244,12 @@
             <groupId>commons-vfs</groupId>
             <artifactId>commons-vfs</artifactId>
             <version>1.0</version>
+            <exclusions>
+                <exclusion>
+                    <groupId>commons-logging</groupId>
+                    <artifactId>commons-logging</artifactId>
+                </exclusion>
+            </exclusions>
         </dependency>
         <dependency>
             <groupId>ch.ethz.ganymed</groupId>
@@ -243,6 +267,12 @@
             <groupId>net.sourceforge.jexcelapi</groupId>
             <artifactId>jxl</artifactId>
             <version>2.6.12</version>
+            <exclusions>
+                <exclusion>
+                    <groupId>log4j</groupId>
+                    <artifactId>log4j</artifactId>
+                </exclusion>
+            </exclusions>
         </dependency>
         <dependency>
             <groupId>com.lowagie</groupId>
@@ -309,6 +339,12 @@
             <artifactId>strutstestcase</artifactId>
             <version>2.1.4</version>
             <scope>test</scope>
+            <exclusions>
+                <exclusion>
+                    <groupId>commons-logging</groupId>
+                    <artifactId>commons-logging</artifactId>
+                </exclusion>
+            </exclusions>
         </dependency>
         <dependency>
             <groupId>com.sun.jersey</groupId>
@@ -327,6 +363,12 @@
             <artifactId>httpclient</artifactId>
             <version>${httpclient.version}</version>
             <scope>test</scope>
+            <exclusions>
+                <exclusion>
+                    <groupId>commons-logging</groupId>
+                    <artifactId>commons-logging</artifactId>
+                </exclusion>
+            </exclusions>
         </dependency>
         <dependency>
             <groupId>org.apache.httpcomponents</groupId>
@@ -344,7 +386,7 @@
             <resource>
                 <directory>java</directory>
                 <includes>
-                    <include>log4j.properties</include>
+                    <include>logback.xml</include>
                 </includes>
             </resource>
             <resource>
@@ -426,6 +468,7 @@
                                 </goals>
                                 <configuration>
                                     <includeScope>runtime</includeScope>
+                                    <excludeGroupIds>org.slf4j,ch.qos.logback</excludeGroupIds>
                                     <outputDirectory>${project.build.directory}/release-stage/ezScrum-${release.version}/WebContent/WEB-INF/lib</outputDirectory>
                                 </configuration>
                             </execution>
@@ -436,7 +479,7 @@
                                     <goal>copy-dependencies</goal>
                                 </goals>
                                 <configuration>
-                                    <includeGroupIds>org.mortbay.jetty,javax.servlet,tomcat,commons-el,commons-logging,org.apache.ant</includeGroupIds>
+                                    <includeGroupIds>org.mortbay.jetty,javax.servlet,tomcat,commons-el,org.slf4j,ch.qos.logback,org.apache.ant</includeGroupIds>
                                     <excludeArtifactIds>jstl</excludeArtifactIds>
                                     <outputDirectory>${project.build.directory}/release-stage/ezScrum-${release.version}/lib</outputDirectory>
                                 </configuration>
@@ -481,9 +524,9 @@
                                         <copy file="${project.build.directory}/${project.build.finalName}.jar"
                                               tofile="${stage.root}/WebContent/WEB-INF/lib/ezscrum-${release.version}.jar" />
 
-                                        <!-- Build start.jar with runtime server lib Class-Path -->
+                                        <!-- Build start.jar with runtime server lib Class-Path and logback.xml -->
                                         <copy todir="${start.jar.dir}">
-                                            <fileset dir="${project.build.outputDirectory}" includes="ntut/csie/ezScrum/web/JettyServer*.class" />
+                                            <fileset dir="${project.build.outputDirectory}" includes="ntut/csie/ezScrum/web/JettyServer*.class,logback.xml" />
                                         </copy>
                                         <path id="stage.server.classpath">
                                             <fileset dir="${stage.root}/lib" includes="**/*.jar" />
