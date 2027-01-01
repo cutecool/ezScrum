@@ -33,7 +33,7 @@ function renderAttachFile(record) {
 	var result = "<p><b>[Attach Files]</b></p>";
 	for ( var i = 0; i < fileList.length; i++) {
 		result += String.format('<p>'+ (i+1) +'. <a href="{0}" target="_blank">{1}</a>&nbsp;&nbsp;'
-							+ '<a href="#" onClick="deleteTaskAttachFile({2}, {3}); false;"><image src="./images/drop2.png"></a>&nbsp;&nbsp;{4}</p>',
+							+ '<a href="javascript:void(0)" onClick="deleteTaskAttachFile({2}, {3}); return false;"><image src="./images/drop2.png"></a>&nbsp;&nbsp;{4}</p>',
 				fileList[i].FilePath, fileList[i].FileName, fileList[i].FileId, taskId, fileList[i].UploadDate);
 	}
 	return result;
@@ -165,36 +165,46 @@ function createTaskCard(task, storyID) {
             var status = this.status;
             // 如果Status都一樣的話，不做任何動作
             if(target.status == status) {
-                return
+                return;
             }
             if(target.status == 'assigned') {
                 // 如果taskCard status為closed表示為reopen
                 if(status == 'closed'){
                 	// 取得 Story card 的狀態
-                	var storyStatus = Ext.getCmp('Story:' + this.parentId).draggable.status;
+                	var storyCmp = Ext.getCmp('Story:' + this.parentId);
+                	var storyStatus = storyCmp ? storyCmp.draggable.status : 'new';
                 	if( storyStatus == 'new' ){
+                		this.target = target;
                 		Ext.getCmp('TaskBoard_Card_Panel').checkIsCurrentSprint(showReOpenIssue,this.taskId,this);
                 	}else if( storyStatus == 'closed' ){
                 		Ext.MessageBox.alert('warning!', 'Please re-open Story #'+ this.parentId + ' first.');
                 	}
                 }else{ // check out
+                	this.target = target;
                 	Ext.getCmp('TaskBoard_Card_Panel').checkIsCurrentSprint(showCheckOutIssue,this.taskId,this);
                 }
             }
             // 只有從assigned的狀態才能轉移到closed
             else if(target.status == 'closed' && status =='assigned') {
+            	this.target = target;
             	Ext.getCmp('TaskBoard_Card_Panel').checkIsCurrentSprint(showDoneIssue,this.taskId,this);
             }
             // 如果是移動到new的狀態，那麼就是re check out
             else if(target.status == 'new' && status =='assigned') {
+            	this.target = target;
             	Ext.getCmp('TaskBoard_Card_Panel').checkIsCurrentSprint(showReCheckOutTask,this.taskId,this);
             }
-
-        	this.target = target;
         },
         moveToTarget : function() {
-        	  this.status = this.target.status;
-        	  taskCard.draggable.status = this.target.status; // 抓到的值竟然與 this.status不同, 所以直接塞
+        	  if (!this.target) {
+        		  return;
+        	  }
+        	  var target = this.target;
+        	  this.status = target.status;
+        	  taskCard.draggable.status = target.status; // 抓到的值竟然與 this.status不同, 所以直接塞
+        	  if (this.realObject && this.realObject.data) {
+        		  this.realObject.data.Status = target.status;
+        	  }
         	  
               if(this.status == 'new') {
             	  // 如果移動到New狀態的話，就清空Handler, Partners
@@ -204,7 +214,8 @@ function createTaskCard(task, storyID) {
             	  // 如果移動到Done的話，更新Remain Hours為0
             	  this.realObject.setRemainHours(0);
               }
-            this.target.add(taskCard);
+            this.target = null;
+            target.add(taskCard);
         },
         updateName : function(name) {
             this.realObject.updateName(name);

@@ -27,7 +27,7 @@ ezScrum.TaskBoardSprintForm = Ext.extend(Ext.form.FormPanel, {
 		// add listeners to combo
 		this.setComboListenerInit();
     },
-	loadDataModel: function() {
+	loadDataModel: function(preserveHandler) {
 		var obj = this;
 		Ext.Ajax.request({
 			url : obj.url,
@@ -36,7 +36,7 @@ ezScrum.TaskBoardSprintForm = Ext.extend(Ext.form.FormPanel, {
 	    		// set sprint store info
 	    		TaskBoardSprintStore.loadData(Ext.decode(response.responseText));
 	    		var record = TaskBoardSprintStore.getAt(0);
-    			obj.setDataModel(record);
+    			obj.setDataModel(record, preserveHandler);
 			},
 			failure: function(response) {
 				Ext.example.msg('Server Error', 'Sorry, the connection is failure.');				
@@ -47,19 +47,29 @@ ezScrum.TaskBoardSprintForm = Ext.extend(Ext.form.FormPanel, {
 			this.TaskBoard_SprintIDCombo.loadDataModel();
 		}
 	},
-	setDataModel: function(record) {
-		var replaced_goal = replaceJsonSpecialChar(record.get('SprintGoal')); 
-			
-		this.getForm().setValues({
-			SprintGoal: replaced_goal,
-			CurrentStoryPoint: record.get('CurrentStoryPoint'), 
-			CurrentTaskPoint: record.get('CurrentTaskPoint'),
-			ReleaseID: record.get('ReleaseID')
-		});
-		// reset combobox
-		this.TaskBoard_HandlerCombo.selectedIndex = 0;
-		this.TaskBoard_HandlerCombo.originalValue = 'ALL';
-		this.TaskBoard_HandlerCombo.reset();
+	setDataModel: function(record, preserveHandler) {
+		var applyValues = function() {
+			var replaced_goal = replaceJsonSpecialChar(record.get('SprintGoal')); 
+				
+			this.getForm().setValues({
+				SprintGoal: replaced_goal,
+				CurrentStoryPoint: record.get('CurrentStoryPoint'), 
+				CurrentTaskPoint: record.get('CurrentTaskPoint'),
+				ReleaseID: record.get('ReleaseID')
+			});
+			if (preserveHandler !== true) {
+				// reset combobox
+				this.TaskBoard_HandlerCombo.selectedIndex = 0;
+				this.TaskBoard_HandlerCombo.originalValue = 'ALL';
+				this.TaskBoard_HandlerCombo.reset();
+			}
+		};
+		var page = Ext.getCmp('TaskBoard_Page');
+		if (preserveHandler === true && page && page.preserveScroll) {
+			page.preserveScroll(applyValues, this);
+		} else {
+			applyValues.call(this);
+		}
 	},
 	setSprintID: function(sID) {
 		this.sprintID = sID;

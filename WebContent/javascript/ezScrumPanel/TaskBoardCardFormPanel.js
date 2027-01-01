@@ -126,60 +126,106 @@ ezScrum.Taskboard_Content_Panel = Ext.extend(Ext.Panel, {
 			});
 		}
 	},
-	notify_EditStory: function(success, response, record) {
-		Story_Window.hide();
-		
-		var title = 'Edit Story';
-		if (success) {
-			Ext.example.msg(title, 'Success.');
-			
-			// update Story Card Info
-			var storyId = record.data['Id'];
-			var storyName = record.data['Name'];
-			var storyEstimate = record.data['Estimate'];
-			Ext.getCmp('Story:' + storyId).updateData_Edit(storyName, storyEstimate);
-
-			// update Sprint Desc. and Burndown Chart
-			var sprintID = Ext.getCmp('TaskBoardSprintDesc').getCombo_SprintID();
-			Ext.getCmp('TaskBoard_Page').reloadSprintInfoForm(sprintID);
-			Ext.getCmp('TaskBoard_Page').reloadBurndownChartForm(sprintID);
-		} else {
-			Ext.example.msg(title, 'Sorry, please try again.');
+	refreshCardRowLayout: function(card) {
+		if (!card || !card.ownerCt || !card.ownerCt.getParent) {
+			return;
 		}
-		this.initialTaskBoard();
+		var statusPanel = card.ownerCt.getParent();
+		if (statusPanel && statusPanel.resetCellHeight) {
+			statusPanel.resetCellHeight();
+		}
+	},
+	notify_EditStory: function(success, response, record) {
+		var self = this;
+		var page = Ext.getCmp('TaskBoard_Page');
+		var update = function() {
+			Story_Window.hide();
+			
+			var title = 'Edit Story';
+			if (success) {
+				Ext.example.msg(title, 'Success.');
+				
+				// update Story Card Info in place without rebuilding entire TaskBoard
+				var storyId = record.data['Id'];
+				var storyName = record.data['Name'];
+				var storyEstimate = record.data['Estimate'];
+				var storyCard = Ext.getCmp('Story:' + storyId);
+				if (storyCard) {
+					storyCard.updateData_Edit(storyName, storyEstimate);
+					self.refreshCardRowLayout(storyCard);
+				}
+
+				// update Sprint Desc. and Burndown Chart
+				var sprintID = Ext.getCmp('TaskBoardSprintDesc').getCombo_SprintID();
+				Ext.getCmp('TaskBoard_Page').reloadSprintInfoForm(sprintID, true);
+				Ext.getCmp('TaskBoard_Page').reloadBurndownChartForm(sprintID);
+			} else {
+				Ext.example.msg(title, 'Sorry, please try again.');
+			}
+		};
+		if (page && page.preserveScroll) {
+			page.preserveScroll(update, this);
+		} else {
+			update();
+		}
 	},
 	notify_EditTask: function(record) {
-		EditTaskWindow.hide();// share component
-		Ext.example.msg('Edit Task', 'Success.');
-		
-		// update Task Card Info
-		var taskId = record.data['Id'];
-		var taskName = record.data['Name'];
-		var taskHandler = record.data['Handler'];
-		var taskPartners = record.data['Partners'];
-		var taskRemainHours = record.data['Remains'];
-		Ext.getCmp('Task:' + taskId).updateData_Edit(taskName, taskHandler, taskPartners, taskRemainHours);
-		
-		// update Sprint Desc. and Burndown Chart
-		var sprintID = Ext.getCmp('TaskBoardSprintDesc').getCombo_SprintID();
-		Ext.getCmp('TaskBoard_Page').reloadSprintInfoForm(sprintID);
-		Ext.getCmp('TaskBoard_Page').reloadBurndownChartForm(sprintID);
-		this.initialTaskBoard();
+		var self = this;
+		var page = Ext.getCmp('TaskBoard_Page');
+		var update = function() {
+			EditTaskWindow.hide();// share component
+			Ext.example.msg('Edit Task', 'Success.');
+			
+			// update Task Card Info in place without rebuilding entire TaskBoard
+			var taskId = record.data['Id'];
+			var taskName = record.data['Name'];
+			var taskHandler = record.data['Handler'];
+			var taskPartners = record.data['Partners'];
+			var taskRemainHours = record.data['Remains'];
+			var taskCard = Ext.getCmp('Task:' + taskId);
+			if (taskCard) {
+				taskCard.updateData_Edit(taskName, taskHandler, taskPartners, taskRemainHours);
+				self.refreshCardRowLayout(taskCard);
+			}
+			
+			// update Sprint Desc. and Burndown Chart
+			var sprintID = Ext.getCmp('TaskBoardSprintDesc').getCombo_SprintID();
+			Ext.getCmp('TaskBoard_Page').reloadSprintInfoForm(sprintID, true);
+			Ext.getCmp('TaskBoard_Page').reloadBurndownChartForm(sprintID);
+		};
+		if (page && page.preserveScroll) {
+			page.preserveScroll(update, this);
+		} else {
+			update();
+		}
 	},
 	notify_AttachFile: function(success, record, msg) {
-		AttachFile_Window.hide();
-		
-		var title = 'Attach File';
-		if(success) {
-			Ext.example.msg(title, 'Success.');
+		var self = this;
+		var page = Ext.getCmp('TaskBoard_Page');
+		var update = function() {
+			AttachFile_Window.hide();
 			
-			// update Task Card Info
-			var issueId = record.data['Id'];
-			var issueType = record.issueType;
-			var issueAttachFileList = record.data['AttachFileList'];
-			Ext.getCmp(issueType + ':' + issueId).updateData_AttachFile(issueAttachFileList);			
-		}else{
-			Ext.example.msg(title, msg);
+			var title = 'Attach File';
+			if(success) {
+				Ext.example.msg(title, 'Success.');
+				
+				// update Task Card Info
+				var issueId = record.data['Id'];
+				var issueType = record.issueType;
+				var issueAttachFileList = record.data['AttachFileList'];
+				var card = Ext.getCmp(issueType + ':' + issueId);
+				if (card) {
+					card.updateData_AttachFile(issueAttachFileList);
+					self.refreshCardRowLayout(card);
+				}
+			}else{
+				Ext.example.msg(title, msg);
+			}
+		};
+		if (page && page.preserveScroll) {
+			page.preserveScroll(update, this);
+		} else {
+			update();
 		}
 	}
 });
@@ -226,12 +272,20 @@ var CheckOutTaskWindow = new ezScrum.window.CheckOutWindow({
 			this.hide();
 		},
 		CheckOutSuccess: function(win, response, record) {
-			this.hide();
-			Ext.example.msg('Check Out Task', 'Success.');
-			
-			// update task data : name, handler, partners, note
-			this.taskCard.moveToTarget();
-			this.taskCard.updateData(record.data);
+			var page = Ext.getCmp('TaskBoard_Page');
+			var apply = function() {
+				this.hide();
+				Ext.example.msg('Check Out Task', 'Success.');
+				
+				// update task data : name, handler, partners, note
+				this.taskCard.moveToTarget();
+				this.taskCard.updateData(record.data);
+			};
+			if (page && page.preserveScroll) {
+				page.preserveScroll(apply, this);
+			} else {
+				apply.call(this);
+			}
 		},
 		CheckOutFailure: function(win, response) {
 			this.hide();
@@ -252,12 +306,20 @@ var RE_CheckOutTaskWindow = new ezScrum.window.ReCheckOutWindow({
 			this.hide();
 		},
 		RECheckOutSuccess: function(win, response, record) {
-			this.hide();
-			Ext.example.msg('Reset Task', 'Success.');
-			
-			// move task card, 清除 handler, partner 的動作在 TaskCard.js 做了
-			this.taskCard.moveToTarget();
-			this.taskCard.updateName(record.data['Name']);
+			var page = Ext.getCmp('TaskBoard_Page');
+			var apply = function() {
+				this.hide();
+				Ext.example.msg('Reset Task', 'Success.');
+				
+				// move task card, 清除 handler, partner 的動作在 TaskCard.js 做了
+				this.taskCard.moveToTarget();
+				this.taskCard.updateName(record.data['Name']);
+			};
+			if (page && page.preserveScroll) {
+				page.preserveScroll(apply, this);
+			} else {
+				apply.call(this);
+			}
 		},
 		RECheckOutFailure: function(win, response) {
 			this.hide();
@@ -278,17 +340,25 @@ var DoneIssueWindow = new ezScrum.window.DoneIssueWindow({
 			this.hide();
 		},
 		DoneSuccess: function(win, response, record) {
-			this.hide();
-			Ext.example.msg('Done Issue', 'Success.');
-			
-			// move story or task card
-			this.issueCard.moveToTarget();
-			this.issueCard.updateData(record.data);
-			
-			// update Sprint Desc. and Burndown Chart
-			var sprintID = Ext.getCmp('TaskBoardSprintDesc').getCombo_SprintID();
-			Ext.getCmp('TaskBoard_Page').reloadSprintInfoForm(sprintID);
-			Ext.getCmp('TaskBoard_Page').reloadBurndownChartForm(sprintID);
+			var page = Ext.getCmp('TaskBoard_Page');
+			var apply = function() {
+				this.hide();
+				Ext.example.msg('Done Issue', 'Success.');
+				
+				// move story or task card
+				this.issueCard.moveToTarget();
+				this.issueCard.updateData(record.data);
+				
+				// update Sprint Desc. and Burndown Chart
+				var sprintID = Ext.getCmp('TaskBoardSprintDesc').getCombo_SprintID();
+				Ext.getCmp('TaskBoard_Page').reloadSprintInfoForm(sprintID, true);
+				Ext.getCmp('TaskBoard_Page').reloadBurndownChartForm(sprintID);
+			};
+			if (page && page.preserveScroll) {
+				page.preserveScroll(apply, this);
+			} else {
+				apply.call(this);
+			}
 		},
 		DoneFailure: function(win, response) {
 			this.hide();
@@ -309,22 +379,30 @@ var RE_OpenIssueWindow = new ezScrum.window.ReOpenIssueWindow({
 			this.hide();
 		},
 		ReOpenSuccess: function(win, response, record) {
-			this.hide();
-			Ext.example.msg('Re Open Issue', 'Success.');
+			var page = Ext.getCmp('TaskBoard_Page');
+			var apply = function() {
+				this.hide();
+				Ext.example.msg('Re Open Issue', 'Success.');
 
-			// move story or task card
-			this.issueCard.moveToTarget();
-			this.issueCard.updateData(record.data);
-			
-			/* 
-			 * update Sprint Desc. and Burndown Chart
-			 * Story Re-Open 需調整 Sprint Desc. and Burndown Chart的資訊
-			 *  Task Re-Open 目前的機制是不要復原 Remain Hour, 所以 move card 就好
-			 */
-			if(this.issueCard.issueType == 'story') {
-				var sprintID = Ext.getCmp('TaskBoardSprintDesc').getCombo_SprintID();
-				Ext.getCmp('TaskBoard_Page').reloadSprintInfoForm(sprintID);
-				Ext.getCmp('TaskBoard_Page').reloadBurndownChartForm(sprintID);
+				// move story or task card
+				this.issueCard.moveToTarget();
+				this.issueCard.updateData(record.data);
+				
+				/* 
+				 * update Sprint Desc. and Burndown Chart
+				 * Story Re-Open 需調整 Sprint Desc. and Burndown Chart的資訊
+				 *  Task Re-Open 目前的機制是不要復原 Remain Hour, 所以 move card 就好
+				 */
+				if(this.issueCard.issueType && this.issueCard.issueType.toLowerCase() == 'story') {
+					var sprintID = Ext.getCmp('TaskBoardSprintDesc').getCombo_SprintID();
+					Ext.getCmp('TaskBoard_Page').reloadSprintInfoForm(sprintID, true);
+					Ext.getCmp('TaskBoard_Page').reloadBurndownChartForm(sprintID);
+				}
+			};
+			if (page && page.preserveScroll) {
+				page.preserveScroll(apply, this);
+			} else {
+				apply.call(this);
 			}
 		},
 		ReOpenFailure: function(win, response) {

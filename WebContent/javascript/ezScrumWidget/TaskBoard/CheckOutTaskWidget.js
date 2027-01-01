@@ -168,8 +168,15 @@ ezScrum.CheckOutForm = Ext.extend(ezScrum.layout.TaskBoardCardWindowForm, {
         this.addEvents('COSuccess', 'COFailure', 'LoadTaskFailure');
     },
     submit: function() {
+        if (this._submitting) {
+            return;
+        }
+        this._submitting = true;
         var form = this.getForm();
         var obj = this;
+        var myMask = new Ext.LoadMask(this.getEl(), {msg: "Please wait..."});
+        this._submitMask = myMask;
+        myMask.show();
         
         Ext.Ajax.request({
 			url     : this.url,
@@ -182,7 +189,15 @@ ezScrum.CheckOutForm = Ext.extend(ezScrum.layout.TaskBoardCardWindowForm, {
 			}		
 		});
     },
+    clearSubmitMask: function() {
+        this._submitting = false;
+        if (this._submitMask) {
+            this._submitMask.hide();
+            this._submitMask = null;
+        }
+    },
     onEditSuccess: function(response) {
+        this.clearSubmitMask();
     	ConfirmWidget.loadData(response);
     	
     	if (ConfirmWidget.confirmAction()) {
@@ -199,6 +214,7 @@ ezScrum.CheckOutForm = Ext.extend(ezScrum.layout.TaskBoardCardWindowForm, {
 		}
     },
     onEditFailure: function(response) {
+        this.clearSubmitMask();
         this.fireEvent('COFailure', this, response);
     },
     onLoadSuccess: function(response) {
@@ -226,6 +242,7 @@ ezScrum.CheckOutForm = Ext.extend(ezScrum.layout.TaskBoardCardWindowForm, {
         this.fireEvent('LoadTaskFailure', this, response);
     },
     reset: function() {
+        this.clearSubmitMask();
         this.getForm().reset();
     },
     loadTask: function(id) {

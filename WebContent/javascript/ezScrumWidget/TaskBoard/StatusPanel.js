@@ -21,16 +21,32 @@ ezScrum.StatusColumn = Ext.extend(Ext.Panel, {
 				copy : false,
 				overClass : 'over',
 				add : function(component) {
-					panel = this.realTarget;
-					panel.add(component);
-					panel.doLayout();
-					panel.getParent().resetCellHeight();
+					var targetPanel = this.realTarget;
+					var page = Ext.getCmp('TaskBoard_Page');
+					var apply = function() {
+						targetPanel.add(component);
+						targetPanel.doLayout();
+						targetPanel.getParent().resetCellHeight();
+					};
+					if (page && page.preserveScroll) {
+						page.preserveScroll(apply);
+					} else {
+						apply();
+					}
 				},
 				insert : function(index, component) {
-					panel = this.realTarget;
-					panel.insert(index,component);
-					panel.doLayout();
-					panel.getParent().resetCellHeight();
+					var targetPanel = this.realTarget;
+					var page = Ext.getCmp('TaskBoard_Page');
+					var apply = function() {
+						targetPanel.insert(index, component);
+						targetPanel.doLayout();
+						targetPanel.getParent().resetCellHeight();
+					};
+					if (page && page.preserveScroll) {
+						page.preserveScroll(apply);
+					} else {
+						apply();
+					}
 				}
 			});
 		}

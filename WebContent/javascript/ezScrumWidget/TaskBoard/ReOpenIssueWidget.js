@@ -114,13 +114,14 @@ ezScrum.ReOpenForm = Ext.extend(ezScrum.layout.TaskBoardCardWindowForm, {
 	onLoadSuccess : function(response) {
 		ConfirmWidget.loadData(response);
 		if (ConfirmWidget.confirmAction()) {
+			var decoded = Ext.decode(response.responseText);
 			var record;
 			// load issue info
-    		if (response.responseText.includes('Story')) {
-    			IssueStore_ForReOpenStory.loadData(Ext.decode(response.responseText));
+    		if (decoded && decoded.Story) {
+    			IssueStore_ForReOpenStory.loadData(decoded);
     			record = IssueStore_ForReOpenStory.getAt(0);
     		} else {
-    			IssueStore_ForReOpenTask.loadData(Ext.decode(response.responseText));
+    			IssueStore_ForReOpenTask.loadData(decoded);
     			record = IssueStore_ForReOpenTask.getAt(0);
     		}
     		

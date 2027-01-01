@@ -28,7 +28,7 @@ function renderStoryAttachFile(record) {
 	var result = "<p><b>[Attach Files]</b></p>";
 	for (var i = 0; i < fileList.length; i++) {
 		result += String.format('<p>'+ (i+1) +'. <a href="{0}" target="_blank">{1}</a>&nbsp;&nbsp;'
-		 					  + '<a href="#" onClick="deleteStoryAttachFile({2}, {3}); false;"><image src="./images/drop2.png"></a>&nbsp;&nbsp;{4}</p>',
+		 					  + '<a href="javascript:void(0)" onClick="deleteStoryAttachFile({2}, {3}); return false;"><image src="./images/drop2.png"></a>&nbsp;&nbsp;{4}</p>',
 				fileList[i].FilePath, fileList[i].FileName, fileList[i].FileId, storyId, fileList[i].UploadDate);
 	}
 	return result;
@@ -120,31 +120,41 @@ function createStoryCard(story) {
 		afterDragDrop : function(target, e, targetID) {
 			// 如果狀態沒有轉換，就不作動作
 			if (this.status == target.status) {
-				return
+				return;
 			} else if (target.status == 'closed') {// 如果Story是被移動到Closed
 				// 取得 Story 底下所有的 Task
 				var tasks = story.get('Tasks');
 				for ( var k = tasks.length-1 ; k >= 0; k--) {
-					var taskStatus = Ext.getCmp( 'Task:' + tasks[k].Id ).draggable.status; 
+					var taskCmp = Ext.getCmp( 'Task:' + tasks[k].Id );
+					var taskStatus = taskCmp ? taskCmp.draggable.status : tasks[k].Status; 
 					// 若有任一 Task 不為 done，則 Story 無法移至 done
 					if( taskStatus != 'closed' ){
 						Ext.MessageBox.alert('warning!', 'Please check all the tasks of Story #' + story.id + ' are done.');
-						return
+						return;
 					}
 				}
+				this.target = target;
 				// 顯示確認Done Story的視窗，很可怕的是這個function在TaskBoard.jsp上面 
                 Ext.getCmp('TaskBoard_Card_Panel').checkIsCurrentSprint(showDoneIssue, this.storyId, this);
 			} else if (target.status == 'new') {
+				this.target = target;
 				// 顯示Reopen的視窗
 				Ext.getCmp('TaskBoard_Card_Panel').checkIsCurrentSprint(showReOpenIssue, this.storyId, this);
 			}
-			this.target = target;
 		},
 		moveToTarget : function() {
+			if (!this.target) {
+				return;
+			}
+			var target = this.target;
+			this.status = target.status;
+			storyCard.draggable.status = target.status;// 抓到的值竟然與 this.status不同, 所以直接塞 
+			if (this.readObject && this.readObject.data) {
+				this.readObject.data.set('Status', target.status);
+			}
+			this.target = null;
 			// 將 story 插入第一個位置(在 task 之上)
-			this.target.insert(0, this.readObject);
-			this.status = this.target.status;
-			storyCard.draggable.status = this.target.status;// 抓到的值竟然與 this.status不同, 所以直接塞 
+			target.insert(0, this.readObject);
 		},
 		updateData : function(data) {
 			// 目前只需更新 name

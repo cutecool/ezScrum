@@ -118,12 +118,13 @@ ezScrum.DoneForm = Ext.extend(ezScrum.layout.TaskBoardCardWindowForm, {
     	ConfirmWidget.loadData(response);
     	if (ConfirmWidget.confirmAction()) {
     		// load issue info
+    		var decoded = Ext.decode(response.responseText);
     		var record;
-    		if (response.responseText.includes('Story')) {
-    			IssueStore_ForDoneStory.loadData(Ext.decode(response.responseText));
+    		if (decoded && decoded.Story) {
+    			IssueStore_ForDoneStory.loadData(decoded);
     			record = IssueStore_ForDoneStory.getAt(0);
     		} else {
-    			IssueStore_ForDoneTask.loadData(Ext.decode(response.responseText));
+    			IssueStore_ForDoneTask.loadData(decoded);
     			record = IssueStore_ForDoneTask.getAt(0);
     		}
 			
