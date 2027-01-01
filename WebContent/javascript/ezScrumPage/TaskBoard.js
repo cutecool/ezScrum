@@ -94,15 +94,32 @@ ezScrum.TaskBoardPage = Ext.extend( Ext.Panel, {
 			cardPanel.setWidth(w);
 		}
 	},
+	preserveScroll: function(fn, scope) {
+		var dom = (this.body && this.body.dom) ? this.body.dom : null;
+		var scrollTop = dom ? dom.scrollTop : 0;
+		var scrollLeft = dom ? dom.scrollLeft : 0;
+		var result = fn.call(scope || this);
+		if (dom) {
+			dom.scrollTop = scrollTop;
+			dom.scrollLeft = scrollLeft;
+			(function() {
+				if (dom) {
+					dom.scrollTop = scrollTop;
+					dom.scrollLeft = scrollLeft;
+				}
+			}).defer(0);
+		}
+		return result;
+	},
     reloadAllForm: function(sprintID, userID) {
-    	this.reloadSprintInfoForm(sprintID);
+    	this.reloadSprintInfoForm(sprintID, false);
     	this.reloadBurndownChartForm(sprintID);
 		this.reloadTaskBoardCard(sprintID, userID);
     },
-    reloadSprintInfoForm: function(sprintID) {
+    reloadSprintInfoForm: function(sprintID, preserveHandler) {
     	// reload TaskBoardSprintForm
     	this.TaskBoard_SprintDescForm_ID.setSprintID(sprintID);
-    	this.TaskBoard_SprintDescForm_ID.loadDataModel();
+    	this.TaskBoard_SprintDescForm_ID.loadDataModel(preserveHandler);
     },
     reloadBurndownChartForm: function(sprintID) {
     	// reload BurndownCharForm

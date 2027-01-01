@@ -36,6 +36,10 @@
   - Preserved previously assigned disabled accounts on existing tasks without clearing or corrupting them when viewing or editing a task (`HandlerComboWidget.js`, `EditTaskWidget.js`, and `CheckOutTaskWidget.js`), including refreshing handler options on dialog open, avoiding `forceSelection` blur-clearing, and suppressing `checkchange` events during Partner menu initialization.
 - **Issue Detail Page (`showIssueInformation.do`) Collapsed Blank View Fix**:
   - Replaced the `autoHeight: true` `Ext.TabPanel` (which collapsed nested `height="100%"` `viewIssueInfo.do` iframes to `0px` height in modern browsers) with a full-window `Ext.Viewport` (`layout: 'fit'`) in `ShowIssueInformation.jsp`, and removed 6 obsolete `ezScrumCodeReview/*.js` script includes that caused `404` errors on every load.
+- **TaskBoard Full Re-render, Scroll-to-Top & Card Status Revert Fixes**:
+  - Removed redundant full-board teardown/rebuild (`initialTaskBoard()`) calls in `notify_EditStory` and `notify_EditTask` (`TaskBoardCardFormPanel.js`) that rebuilt all TaskBoard cards from stale store data and reset page scroll to top after editing any Story or Task.
+  - Synchronized `TaskBoard_StoriesStore` `Status` in `TaskCard.moveToTarget()` and `StoryCard.moveToTarget()`, restricted `this.target` assignment in `afterDragDrop()` to valid state transitions before opening confirmation dialogs, and added double-submit protection in `CheckOutTaskWidget.js` so checked-out/moved cards no longer revert back to their previous column.
+  - Preserved `#TaskBoard_Page` scroll position and Handler filter across in-place edits, card moves, attachment updates, and Sprint Info refreshes (`TaskBoard.js`, `TaskBoardSprintDescFormPanel.js`, `StatusPanel.js`), fixed case-sensitive `'story'` check on Story Re-Open, and fixed `DoneIssueWidget.js` / `ReOpenIssueWidget.js` misclassifying Tasks whose names or notes contain the word `"Story"`.
 
 ---
 
