@@ -27,6 +27,16 @@
             <fileMode>0755</fileMode>
         </fileSet>
         <fileSet>
+            <directory>src/main/dist</directory>
+            <outputDirectory>.</outputDirectory>
+            <includes>
+                <include>VERSION.txt</include>
+            </includes>
+            <filtered>true</filtered>
+            <lineEnding>lf</lineEnding>
+            <fileMode>0644</fileMode>
+        </fileSet>
+        <fileSet>
             <directory>src/main/dist/config</directory>
             <outputDirectory>config</outputDirectory>
             <includes>

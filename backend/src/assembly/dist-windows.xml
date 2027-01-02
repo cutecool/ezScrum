@@ -21,6 +21,7 @@
             <outputDirectory>.</outputDirectory>
             <includes>
                 <include>*.bat</include>
+                <include>VERSION.txt</include>
             </includes>
             <filtered>true</filtered>
             <lineEnding>crlf</lineEnding>
