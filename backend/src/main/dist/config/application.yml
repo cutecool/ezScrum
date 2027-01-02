@@ -1,0 +1,14 @@
+# ezScrum v2 external configuration overrides
+# Encrypt secrets with: encrypt-secret.bat "<plaintext>" (or ./encrypt-secret.sh "<plaintext>")
+server:
+  port: 8081
+
+spring:
+  datasource:
+    url: jdbc:mysql://127.0.0.1:3306/ezscrum_new?useUnicode=true&characterEncoding=utf8&useSSL=false&allowPublicKeyRetrieval=true
+    username: root
+    password: ""
+
+ezscrum:
+  security:
+    basic-auth-enabled: false
