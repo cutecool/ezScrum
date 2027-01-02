@@ -1,7 +1,7 @@
 <assembly xmlns="http://maven.apache.org/ASSEMBLY/2.2.0"
           xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
           xsi:schemaLocation="http://maven.apache.org/ASSEMBLY/2.2.0 https://maven.apache.org/xsd/assembly-2.2.0.xsd">
-    <id>dist</id>
+    <id>windows</id>
     <formats>
         <format>zip</format>
     </formats>
@@ -9,7 +9,6 @@
     <baseDirectory>ezScrum-${project.version}</baseDirectory>
 
     <fileSets>
-        <!-- All runtime dependency JARs -->
         <fileSet>
             <directory>${project.build.directory}/libs</directory>
             <outputDirectory>libs</outputDirectory>
@@ -17,7 +16,6 @@
                 <include>*.jar</include>
             </includes>
         </fileSet>
-        <!-- Windows scripts (CRLF, filtered) -->
         <fileSet>
             <directory>src/main/dist</directory>
             <outputDirectory>.</outputDirectory>
@@ -27,18 +25,6 @@
             <filtered>true</filtered>
             <lineEnding>crlf</lineEnding>
         </fileSet>
-        <!-- Unix scripts (LF, executable, filtered) -->
-        <fileSet>
-            <directory>src/main/dist</directory>
-            <outputDirectory>.</outputDirectory>
-            <includes>
-                <include>*.sh</include>
-            </includes>
-            <filtered>true</filtered>
-            <lineEnding>lf</lineEnding>
-            <fileMode>0755</fileMode>
-        </fileSet>
-        <!-- External config template -->
         <fileSet>
             <directory>src/main/dist/config</directory>
             <outputDirectory>config</outputDirectory>
@@ -49,7 +35,6 @@
     </fileSets>
 
     <files>
-        <!-- ezScrum thin JAR inside libs/ -->
         <file>
             <source>${project.build.directory}/${project.build.finalName}.jar</source>
             <outputDirectory>libs</outputDirectory>

@@ -131,10 +131,11 @@
                 <artifactId>maven-assembly-plugin</artifactId>
                 <configuration>
                     <descriptors>
-                        <descriptor>src/assembly/dist.xml</descriptor>
+                        <descriptor>src/assembly/dist-windows.xml</descriptor>
+                        <descriptor>src/assembly/dist-linux.xml</descriptor>
                     </descriptors>
                     <finalName>ezScrum-${project.version}</finalName>
-                    <appendAssemblyId>false</appendAssemblyId>
+                    <appendAssemblyId>true</appendAssemblyId>
                 </configuration>
                 <executions>
                     <execution>
