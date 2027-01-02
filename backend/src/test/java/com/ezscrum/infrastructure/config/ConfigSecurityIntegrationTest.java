@@ -10,7 +10,13 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
+import java.nio.file.Files;
+import java.nio.file.Path;
+
+import javax.crypto.SecretKey;
+
 import org.junit.jupiter.api.Test;
+import org.junit.jupiter.api.io.TempDir;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.webmvc.test.autoconfigure.AutoConfigureMockMvc;
 import org.springframework.test.context.TestPropertySource;
@@ -36,6 +42,24 @@ class ConfigSecurityIntegrationTest extends BaseGatewayTest {
 
         assertThrows(IllegalStateException.class,
                 () -> ConfigEncryptionUtil.decrypt(enc, "wrong-master-key"));
+    }
+
+    @Test
+    void pkcs12KeyStoreCreationReloadAndWrongPasswordRejection(@TempDir Path tempDir) {
+        Path ksPath = tempDir.resolve("ezscrum.p12");
+        char[] password = "per-host-random-storepass!".toCharArray();
+
+        SecretKey created = ConfigKeyStoreManager.loadOrCreateSecretKey(ksPath, "ezscrum-config-key", password, true);
+        assertTrue(Files.exists(ksPath));
+
+        String encrypted = ConfigEncryptionUtil.encrypt("my-secret-db-pass", created);
+        assertTrue(ConfigEncryptionUtil.isEncrypted(encrypted));
+
+        SecretKey reloaded = ConfigKeyStoreManager.loadOrCreateSecretKey(ksPath, "ezscrum-config-key", password, false);
+        assertEquals("my-secret-db-pass", ConfigEncryptionUtil.decrypt(encrypted, reloaded));
+
+        assertThrows(IllegalStateException.class,
+                () -> ConfigKeyStoreManager.loadOrCreateSecretKey(ksPath, "ezscrum-config-key", "wrong-pass".toCharArray(), false));
     }
 
     @Test

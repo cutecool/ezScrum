@@ -10,6 +10,7 @@ import java.security.SecureRandom;
 import java.util.Base64;
 
 import javax.crypto.Cipher;
+import javax.crypto.SecretKey;
 import javax.crypto.spec.GCMParameterSpec;
 import javax.crypto.spec.SecretKeySpec;
 
@@ -17,7 +18,8 @@ import javax.crypto.spec.SecretKeySpec;
  * AES-256-GCM encryption/decryption helper for sensitive configuration values wrapped in {@code ENC(...)}.
  * Master key resolution order:
  * 1. Explicit key ({@code EZSCRUM_CONFIG_KEY} env var or {@code -Dezscrum.config.key=...})
- * 2. Local key file ({@code EZSCRUM_CONFIG_KEY_FILE} or {@code ./config/master.key})
+ * 2. PKCS12 KeyStore ({@code config/ezscrum.p12}, alias {@code ezscrum-config-key}) with OS-protected password
+ * 3. Legacy key file fallback ({@code EZSCRUM_CONFIG_KEY_FILE} or {@code ./config/master.key}) if KeyStore absent
  */
 public final class ConfigEncryptionUtil {
 
@@ -44,15 +46,26 @@ public final class ConfigEncryptionUtil {
     }
 
     public static String encrypt(String plaintext, String masterKey) {
+        try {
+            return encrypt(plaintext, deriveKey(masterKey));
+        } catch (GeneralSecurityException ex) {
+            throw new IllegalStateException("Failed to derive configuration encryption key", ex);
+        }
+    }
+
+    public static String encrypt(String plaintext, SecretKey secretKey) {
         if (plaintext == null) {
             return "";
+        }
+        if (secretKey == null) {
+            throw new IllegalStateException("Master encryption key is missing. Initialize config/ezscrum.p12 or set " + ENV_CONFIG_KEY);
         }
         try {
             byte[] iv = new byte[IV_LENGTH_BYTES];
             SECURE_RANDOM.nextBytes(iv);
 
             Cipher cipher = Cipher.getInstance(CIPHER_ALGORITHM);
-            cipher.init(Cipher.ENCRYPT_MODE, deriveKey(masterKey), new GCMParameterSpec(GCM_TAG_BITS, iv));
+            cipher.init(Cipher.ENCRYPT_MODE, secretKey, new GCMParameterSpec(GCM_TAG_BITS, iv));
             byte[] ciphertext = cipher.doFinal(plaintext.getBytes(StandardCharsets.UTF_8));
 
             byte[] combined = new byte[iv.length + ciphertext.length];
@@ -69,6 +82,20 @@ public final class ConfigEncryptionUtil {
         if (!isEncrypted(encryptedValue)) {
             return encryptedValue;
         }
+        try {
+            return decrypt(encryptedValue, deriveKey(masterKey));
+        } catch (GeneralSecurityException ex) {
+            throw new IllegalStateException("Failed to derive configuration decryption key", ex);
+        }
+    }
+
+    public static String decrypt(String encryptedValue, SecretKey secretKey) {
+        if (!isEncrypted(encryptedValue)) {
+            return encryptedValue;
+        }
+        if (secretKey == null) {
+            throw new IllegalStateException("Master encryption key is missing. Initialize config/ezscrum.p12 or set " + ENV_CONFIG_KEY);
+        }
         String payload = encryptedValue.substring(ENC_PREFIX.length(), encryptedValue.length() - ENC_SUFFIX.length());
         try {
             byte[] combined = Base64.getDecoder().decode(payload.trim());
@@ -81,51 +108,49 @@ public final class ConfigEncryptionUtil {
             System.arraycopy(combined, IV_LENGTH_BYTES, ciphertext, 0, ciphertext.length);
 
             Cipher cipher = Cipher.getInstance(CIPHER_ALGORITHM);
-            cipher.init(Cipher.DECRYPT_MODE, deriveKey(masterKey), new GCMParameterSpec(GCM_TAG_BITS, iv));
+            cipher.init(Cipher.DECRYPT_MODE, secretKey, new GCMParameterSpec(GCM_TAG_BITS, iv));
             byte[] plaintext = cipher.doFinal(ciphertext);
             return new String(plaintext, StandardCharsets.UTF_8);
         } catch (GeneralSecurityException | IllegalArgumentException ex) {
             throw new IllegalStateException("Failed to decrypt ENC(...) configuration property. "
-                    + "Verify EZSCRUM_CONFIG_KEY or config/master.key matches the encrypted value.", ex);
+                    + "Verify config/ezscrum.p12 or EZSCRUM_CONFIG_KEY matches the encrypted value.", ex);
         }
     }
 
-    public static String resolveMasterKey(boolean createKeyFileIfMissing) {
+    public static SecretKey resolveSecretKey(boolean createKeyStoreIfMissing) {
         String sysKey = System.getProperty(SYS_CONFIG_KEY);
         if (sysKey != null && !sysKey.isBlank()) {
-            return sysKey.trim();
+            return deriveKeyUnchecked(sysKey.trim());
         }
         String envKey = System.getenv(ENV_CONFIG_KEY);
         if (envKey != null && !envKey.isBlank()) {
-            return envKey.trim();
+            return deriveKeyUnchecked(envKey.trim());
         }
+        if (ConfigKeyStoreManager.keyStoreExists() || createKeyStoreIfMissing) {
+            return ConfigKeyStoreManager.loadOrCreateSecretKey(createKeyStoreIfMissing);
+        }
+        // Legacy fallback: read config/master.key if ezscrum.p12 does not exist yet
         String keyFileSetting = System.getenv(ENV_KEY_FILE);
         Path keyPath = Path.of(keyFileSetting != null && !keyFileSetting.isBlank() ? keyFileSetting : DEFAULT_KEY_FILE);
         if (Files.exists(keyPath)) {
             try {
                 String content = Files.readString(keyPath, StandardCharsets.UTF_8).trim();
                 if (!content.isEmpty()) {
-                    return content;
+                    return deriveKeyUnchecked(content);
                 }
             } catch (IOException ex) {
-                throw new IllegalStateException("Failed to read master key file: " + keyPath, ex);
-            }
-        }
-        if (createKeyFileIfMissing) {
-            byte[] randomKey = new byte[32];
-            SECURE_RANDOM.nextBytes(randomKey);
-            String generated = Base64.getEncoder().encodeToString(randomKey);
-            try {
-                if (keyPath.getParent() != null) {
-                    Files.createDirectories(keyPath.getParent());
-                }
-                Files.writeString(keyPath, generated, StandardCharsets.UTF_8);
-                return generated;
-            } catch (IOException ex) {
-                throw new IllegalStateException("Failed to write generated master key file: " + keyPath, ex);
+                throw new IllegalStateException("Failed to read legacy master key file: " + keyPath, ex);
             }
         }
         return null;
+    }
+
+    private static SecretKey deriveKeyUnchecked(String masterKey) {
+        try {
+            return deriveKey(masterKey);
+        } catch (GeneralSecurityException ex) {
+            throw new IllegalStateException("Failed to derive AES key", ex);
+        }
     }
 
     private static SecretKeySpec deriveKey(String masterKey) throws GeneralSecurityException {

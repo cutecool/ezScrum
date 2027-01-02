@@ -3,6 +3,8 @@ package com.ezscrum.infrastructure.config;
 import java.util.LinkedHashMap;
 import java.util.Map;
 
+import javax.crypto.SecretKey;
+
 import org.springframework.boot.EnvironmentPostProcessor;
 import org.springframework.boot.SpringApplication;
 import org.springframework.core.Ordered;
@@ -22,7 +24,7 @@ public class EncryptedPropertyEnvironmentPostProcessor implements EnvironmentPos
     @Override
     public void postProcessEnvironment(ConfigurableEnvironment environment, SpringApplication application) {
         Map<String, Object> decrypted = new LinkedHashMap<>();
-        String masterKey = null;
+        SecretKey secretKey = null;
 
         for (PropertySource<?> propertySource : environment.getPropertySources()) {
             if (!(propertySource instanceof EnumerablePropertySource<?> enumerable)) {
@@ -34,10 +36,10 @@ public class EncryptedPropertyEnvironmentPostProcessor implements EnvironmentPos
                 }
                 Object rawValue = enumerable.getProperty(name);
                 if (rawValue instanceof String strVal && ConfigEncryptionUtil.isEncrypted(strVal)) {
-                    if (masterKey == null) {
-                        masterKey = resolveMasterKey(environment);
+                    if (secretKey == null) {
+                        secretKey = resolveSecretKey(environment);
                     }
-                    decrypted.put(name, ConfigEncryptionUtil.decrypt(strVal, masterKey));
+                    decrypted.put(name, ConfigEncryptionUtil.decrypt(strVal, secretKey));
                 }
             }
         }
@@ -47,12 +49,12 @@ public class EncryptedPropertyEnvironmentPostProcessor implements EnvironmentPos
         }
     }
 
-    private String resolveMasterKey(ConfigurableEnvironment environment) {
+    private SecretKey resolveSecretKey(ConfigurableEnvironment environment) {
         String propKey = environment.getProperty(ConfigEncryptionUtil.SYS_CONFIG_KEY);
         if (propKey != null && !propKey.isBlank()) {
-            return propKey.trim();
+            System.setProperty(ConfigEncryptionUtil.SYS_CONFIG_KEY, propKey.trim());
         }
-        return ConfigEncryptionUtil.resolveMasterKey(false);
+        return ConfigEncryptionUtil.resolveSecretKey(false);
     }
 
     @Override
