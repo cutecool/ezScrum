@@ -117,6 +117,7 @@
                     <injectAllReactorProjects>true</injectAllReactorProjects>
                     <generateGitPropertiesFile>false</generateGitPropertiesFile>
                     <abbrevLength>8</abbrevLength>
+                    <dateFormat>yyyy-MM-dd'T'HH:mm:ssXXX</dateFormat>
                 </configuration>
             </plugin>
             <plugin>

@@ -1,6 +1,6 @@
 Product: ezScrum Backend
 Version: ${project.version}
-Build-Date: ${maven.build.timestamp}
-Git-Commit: ${git.commit.id.abbrev} (${git.commit.id.full})
+Build-Date: ${git.build.time}
+Git-Commit: ${git.commit.id.abbrev} (${git.commit.id})
 Git-Branch: ${git.branch}
 Java-Version: ${java.version}
