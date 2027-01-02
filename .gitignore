@@ -1,35 +1,34 @@
+# Build outputs
+**/target/
+/dist/
+/build/
+/bin/
 
-build
-/target
-_UnitTest
-/dist
-/StartDate.log
+# Frontend (Node / Vite)
+node_modules/
+/frontend/dist/
+.vite/
 
-/WebContent/Workspace/*/_metadata
-/WebContent/WEB-INF/classes/ntut/*.class
-
-/TestData/TestConfig.properties
-/ezScrum_FTPServer_Config.txt
-
-/TestData/TestWorkspace/RoleBase.xml
-/TestData/MyWorkspace_bk/RoleBase.xml
-
-/robotTesting/keywords/lib/*.pyc
-/bin
-
-/robotTesting/plugin/lib/*.pyc
-
-/ezScrum.ini
-/WebContent/Workspace/RoleBase.xml
-/WebContent/Workspace/AttachFile
-/upload_tmp
-
-# Runtime logs
+# Runtime logs & temp
 *.log
 /backend/logs/
-/backend/target/
+/upload_tmp/
 
-# IDE metadata (generated from pom.xml)
-/.settings/
-/.classpath
-/.project
+# E2E / Robot Framework
+*.pyc
+__pycache__/
+/e2e-tests/output.xml
+/e2e-tests/log.html
+/e2e-tests/report.html
+
+# IDE metadata (generated from pom.xml / editor)
+**/.settings/
+**/.classpath
+**/.project
+.idea/
+*.iml
+.vscode/
+
+# OS
+.DS_Store
+Thumbs.db
