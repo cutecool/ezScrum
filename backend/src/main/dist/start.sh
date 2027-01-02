@@ -4,7 +4,9 @@ cd "$(dirname "$0")"
 
 JAVA_EXE="${EZSCRUM_JAVA_HOME:+${EZSCRUM_JAVA_HOME}/bin/java}"
 if [[ -z "${JAVA_EXE}" ]]; then
-    if [[ -n "${JAVA_HOME:-}" && -x "${JAVA_HOME}/bin/java" ]]; then
+    if [[ -x "./jre/bin/java" ]]; then
+        JAVA_EXE="./jre/bin/java"
+    elif [[ -n "${JAVA_HOME:-}" && -x "${JAVA_HOME}/bin/java" ]]; then
         JAVA_EXE="${JAVA_HOME}/bin/java"
     else
         JAVA_EXE="java"

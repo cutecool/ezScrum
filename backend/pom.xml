@@ -23,6 +23,8 @@
         <project.reporting.outputEncoding>UTF-8</project.reporting.outputEncoding>
         <springdoc-openapi.version>3.3.0</springdoc-openapi.version>
         <spring-ai.version>2.0.0</spring-ai.version>
+        <ezscrum.jre.windows>C:/java/jre-windows/jdk-25.0.5.1+2-jre</ezscrum.jre.windows>
+        <ezscrum.jre.linux>C:/java/jre-linux/jdk-25.0.5.1+2-jre</ezscrum.jre.linux>
     </properties>
 
     <dependencyManagement>

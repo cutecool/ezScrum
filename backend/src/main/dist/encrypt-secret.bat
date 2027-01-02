@@ -10,9 +10,7 @@ if defined EZSCRUM_JAVA_HOME (
     if exist "%EZSCRUM_JAVA_HOME%\bin\java.exe" set "JAVA_EXE=%EZSCRUM_JAVA_HOME%\bin\java.exe"
 )
 if not defined JAVA_EXE (
-    for /d %%D in ("C:\java\jdk-25*") do (
-        if exist "%%~fD\bin\java.exe" set "JAVA_EXE=%%~fD\bin\java.exe"
-    )
+    if exist "%~dp0jre\bin\java.exe" set "JAVA_EXE=%~dp0jre\bin\java.exe"
 )
 if not defined JAVA_EXE (
     if defined JAVA_HOME (
